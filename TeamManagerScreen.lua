@@ -1,4 +1,4 @@
--- TeamManagerScreen.lua | 2026-11-28 17:30
+-- TeamManagerScreen.lua | 2026-11-28 19:35
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- TEAM MANAGER V4 | no top BACK; GO same 75px style as RESET
 -- TEAM MANAGER V3 | TEAM MANAGER title; RESET; MAX feedback; branding +30%
@@ -163,7 +163,8 @@ function TeamManagerScreen:init(heroDeck,onConfirm,onCancel,options)
     self.heroCenterIndex = 3
 
     self.carouselCenterX = GAME_W * 0.5
-    self.heroCarouselY = GAME_H * 0.52
+    -- Karuzela dokladnie na srodku ekranu (w poziomie byla juz symetryczna).
+    self.heroCarouselY = GAME_H * 0.5
 
     -- Te same proporcje kart HERO co w poczatkowym Team Select.
     self.heroCardW = 357.6
@@ -178,10 +179,7 @@ function TeamManagerScreen:init(heroDeck,onConfirm,onCancel,options)
     self.time = 0
     self.cardTapPulse = {}
 
-    self.titleY = GAME_H - 88
-    self.brandingMinAlpha = 26
-    self.brandingMaxAlpha = 76
-    self.brandingPulsePeriod = 5.0
+    self.titleY = GAME_H - 100
 
     self.leftArrow = {x=280,y=self.heroCarouselY,w=92,h=110}
     self.rightArrow = {x=2280,y=self.heroCarouselY,w=92,h=110}
@@ -273,63 +271,6 @@ function TeamManagerScreen:drawBackground()
 end
 
 
-function TeamManagerScreen:drawBackgroundBranding()
-
-    local pulse =
-        0.5
-        +
-        0.5
-        *
-        math.sin(
-            self.time
-            *
-            math.pi
-            *
-            2
-            /
-            self.brandingPulsePeriod
-        )
-
-    local alpha =
-        self.brandingMinAlpha
-        +
-        (
-            self.brandingMaxAlpha
-            -
-            self.brandingMinAlpha
-        )
-        *
-        pulse
-
-    pushStyle()
-
-    font(self.fontName)
-    textMode(CENTER)
-    fill(255,255,255,alpha)
-
-    local cx =
-        GAME_W * 0.5
-
-    local cy =
-        GAME_H * 0.49
-
-    -- Nazwa gry: HOOLIGAN NUMBER ONE: HOOLIGAN REVENGE
-    -- (PL: HOOLIGAN NUMER JEDEN: ZEMSTA CHULIGANA).
-    local en = Localization and Localization.currentLanguage == "EN"
-    local function fitted(value,size,y)
-        fontSize(size)
-        local width = textSize(value)
-        if width > GAME_W*0.92 then fontSize(size*GAME_W*0.92/width) end
-        text(value,cx,y)
-    end
-    fitted("HOOLIGAN",GAME_H * 0.242,cy + GAME_H*0.145)
-    fitted(en and "NUMBER ONE" or "NUMER JEDEN",GAME_H * 0.242,cy)
-    fitted(en and "HOOLIGAN REVENGE" or "ZEMSTA CHULIGANA",GAME_H * 0.107,cy - GAME_H*0.145)
-
-    popStyle()
-end
-
-
 function TeamManagerScreen:drawOutlinedText(value,x,y,size,mainColor)
 
     pushStyle()
@@ -356,13 +297,14 @@ function TeamManagerScreen:drawOutlinedText(value,x,y,size,mainColor)
 end
 
 
+-- Duzy, pulsujacy tytul na srodku u gory.
 function TeamManagerScreen:drawTitle()
-
+    local pulse = 1 + 0.03 * math.sin((self.time or 0) * 2.4)
     self:drawOutlinedText(
         "TEAM MANAGER",
         GAME_W * 0.5,
         self.titleY,
-        72,
+        100 * pulse,
         color(255)
     )
 end
@@ -964,7 +906,6 @@ end
 function TeamManagerScreen:draw()
 
     self:drawBackground()
-    self:drawBackgroundBranding()
     self:drawTitle()
 
     local visible =
@@ -999,12 +940,47 @@ function TeamManagerScreen:draw()
 end
 
 
+-- Glos Izziego po wejsciu: "Wymien max szesciu huliganow!" / "Swap up to six heroes!".
+-- Startuje dopiero po zakonczeniu przejscia pikselowego.
+TeamManagerScreen.INTRO_VOICE = {
+    PL = {key = "wymienmax", seconds = 2.691},
+    EN = {key = "swapami", seconds = 2.194}
+}
+
+function TeamManagerScreen:updateIntroVoice()
+    if self.introVoiceStarted then return end
+    if isScreenPixelTransitionActive and isScreenPixelTransitionActive() then return end
+    self.introVoiceStarted = true
+    if self.fullExchange or self.maxChanges ~= 6 then return end
+    if isGameAudioEnabled and not isGameAudioEnabled() then return end
+    local volume = getGameSfxVolume and getGameSfxVolume() or .8
+    if volume <= 0 then return end
+    local en = Localization and Localization.currentLanguage == "EN"
+    local voice = TeamManagerScreen.INTRO_VOICE[en and "EN" or "PL"]
+    local ok,source = pcall(function()
+        local clip = asset[voice.key]
+        if not clip then return nil end
+        if stopIzzyVoice then stopIzzyVoice() end
+        return sound(clip,volume,1,0,false)
+    end)
+    if ok then self.introVoiceSource = source end
+end
+
+function TeamManagerScreen:stopIntroVoice()
+    if self.introVoiceSource then
+        pcall(function() self.introVoiceSource:stop() end)
+    end
+    self.introVoiceSource = nil
+end
+
 function TeamManagerScreen:update(dt)
 
     dt =
         dt
         or DeltaTime
         or 0
+
+    self:updateIntroVoice()
 
     self.time =
         self.time
@@ -1280,6 +1256,7 @@ function TeamManagerScreen:touched(touch)
         then
 
             if gameAudioMenuClick then gameAudioMenuClick() end
+            self:stopIntroVoice()
             self.onConfirm(
                 self.heroDeck,
                 self:getUniqueHeroes(),

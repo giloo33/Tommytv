@@ -1,4 +1,4 @@
--- DeveloperScreen.lua | 2026-11-28 17:30
+-- DeveloperScreen.lua | 2026-11-28 19:35
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- Campaign and previews can run before the main menu has defined its logo helper.
 if not GameTitleLogo then
@@ -533,6 +533,7 @@ function ArenaInfoScreen:draw()
     local w,h = GAME_W,GAME_H
     local en = Localization and Localization.currentLanguage == "EN"
     background(0)
+    if drawMainMenuPixelBackground then drawMainMenuPixelBackground(self) end
     pushStyle()
     font(self.fontName)
     textAlign(CENTER)
@@ -2039,6 +2040,8 @@ function BlackArenaIntroPreview:draw()
         local en=Localization and Localization.currentLanguage=="EN"
         text(en and "HOOLIGAN NUMBER ONE" or "HOOLIGAN NUMER JEDEN",self.width*.5,self.height*.55)
     elseif kind=="portrait" then
+        -- Filmiki z portretem Izziego tez maja tlo MAIN MENU pod grafika.
+        drawStoryBackground(self)
         local narrator=self.portrait
         local frames=narrator.frames
         local speaking=self.time>=.18 and self.time<self:voiceDuration(line)+.18

@@ -1,4 +1,4 @@
--- Main.lua | 2026-11-28 19:22
+-- Main.lua | 2026-11-28 19:35
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- WORLD MAP TEST V1 | PROBY opens procedural route map
 -- BOLO BOSS TEST V1 | wave 10 prelude + boss + reinforcement waves
@@ -3906,10 +3906,6 @@ local function getHeroTacticalCanonicalMaxHP(hero)
 
     local values = {
         hero.maxHP,
-        hero._tacticalSpartanBaseMaxHP,
-        hero._tacticalWallBaseMaxHP,
-        hero._tacticalBloodBaseMaxHP,
-        hero._tacticalEveryoneOutBaseMaxHP,
         hero._tacticalStackBaseMaxHP
     }
 
@@ -4010,6 +4006,37 @@ local function applyNoMercyToLivingHeroes(duration)
 end
 
 
+-- ARMIA: kopiuje kazdego zywego HERO (bez Izziego), ale w turach -
+-- naraz najwyzej TACTICAL_ARMY_BATCH klonow. Za kazdego poleglego klona
+-- wchodzi kolejny z kolejki, az do pelnej kopii druzyny.
+TACTICAL_ARMY_BATCH = 12
+tacticalArmyQueue = tacticalArmyQueue or {}
+tacticalArmyActive = tacticalArmyActive or {}
+
+local function spawnNextTacticalArmyClone()
+    while #tacticalArmyQueue > 0 do
+        local id = table.remove(tacticalArmyQueue,1)
+        local clone = createBlueHero(id)
+        if clone then
+            table.insert(tacticalArmyActive,clone)
+            return true
+        end
+    end
+    return false
+end
+
+function updateTacticalArmyQueue()
+    for i=#tacticalArmyActive,1,-1 do
+        local h = tacticalArmyActive[i]
+        if not h or h.removed or h.dead or (h.isAlive and not h:isAlive()) then
+            table.remove(tacticalArmyActive,i)
+        end
+    end
+    while #tacticalArmyActive < TACTICAL_ARMY_BATCH and #tacticalArmyQueue > 0 do
+        if not spawnNextTacticalArmyClone() then break end
+    end
+end
+
 local function cloneAllLivingHeroesOnArena()
     local snapshot = {}
 
@@ -4030,14 +4057,13 @@ local function cloneAllLivingHeroesOnArena()
 
     if #snapshot <= 0 then return false end
 
-    local spawned = 0
-
+    -- Kolejna ARMIA w trakcie poprzedniej dopisuje sie na koniec kolejki.
     for _,id in ipairs(snapshot) do
-        local clone = createBlueHero(id)
-        if clone then spawned = spawned + 1 end
+        table.insert(tacticalArmyQueue,id)
     end
+    updateTacticalArmyQueue()
 
-    return spawned > 0
+    return #tacticalArmyActive > 0
 end
 
 
@@ -4190,17 +4216,6 @@ local function armTacticalWall(spawnedHeroes,duration)
     return #(spawnedHeroes or {})>0
 end
 
-
-local function armTacticalArtillery(spawned,duration)
-    duration = duration or 10.0
-    tacticalArtilleryTimer = math.max(tacticalArtilleryTimer or 0,duration)
-    for _,hero in ipairs(spawned or {}) do
-        hero._tacticalArtilleryTimer = duration
-        -- Mala losowosc pierwszego strzalu: 0-0.10 s, zeby 5 Franco nie strzelalo idealnie razem.
-        if hero.attackTimer ~= nil then hero.attackTimer = hero.attackTimer - math.random()*0.10 end
-    end
-    return #spawned > 0
-end
 
 local function armTacticalBloodStreet(spawned,duration)
     duration = duration or 20.0
@@ -10235,6 +10250,8 @@ function resetBattleRunForTeamSelect(requestedArenaKind)
     tacticalBloodStreetTimer = 0
     tacticalBombardmentState = nil
     tacticalDelayedHeroSpawns = {}
+    tacticalArmyQueue = {}
+    tacticalArmyActive = {}
     tacticalNoMercyTimer = 0
     tacticalBinAttackTimer = 0
     levelWaveGroupWaiting = false
@@ -12942,37 +12959,26 @@ local function updateTacticalSpartanBuff(hero,dt)
     timer = math.max(0, timer - dt)
     hero._tacticalSpartanBuffTimer = timer
 
+    -- HP po wygasnieciu przywraca wspolny system (refreshHeroStackingTacticalHP).
     if timer <= 0 then
-        if hero._tacticalSpartanBaseMaxHP then
-            local baseMax = hero._tacticalSpartanBaseMaxHP
-            hero.maxHP = baseMax
-            if hero.hp then hero.hp = math.min(hero.hp, baseMax) end
-            hero._tacticalSpartanBaseMaxHP = nil
-        end
         hero._tacticalSpartanFormation = nil
     end
 end
 
 updateTacticalSecondWaveBuff = function(hero,dt)
     if not hero then return end
-    local function tick(field,baseField,clearFields)
+    local function tick(field,clearFields)
         local t = hero[field] or 0
         if t <= 0 then return end
         t = math.max(0,t-dt)
         hero[field] = t
         if t <= 0 then
-            if hero[baseField] then
-                local base = hero[baseField]
-                hero.maxHP = base
-                if hero.hp then hero.hp = math.min(hero.hp,base) end
-                hero[baseField] = nil
-            end
             for _,f in ipairs(clearFields or {}) do hero[f]=nil end
         end
     end
-    tick("_tacticalWallBuffTimer","_tacticalWallBaseMaxHP",{"_tacticalWallOverkill","_disableGrabDuringWall","_tacticalWallFormation"})
-    tick("_tacticalBloodBuffTimer","_tacticalBloodBaseMaxHP",{"_tacticalBloodStreet"})
-    tick("_tacticalEveryoneOutTimer","_tacticalEveryoneOutBaseMaxHP",{})
+    tick("_tacticalWallBuffTimer",{"_tacticalWallOverkill","_disableGrabDuringWall","_tacticalWallFormation"})
+    tick("_tacticalBloodBuffTimer",{"_tacticalBloodStreet"})
+    tick("_tacticalEveryoneOutTimer",{})
 
     if (hero._tacticalArtilleryTimer or 0) > 0 then
         hero._tacticalArtilleryTimer =
@@ -16375,6 +16381,7 @@ function draw()
     updateTacticalGlobalStunWindow(dt)
     updateTacticalBombardment(dt)
     updateTacticalDelayedHeroSpawns(dt)
+    updateTacticalArmyQueue()
 
     updateFrancoCounter(dt or 0)
     if ArenaDirector then ArenaDirector:update(dt) end

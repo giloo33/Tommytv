@@ -1,4 +1,4 @@
--- StageClearScreen.lua | 2026-11-28 17:30
+-- StageClearScreen.lua | 2026-11-28 19:35
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- AWAY DAYS: HOOLIGAN REVENGE
 --
@@ -1443,6 +1443,7 @@ end
 function StageClearScreen:draw()
 
     background(0)
+    if drawMainMenuPixelBackground then drawMainMenuPixelBackground(self) end
 
     local alpha =
         self:getExitAlpha()
