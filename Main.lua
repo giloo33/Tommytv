@@ -1,5 +1,6 @@
--- Main.lua | 2026-11-28 22:02
+-- Main.lua | 2026-11-28
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- PACKAGE SYSTEM V1 | adaptive enemy packages for map columns 5-12 (replaces ArenaDirector there)
 -- WORLD MAP TEST V1 | PROBY opens procedural route map
 -- BOLO BOSS TEST V1 | wave 10 prelude + boss + reinforcement waves
 -- OVERKILL + IZZY FREE V1 | BUILD 50%, ALL 100%, IZZY heals
@@ -33,6 +34,65 @@ GAME_H = 1440
 UNIT_VISUAL_SCALE = 2.20
 EFFECT_VISUAL_SCALE = 2.00
 COMBAT_TEXT_VISUAL_SCALE = 1.00 -- legacy; CombatText uses direct px sizes
+
+-- =========================================================
+-- SYSTEM PAKIETOW (kolumny mapy 5-12, zwykle areny)
+-- Kolumny 1-4 zostaja na starym ArenaDirector + kontrze Franco.
+-- Bolo i ZOMO sa wylaczone. Po ostatniej fali / szturmie bramy brak pakietow.
+-- R = rozwoj gracza (BUILD zagrane / BUILD dostepne dla klas druzyny
+--     + bonus za kazda kopie ALL DAMAGE X2). Liczone raz na start areny.
+-- =========================================================
+PACKAGE_SYSTEM_ENABLED = true
+PACKAGE_SETTINGS = {
+    firstColumn = 5,
+    gap = 10,               -- przerwa po zakonczeniu pakietu (s)
+    warning = 2,            -- ostrzezenie przed pakietem (s)
+    tolerance = 3,          -- spadek warunku krotszy niz 3 s tylko pauzuje licznik
+    packageTimeout = 40,    -- pakiet jednostek konczy sie najpozniej po 40 s
+    maxTotal = 5,
+    maxPerType = {bombard=2, rush=2, fence=2, pushback=2, franco=3},
+    priority = {"franco","pushback","fence","rush","bombard"},
+    x2Bonus = 0.10,         -- +10 pkt R za kazda kopie ALL DAMAGE X2
+    sizeMedium = 0.50,      -- R ponizej = S, od 50% = M
+    sizeLarge = 0.75,       -- od 75% = L
+
+    -- Wyzwalacze
+    bombardRangers = 5, bombardRangerHP = 0.80, bombardTime = 40,
+    rushTime = 30,
+    fenceHeroes = 6, fenceTime = 25,
+    pushbackHeroes = 7, pushbackTime = 20,
+    francoCount = 3,
+
+    -- Rozmiary S / M / L
+    bombard = {
+        {shots=10, berthas=1, smallBins=0},
+        {shots=20, berthas=2, smallBins=2},
+        {shots=30, berthas=3, smallBins=4}
+    },
+    rush = {{ethan=4,szczur=2},{ethan=6,szczur=4},{ethan=10,szczur=6}},
+    fence = {{fences=1,byk=1,pavel=0},{fences=2,byk=2,pavel=0},{fences=2,byk=4,pavel=4}},
+    pushback = {6,8,10},
+    franco = {{pavel=3,andrzej=1},{pavel=5,andrzej=2},{pavel=6,andrzej=3}},
+
+    -- Wzmocnienie jednostek pakietu wg R: {R, +HP, +DMG}
+    unitBoost = {{0.30,0,0},{0.50,0.10,0.03},{0.70,0.20,0.06},{1.00,0.35,0.10}},
+    -- Mnoznik obrazen bombardowania / smietnikow wg R: {R, mnoznik}
+    damageScale = {{0.30,1.00},{0.50,1.15},{0.70,1.30},{1.00,1.50}},
+
+    -- Obrazenia bazowe wg tieru 1/2/3 (przed mnoznikiem R)
+    berthaCenter = {25,30,45},
+    berthaArea = {15,20,25},
+    bottle = {15,20,30},
+    brick = {20,30,40},
+    smallBinPrimary = {40,50,60},
+    smallBinSplash = {20,30,40},
+
+    -- Smietniki: wrogie = trafienie Berthy, pula = obszar Berthy x2,
+    -- zasieg wybuchu x1.5. HERO kopiuje aktualna Berthe Franco.
+    binPoolFactor = 2,
+    binRadiusScale = 1.5,
+    heroBinMinHit = 40      -- dolny prog trafienia HERO smietnika (0 = czysta kopia Berthy)
+}
 
 -- =========================================================
 -- MAIN - TEST ONLY BYK
@@ -3248,6 +3308,51 @@ end
 -- BLUE: SMIETNIK OGNIA
 ------------------------------------------------
 
+-- Aktualne obrazenia Berthy Franco razem z rozwojem RANGED (BUILD,
+-- zlote karty areny, +5/+10, ALL DAMAGE). Bez losowego HIT X2.
+function getFrancoBerthaDamage()
+    local base = 16
+    for _, hero in ipairs(heroes or {}) do
+        if (hero.unitType == "franco" or hero.summonType == "franco") and hero.aoeDamage then
+            base = hero.aoeDamage
+            break
+        end
+    end
+    local amount = math.max(20, base) -- BigBertha zawsze zadaje min. 20
+
+    local fx = rangedCardEffects
+    if fx then
+        if (fx.damage10Timer or 0) > 0 then amount = amount + 10 * (fx.damage10Power or 1) end
+        if (fx.damage20Timer or 0) > 0 then amount = amount + 20 * (fx.damage20Power or 1) end
+        if (fx.damage25Timer or 0) > 0 or (fx.heavyFireTimer or 0) > 0 then
+            amount = amount * (1 + 0.25 * (fx.damage25Power or 1))
+        end
+    end
+
+    local upgrade = getPermanentClassUpgrade and getPermanentClassUpgrade("ranged")
+    if upgrade then
+        local flat = permanentClassUpgrades and permanentClassUpgrades.ranged
+            and (permanentClassUpgrades.ranged.flatDamage or 0) or 0
+        amount = (amount + flat) * (upgrade.damageMultiplier or 1)
+    end
+    if getArenaSequentialDamageFlat then
+        amount = amount + (getArenaSequentialDamageFlat("ranged") or 0)
+    end
+    amount = amount * (allDamagePermanentMultiplier or 1)
+    return math.max(1, math.floor(amount + 0.5))
+end
+
+-- Wrogi smietnik: trafienie = centrum Berthy (tier), pula = obszar Berthy x2.
+function getEnemyBinDamage()
+    local cfg = PACKAGE_SETTINGS
+    local tier = math.max(1,math.min(3,tonumber(activeMapBattleTier) or 1))
+    local scale = PackageDirector and PackageDirector.getDamageScale
+        and PackageDirector:getDamageScale() or 1
+    local hit = math.floor(cfg.berthaCenter[tier] * scale + 0.5)
+    local pool = math.floor(cfg.berthaArea[tier] * cfg.binPoolFactor * scale + 0.5)
+    return hit, pool
+end
+
 function spawnBurningBinNow(side, damageMultiplier)
     if not BurningBin then
         return false
@@ -3273,6 +3378,12 @@ function spawnBurningBinNow(side, damageMultiplier)
                 aoeDamage = 18
             }
         )
+        -- Nowe zasady: tier juz jest w tabeli Berthy, damageMultiplier pomijamy.
+        local hit, pool = getEnemyBinDamage()
+        bin.carryDamage = hit
+        bin.directDamage = hit
+        bin.explosionPool = pool
+        bin.poolRadiusScale = PACKAGE_SETTINGS.binRadiusScale
     else
         bin = BurningBin(
             enemies,
@@ -3287,7 +3398,11 @@ function spawnBurningBinNow(side, damageMultiplier)
                 maxCarry = 4,
                 carryDamage = 40,
                 gateDamage = 60,
-                gateTarget = gate
+                gateTarget = gate,
+                -- Trafienie = aktualna Bertha Franco, pula = x2, zasieg x1.5.
+                copyFrancoBertha = true,
+                minHit = PACKAGE_SETTINGS.heroBinMinHit,
+                poolRadiusScale = PACKAGE_SETTINGS.binRadiusScale
             }
         )
     end
@@ -10166,6 +10281,7 @@ function startStageClearIfNeeded()
     updateGameMusicForState()
 
     if ArenaDirector then ArenaDirector:finishReport("victory") end
+    if PackageDirector then PackageDirector:finish() end
 
     ------------------------------------------------
     -- KONIEC ARENY = RESET GOLD / BLUE "TA ARENA".
@@ -10386,6 +10502,7 @@ function startIzzyDefeatIfNeeded()
 
     if not pendingIzzyDefeatHandExit then
         if ArenaDirector then ArenaDirector:finishReport("defeat") end
+        if PackageDirector then PackageDirector:finish() end
 
         if battleCardHUD and battleCardHUD.startStageEndExit then
             battleCardHUD:startStageEndExit()
@@ -16044,6 +16161,8 @@ local function updateFrancoCounter(dt)
         francoCounter = {arena=enemies,phase="waiting"}
     end
     local counter = francoCounter
+    -- Kolumny 5-12: kontra Franco jest pakietem PackageDirector.
+    if PackageDirector and PackageDirector:isPackageArena() then return end
     if dt <= 0 or gameState ~= "battle"
         or defeatScreen or pendingIzzyDefeatHandExit or pendingStageClearData
         or stageClearScreen or boloBossDefeated or levelComplete
@@ -16389,6 +16508,7 @@ function draw()
 
     updateFrancoCounter(dt or 0)
     if ArenaDirector then ArenaDirector:update(dt) end
+    if PackageDirector then PackageDirector:update(dt) end
     updateTestWaves(dt)
 
     updateHeroCooldowns(dt)
@@ -16477,6 +16597,7 @@ function draw()
 
     applyStageArenaBounds()
     if ArenaDirector then ArenaDirector:applyMarch(dt) end
+    if PackageDirector then PackageDirector:applyMarch(dt) end
 
     if EnemyFence and EnemyFence.syncPavelCoverPositions then
         EnemyFence.syncPavelCoverPositions()
@@ -17379,6 +17500,8 @@ function ArenaDirector:reset()
 end
 function ArenaDirector:eligible()
     local wave = LEVEL_1_WAVES and LEVEL_1_WAVES[levelWaveIndex or 1]
+    -- Kolumny 5-12 obsluguje PackageDirector.
+    if PackageDirector and PackageDirector:isPackageArena() then return false end
     return self.enabled and gameState == "battle" and activeArenaKind ~= "ZOMO"
         and activeNormalFightScenarioFamily ~= "ZOMO_TEST"
         and activeMapBattleNodeType ~= "boss" and not developerBossTestActive
@@ -17650,6 +17773,465 @@ function ArenaDirector:applyMarch(dt)
                 end
             end
             if m.left<=0 or m.x<=GAME_W/3 then u._directorMarch=nil end
+        end
+    end
+end
+
+-- =========================================================
+-- SYSTEM PAKIETOW (kolumny 5-12). Ustawienia: PACKAGE_SETTINGS na gorze.
+-- Jeden pakiet naraz, 2 s ostrzezenia, 10 s przerwy po zakonczeniu.
+-- Priorytet: Franco > Odepchniecie > Plot+Byki > Ethan > Bombardowanie.
+-- =========================================================
+PackageDirector = {}
+
+function PackageDirector:isPackageArena()
+    return PACKAGE_SYSTEM_ENABLED == true
+        and (activeMapBattleColumn or 1) >= (PACKAGE_SETTINGS.firstColumn or 5)
+        and gameState == "battle"
+        and activeArenaKind ~= "ZOMO"
+        and activeNormalFightScenarioFamily ~= "ZOMO_TEST"
+        and activeMapBattleNodeType ~= "boss"
+        and activeMapBattleNodeType ~= "zomo"
+        and activeMapBattleNodeType ~= "zomo_intercept"
+        and not developerBossTestActive
+        and not boloBossRef
+end
+
+function PackageDirector:canSpawn()
+    local wave = LEVEL_1_WAVES and LEVEL_1_WAVES[levelWaveIndex or 1]
+    return self:isPackageArena()
+        and not (wave and wave.bossEncounter)
+        and not levelComplete and not gateAssaultStarted and not stadiumRushStarted
+        and not pendingStageClearData and not stageClearScreen and not defeatScreen
+        and gate and not gate.destroyed
+end
+
+function PackageDirector:alive(u)
+    return u and not u.removed and u.isAlive and u:isAlive()
+end
+
+local function packageLerp(points,r)
+    if r <= points[1][1] then return points[1] end
+    for i = 2,#points do
+        local a,b = points[i-1],points[i]
+        if r <= b[1] then
+            local t = (r-a[1])/(b[1]-a[1])
+            local out = {r}
+            for k = 2,#a do out[k] = a[k]+(b[k]-a[k])*t end
+            return out
+        end
+    end
+    return points[#points]
+end
+
+function PackageDirector:computeR()
+    local cfg = PACKAGE_SETTINGS
+    local classes = {}
+    for _,id in ipairs(selectedBattleHeroDeck or {}) do
+        local c = getHeroDevelopmentClass and getHeroDevelopmentClass(id)
+        if c then classes[c] = true end
+    end
+
+    local tier = math.max(1,math.min(3,tonumber(activeMapBattleTier) or 1))
+    local column = activeMapBattleColumn or 1
+    local cards = BlueCardTestData and BlueCardTestData.cards or {}
+    local available = 0
+    for t = 1,tier do
+        local n = 0
+        for _,id in ipairs((BlueCardTestData and BlueCardTestData["tier"..t.."Ids"]) or {}) do
+            local def = cards[id]
+            if def and classes[string.lower(def.buildClass or "")] then n = n+1 end
+        end
+        if t < tier then
+            available = available+n
+        else
+            -- Biezacy tier liczy sie proporcjonalnie do aren juz rozegranych w tym tierze.
+            available = available+n*math.max(0,math.min(4,column-(t-1)*4-1))/4
+        end
+    end
+
+    local played = 0
+    local runState = saveManager and saveManager.getAchievementRunState
+        and saveManager:getAchievementRunState() or nil
+    for id,flag in pairs(runState and runState.buildCardsPlayed or {}) do
+        local def = cards[id]
+        if flag == true and def and def.cardFamily == "BUILD" then played = played+1 end
+    end
+
+    local copies = 0
+    local bonus = (worldMapScreen and worldMapScreen.getRunBonusCards and worldMapScreen:getRunBonusCards())
+        or (saveManager and saveManager.getRun and saveManager:getRun() and saveManager:getRun().runBonusCards)
+        or {}
+    for _,id in ipairs(bonus) do
+        if id == "free_arena_damage_x2" then copies = copies+1 end
+    end
+    if achievementManager and achievementManager.isCardUnlocked
+        and achievementManager:isCardUnlocked("free_arena_damage_x2") then
+        copies = copies+1
+    end
+
+    local r = (available > 0 and played/available or 0)+copies*(cfg.x2Bonus or 0)
+    return r,played,available,copies
+end
+
+function PackageDirector:reset()
+    local cfg = PACKAGE_SETTINGS
+    self.arena = enemies
+    self.active,self.pending = nil,nil
+    self.gapLeft = 0
+    self.used,self.total = {},0
+    self.timers = {}
+    for _,name in ipairs(cfg.priority) do self.timers[name] = {value=0,dip=0} end
+    self.rangers = {}
+    self.r,self.size,self.hpBoost,self.dmgBoost,self.damageScale = 0,1,0,0,1
+    self.rArena = nil
+end
+
+-- R liczone raz na arene, w pierwszej klatce walki.
+function PackageDirector:ensureR()
+    local cfg = PACKAGE_SETTINGS
+    if self.arena ~= enemies then self:reset() end
+    if self.rArena == enemies or not self:isPackageArena() then return end
+    self.rArena = enemies
+    do
+        local r,played,available,copies = self:computeR()
+        self.r = r
+        self.size = r >= cfg.sizeLarge and 3 or (r >= cfg.sizeMedium and 2 or 1)
+        local boost = packageLerp(cfg.unitBoost,r)
+        self.hpBoost,self.dmgBoost = boost[2],boost[3]
+        self.damageScale = packageLerp(cfg.damageScale,r)[2]
+        debugLog(string.format("PACKAGES: R=%.0f%% (BUILD %d/%.1f, X2 %d) size=%s HP+%.0f%% DMG+%.0f%% x%.2f",
+            r*100,played,available,copies,({"S","M","L"})[self.size],
+            self.hpBoost*100,self.dmgBoost*100,self.damageScale))
+    end
+end
+
+-- Mnoznik obrazen bombardowania / wrogich smietnikow (1.0 poza kolumnami 5-12).
+function PackageDirector:getDamageScale()
+    if not self:isPackageArena() then return 1 end
+    self:ensureR()
+    return self.damageScale or 1
+end
+
+function PackageDirector:finish()
+    self.active,self.pending = nil,nil
+end
+
+function PackageDirector:tick(name,condition,dt)
+    local t = self.timers[name]
+    if condition then
+        t.value = t.value+dt
+        t.dip = 0
+    else
+        t.dip = t.dip+dt
+        if t.dip > (PACKAGE_SETTINGS.tolerance or 3) then t.value = 0 end
+    end
+end
+
+function PackageDirector:measure(dt)
+    local cfg = PACKAGE_SETTINGS
+    local front,rangers,rhp,rmax,francos = 0,0,0,0,0
+    local current = {}
+    local rangerDied = false
+    for _,h in ipairs(heroes or {}) do
+        if self:alive(h) and h.unitType ~= "izzy" then
+            if (h.x or 0) >= GAME_W*2/3 then front = front+1 end
+            if getHeroDevelopmentClass and getHeroDevelopmentClass(h) == "ranged" then
+                rangers = rangers+1
+                rhp = rhp+math.max(0,h.hp or 0)
+                rmax = rmax+math.max(1,h.maxHP or h.hp or 1)
+                current[h] = true
+            end
+            if h.unitType == "franco" or h.summonType == "franco" then francos = francos+1 end
+        end
+    end
+    for h in pairs(self.rangers) do
+        if not current[h] and not self:alive(h) then rangerDied = true end
+    end
+    self.rangers = current
+
+    -- BOMBARDOWANIE: >=5 RANGED, zaden nie zginal, HP >=80%.
+    self:tick("bombard",rangers >= cfg.bombardRangers and rmax > 0 and rhp/rmax >= cfg.bombardRangerHP,dt)
+    if rangerDied then self.timers.bombard.value = 0 end
+
+    -- ETHAN: zaden przeciwnik nie dochodzi do polowy planszy.
+    local anyEnemy,crossed = false,false
+    for _,e in ipairs(enemies or {}) do
+        if not e._packageUnit and self:alive(e) then
+            anyEnemy = true
+            if (e.x or GAME_W) < GAME_W*0.5 then crossed = true;break end
+        end
+    end
+    if anyEnemy then self:tick("rush",not crossed,dt) end
+
+    -- PLOT + BYKI / ODEPCHNIECIE: HERO w trzeciej tercji przeciwnika.
+    self:tick("fence",front >= cfg.fenceHeroes,dt)
+    self:tick("pushback",front >= cfg.pushbackHeroes and (self.used.fence or 0) > 0,dt)
+
+    self.timers.franco.value = francos >= cfg.francoCount and 1 or 0
+
+    local need = {bombard=cfg.bombardTime,rush=cfg.rushTime,fence=cfg.fenceTime,
+        pushback=cfg.pushbackTime,franco=1}
+    for _,name in ipairs(cfg.priority) do
+        if self.timers[name].value >= need[name]
+            and (self.used[name] or 0) < (cfg.maxPerType[name] or 2) then
+            return name
+        end
+    end
+    return nil
+end
+
+function PackageDirector:boost(u)
+    if not u then return u end
+    u._packageUnit = true
+    u._directorUnit = true
+    local hpB,dmgB = self.hpBoost or 0,self.dmgBoost or 0
+    if hpB > 0 and u.maxHP then
+        u.maxHP = math.max(1,math.floor(u.maxHP*(1+hpB)+0.5))
+        u.hp = u.maxHP
+    end
+    if dmgB > 0 then
+        local def = ENEMY_TIER_DAMAGE[tostring(u.unitType or "")] or {}
+        local fields = {}
+        for field in pairs(def) do fields[#fields+1] = field end
+        for _,field in ipairs({"damage","attackDamage","meleeDamage"}) do
+            if not def[field] then fields[#fields+1] = field end
+        end
+        for _,field in ipairs(fields) do
+            if type(u[field]) == "number" then
+                u[field] = math.floor(u[field]*(1+dmgB)+0.5)
+            end
+        end
+    end
+    return u
+end
+
+function PackageDirector:laneY(slot,slots)
+    return StageLayout.moveMinY+(StageLayout.moveMaxY-StageLayout.moveMinY)*(slot-0.5)/slots
+end
+
+function PackageDirector:spawn(kind)
+    local cfg = PACKAGE_SETTINGS
+    local size = self.size or 1
+    local units = {}
+    local function add(u)
+        if u then units[#units+1] = self:boost(u) end
+        return u
+    end
+
+    if kind == "bombard" then
+        local s = cfg.bombard[size]
+        self.active = {kind=kind,shots=s.shots,berthas=s.berthas,smallBins=s.smallBins,timer=0,left=60}
+    elseif kind == "rush" then
+        local s = cfg.rush[size]
+        local count = s.ethan+s.szczur
+        for i = 1,count do
+            local u = add(i <= s.ethan and spawnTestEthan(i,"neutral") or spawnTestSzczur(i-s.ethan,"neutral"))
+            if u then
+                local slot = (i-1)%6+1
+                u.y = self:laneY(slot,6)
+                u.stageEntryY = u.y
+                u._packageMarch = {kind="rush",left=5,y=u.y,
+                    x=GAME_W*1.015+math.floor((i-1)/6)*GAME_W*0.035}
+            end
+        end
+    elseif kind == "fence" then
+        local s = cfg.fence[size]
+        local carriers = s.fences*4
+        for i = 1,carriers do
+            local u = add((i%2 == 1) and spawnTestEthan(i,"neutral") or spawnTestSzczur(i,"neutral"))
+            if u then
+                u.y = self:laneY(i,carriers)
+                u.stageEntryY = u.y
+                if attachEnemyFence then attachEnemyFence(u,i,carriers) end
+            end
+        end
+        for i = 1,s.byk do
+            local u = add(spawnTestByk(i,"neutral"))
+            if u then u.x = u.x+GAME_W*0.05 end
+        end
+        for i = 1,s.pavel do add(spawnFenceSupportPavel(i)) end
+    elseif kind == "pushback" then
+        local count = cfg.pushback[size]
+        for i = 1,count do
+            local u = add(spawnTestZomoTarcza(i,"neutral"))
+            if u then
+                local slots = math.ceil(count/2)
+                local row = math.floor((i-1)/slots)
+                u.y = self:laneY((i-1)%slots+1,slots)
+                u.stageEntryY = u.y
+                u._packageMarch = {kind="hold",left=25,y=u.y,
+                    x=GAME_W*1.015+row*GAME_W*0.04,holdX=GAME_W*0.5+row*GAME_W*0.04}
+            end
+        end
+    elseif kind == "franco" then
+        local s = cfg.franco[size]
+        for i = 1,s.pavel do
+            local u = add(spawnTestPavel(i,"neutral"))
+            if u then u._francoCounter = true end
+        end
+        for i = 1,s.andrzej do add(spawnTestPanAndrzej(i+2,"neutral")) end
+    end
+
+    if kind ~= "bombard" then
+        self.active = {kind=kind,units=units,left=PACKAGE_SETTINGS.packageTimeout or 40}
+    end
+    self.used[kind] = (self.used[kind] or 0)+1
+    self.total = self.total+1
+    if self.timers[kind] then self.timers[kind].value,self.timers[kind].dip = 0,0 end
+    debugLog("PACKAGE: "..kind.." size "..({"S","M","L"})[size].." wave "..tostring(levelWaveIndex))
+end
+
+function PackageDirector:updateBombard(a,dt)
+    local cfg = PACKAGE_SETTINGS
+    a.timer = a.timer-dt
+    if a.timer > 0 then return end
+    local tier = math.max(1,math.min(3,tonumber(activeMapBattleTier) or 1))
+    local scale = self.damageScale or 1
+    local function dmg(v) return math.max(1,math.floor(v*scale+0.5)) end
+
+    local targets = {}
+    for _,h in ipairs(heroes or {}) do
+        if self:alive(h) and getHeroDevelopmentClass and getHeroDevelopmentClass(h) == "ranged" then
+            targets[#targets+1] = h
+        end
+    end
+    if #targets == 0 then
+        for _,h in ipairs(heroes or {}) do
+            if self:alive(h) and h.unitType ~= "izzy" then targets[#targets+1] = h end
+        end
+    end
+    local target = #targets > 0 and targets[math.random(#targets)] or nil
+
+    if a.shots > 0 then
+        if target then
+            local y = GAME_H*(0.64+math.random()*0.18)
+            local owner = makeEnemyBarrageOwner(y)
+            owner._directorUnit = true
+            if a.shots%2 == 0 and Brick then
+                table.insert(bricks,Brick(owner.x,y,target,owner,dmg(cfg.brick[tier])))
+            elseif Bottle then
+                table.insert(bottles,Bottle(owner,target,dmg(cfg.bottle[tier]),{}))
+            end
+        end
+        a.shots = a.shots-1
+        a.timer = a.shots > 0 and 1/3 or 0.55
+    elseif a.berthas > 0 then
+        if target and BigBertha then
+            local owner = makeEnemyBarrageOwner(GAME_H*(0.68+math.random()*0.16))
+            owner._directorUnit = true
+            local bertha = BigBertha(owner,target.x,(target.y or GAME_H*0.28)+GAME_H*0.02,{},
+                dmg(cfg.berthaCenter[tier]))
+            bertha.areaDamage = dmg(cfg.berthaArea[tier])
+            bertha.damageHeroes = true
+            bertha.reflectedHeroes = heroes
+            bertha.enemyPreWaveProjectile = true
+            bertha.rotationSpeed = 520
+            table.insert(bigBerthas,bertha)
+        end
+        a.berthas = a.berthas-1
+        a.timer = a.berthas > 0 and 0.78 or 0.75
+    elseif a.smallBins > 0 then
+        if target and SmallBinProjectile then
+            local bin = SmallBinProjectile(target,heroes)
+            if bin.owner then bin.owner._directorUnit = true end
+            bin.primaryDamage = dmg(cfg.smallBinPrimary[tier])
+            bin.splashDamage = dmg(cfg.smallBinSplash[tier])
+            table.insert(flyingBins,bin)
+        end
+        a.smallBins = a.smallBins-1
+        a.timer = a.smallBins > 0 and 0.82 or 1.45
+    else
+        a.left = 0
+    end
+end
+
+function PackageDirector:updateActive(dt)
+    local a = self.active
+    if not a then return end
+    a.left = a.left-dt
+    if a.kind == "bombard" then self:updateBombard(a,dt) end
+    local alive = a.kind == "bombard"
+    for _,u in ipairs(a.units or {}) do
+        if self:alive(u) then alive = true;break end
+    end
+    if a.left <= 0 or not alive then
+        for _,u in ipairs(a.units or {}) do u._packageMarch = nil end
+        self.active = nil
+        self.gapLeft = PACKAGE_SETTINGS.gap or 10
+    end
+end
+
+function PackageDirector:update(dt)
+    if self.arena ~= enemies then self:reset() end
+    self:ensureR()
+    if not self:canSpawn() then
+        self.pending = nil
+        return
+    end
+    if dt <= 0 or (tacticalGlobalStunTimer or 0) > 0 then return end
+
+    self:updateActive(dt)
+    local ready = self:measure(dt)
+    if self.active then return end
+
+    if self.pending then
+        self.pending.left = self.pending.left-dt
+        if self.pending.left <= 0 then
+            local kind = self.pending.kind
+            self.pending = nil
+            self:spawn(kind)
+        end
+        return
+    end
+
+    self.gapLeft = math.max(0,(self.gapLeft or 0)-dt)
+    if self.gapLeft > 0 or self.total >= (PACKAGE_SETTINGS.maxTotal or 5) or not ready then return end
+    self.pending = {kind=ready,left=PACKAGE_SETTINGS.warning or 2}
+    if signalEnemyWaveIncoming then signalEnemyWaveIncoming() end
+end
+
+-- Po normalnym pozycjonowaniu: rush przebija sie do 1/3 planszy,
+-- tarcze odepchniecia trzymaja srodek i ustepuja formacji SPARTAN / MUR.
+function PackageDirector:applyMarch(dt)
+    if dt <= 0 or not self:isPackageArena() or not self.timers then return end
+    local laneH = (StageLayout.moveMaxY-StageLayout.moveMinY)/5
+    for _,u in ipairs(enemies or {}) do
+        local m = u._packageMarch
+        if m and self:alive(u) and not u._carriedByHeroBin and (u.globalStunTimer or 0) <= 0 then
+            m.left = m.left-dt
+            u.stageEntryComplete = true
+            if m.kind == "rush" then
+                m.x = math.max(GAME_W/3,m.x-GAME_W*0.15*dt)
+                u.x = m.x
+                if m.left <= 0 or m.x <= GAME_W/3 then u._packageMarch = nil end
+            else
+                local pusher = nil
+                for _,h in ipairs(heroes or {}) do
+                    if self:alive(h)
+                        and (h._tacticalSpartanFormation == true or h._tacticalWallFormation == true)
+                        and math.abs((h.y or 0)-m.y) < laneH
+                        and (h.x or 0) > m.x-GAME_W*0.045 then
+                        pusher = h
+                        break
+                    end
+                end
+                if pusher then
+                    -- Formacja pcha tarcze: przyjmujemy pozycje po pchnieciu.
+                    m.x = math.min(GAME_W*1.0,math.max(m.x,u.x or m.x,(pusher.x or 0)+GAME_W*0.035))
+                else
+                    m.x = math.max(m.holdX,m.x-GAME_W*0.065*dt)
+                    for _,h in ipairs(heroes or {}) do
+                        if self:alive(h) and not h._carriedByEnemyBin
+                            and math.abs((h.y or 0)-m.y) < laneH
+                            and (h.x or 0) > m.x-GAME_W*0.035 and (h.x or 0) < m.x+GAME_W*0.055 then
+                            h.x = m.x-GAME_W*0.035
+                        end
+                    end
+                end
+                u.x,u.y = m.x,m.y
+                if m.left <= 0 then u._packageMarch = nil end
+            end
         end
     end
 end
