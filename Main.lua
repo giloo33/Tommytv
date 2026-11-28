@@ -1,0 +1,17867 @@
+-- Main.lua | 2026-09-14 21:12
+-- WORLD MAP TEST V1 | PROBY opens procedural route map
+-- BOLO BOSS TEST V1 | wave 10 prelude + boss + reinforcement waves
+-- OVERKILL + IZZY FREE V1 | BUILD 50%, ALL 100%, IZZY heals
+-- TACTICAL V3 | BOMBARDOWANIE / ARMIA / MASAKRA / SMIETNIKI
+-- TEAM SELECT CAROUSEL V1 | trial screen + selected tactical cards
+-- COMBAT ENTRY GRACE V1 | HERO acquisition delayed 0.25 s after ENEMY activation
+-- WAVE ENTRY BIAS V1 | waves 5-8 TOP/BOTTOM, waves 9-10 dual lane
+-- TACTICAL PRESETS V2 | push alternates normal attacks with marching
+-- TACTICAL PRESETS V1 | new WALL/SPARTAN grid + physical push
+-- NORMAL GRID V1 | waiting movement delegated to HeroTacticalPositioning
+-- CLEANUP FRONT POSITIONING V1 | no legacy wait line / no hero overlap recovery
+-- HERO OVERLAP RECOVERY V1 | one-shot visible walk, no continuous push
+-- TEST NO HERO TEAM SEPARATION | enemies separation unchanged
+-- SAFE RESTORE | Ethan + good Tactical Wall + Krak smart target; NO global HERO movement experiments
+-- IZZY DEFEAT SEQUENCE
+-- TEAM SELECT HOLD TOUCH SUPPORT
+-- TEAM SELECT CARDS INTEGRATION
+-- =========================================================
+-- WIRTUALNY OBSZAR GRY 16:9
+-- NEW HERO UI + RESPECT HUD / 2026-08-20 00:34
+-- VERIFIED MAIN FROM CURRENT PROJECT / 2026-08-20 00:34
+-- INFO: INTEGER COST + 2-DIGIT RESPECT + BUTTON SPAWN CHECK
+-- Te stale musza istniec zanim Codea wykona definicje globalne ponizej.
+-- =========================================================
+
+GAME_W = 2560
+GAME_H = 1440
+
+-- Wspólny mnożnik TYLKO dla grafiki postaci.
+-- Nie zmienia zasięgów, kolizji, prędkości ani self.scale w klasach.
+UNIT_VISUAL_SCALE = 2.20
+EFFECT_VISUAL_SCALE = 2.00
+COMBAT_TEXT_VISUAL_SCALE = 1.00 -- legacy; CombatText uses direct px sizes
+
+-- =========================================================
+-- MAIN - TEST ONLY BYK
+--
+-- Wszystkie manualne fale spawnuja tylko Byka.
+-- =========================================================
+
+------------------------------------------------
+-- MAIN
+-- TEMPORARY TEST ARENA
+-- HERO: Sebix, Alberto, Chudy
+-- ENEMY: Pala
+------------------------------------------------
+
+combatText = nil
+heroVoiceSystem = nil
+combatSystem = nil
+statusSystem = nil
+targetingSystem = nil
+screenBlood = nil
+groundBlood = nil
+rainLayer = nil
+stadiumScene = nil
+stageHUD = nil
+gate = nil
+gateAssaultStarted = false
+stadiumRushStarted = false
+defeatScreen = nil
+stageClearScreen = nil
+local arenaInfoResultScreen
+newCardUnlockScreen = nil
+pendingStageClearData = nil
+pendingIzzyDefeatHandExit = nil
+
+-- NOWY HUD HERO / RESPECT
+respectHUD = nil
+heroBattleButtons = {}
+battleCardHUD = nil
+battleDeckManager = nil
+USE_NEW_HERO_UI = true
+
+-- Tymczasowy sklad do czasu podpiecia planszy wyboru.
+-- Plansza wyboru pozniej zapisze tutaj 4-6 wybranych HERO.
+selectedBattleHeroes = {}
+selectedBattleHeroDeck = {}
+selectedBattleBlueDeck = {}
+
+-- MENU / EKRAN WYBORU TEAMU
+gameState = "main_menu"
+mainMenu = nil
+motivationIntroScreen = nil
+storyIntroScreen = nil
+teamSelectScreen = nil
+cardBrowserScreen = nil
+worldMapScreen = nil
+developerScreen = nil
+developerBossTestActive = false
+runPauseMenu = nil
+runDeckScreen = nil
+
+-- GLOBAL PIXEL SCREEN TRANSITION
+-- Standard przejscia pomiedzy ekranami: losowe czarne piksele -> pelna czern
+-- -> zmiana ekranu pod spodem -> losowe odkrywanie.
+screenPixelTransition = nil
+
+-- SAVE SYSTEM
+saveManager = nil
+
+-- KARTY TAKTYKI
+selectedBattleTacticCards = {
+    "szajba"
+}
+
+heroes = {}
+enemies = {}
+bricks = {}
+bottles = {}
+gasGrenades = {}
+medkits = {}
+burningBins = {}
+burningBinSpawnQueue = {}
+flyingBins = {}
+preWaveProjectileAssaultState = nil
+
+izzy = nil
+enemyIzzyRushTimer = 0
+enemyIzzyRushActive = false
+enemyIzzyRushEligible = false
+
+local function resetEnemyIzzyRushState()
+    enemyIzzyRushTimer = 0
+    enemyIzzyRushActive = false
+    enemyIzzyRushEligible = false
+end
+
+
+-- BLUE: CEGLANKA / KRWAWY DESZCZ
+bloodRainState = nil
+artilleryRainState = nil
+
+TEST_MODE = true
+
+-- ACTION TIER III: globalny permanentny mnoznik obrazen.
+-- Resetowany przy setup() nowej planszy.
+allDamagePermanentMultiplier = 1
+
+-- ACTION TIER II / III: permanentny rozwoj klas.
+permanentClassUpgrades = permanentClassUpgrades or {}
+
+-- ZLOTE FREE / TA ARENA.
+-- Osobny stan od BUILD: zerowany przy kazdej nowej arenie i nigdy
+-- nie zapisuje sie jako Class Progress / permanentny rozwoj klasy.
+arenaCardUpgrades = arenaCardUpgrades or {
+    damageMultiplier = 1,
+    hpMultiplier = 1,
+    attackSpeedMultiplier = 1,
+    supportEffectMultiplier = 1,
+
+    -- Legacy pola zostają dla zgodności, ale +DMG/+HP korzystają już
+    -- z sekwencyjnych wartości per klasa poniżej.
+    flatDamage = 0,
+    flatMaxHP = 0,
+
+    damageFlatByClass = {
+        melee=0, ranged=0, tank=0, bleed=0, support=0
+    },
+    hpFlatByClass = {
+        melee=0, ranged=0, tank=0, bleed=0, support=0
+    },
+
+    supportEffectFlat = 0,
+    bleedDamageFlat = 0,
+    overkill = 0
+}
+
+local ARENA_UPGRADE_CLASSES = {
+    "melee","ranged","tank","bleed","support"
+}
+
+local function newArenaClassFlatTable()
+    return {
+        melee=0,
+        ranged=0,
+        tank=0,
+        bleed=0,
+        support=0
+    }
+end
+
+local function ensureArenaSequentialUpgradeTables()
+    arenaCardUpgrades = arenaCardUpgrades or {}
+
+    arenaCardUpgrades.damageFlatByClass =
+        arenaCardUpgrades.damageFlatByClass
+        or newArenaClassFlatTable()
+
+    arenaCardUpgrades.hpFlatByClass =
+        arenaCardUpgrades.hpFlatByClass
+        or newArenaClassFlatTable()
+
+    for _,className in ipairs(ARENA_UPGRADE_CLASSES) do
+        if arenaCardUpgrades.damageFlatByClass[className] == nil then
+            arenaCardUpgrades.damageFlatByClass[className] = 0
+        end
+        if arenaCardUpgrades.hpFlatByClass[className] == nil then
+            arenaCardUpgrades.hpFlatByClass[className] = 0
+        end
+    end
+end
+
+function getArenaSequentialDamageFlat(classOrHero)
+    ensureArenaSequentialUpgradeTables()
+
+    local className = classOrHero
+    if type(classOrHero) == "table" then
+        className = getHeroDevelopmentClass(classOrHero)
+    elseif type(classOrHero) == "string"
+        and permanentClassUpgrades
+        and not permanentClassUpgrades[classOrHero]
+    then
+        className = getHeroDevelopmentClass(classOrHero)
+    end
+
+    return
+        className
+        and tonumber(arenaCardUpgrades.damageFlatByClass[className])
+        or 0
+end
+
+function getArenaSequentialHPFlat(classOrHero)
+    ensureArenaSequentialUpgradeTables()
+
+    local className = classOrHero
+    if type(classOrHero) == "table" then
+        className = getHeroDevelopmentClass(classOrHero)
+    elseif type(classOrHero) == "string"
+        and permanentClassUpgrades
+        and not permanentClassUpgrades[classOrHero]
+    then
+        className = getHeroDevelopmentClass(classOrHero)
+    end
+
+    return
+        className
+        and tonumber(arenaCardUpgrades.hpFlatByClass[className])
+        or 0
+end
+
+local function addArenaSequentialFlat(kind,amount)
+    ensureArenaSequentialUpgradeTables()
+
+    local tableRef =
+        kind == "hp"
+        and arenaCardUpgrades.hpFlatByClass
+        or arenaCardUpgrades.damageFlatByClass
+
+    amount = tonumber(amount) or 0
+
+    for _,className in ipairs(ARENA_UPGRADE_CLASSES) do
+        tableRef[className] =
+            (tonumber(tableRef[className]) or 0)
+            + amount
+    end
+end
+
+local function multiplyArenaSequentialFlat(kind,className,multiplier)
+    ensureArenaSequentialUpgradeTables()
+
+    local tableRef =
+        kind == "hp"
+        and arenaCardUpgrades.hpFlatByClass
+        or arenaCardUpgrades.damageFlatByClass
+
+    multiplier = tonumber(multiplier) or 1
+
+    if className then
+        tableRef[className] =
+            (tonumber(tableRef[className]) or 0)
+            * multiplier
+        return
+    end
+
+    for _,name in ipairs(ARENA_UPGRADE_CLASSES) do
+        tableRef[name] =
+            (tonumber(tableRef[name]) or 0)
+            * multiplier
+    end
+end
+
+function resetArenaCardUpgrades()
+    arenaCardUpgrades = {
+        damageMultiplier = 1,
+        hpMultiplier = 1,
+        attackSpeedMultiplier = 1,
+        supportEffectMultiplier = 1,
+        flatDamage = 0,
+        flatMaxHP = 0,
+        damageFlatByClass = newArenaClassFlatTable(),
+        hpFlatByClass = newArenaClassFlatTable(),
+        supportEffectFlat = 0,
+        bleedDamageFlat = 0,
+        overkill = 0
+    }
+end
+
+function resetPermanentClassUpgrades()
+    permanentClassUpgrades = {
+        melee   = {flatDamage=0, damageMultiplier=1, maxHP=0, hpMultiplier=1, attackSpeedMultiplier=1, respectCostReduction=0, hitX2Chance=0, overkill=0},
+        ranged  = {flatDamage=0, damageMultiplier=1, maxHP=0, hpMultiplier=1, attackSpeedMultiplier=1, respectCostReduction=0, hitX2Chance=0, overkill=0},
+        tank    = {flatDamage=0, damageMultiplier=1, maxHP=0, hpMultiplier=1, attackSpeedMultiplier=1, respectCostReduction=0, hitX2Chance=0, overkill=0},
+        bleed   = {flatDamage=0, damageMultiplier=1, bleedDamageMultiplier=1, maxHP=0, hpMultiplier=1, attackSpeedMultiplier=1, respectCostReduction=0, hitX2Chance=0, overkill=0},
+        support = {maxHP=0, hpMultiplier=1, attackSpeedMultiplier=1, respectCostReduction=0, supportEffectMultiplier=1, powerMultiplier=1, supportX2Chance=0, actionMultiplier=1}
+    }
+end
+
+function resetRunDevelopment()
+    allDamagePermanentMultiplier = 1
+    resetPermanentClassUpgrades()
+    resetArenaCardUpgrades()
+end
+
+
+------------------------------------------------
+-- RUN DEVELOPMENT SAVE
+--
+-- BUILD = permanentny rozwoj w obrebie RUN-u.
+-- GOLD / BLUE "TA ARENA" NIE sa zapisywane.
+------------------------------------------------
+
+local function copyRunDevelopmentTable(source)
+    local result = {}
+
+    for key,value in pairs(source or {}) do
+        if type(value) == "table" then
+            result[key] = copyRunDevelopmentTable(value)
+        else
+            result[key] = value
+        end
+    end
+
+    return result
+end
+
+function exportRunDevelopmentState()
+    return {
+        version = 1,
+        allDamagePermanentMultiplier =
+            tonumber(allDamagePermanentMultiplier)
+            or 1,
+        permanentClassUpgrades =
+            copyRunDevelopmentTable(
+                permanentClassUpgrades
+                or {}
+            )
+    }
+end
+
+function restoreRunDevelopmentState(state)
+    if type(state) ~= "table" then
+        return false
+    end
+
+    resetPermanentClassUpgrades()
+
+    local saved =
+        state.permanentClassUpgrades
+
+    if type(saved) == "table" then
+        for className,savedClass in pairs(saved) do
+            if
+                permanentClassUpgrades[className]
+                and type(savedClass) == "table"
+            then
+                for key,value in pairs(savedClass) do
+                    permanentClassUpgrades[className][key] =
+                        value
+                end
+            end
+        end
+    end
+
+    ------------------------------------------------
+    -- MIGRACJA BLEED BUILD:
+    -- stare save'y moga miec rozwiniety tylko bleedDamageMultiplier.
+    -- Od teraz oba pola reprezentuja ten sam BUILD POWER.
+    ------------------------------------------------
+    if
+        permanentClassUpgrades
+        and permanentClassUpgrades.bleed
+    then
+        local bleedUp =
+            permanentClassUpgrades.bleed
+
+        local bleedPower =
+            math.max(
+                tonumber(bleedUp.damageMultiplier) or 1,
+                tonumber(bleedUp.bleedDamageMultiplier) or 1
+            )
+
+        bleedUp.damageMultiplier =
+            bleedPower
+
+        bleedUp.bleedDamageMultiplier =
+            bleedPower
+    end
+
+    allDamagePermanentMultiplier =
+        tonumber(
+            state.allDamagePermanentMultiplier
+        )
+        or 1
+
+    -- CONTINUE zawsze wraca do checkpointu pomiedzy arenami.
+    -- Efekty TA ARENA nigdy nie przechodza przez save.
+    resetArenaCardUpgrades()
+
+    return true
+end
+
+
+function getHeroDevelopmentClass(heroOrId)
+    local id = heroOrId
+    if type(heroOrId) == "table" then
+        id = heroOrId.summonType or heroOrId.unitType or heroOrId.id
+    end
+
+    if id == "chudy" or id == "alberto" or id == "jobless" then
+        return "melee"
+    elseif id == "sebix" or id == "ojciec" or id == "franco" then
+        return "ranged"
+    elseif id == "sasha" or id == "szajba" then
+        return "tank"
+    elseif id == "krakowiak" or id == "wariat" then
+        return "bleed"
+    elseif id == "maria" or id == "anna" then
+        return "support"
+    end
+
+    return nil
+end
+
+function getPermanentClassUpgrade(classOrHero)
+    local className = classOrHero
+    if type(classOrHero) == "table" then
+        className = getHeroDevelopmentClass(classOrHero)
+    elseif type(classOrHero) == "string" and not permanentClassUpgrades[classOrHero] then
+        className = getHeroDevelopmentClass(classOrHero)
+    end
+
+    local base = className and permanentClassUpgrades[className] or nil
+    if not base then return nil end
+
+    -- Zwracamy efektywny snapshot: BUILD * TA ARENA.
+    -- Sama tabela permanentClassUpgrades nie jest modyfikowana przez zlote karty.
+    local effective = {}
+    for key,value in pairs(base) do effective[key] = value end
+
+    local arena = arenaCardUpgrades or {}
+    local baseDamageMultiplier =
+        base.damageMultiplier
+        or 1
+
+    ------------------------------------------------
+    -- BLEED: kompatybilnosc ze starymi checkpointami/runami.
+    --
+    -- W starszym stanie BLEED BUILD zapisywal tylko
+    -- bleedDamageMultiplier. Po nowej zasadzie ten sam progres
+    -- ma wzmacniac rowniez zwykly direct DAMAGE.
+    ------------------------------------------------
+    if className == "bleed" then
+        baseDamageMultiplier =
+            math.max(
+                baseDamageMultiplier,
+                base.bleedDamageMultiplier or 1
+            )
+    end
+
+    effective.damageMultiplier =
+        baseDamageMultiplier
+        * (arena.damageMultiplier or 1)
+    effective.hpMultiplier =
+        (base.hpMultiplier or 1) * (arena.hpMultiplier or 1)
+    effective.attackSpeedMultiplier =
+        (base.attackSpeedMultiplier or 1) * (arena.attackSpeedMultiplier or 1)
+
+    -- Płaskie niebieskie +DMG / +HP są liczone sekwencyjnie:
+    -- mnożą je tylko karty-mnożniki dobrane PÓŹNIEJ.
+    -- Dlatego nie wolno już wkładać ich do wartości przed mnożnikiem.
+    effective.flatDamage =
+        (base.flatDamage or 0)
+
+    effective.maxHP =
+        (base.maxHP or 0)
+
+    effective.arenaFlatDamage =
+        getArenaSequentialDamageFlat(className)
+
+    effective.arenaFlatMaxHP =
+        getArenaSequentialHPFlat(className)
+
+    if className == "bleed" then
+        effective.bleedDamageFlat =
+            arena.bleedDamageFlat
+            or 0
+    end
+
+    if className == "support" then
+        effective.supportEffectMultiplier =
+            (base.supportEffectMultiplier or 1)
+            * (arena.supportEffectMultiplier or 1)
+    end
+
+    return effective
+end
+
+function getSupportPowerMultiplier()
+    local up = getPermanentClassUpgrade and getPermanentClassUpgrade("support") or nil
+    if not up then return 1 end
+    return (up.supportEffectMultiplier or 1) * (up.powerMultiplier or 1)
+end
+
+function getSupportEffectFlatBonus()
+    ------------------------------------------------
+    -- WSPOLNY SUPPORT EFFECT dla wszystkich bohaterow SUPPORT.
+    -- Karta "+5 SUPPORT / TA ARENA" daje 5 punktow efektu.
+    --
+    -- Interpretacja przez konkretna mechanike:
+    -- HEAL      -> +5 HP efektu
+    -- DAMAGE    -> +5 punktow procentowych
+    -- SPEED     -> +5 punktow procentowych
+    -- CONTROL   -> +0.5 s przy +5 (1 pkt = 0.1 s), z lokalnym capem
+    --
+    -- Kazdy przyszly SUPPORT ma korzystac z tego getter'a,
+    -- zamiast miec osobny warunek dla konkretnej karty.
+    ------------------------------------------------
+    local arena = arenaCardUpgrades or {}
+    return tonumber(arena.supportEffectFlat) or 0
+end
+
+
+function getSupportEffectPercentFlatBonus()
+    return getSupportEffectFlatBonus() / 100
+end
+
+
+function getSupportEffectControlSecondsBonus()
+    return getSupportEffectFlatBonus() * 0.10
+end
+
+function getArenaBleedFlatBonus()
+    local arena = arenaCardUpgrades or {}
+    return tonumber(arena.bleedDamageFlat) or 0
+end
+
+
+function getSupportActionSpeedMultiplier()
+    local up = getPermanentClassUpgrade and getPermanentClassUpgrade("support") or nil
+    return up and (up.attackSpeedMultiplier or 1) or 1
+end
+
+function applyPermanentMaxHPToHero(hero)
+    if not hero then return end
+
+    local className =
+        getHeroDevelopmentClass
+        and getHeroDevelopmentClass(hero)
+        or nil
+
+    local up =
+        getPermanentClassUpgrade
+        and getPermanentClassUpgrade(hero)
+        or nil
+
+    if not up or not className then return end
+
+    ------------------------------------------------
+    -- HP LICZONE W KOLEJNOŚCI DOBIERANIA KART
+    --
+    -- baza / trwały BUILD istniejący przed areną
+    -- -> mnożniki BUILD/GOLD
+    -- -> sekwencyjny offset +10 HP
+    --
+    -- Jeśli +10 HP pojawiło się PRZED późniejszym X2/X1.5,
+    -- jego offset został przemnożony w chwili zagrania mnożnika.
+    -- Jeśli pojawiło się PO mnożniku, pozostaje zwykłym +10.
+    ------------------------------------------------
+    if hero._upgradeBaseMaxHP == nil then
+        local current = tonumber(hero.maxHP or hero.hp) or 0
+        local oldFlat = tonumber(hero._permanentClassHPApplied) or 0
+        local oldMult = tonumber(hero._permanentClassHPMultiplierApplied) or 1
+
+        if oldMult <= 0 then oldMult = 1 end
+
+        hero._upgradeBaseMaxHP =
+            math.max(
+                0,
+                current / oldMult - oldFlat
+            )
+    end
+
+    local baseHP = tonumber(hero._upgradeBaseMaxHP) or 0
+
+    local permanentFlat =
+        permanentClassUpgrades
+        and permanentClassUpgrades[className]
+        and tonumber(permanentClassUpgrades[className].maxHP)
+        or 0
+
+    local multiplier =
+        tonumber(up.hpMultiplier)
+        or 1
+
+    local sequentialFlat =
+        getArenaSequentialHPFlat
+        and getArenaSequentialHPFlat(className)
+        or 0
+
+    local wantedMaxHP =
+        math.ceil(
+            (baseHP + permanentFlat)
+            * multiplier
+            + sequentialFlat
+            - 0.000001
+        )
+
+    local oldMaxHP =
+        tonumber(hero.maxHP or hero.hp)
+        or wantedMaxHP
+
+    local delta =
+        wantedMaxHP - oldMaxHP
+
+    hero.maxHP = wantedMaxHP
+
+    if hero.hp ~= nil then
+        if delta > 0 then
+            hero.hp =
+                math.min(
+                    wantedMaxHP,
+                    (tonumber(hero.hp) or 0) + delta
+                )
+        elseif delta < 0 then
+            hero.hp =
+                math.min(
+                    tonumber(hero.hp) or 0,
+                    wantedMaxHP
+                )
+        end
+    end
+
+    hero._permanentClassHPApplied = permanentFlat
+    hero._permanentClassHPMultiplierApplied = multiplier
+end
+
+function applyPermanentAttackSpeedToHero(hero)
+    if not hero or not hero.attackInterval then return end
+    local up = getPermanentClassUpgrade(hero)
+    if not up then return end
+    local wanted = up.attackSpeedMultiplier or 1
+    local already = hero._permanentAttackSpeedMultiplierApplied or 1
+    if wanted > 0 and math.abs(wanted - already) > 0.000001 then
+        hero.attackInterval = hero.attackInterval * already / wanted
+        hero._permanentAttackSpeedMultiplierApplied = wanted
+        if hero.attackTimer and hero.attackTimer > hero.attackInterval then
+            hero.attackTimer = hero.attackInterval
+        end
+    end
+end
+
+function applyPermanentClassStatsToHero(hero)
+    applyPermanentMaxHPToHero(hero)
+    applyPermanentAttackSpeedToHero(hero)
+end
+
+function applyArenaFreeCard(cardId)
+    local arena = arenaCardUpgrades
+    if not arena then
+        resetArenaCardUpgrades()
+        arena = arenaCardUpgrades
+    end
+
+    if cardId == "free_arena_damage_plus5" then
+        addArenaSequentialFlat("damage",5)
+    elseif cardId == "free_arena_damage_plus10" then
+        addArenaSequentialFlat("damage",10)
+    elseif cardId == "free_arena_hp_plus10" then
+        addArenaSequentialFlat("hp",10)
+    elseif cardId == "free_arena_support_plus5" then
+        arena.supportEffectFlat = (arena.supportEffectFlat or 0) + 5
+    elseif cardId == "free_arena_bleed_plus5" then
+        arena.bleedDamageFlat = (arena.bleedDamageFlat or 0) + 5
+    elseif cardId == "free_arena_damage_x15" then
+        multiplyArenaSequentialFlat("damage",nil,1.5)
+        arena.damageMultiplier = (arena.damageMultiplier or 1) * 1.5
+    elseif cardId == "free_arena_hp_x15" then
+        multiplyArenaSequentialFlat("hp",nil,1.5)
+        arena.hpMultiplier = (arena.hpMultiplier or 1) * 1.5
+    elseif cardId == "free_arena_attack_speed_x125" then
+        arena.attackSpeedMultiplier = (arena.attackSpeedMultiplier or 1) * 1.25
+    elseif cardId == "free_arena_support_x15" then
+        arena.supportEffectMultiplier = (arena.supportEffectMultiplier or 1) * 1.5
+    elseif cardId == "free_arena_damage_x2" then
+        multiplyArenaSequentialFlat("damage",nil,2)
+        arena.damageMultiplier = (arena.damageMultiplier or 1) * 2
+    elseif cardId == "free_arena_hp_x2" then
+        multiplyArenaSequentialFlat("hp",nil,2)
+        arena.hpMultiplier = (arena.hpMultiplier or 1) * 2
+    elseif cardId == "free_arena_overkill_all" then
+        arena.overkill = 1.0
+    else
+        return false
+    end
+
+    -- HP / ATTACK SPEED maja zadzialac od razu na juz zyjacych HERO.
+    for _,hero in ipairs(heroes or {}) do
+        if hero and not hero.removed then
+            applyPermanentClassStatsToHero(hero)
+        end
+    end
+
+    return true
+end
+
+function applyPermanentClassCard(cardId)
+    if not cardId then return false end
+
+    local className = string.match(cardId, "^(melee)_")
+        or string.match(cardId, "^(ranged)_")
+        or string.match(cardId, "^(tank)_")
+        or string.match(cardId, "^(bleed)_")
+        or string.match(cardId, "^(support)_")
+
+    local up = className and permanentClassUpgrades[className] or nil
+    if not up then return false end
+
+    local def = BlueCardTestData and BlueCardTestData.cards and BlueCardTestData.cards[cardId] or nil
+    if def and def.cardFamily == "BUILD" and def.buildStat and def.buildValue then
+        local stat = def.buildStat
+        local value = tonumber(def.buildValue) or 1
+        if stat == "damageMultiplier" then
+            -- Jeśli +5/+10 DAMAGE zostało dobrane wcześniej,
+            -- ten NOWY BUILD multiplier ma je przemnożyć.
+            multiplyArenaSequentialFlat("damage",className,value)
+            up.damageMultiplier = (up.damageMultiplier or 1) * value
+        elseif stat == "hpMultiplier" then
+            -- Analogicznie dla +10 HP.
+            multiplyArenaSequentialFlat("hp",className,value)
+            up.hpMultiplier = (up.hpMultiplier or 1) * value
+        elseif stat == "attackSpeedMultiplier" then
+            up.attackSpeedMultiplier = (up.attackSpeedMultiplier or 1) * value
+        elseif stat == "respectCostReduction" then
+            up.respectCostReduction = (up.respectCostReduction or 0) + value
+        elseif stat == "bleedDamageMultiplier" then
+            ------------------------------------------------
+            -- BLEED BUILD POWER
+            --
+            -- Karta nadal wizualnie nazywa sie BLEED DMG,
+            -- ale od teraz rozwija jednoczesnie:
+            -- 1) zwykly bezposredni DAMAGE Wariata/Krakowiaka,
+            -- 2) DAMAGE krwawienia.
+            --
+            -- Przyklad:
+            -- X1.25 -> oba mnozniki X1.25
+            -- potem X1.5 -> oba X1.875
+            -- potem X2 -> oba X3.75
+            ------------------------------------------------
+            multiplyArenaSequentialFlat(
+                "damage",
+                className,
+                value
+            )
+
+            up.bleedDamageMultiplier =
+                (up.bleedDamageMultiplier or 1)
+                * value
+
+            up.damageMultiplier =
+                (up.damageMultiplier or 1)
+                * value
+        elseif stat == "supportEffectMultiplier" then
+            up.supportEffectMultiplier = (up.supportEffectMultiplier or 1) * value
+        elseif stat == "overkillEnabled" then
+            up.overkill =
+                math.max(
+                    up.overkill or 0,
+                    0.50
+                )
+        else
+            return false
+        end
+
+        for _,hero in ipairs(heroes or {}) do
+            if hero and not hero.removed and getHeroDevelopmentClass(hero) == className then
+                applyPermanentClassStatsToHero(hero)
+            end
+        end
+        return true
+    end
+
+    if string.find(cardId, "_hp_25_perm", 1, true) then
+        up.maxHP = (up.maxHP or 0) + 25
+    elseif string.find(cardId, "_hp_50_perm", 1, true) then
+        up.maxHP = (up.maxHP or 0) + 50
+    elseif string.find(cardId, "_dmg_5_perm", 1, true) then
+        up.flatDamage = (up.flatDamage or 0) + 5
+    elseif string.find(cardId, "_dmg_10_perm", 1, true) then
+        up.flatDamage = (up.flatDamage or 0) + 10
+    elseif string.find(cardId, "_hit_x2_20p", 1, true) then
+        up.hitX2Chance = math.min(1, (up.hitX2Chance or 0) + 0.20)
+    elseif string.find(cardId, "_overkill_50p", 1, true) then
+        up.overkill = math.min(1, (up.overkill or 0) + 0.50)
+    elseif string.find(cardId, "_damage_x125", 1, true) then
+        up.damageMultiplier = (up.damageMultiplier or 1) * 1.25
+    elseif string.find(cardId, "_dmg_x1_5", 1, true) then
+        up.damageMultiplier = (up.damageMultiplier or 1) * 1.5
+    elseif string.find(cardId, "_dmg_x2", 1, true) then
+        up.damageMultiplier = (up.damageMultiplier or 1) * 2
+    elseif string.find(cardId, "_overkill_100p", 1, true) then
+        up.overkill = 1
+    elseif cardId == "support_effect_x125" then
+        up.powerMultiplier = (up.powerMultiplier or 1) * 1.25
+    elseif cardId == "support_power_25p_perm" then
+        up.powerMultiplier = (up.powerMultiplier or 1) * 1.25
+    elseif cardId == "support_power_50p_perm" then
+        up.powerMultiplier = (up.powerMultiplier or 1) * 1.50
+    elseif cardId == "support_power_75p_perm" then
+        up.powerMultiplier = (up.powerMultiplier or 1) * 1.75
+    elseif cardId == "support_x2_20p" then
+        up.supportX2Chance = math.min(1, (up.supportX2Chance or 0) + 0.20)
+    elseif cardId == "support_power_x1_5" then
+        up.powerMultiplier = (up.powerMultiplier or 1) * 1.5
+    elseif cardId == "support_power_x2" then
+        up.powerMultiplier = (up.powerMultiplier or 1) * 2
+    elseif cardId == "support_action_x2" then
+        up.actionMultiplier = (up.actionMultiplier or 1) * 2
+    else
+        return false
+    end
+
+    -- MAX HP dziala od razu na juz zywych HERO tej klasy.
+    if string.find(cardId, "_hp_", 1, true) then
+        for _, hero in ipairs(heroes or {}) do
+            if hero and not hero.removed and getHeroDevelopmentClass(hero) == className then
+                applyPermanentMaxHPToHero(hero)
+            end
+        end
+    end
+
+    return true
+end
+
+resetPermanentClassUpgrades()
+resetArenaCardUpgrades()
+
+TEST_MAX_SEBIX = math.huge
+TEST_MAX_ALBERTO = math.huge
+TEST_MAX_CHUDY = math.huge
+TEST_MAX_KRAKOWIAK = math.huge
+TEST_MAX_WARIAT = math.huge
+TEST_MAX_OJCIEC = math.huge
+TEST_MAX_MARIA = math.huge
+TEST_MAX_ANNA = math.huge
+TEST_MAX_FRANCO = math.huge
+TEST_MAX_SASHA = math.huge
+
+TEST_MAX_SZAJBA = math.huge
+TEST_MAX_JOBLESS = math.huge
+
+------------------------------------------------
+-- HERO SUMMON COOLDOWNS
+------------------------------------------------
+
+heroCooldownDuration = {
+    chudy = 5.0,
+    sebix = 10.0,
+    alberto = 10.0,
+    wariat = 12.0,
+    krakowiak = 12.0,
+    ojciec = 15.0,
+    maria = 25.0,
+    anna = 25.0,
+    szajba = 25.0,
+    sasha = 13.0,
+    franco = 25.0,
+    jobless = 5.0
+}
+
+-- START GRY:
+-- każdy HERO zaczyna od pełnego cooldownu,
+-- więc nikt nie jest dostępny natychmiast.
+-- FREE RESET COOLDOWN: gdy timer > 0, cooldown HERO jest wylaczony.
+heroCooldownDisabledTimer = heroCooldownDisabledTimer or 0
+
+heroCooldownRemaining = {
+    chudy = 5.0,
+    sebix = 10.0,
+    alberto = 10.0,
+    wariat = 12.0,
+    krakowiak = 12.0,
+    ojciec = 15.0,
+    maria = 25.0,
+    anna = 25.0,
+    szajba = 25.0,
+    sasha = 13.0,
+    franco = 25.0,
+    jobless = 5.0
+}
+
+
+
+------------------------------------------------
+-- BLUE CARDS - MELEE BRANCH
+------------------------------------------------
+
+meleeCardEffects = meleeCardEffects or {
+    damage10Power = 1,
+    damage20Power = 1,
+    damage25Power = 1,
+    speed25Power = 1,
+    speed50Power = 1,
+
+    -- NOWY PROSTY MELEE
+    damage10Timer = 0,
+    damage20Timer = 0,
+    damage25Timer = 0,
+    speed25Timer = 0,
+    speed50Timer = 0,
+
+    -- STARE POLA - zostawione przejsciowo dla zgodnosci
+    hardFistsTimer = 0,
+    streetCrowdTimer = 0,
+    knockoutTimer = 0,
+    knockoutHitCount = 0
+}
+
+local MELEE_HERO_IDS = {
+    chudy = true,
+    alberto = true,
+    jobless = true
+}
+
+
+function isMeleeHeroId(unitType)
+    return
+        MELEE_HERO_IDS[
+            unitType
+        ] == true
+end
+
+
+function isMeleeHeroUnit(hero)
+    if
+        not hero
+        or hero.removed
+        or hero.dead
+        or hero.team ~= "hero"
+    then
+        return false
+    end
+
+    local unitType =
+        hero.summonType
+        or hero.unitType
+
+    return
+        isMeleeHeroId(
+            unitType
+        )
+end
+
+
+function getLivingMeleeHeroCount()
+
+    local count = 0
+
+    for _, hero in ipairs(heroes or {}) do
+        if isMeleeHeroUnit(hero) then
+            count =
+                count + 1
+        end
+    end
+
+    return count
+end
+
+
+function updateMeleeCardEffects(dt)
+
+    dt =
+        dt
+        or DeltaTime
+        or 0
+
+    local function tick(name)
+        meleeCardEffects[name] =
+            math.max(
+                0,
+                (meleeCardEffects[name] or 0) - dt
+            )
+    end
+
+    tick("damage10Timer")
+    tick("damage20Timer")
+    tick("damage25Timer")
+    tick("hardFistsTimer")
+    tick("knockoutTimer")
+
+    if (meleeCardEffects.knockoutTimer or 0) <= 0 then
+        meleeCardEffects.knockoutHitCount = 0
+    end
+
+    ------------------------------------------------
+    -- ATTACK SPEED MELEE
+    -- +25% i +50% moga nakladac sie addytywnie.
+    -- Przyspieszamy tylko zegar ataku, nie movement speed.
+    ------------------------------------------------
+    local speed25WasActive =
+        (meleeCardEffects.speed25Timer or 0) > 0
+
+    local speed50WasActive =
+        (meleeCardEffects.speed50Timer or 0) > 0
+
+    local crowdWasActive =
+        (meleeCardEffects.streetCrowdTimer or 0) > 0
+
+    tick("speed25Timer")
+    tick("speed50Timer")
+    tick("streetCrowdTimer")
+
+    local extraSpeed = 0
+
+    if speed25WasActive then
+        extraSpeed =
+            extraSpeed
+            + 0.25 * (meleeCardEffects.speed25Power or 1)
+    end
+
+    if speed50WasActive then
+        extraSpeed =
+            extraSpeed
+            + 0.50 * (meleeCardEffects.speed50Power or 1)
+    end
+
+    -- Stary ULICZNY TLUM zostaje tylko dla zgodnosci starych save/testow.
+    if crowdWasActive then
+        extraSpeed = extraSpeed + 0.25
+    end
+
+    if extraSpeed > 0 then
+        for _, hero in ipairs(heroes or {}) do
+            if
+                isMeleeHeroUnit(hero)
+                and hero.attackTimer ~= nil
+            then
+                hero.attackTimer =
+                    hero.attackTimer
+                    + dt * extraSpeed
+            end
+        end
+    end
+end
+
+------------------------------------------------
+-- BLUE CARDS - BLEED BRANCH
+------------------------------------------------
+
+bleedCardEffects = bleedCardEffects or {
+    damage10Power = 1,
+    damage20Power = 1,
+    damage25Power = 1,
+    speed25Power = 1,
+    speed50Power = 1,
+
+    damage10Timer = 0,
+    damage20Timer = 0,
+    damage25Timer = 0,
+    speed25Timer = 0,
+    speed50Timer = 0
+}
+
+local BLEED_HERO_IDS = {
+    krakowiak = true,
+    wariat = true,
+    ojciec = true
+}
+
+
+function isBleedHeroId(unitType)
+    return
+        BLEED_HERO_IDS[
+            unitType
+        ] == true
+end
+
+
+function isBleedHeroUnit(hero)
+    if
+        not hero
+        or hero.removed
+        or hero.dead
+        or hero.team ~= "hero"
+    then
+        return false
+    end
+
+    local unitType =
+        hero.summonType
+        or hero.unitType
+
+    return
+        isBleedHeroId(
+            unitType
+        )
+end
+
+
+
+function updateBleedCardEffects(dt)
+
+    dt =
+        dt
+        or DeltaTime
+        or 0
+
+    local function tick(name)
+        bleedCardEffects[name] =
+            math.max(
+                0,
+                (bleedCardEffects[name] or 0) - dt
+            )
+    end
+
+    tick("damage10Timer")
+    tick("damage20Timer")
+    tick("damage25Timer")
+
+    local speed25WasActive =
+        (bleedCardEffects.speed25Timer or 0) > 0
+
+    local speed50WasActive =
+        (bleedCardEffects.speed50Timer or 0) > 0
+
+    tick("speed25Timer")
+    tick("speed50Timer")
+
+    local extraSpeed = 0
+
+    if speed25WasActive then
+        extraSpeed =
+            extraSpeed
+            + 0.25 * (bleedCardEffects.speed25Power or 1)
+    end
+
+    if speed50WasActive then
+        extraSpeed =
+            extraSpeed
+            + 0.50 * (bleedCardEffects.speed50Power or 1)
+    end
+
+    if extraSpeed > 0 then
+        for _, hero in ipairs(heroes or {}) do
+            if isBleedHeroUnit(hero) then
+                local id =
+                    hero.summonType
+                    or hero.unitType
+
+                -- CRACOV i WARSAW BOY: normalny timer ataku.
+                if
+                    (id == "krakowiak" or id == "wariat")
+                    and hero.attackTimer ~= nil
+                then
+                    hero.attackTimer =
+                        hero.attackTimer
+                        + dt * extraSpeed
+                end
+
+                -- FATHER: przyspieszamy gotowosc kolejnej serii.
+                if
+                    id == "ojciec"
+                    and hero.seriesCooldownTimer ~= nil
+                then
+                    hero.seriesCooldownTimer =
+                        math.min(
+                            hero.seriesCooldown or 999,
+                            hero.seriesCooldownTimer
+                            + dt * extraSpeed
+                        )
+                end
+            end
+        end
+    end
+end
+
+
+------------------------------------------------
+-- BLUE CARDS - TANK BRANCH
+------------------------------------------------
+
+supportCardEffects = supportCardEffects or {
+    effect10Power = 1,
+    effect25Power = 1,
+    speed25Power = 1,
+    speed50Power = 1,
+    throwX2Power = 1,
+
+    effect10Timer = 0,
+    effect25Timer = 0,
+    speed25Timer = 0,
+    speed50Timer = 0,
+    throwX2Timer = 0
+}
+
+
+function isSupportHeroUnit(hero)
+    if not hero then return false end
+    local id = hero.summonType or hero.unitType
+    return id == "maria" or id == "anna"
+end
+
+
+function updateSupportCardEffects(dt)
+    dt = dt or DeltaTime or 0
+    for _,name in ipairs({
+        "effect10Timer",
+        "effect25Timer",
+        "speed25Timer",
+        "speed50Timer",
+        "throwX2Timer"
+    }) do
+        supportCardEffects[name] =
+            math.max(0,(supportCardEffects[name] or 0)-dt)
+    end
+end
+
+
+tankCardEffects = tankCardEffects or {
+    damage10Power = 1,
+    damage20Power = 1,
+    damage25Power = 1,
+    speed25Power = 1,
+    speed50Power = 1,
+
+    damage10Timer = 0,
+    damage20Timer = 0,
+    damage25Timer = 0,
+    speed25Timer = 0,
+    speed50Timer = 0,
+    hardGuardTimer = 0,
+    unmovableTimer = 0,
+    heavyHitTimer = 0,
+    longStunTimer = 0,
+
+    -- SPARTA: ofensywna szarza 2x SASHA + 1x SZAJBA.
+    -- Nie jest juz karta czasowa i nie wymaga TANK-ow na arenie.
+    spartanTimer = 0,
+    spartanActive = false,
+    spartanToken = 0,
+    spartanShoutTimer = 0,
+    spartanShoutStep = 0
+}
+
+local TANK_HERO_IDS = {
+    sasha = true,
+    szajba = true
+}
+
+function isTankHeroId(unitType)
+    return TANK_HERO_IDS[unitType] == true
+end
+
+function isTankHeroUnit(hero)
+    if not hero or hero.removed or hero.dead or hero.team ~= "hero" then
+        return false
+    end
+    local unitType = hero.summonType or hero.unitType
+    return isTankHeroId(unitType)
+end
+
+function getLivingTankHeroCount()
+    local count = 0
+    for _, hero in ipairs(heroes or {}) do
+        if isTankHeroUnit(hero) then
+            count = count + 1
+        end
+    end
+    return count
+end
+
+local function tankMoveToward(value,target,maxStep)
+    if value < target then return math.min(target,value+maxStep) end
+    if value > target then return math.max(target,value-maxStep) end
+    return value
+end
+
+function updateTankCardEffects(dt)
+    dt = dt or DeltaTime or 0
+
+    local function tick(name)
+        tankCardEffects[name] =
+            math.max(0,(tankCardEffects[name] or 0)-dt)
+    end
+
+    tick("damage10Timer")
+    tick("damage20Timer")
+    tick("damage25Timer")
+
+    local speed25 = (tankCardEffects.speed25Timer or 0) > 0
+    local speed50 = (tankCardEffects.speed50Timer or 0) > 0
+    tick("speed25Timer")
+    tick("speed50Timer")
+
+    local extraSpeed = 0
+    if speed25 then extraSpeed = extraSpeed + 0.25 end
+    if speed50 then extraSpeed = extraSpeed + 0.50 end
+
+    if extraSpeed > 0 then
+        for _,hero in ipairs(heroes or {}) do
+            if isTankHeroUnit(hero) and hero.attackTimer ~= nil then
+                hero.attackTimer = hero.attackTimer + dt*extraSpeed
+            end
+        end
+    end
+
+    tick("hardGuardTimer")
+    tick("unmovableTimer")
+    tick("heavyHitTimer")
+    tick("longStunTimer")
+
+    ------------------------------------------------
+    -- TACTICAL OFFENSIVE / SPARTAN - 15 s.
+    ------------------------------------------------
+    if
+        tankCardEffects.spartanActive
+        and (tankCardEffects.spartanTimer or 0) > 0
+    then
+        tankCardEffects.spartanTimer =
+            math.max(
+                0,
+                tankCardEffects.spartanTimer - dt
+            )
+
+        if tankCardEffects.spartanTimer <= 0 then
+            tankCardEffects.spartanActive = false
+            tankCardEffects.spartanTimer = 0
+        end
+    end
+
+    ------------------------------------------------
+    -- SPARTA! SPARTA! SPARTA!
+    -- Trzy kolejne okrzyki, kazdy wiekszy.
+    ------------------------------------------------
+    if tankCardEffects.spartanActive then
+        tankCardEffects.spartanShoutTimer =
+            (tankCardEffects.spartanShoutTimer or 0) + dt
+
+        local thresholds = {0.00, 0.24, 0.48}
+        local styles = {"sparta1","sparta2","sparta3"}
+        local step = tankCardEffects.spartanShoutStep or 0
+
+        while
+            step < 3
+            and (tankCardEffects.spartanShoutTimer or 0) >= thresholds[step + 1]
+        do
+            step = step + 1
+            tankCardEffects.spartanShoutStep = step
+
+            if combatText then
+                local sx = GAME_W * 0.50
+                local sy = GAME_H * 0.56
+                local token = tankCardEffects.spartanToken
+
+                for _,hero in ipairs(heroes or {}) do
+                    if
+                        hero
+                        and hero._spartanChargeToken == token
+                        and hero.isAlive
+                        and hero:isAlive()
+                    then
+                        sx = hero.x or sx
+                        sy = (hero.y or sy) + GAME_H * 0.10
+                        break
+                    end
+                end
+
+                combatText:add(
+                    sx,
+                    sy,
+                    "SPARTA!",
+                    styles[step]
+                )
+            end
+        end
+    end
+end
+
+function applyTankFormationAndSpartan(dt)
+    dt = dt or DeltaTime or 0
+
+    ------------------------------------------------
+    -- NOWE TIMED PRESETS: stary system NIE MOZE ruszac X/Y.
+    -- Legacy red SPARTAN pozostaje stary, bo ma spartanTimer == 0.
+    ------------------------------------------------
+    if
+        (tacticalWallTimer or 0) > 0
+        or
+        (
+            tankCardEffects
+            and tankCardEffects.spartanActive
+            and (tankCardEffects.spartanTimer or 0) > 0
+        )
+    then
+        return
+    end
+
+    ------------------------------------------------
+    -- TACTICAL WALL / MUR +6 TANK / 15 s
+    --
+    -- TANK: szybki marsz klinem/V do srodkowej linii, potem
+    -- lekko nieregularny MUR. Tylko TANK ma x2 HP i x2 DMG.
+    -- MELEE: wysunieci za linie wsparcia cofaja sie walkiem
+    -- tylem do srodka, bez bonusow.
+    -- RANGED / SUPPORT: pozostaja na swoich pozycjach.
+    -- ENEMY: cofaja sie walkiem, patrzac w lewo; fizyczne
+    -- wypychanie zaczyna sie dopiero przy kontakcie z TANK-iem.
+    ------------------------------------------------
+    if (tacticalWallTimer or 0) > 0 then
+        local tankX = GAME_W * 0.50
+        local meleeX = GAME_W * 0.455
+        local yMin = GAME_H * 0.20
+        local yMax = GAME_H * 0.58
+        local yMid = (yMin + yMax) * 0.5
+
+        local tanks = {}
+        local melees = {}
+
+        for _, hero in ipairs(heroes or {}) do
+            if hero and not hero.removed and hero.isAlive and hero:isAlive() and hero ~= izzy then
+                local id = hero.summonType or hero.unitType
+                if isTankHeroId(id) then
+                    table.insert(tanks, hero)
+                elseif isMeleeHeroId(id) then
+                    table.insert(melees, hero)
+                end
+            end
+        end
+
+        local wallToken = tacticalWallToken or 0
+
+        local function ensureWallOffsets(hero, spreadX, spreadY)
+            if hero._tacticalWallFormationToken ~= wallToken then
+                hero._tacticalWallFormationToken = wallToken
+                hero._tacticalWallStartX = hero.x
+                hero._tacticalWallOffsetX = (math.random() * 2 - 1) * spreadX
+                hero._tacticalWallOffsetY = (math.random() * 2 - 1) * spreadY
+            end
+        end
+
+        local tankCount = #tanks
+        for i, hero in ipairs(tanks) do
+            ensureWallOffsets(hero, GAME_W * 0.010, GAME_H * 0.018)
+
+            local rowY = yMid
+            if tankCount > 1 then
+                rowY = yMin + (i - 1) * (yMax - yMin) / math.max(1, tankCount - 1)
+            end
+
+            local startX = hero._tacticalWallStartX or hero.x or tankX
+            local travel = math.max(GAME_W * 0.05, tankX - startX)
+            local progress = math.max(0, math.min(1, ((hero.x or startX) - startX) / travel))
+
+            local centerIndex = (tankCount + 1) * 0.5
+            local fromCenter = math.abs(i - centerIndex) / math.max(1, centerIndex - 1)
+            local vOffset = ((1.0 - fromCenter) * GAME_W * 0.020 - fromCenter * GAME_W * 0.010) * (1.0 - progress)
+
+            local targetX = tankX + (hero._tacticalWallOffsetX or 0) * 0.45 + vOffset
+            local targetY = rowY + (hero._tacticalWallOffsetY or 0) * 0.55
+
+            local normalSpeed = hero.moveSpeed or hero.defenseMoveSpeed or GAME_W * 0.075
+            local step = math.max(normalSpeed * 1.35, GAME_W * 0.105) * dt
+
+            hero.x = tankMoveToward(hero.x or targetX, targetX, step)
+            hero.y = tankMoveToward(hero.y or targetY, targetY, step * 0.55)
+
+            local moving = math.abs((hero.x or targetX) - targetX) > GAME_W * 0.003
+                or math.abs((hero.y or targetY) - targetY) > GAME_H * 0.005
+
+            hero.facing = 1
+            hero.isMoving = moving
+            if moving then
+                if hero.state == "idle" or hero.state == "combat_hold" then hero.state = "walk" end
+            elseif hero.state == "walk" then
+                hero.state = "combat_hold"
+            end
+        end
+
+        local meleeCount = #melees
+        for i, hero in ipairs(melees) do
+            if (hero.x or meleeX) > meleeX + GAME_W * 0.006 then
+                ensureWallOffsets(hero, GAME_W * 0.018, GAME_H * 0.025)
+
+                local rowY = yMid
+                if meleeCount > 1 then
+                    rowY = yMin + (i - 1) * (yMax - yMin) / math.max(1, meleeCount - 1)
+                end
+
+                local targetX = meleeX + (hero._tacticalWallOffsetX or 0)
+                local targetY = rowY + (hero._tacticalWallOffsetY or 0)
+                local normalSpeed = hero.moveSpeed or hero.defenseMoveSpeed or GAME_W * 0.075
+                local step = normalSpeed * 0.78 * dt
+
+                hero.x = tankMoveToward(hero.x or targetX, targetX, step)
+                hero.y = tankMoveToward(hero.y or targetY, targetY, step * 0.55)
+                hero.facing = 1
+                hero.isMoving = true
+                if hero.state == "idle" or hero.state == "combat_hold" then hero.state = "walk" end
+            end
+        end
+
+        local contactX = GAME_W * 0.030
+        local contactY = GAME_H * 0.070
+        local warningX = GAME_W * 0.115
+
+        for _, enemy in ipairs(enemies or {}) do
+            if enemy and not enemy.removed and enemy.stageEntryComplete ~= false and enemy.isAlive and enemy:isAlive() then
+                local nearestTank = nil
+                local nearestDx = nil
+
+                for _, tank in ipairs(tanks) do
+                    if tank and not tank.removed and tank.isAlive and tank:isAlive() then
+                        local dx = (enemy.x or 0) - (tank.x or 0)
+                        local dy = math.abs((enemy.y or yMid) - (tank.y or yMid))
+                        if dx >= -contactX and dy <= contactY and (nearestDx == nil or dx < nearestDx) then
+                            nearestTank = tank
+                            nearestDx = dx
+                        end
+                    end
+                end
+
+                if nearestTank then
+                    local tankStillAdvancing = (nearestTank.x or tankX) < tankX - GAME_W * 0.004
+                    local inContact = nearestDx ~= nil and nearestDx <= contactX
+                    local enemySpeed = enemy.moveSpeed or GAME_W * 0.075
+
+                    if inContact and tankStillAdvancing then
+                        local pushStep = math.max(enemySpeed * 1.05, GAME_W * 0.090) * dt
+                        enemy.x = (enemy.x or 0) + pushStep
+                        enemy.y = tankMoveToward(enemy.y or yMid, yMid, pushStep * 0.30)
+                        enemy.facing = 1
+                        enemy.isMoving = true
+                        enemy.target = nil
+                        if enemy.state == "idle" or enemy.state == "combat_hold" then enemy.state = "walk" end
+                    elseif nearestDx ~= nil and nearestDx > contactX and nearestDx <= warningX and tankStillAdvancing then
+                        local retreatStep = math.max(enemySpeed * 0.80, GAME_W * 0.060) * dt
+                        enemy.x = (enemy.x or 0) + retreatStep
+                        enemy.facing = 1
+                        enemy.isMoving = true
+                        enemy.target = nil
+                        if enemy.state == "idle" or enemy.state == "combat_hold" then enemy.state = "walk" end
+                    end
+                end
+            end
+        end
+    end
+
+    ------------------------------------------------
+    -- SPARTA - OFENSYWNA SZARZA
+    --
+    -- Tylko trzy jednostki przywolane przez te karte sa
+    -- "Spartanami". Biegna do prawej linii areny.
+    -- Pozostali HERO zachowuja normalne AI i moga ruszyc za nimi.
+    -- Wrogowie oddaja teren przed szarza niezaleznie od liczby.
+    -- Efekt konczy sie, gdy wszyscy zywi Spartanie dotra do celu.
+    ------------------------------------------------
+    if tankCardEffects.spartanActive then
+        local token = tankCardEffects.spartanToken
+
+        local chargeX =
+            (StageLayout and StageLayout.combatRightX and
+                (StageLayout.combatRightX - GAME_W * 0.030))
+            or GAME_W * 0.79
+
+        local livingSpartans = 0
+        local reachedSpartans = 0
+        local firstSpartanX = nil
+
+        for _,hero in ipairs(heroes or {}) do
+            if
+                hero
+                and hero._spartanChargeToken == token
+                and not hero.removed
+                and hero.isAlive
+                and hero:isAlive()
+            then
+                livingSpartans = livingSpartans + 1
+
+                local targetY =
+                    math.max(
+                        GAME_H * 0.20,
+                        math.min(
+                            GAME_H * 0.58,
+                            hero._spartanChargeY or hero.y or GAME_H * 0.39
+                        )
+                    )
+
+                if not hero._spartanChargeReached then
+                    local normalSpeed =
+                        hero.moveSpeed
+                        or hero.defenseMoveSpeed
+                        or GAME_W * 0.075
+
+                    -- Szarza jest wyraznie szybsza od zwyklego dojscia.
+                    local step =
+                        math.max(
+                            normalSpeed * 1.35,
+                            GAME_W * 0.105
+                        )
+                        * dt
+
+                    hero.x =
+                        tankMoveToward(
+                            hero.x or chargeX,
+                            chargeX,
+                            step
+                        )
+
+                    hero.y =
+                        tankMoveToward(
+                            hero.y or targetY,
+                            targetY,
+                            step * 0.38
+                        )
+
+                    hero.isMoving = true
+
+                    if (hero.x or 0) >= chargeX - GAME_W * 0.008 then
+                        hero.x = chargeX
+                        hero._spartanChargeReached = true
+                    end
+                end
+
+                if hero._spartanChargeReached then
+                    reachedSpartans = reachedSpartans + 1
+                end
+
+                firstSpartanX =
+                    math.max(
+                        firstSpartanX or (hero.x or 0),
+                        hero.x or 0
+                    )
+            end
+        end
+
+        ------------------------------------------------
+        -- ENEMY cofaja sie przed nacierajaca trojka.
+        -- Docelowo zbieraja sie przy swojej prawej linii i czekaja.
+        ------------------------------------------------
+        local enemyHoldX =
+            (StageLayout and StageLayout.combatRightX and
+                (StageLayout.combatRightX - GAME_W * 0.012))
+            or GAME_W * 0.81
+
+        for _,enemy in ipairs(enemies or {}) do
+            if
+                enemy
+                and not enemy.removed
+                and enemy.stageEntryComplete ~= false
+                and enemy.isAlive
+                and enemy:isAlive()
+            then
+                if not enemy._spartanOffsetX then
+                    enemy._spartanOffsetX =
+                        -math.random() * GAME_W * 0.024
+                    enemy._spartanOffsetY =
+                        (math.random() * 2 - 1) * GAME_H * 0.045
+                end
+
+                local targetX =
+                    enemyHoldX
+                    + (enemy._spartanOffsetX or 0)
+
+                local targetY =
+                    math.max(
+                        GAME_H * 0.18,
+                        math.min(
+                            GAME_H * 0.62,
+                            (enemy.y or GAME_H * 0.40)
+                            + (enemy._spartanOffsetY or 0)
+                        )
+                    )
+
+                local enemySpeed =
+                    enemy.moveSpeed
+                    or GAME_W * 0.075
+
+                local retreatStep =
+                    math.max(
+                        enemySpeed * 1.05,
+                        GAME_W * 0.090
+                    )
+                    * dt
+
+                enemy.x =
+                    tankMoveToward(
+                        enemy.x or targetX,
+                        targetX,
+                        retreatStep
+                    )
+
+                enemy.y =
+                    tankMoveToward(
+                        enemy.y or targetY,
+                        targetY,
+                        retreatStep * 0.50
+                    )
+
+                -- Podczas cofania wróg nie powinien wygladac jak
+                -- stojacy napastnik.
+                enemy.isMoving = true
+                enemy.target = nil
+            end
+        end
+
+        ------------------------------------------------
+        -- Koniec szarzy:
+        -- wszyscy zywi Spartanie dotarli do prawej strony.
+        -- Od tej chwili wraca normalna walka.
+        ------------------------------------------------
+        if
+            livingSpartans <= 0
+            or reachedSpartans >= livingSpartans
+        then
+            tankCardEffects.spartanActive = false
+
+            for _,hero in ipairs(heroes or {}) do
+                if hero and hero._spartanChargeToken == token then
+                    hero._spartanChargeToken = nil
+                    hero._spartanChargeReached = nil
+                    hero._spartanChargeY = nil
+                end
+            end
+
+            for _,enemy in ipairs(enemies or {}) do
+                if enemy then
+                    enemy._spartanReachedGate = nil
+                    enemy._spartanOffsetX = nil
+                    enemy._spartanOffsetY = nil
+                end
+            end
+        end
+    else
+        for _,enemy in ipairs(enemies or {}) do
+            if enemy then
+                enemy._spartanReachedGate = nil
+                enemy._spartanOffsetX = nil
+                enemy._spartanOffsetY = nil
+            end
+        end
+    end
+end
+
+------------------------------------------------
+-- BLUE CARDS - RANGED BRANCH
+------------------------------------------------
+
+rangedCardEffects = rangedCardEffects or {
+    damage10Power = 1,
+    damage20Power = 1,
+    damage25Power = 1,
+    speed25Power = 1,
+    speed50Power = 1,
+    doubleShotPower = 1,
+
+    -- NOWY PROSTY RANGED
+    damage10Timer = 0,
+    damage20Timer = 0,
+    damage25Timer = 0,
+    speed25Timer = 0,
+    speed50Timer = 0,
+
+    -- ACTION
+    doubleShotTimer = 0,
+
+    -- STARE POLA zostawione przejsciowo dla zgodnosci
+    heavyFireTimer = 0,
+    safePositionTimer = 0,
+    rainOfFireTimer = 0
+}
+
+local RANGED_HERO_IDS = {
+    sebix = true,
+    ojciec = true,
+    franco = true
+}
+
+
+function isRangedHeroId(unitType)
+    return
+        RANGED_HERO_IDS[
+            unitType
+        ] == true
+end
+
+
+function isRangedHeroUnit(hero)
+    if
+        not hero
+        or hero.removed
+        or hero.dead
+        or hero.team ~= "hero"
+    then
+        return false
+    end
+
+    local unitType =
+        hero.summonType
+        or hero.unitType
+
+    return
+        isRangedHeroId(
+            unitType
+        )
+end
+
+
+function updateRangedCardEffects(dt)
+
+    dt =
+        dt
+        or DeltaTime
+        or 0
+
+    local function tick(name)
+        rangedCardEffects[name] =
+            math.max(
+                0,
+                (rangedCardEffects[name] or 0) - dt
+            )
+    end
+
+    tick("damage10Timer")
+    tick("damage20Timer")
+    tick("damage25Timer")
+    tick("doubleShotTimer")
+    tick("safePositionTimer")
+    tick("heavyFireTimer")
+    tick("rainOfFireTimer")
+
+    ------------------------------------------------
+    -- ATTACK SPEED RANGED
+    -- +25% i +50% moga dzialac jednoczesnie.
+    -- Nie przyspieszamy chodzenia ani animacji ruchu.
+    ------------------------------------------------
+    local speed25WasActive =
+        (rangedCardEffects.speed25Timer or 0) > 0
+
+    local speed50WasActive =
+        (rangedCardEffects.speed50Timer or 0) > 0
+
+    tick("speed25Timer")
+    tick("speed50Timer")
+
+    local extraSpeed = 0
+
+    if speed25WasActive then
+        extraSpeed =
+            extraSpeed
+            + 0.25 * (rangedCardEffects.speed25Power or 1)
+    end
+
+    if speed50WasActive then
+        extraSpeed =
+            extraSpeed
+            + 0.50 * (rangedCardEffects.speed50Power or 1)
+    end
+
+    if extraSpeed > 0 then
+        for _, hero in ipairs(heroes or {}) do
+            if isRangedHeroUnit(hero) then
+                local id =
+                    hero.summonType
+                    or hero.unitType
+
+                -- Sebix i Franco uzywaja attackTimer.
+                if
+                    (id == "sebix" or id == "franco")
+                    and hero.attackTimer ~= nil
+                then
+                    hero.attackTimer =
+                        hero.attackTimer
+                        + dt * extraSpeed
+                end
+
+                -- Ojciec atakuje seriami; przyspieszamy gotowosc
+                -- kolejnej serii, nie movement speed.
+                if
+                    id == "ojciec"
+                    and hero.seriesCooldownTimer ~= nil
+                then
+                    hero.seriesCooldownTimer =
+                        math.min(
+                            hero.seriesCooldown or 999,
+                            hero.seriesCooldownTimer
+                            + dt * extraSpeed
+                        )
+                end
+            end
+        end
+    end
+end
+
+------------------------------------------------
+-- RESPECT
+------------------------------------------------
+
+respect = 4.0
+respectMax = 15.0
+respectRegenPerSecond = 1.0 / 3.0
+
+------------------------------------------------
+-- COMBAT RESPECT DROP +3
+-- Osobny bonus za zabicie ENEMY. Nie jest karta decku,
+-- nie trafia do reki/discardu i nie zuzywa FREE +3 RESPECT.
+------------------------------------------------
+respectDropCooldownRemaining = 10.0 + math.random() * 10.0
+respectDropOneCooldownRemaining = 4.0
+
+-- COMBAT COOLDOWN /2 DROP
+-- Osobny bonus bojowy, nie jest karta decku.
+-- Po przejsciu bonusu nad karta HERO jej aktualny cooldown
+-- jest jednorazowo dzielony przez 2 i zaokraglany w dol.
+combatCooldownDropCooldown = 10.0
+combatCooldownDropCooldownRemaining = combatCooldownDropCooldown
+
+local function resetRespectDropCooldown()
+    respectDropCooldownRemaining = 10.0 + math.random() * 10.0
+end
+
+local function resetRespectDropOneCooldown()
+    respectDropOneCooldownRemaining = 4.0
+end
+
+local function resetCombatCooldownDropCooldown()
+    combatCooldownDropCooldownRemaining = combatCooldownDropCooldown or 10.0
+end
+
+function updateRespectDropCooldown(dt)
+    if gameState ~= "battle" then return end
+    if stageClearScreen or defeatScreen then return end
+
+    local delta = dt or 0
+
+    respectDropCooldownRemaining =
+        math.max(
+            0,
+            (respectDropCooldownRemaining or 0) - delta
+        )
+
+    respectDropOneCooldownRemaining =
+        math.max(
+            0,
+            (respectDropOneCooldownRemaining or 0) - delta
+        )
+
+    combatCooldownDropCooldownRemaining =
+        math.max(
+            0,
+            (combatCooldownDropCooldownRemaining or 0) - delta
+        )
+end
+
+function onEnemyKilledForRespectDrop(enemy)
+    if gameState ~= "battle" then return false end
+    if stageClearScreen or defeatScreen then return false end
+    if not enemy or enemy.team ~= "enemy" then return false end
+    if not battleCardHUD or not battleCardHUD.startCombatRespectDrop then return false end
+
+    local x = enemy.x or (GAME_W or 2560) * 0.65
+    local y = enemy.y or (GAME_H or 1440) * 0.50
+
+    ------------------------------------------------
+    -- COOLDOWN /2
+    -- Co 10 sekund walki kolejny kill moze wyrzucic bonus.
+    -- Jest niezalezny od RESPECT, wiec nie zabiera dropu +1/+3.
+    ------------------------------------------------
+    if
+        (combatCooldownDropCooldownRemaining or 0) <= 0
+        and battleCardHUD.startCombatCooldownDrop
+    then
+        local started =
+            battleCardHUD:startCombatCooldownDrop(
+                x + (GAME_W or 2560) * 0.012,
+                y + (GAME_H or 1440) * 0.012
+) == true
+
+        if started then
+            resetCombatCooldownDropCooldown()
+            if playGameSound then playGameSound("coin_freers") end
+        end
+    end
+
+    -- +3 ma pierwszenstwo, gdy oba cooldowny sa gotowe w tej samej chwili.
+    -- +1 pozostaje wtedy gotowe i sprobuje przy kolejnym zabitym ENEMY.
+    if (respectDropCooldownRemaining or 0) <= 0 then
+        local started = battleCardHUD:startCombatRespectDrop(x, y, 3) == true
+        if started then
+            resetRespectDropCooldown()
+            if playGameSound then playGameSound("coin_freers") end
+            return true
+        end
+    end
+
+    if (respectDropOneCooldownRemaining or 0) <= 0 then
+        local started = battleCardHUD:startCombatRespectDrop(x, y, 1) == true
+        if started then
+            resetRespectDropOneCooldown()
+            if playGameSound then playGameSound("coin_freers") end
+            return true
+        end
+    end
+
+    return false
+end
+
+function collectCombatRespectDrop(amount, sourceX, sourceY)
+    amount = math.max(0, tonumber(amount) or 0)
+    if amount <= 0 then return 0 end
+
+    local before = respect or 0
+    respect = math.min(respectMax or 15, before + amount)
+    local gained = math.max(0, respect - before)
+
+    if
+        gained > 0
+        and respectHUD
+        and respectHUD.animateGain
+    then
+        respectHUD:animateGain(gained, sourceX, sourceY)
+    end
+
+    return gained
+end
+
+-- FREE: HERO 0 RESPECT.
+-- Flaga czeka do zagrania nastepnej zwyklej fizycznej karty HERO.
+nextHeroRespectFree = false
+
+-- Koszty HERO nie sa juz duplikowane w Main.
+-- Jedynym zrodlem prawdy jest HeroRoster.data[heroId].baseCost.
+
+
+
+------------------------------------------------
+-- COMBAT COOLDOWN /2
+------------------------------------------------
+function applyCombatCooldownHalf(unitType)
+    if not unitType or not heroCooldownRemaining then
+        return false
+    end
+
+    local remaining = heroCooldownRemaining[unitType] or 0
+    if remaining <= 0 then
+        return false
+    end
+
+    heroCooldownRemaining[unitType] =
+        math.max(0, math.floor(remaining / 2))
+
+    return true
+end
+
+function applyCombatCooldownHalfToAll(excludedHeroIds)
+    local changed = 0
+    excludedHeroIds = excludedHeroIds or {}
+
+    for unitType, remaining in pairs(heroCooldownRemaining or {}) do
+        if
+            (remaining or 0) > 0
+            and excludedHeroIds[unitType] ~= true
+        then
+            heroCooldownRemaining[unitType] =
+                math.max(0, math.floor((remaining or 0) / 2))
+            changed = changed + 1
+        end
+    end
+
+    return changed
+end
+
+function updateRespect(dt)
+
+    respect =
+        math.min(
+            respectMax,
+            respect +
+            respectRegenPerSecond * dt
+        )
+end
+
+
+function getLivingHeroCopies(unitType)
+
+    local count = 0
+
+    for _, hero in ipairs(heroes or {}) do
+
+        if
+            hero
+            and
+            not hero.removed
+            and
+            not hero.dead
+            and
+            hero.summonType == unitType
+        then
+
+            count = count + 1
+        end
+    end
+
+    return count
+end
+
+
+function getHeroRespectCost(unitType)
+
+    -- FREE HERO 0 RESPECT nadpisuje koszt wszystkich kart HERO w rece.
+    -- Po udanym zagraniu jednej zwyklej karty HERO flaga jest kasowana.
+    if nextHeroRespectFree == true then
+        return 0
+    end
+
+    ------------------------------------------------
+    -- JEDNO ZRODLO PRAWDY:
+    -- HeroRoster.data[unitType].baseCost
+    --
+    -- Koszt karty HERO jest staly i nie rosnie wraz
+    -- z liczba zywych kopii. Nie uzywamy tutaj
+    -- HeroRoster.getRespectCost(), bo ta funkcja
+    -- zawiera stara progresje x2.
+    ------------------------------------------------
+
+    local info =
+        HeroRoster
+        and HeroRoster.data
+        and HeroRoster.data[unitType]
+        or nil
+
+    if not info or info.baseCost == nil then
+        -- Nieznany HERO nie moze przypadkiem stac sie darmowy.
+        return math.huge
+    end
+
+    local cost = info.baseCost
+    local className = getHeroDevelopmentClass and getHeroDevelopmentClass(unitType) or nil
+    local up = className and getPermanentClassUpgrade and getPermanentClassUpgrade(className) or nil
+    local reduction = up and (up.respectCostReduction or 0) or 0
+    return math.max(1, cost - reduction)
+end
+
+
+function hasEnoughRespect(unitType)
+
+    return
+        respect >=
+        getHeroRespectCost(
+            unitType
+        )
+end
+
+
+function spendRespect(unitType)
+
+    local cost =
+        getHeroRespectCost(
+            unitType
+        )
+
+    if respect < cost then
+        return false
+    end
+
+    respect =
+        respect - cost
+
+    return true
+end
+
+
+function updateHeroCooldowns(dt)
+
+    dt = math.max(0, dt or 0)
+
+    if (heroCooldownDisabledTimer or 0) > 0 then
+        heroCooldownDisabledTimer =
+            math.max(0,(heroCooldownDisabledTimer or 0) - dt)
+
+        for unitType,_ in pairs(heroCooldownRemaining or {}) do
+            heroCooldownRemaining[unitType] = 0
+        end
+        return
+    end
+
+    for unitType, remaining in pairs(
+        heroCooldownRemaining
+    ) do
+
+        if remaining > 0 then
+
+            heroCooldownRemaining[unitType] =
+                math.max(
+                    0,
+                    remaining - dt
+                )
+        end
+    end
+end
+
+
+function resetAllHeroCardCooldowns()
+
+    for unitType, _ in pairs(
+        heroCooldownRemaining
+    ) do
+        heroCooldownRemaining[unitType] = 0
+    end
+
+    return true
+end
+
+
+function isHeroReady(unitType)
+
+    if (heroCooldownDisabledTimer or 0) > 0 then
+        return true
+    end
+
+    return
+        (
+            heroCooldownRemaining[unitType]
+            or
+            0
+        )
+        <= 0
+end
+
+
+function startHeroCooldown(unitType)
+
+    if (heroCooldownDisabledTimer or 0) > 0 then
+        heroCooldownRemaining[unitType] = 0
+        return
+    end
+
+    heroCooldownRemaining[unitType] =
+        heroCooldownDuration[unitType]
+        or
+        0
+end
+
+testSebixButton = {
+    unitType = "sebix",
+    image = asset.button_sebix,
+    x = GAME_W * 0.90,
+    y = GAME_H * 0.10,
+    scale = 0.60,
+    radius = GAME_W * 0.045
+}
+
+testAlbertoButton = {
+    unitType = "alberto",
+    image = asset.button_alberto,
+    x = GAME_W * 0.82,
+    y = GAME_H * 0.10,
+    scale = 0.60,
+    radius = GAME_W * 0.045
+}
+
+testChudyButton = {
+    unitType = "chudy",
+    image = asset.button_chudy,
+    x = GAME_W * 0.72,
+    y = GAME_H * 0.10,
+    scale = 0.60,
+    radius = GAME_W * 0.045
+}
+
+testKrakowiakButton = {
+    unitType = "krakowiak",
+    image = asset.button_krakowiak,
+    x = GAME_W * 0.62,
+    y = GAME_H * 0.10,
+    scale = 0.60,
+    radius = GAME_W * 0.045
+}
+
+
+testWariatButton = {
+    unitType = "wariat",
+    image = asset.button_wariat,
+    x = GAME_W * 0.52,
+    y = GAME_H * 0.10,
+    scale = 0.60,
+    radius = GAME_W * 0.045
+}
+
+
+testOjciecButton = {
+    unitType = "ojciec",
+    image = asset.button_ojciec,
+    x = GAME_W * 0.42,
+    y = GAME_H * 0.10,
+    scale = 0.60,
+    radius = GAME_W * 0.045
+}
+
+
+testMariaButton = {
+    unitType = "maria",
+    image = asset.button_maria,
+    x = GAME_W * 0.32,
+    y = GAME_H * 0.10,
+    scale = 0.60,
+    radius = GAME_W * 0.045
+}
+
+
+testFrancoButton = {
+    unitType = "franco",
+    image = asset.franco_idle_01,
+    x = GAME_W * 0.22,
+    y = GAME_H * 0.10,
+    scale = 0.60,
+    radius = GAME_W * 0.045
+}
+
+
+testSashaButton = {
+    unitType = "sasha",
+    image = asset.button_sasha,
+    x = GAME_W * 0.12,
+    y = GAME_H * 0.10,
+    scale = 0.60,
+    radius = GAME_W * 0.045
+}
+
+
+testSzajbaButton = {
+    unitType = "szajba",
+    image = asset.button_szajba,
+    x = GAME_W * 0.04,
+    y = GAME_H * 0.10,
+    scale = 0.60,
+    radius = GAME_W * 0.045
+}
+
+------------------------------------------------
+-- NOWY SYSTEM 6 SLOTOW HERO
+------------------------------------------------
+
+function spawnHeroFromBattleButton(unitType, deckCard)
+
+    -- Liczymy cala tablice HERO przed kliknieciem. To jest odporniejsze
+    -- niz sprawdzanie summonType i daje pewny sygnal, czy spawnTest* faktycznie
+    -- dodal nowa jednostke do areny.
+    local beforeCount = #(heroes or {})
+
+    if unitType == "sebix" then
+        spawnTestSebix()
+    elseif unitType == "alberto" then
+        spawnTestAlberto()
+    elseif unitType == "chudy" then
+        spawnTestChudy()
+    elseif unitType == "krakowiak" then
+        spawnTestKrakowiak()
+    elseif unitType == "wariat" then
+        spawnTestWariat()
+    elseif unitType == "ojciec" then
+        spawnTestOjciec()
+    elseif unitType == "maria" then
+        spawnTestMaria()
+    elseif unitType == "anna" then
+        spawnTestAnna()
+    elseif unitType == "franco" then
+        spawnTestFranco()
+    elseif unitType == "sasha" then
+        spawnTestSasha()
+    elseif unitType == "szajba" then
+        spawnTestSzajba()
+    elseif unitType == "jobless" then
+        spawnTestJobless()
+    else
+        return false
+    end
+
+    local afterCount = #(heroes or {})
+
+    local spawned =
+        afterCount > beforeCount
+
+    if
+        spawned
+        and deckCard
+        and deckCard.kind == "hero"
+    then
+        -- Standardowa karta HERO tworzy jedna jednostke.
+        -- Zapamietujemy dokladnie, ktora fizyczna karta ja utworzyla.
+        local hero =
+            heroes[afterCount]
+
+        if hero then
+            hero._deckCardUID = deckCard.uid
+            hero._deckCardId = deckCard.id
+            hero._deckReturnedOnDeath = false
+            if applyPermanentClassStatsToHero then
+                applyPermanentClassStatsToHero(hero)
+            end
+
+            if achievementManager then
+                achievementManager:recordHeroSpawned(unitType,hero._deckCardUID)
+                achievementManager:evaluateLiveConditions(heroes)
+            end
+        end
+    end
+
+    ------------------------------------------------
+    -- PENDING NEXT HERO COMBO
+    --
+    -- +2 NEXT HERO i X2 NEXT HERO sa uniwersalne:
+    -- dzialaja na DOWOLNA nastepna karte HERO.
+    --
+    -- Kolejnosc jest celowo:
+    --     (bazowa liczba + dodatki) * mnoznik
+    --
+    -- Czyli gdy obie karty czekaja:
+    --     (1 + 2) * 2 = 6 HERO
+    --
+    -- Pierwsza, glowna jednostka juz powstala powyzej,
+    -- dlatego tutaj tworzymy tylko brakujace darmowe kopie.
+    ------------------------------------------------
+    if
+        spawned
+        and deckCard
+        and deckCard.kind == "hero"
+        and createBlueHero
+    then
+        local baseCopies = 1
+        local extraCopies =
+            math.max(
+                0,
+                math.floor(
+                    deckCard._pendingExtraCopies or 0
+                )
+            )
+
+        local multiplier =
+            deckCard._pendingHeroMultiplier or 1
+
+        local totalCopies =
+            math.max(
+                1,
+                (baseCopies + extraCopies)
+                * multiplier
+            )
+
+        local freeCopies =
+            math.max(
+                0,
+                totalCopies - 1
+            )
+
+        for i = 1, freeCopies do
+            createBlueHero(
+                unitType
+            )
+        end
+    end
+
+    ------------------------------------------------
+    -- IZZY: HERO ENTRY SHOUT
+    -- Dokladnie RAZ na zagranie fizycznej karty HERO.
+    -- +2 moze stworzyc 3 jednostki, ale Izzy nadal krzyczy raz.
+    ------------------------------------------------
+    if
+        spawned
+        and deckCard
+        and deckCard.kind == "hero"
+        and izzy
+        and izzy.heroEntryShout
+    then
+        izzy:heroEntryShout(
+            unitType
+        )
+    end
+
+    if
+        spawned
+        and deckCard
+        and deckCard.kind == "hero"
+        and nextHeroRespectFree == true
+    then
+        nextHeroRespectFree = false
+    end
+
+    return spawned
+end
+
+
+
+------------------------------------------------
+-- TEAM CARD #2: NA WARIATA!
+-- Gdy Izzy zostaje sam, karta przywoluje 5 ROZNYCH losowych HERO.
+-- To sa darmowe posilki z TEAM card: nie pobieraja Respect i nie
+-- uruchamiaja cooldownow zwyklych kart HERO.
+------------------------------------------------
+
+------------------------------------------------
+-- GLOBAL ENEMY STUN
+-- Wspolny stun dla wszystkich klas enemy, takze ranged.
+------------------------------------------------
+
+-- TACTICAL STUN jest oknem czasowym calej areny, nie tylko efektem
+-- nalozonym jednorazowo na ENEMY obecnych w chwili zagrania karty.
+-- Dzieki temu kazdy ENEMY wypuszczony z bramy w ciagu tych 25 s
+-- od razu dostaje STUN na pozostaly czas karty. Scheduler fal jest w tym czasie zatrzymany.
+tacticalGlobalStunTimer = tacticalGlobalStunTimer or 0
+
+function updateTacticalGlobalStunWindow(dt)
+    tacticalGlobalStunTimer = math.max(
+        0,
+        (tacticalGlobalStunTimer or 0) - (dt or 0)
+    )
+    tacticalWallTimer = math.max(0,(tacticalWallTimer or 0)-(dt or 0))
+    tacticalArtilleryTimer = math.max(0,(tacticalArtilleryTimer or 0)-(dt or 0))
+    tacticalBloodStreetTimer = math.max(0,(tacticalBloodStreetTimer or 0)-(dt or 0))
+    tacticalNoMercyTimer = math.max(0,(tacticalNoMercyTimer or 0)-(dt or 0))
+    tacticalBinAttackTimer = math.max(0,(tacticalBinAttackTimer or 0)-(dt or 0))
+end
+
+function isEnemyGloballyStunned(enemy)
+    return enemy and (enemy.globalStunTimer or 0) > 0
+end
+
+
+function applyGlobalEnemyStun(enemy, duration)
+
+    if not enemy then
+        return false
+    end
+
+    duration = math.max(duration or 0, 0)
+
+    enemy.globalStunTimer = math.max(
+        enemy.globalStunTimer or 0,
+        duration
+    )
+
+    enemy.stunned = true
+    enemy.stunTimer = math.max(
+        enemy.stunTimer or 0,
+        duration
+    )
+
+    enemy.target = nil
+    enemy.isMoving = false
+    enemy.vx = 0
+    enemy.vy = 0
+    enemy.velocityX = 0
+    enemy.velocityY = 0
+
+    if enemy.attackTimer then
+        enemy.attackTimer = math.max(enemy.attackTimer, 0)
+    end
+
+    if enemy.state and enemy.state ~= "dead" then
+        enemy.state = "idle"
+    end
+
+    return true
+end
+
+
+function updateGlobalEnemyStun(enemy, dt)
+
+    if not enemy then
+        return false
+    end
+
+    local timer = enemy.globalStunTimer or 0
+
+    if timer <= 0 then
+        enemy.globalStunTimer = 0
+        return false
+    end
+
+    timer = math.max(0, timer - dt)
+    enemy.globalStunTimer = timer
+
+    enemy.stunned = timer > 0
+    enemy.stunTimer = timer
+    enemy.target = nil
+    enemy.isMoving = false
+    enemy.vx = 0
+    enemy.vy = 0
+    enemy.velocityX = 0
+    enemy.velocityY = 0
+
+    if enemy.state and enemy.state ~= "dead" then
+        enemy.state = "idle"
+    end
+
+    return timer > 0
+end
+
+
+function drawEnemyGlobalStunIndicator(enemy)
+    -- Celowo puste: TACTICAL STUN ma jeden wspolny napis na srodku ekranu.
+end
+
+
+function drawTacticalGlobalStunOverlay()
+    local timer = tacticalGlobalStunTimer or 0
+    if timer <= 0 then
+        return
+    end
+
+    -- Pokazujemy jeden duzy impuls raz na sekunde:
+    -- STUN 25, STUN 24, ... Bez tekstu nad kazdym ENEMY.
+    local second = math.max(1, math.ceil(timer))
+    local phase = second - timer
+
+    -- Krotki blysk na poczatku kazdej sekundy.
+    local flashDuration = 0.34
+    if phase < 0 or phase > flashDuration then
+        return
+    end
+
+    local p = math.max(0, math.min(1, phase / flashDuration))
+    local alpha = 255 * math.sin(math.pi * p)
+    local scalePulse = 0.92 + 0.14 * math.sin(math.pi * p)
+
+    pushStyle()
+    font("VCROSDMono")
+    textMode(CENTER)
+    fontSize(220 * scalePulse)
+
+    local x = GAME_W * 0.5
+    local y = GAME_H * 0.53
+    local label = "STUN " .. tostring(second)
+
+    -- Jak STAGE CLEAR: gruby kontur + kolor glowny.
+    local o = 6
+    fill(255,255,255,alpha)
+    text(label,x-o,y)
+    text(label,x+o,y)
+    text(label,x,y-o)
+    text(label,x,y+o)
+
+    -- Kolor STUN: pomaranczowy.
+    fill(255,135,25,alpha)
+    text(label,x,y)
+
+    popStyle()
+end
+
+
+------------------------------------------------
+-- BLUE CARD: CEGLANKA / KRWAWY DESZCZ
+-- 4 sekundy, 6 przedmiotow/s, prawa polowa areny.
+-- Cegly i butelki spadaja pionowo z gory.
+------------------------------------------------
+
+function getBloodRainTargets()
+    local result = {}
+    local minX = GAME_W * 0.50
+
+    -- Bombardowanie nie siega za linie wejscia ENEMY.
+    -- StageLayout.combatRightX = poczatek normalnej akcji na arenie.
+    local maxX =
+        (
+            StageLayout
+            and StageLayout.combatRightX
+        )
+        or
+        GAME_W * 0.80
+
+    for _, enemy in ipairs(enemies or {}) do
+        local x =
+            enemy
+            and (enemy.x or 0)
+            or 0
+
+        if
+            enemy
+            and not enemy.removed
+            and enemy.isAlive
+            and enemy:isAlive()
+            and x >= minX
+            and x <= maxX
+        then
+            table.insert(result, enemy)
+        end
+    end
+
+    return result
+end
+
+
+function createBloodRainBrick(target)
+    if not target then return nil end
+
+    local damage =
+        (izzy and izzy.brickDamage)
+        or 12
+
+    local impactX = target.x or GAME_W * 0.75
+    local impactY = (target.y or GAME_H * 0.25) + GAME_H * 0.045
+    local startY = GAME_H + math.random(70, 210)
+
+    local brick = Brick(
+        impactX,
+        startY,
+        target,
+        izzy,
+        damage
+    )
+
+    -- Pionowy spadek. Zamrazamy kolumne celu z chwili zrzutu.
+    brick.x = impactX
+    brick.y = startY
+    brick.startX = impactX
+    brick.startY = startY
+    brick.targetX = impactX
+    brick.targetY = impactY
+    brick.timer = 0
+    brick.flightTime = 0.48 + math.random() * 0.18
+    brick.arcHeight = 0
+    brick.rotationSpeed = (math.random(0,1) == 0 and -1 or 1) * (620 + math.random() * 260)
+
+    -- Brick normalnie sledzi target. W deszczu ma leciec pionowo.
+    brick.updateTargetPosition = function(self)
+        -- celowo puste
+    end
+
+    brick.bloodRainProjectile = true
+
+    table.insert(bricks, brick)
+    return brick
+end
+
+
+function createBloodRainBottle(target)
+    if not target then return nil end
+
+    local damage =
+        (izzy and izzy.bottleDamage)
+        or 10
+
+    local impactX = target.x or GAME_W * 0.75
+    local impactY = (target.y or GAME_H * 0.25) + GAME_H * 0.025
+    local startY = GAME_H + math.random(70, 210)
+
+    local bottle = Bottle(
+        izzy,
+        target,
+        damage
+    )
+
+    bottle.x = impactX
+    bottle.y = startY
+    bottle.startX = impactX
+    bottle.startY = startY
+    bottle.targetX = impactX
+    bottle.targetY = impactY
+    bottle.flightTimer = 0
+    bottle.flightDuration = 0.46 + math.random() * 0.20
+    bottle.arcHeight = 0
+    bottle.facing = (math.random(0,1) == 0) and -1 or 1
+    bottle.rotationSpeed = 760 + math.random() * 320
+    bottle.bloodRainProjectile = true
+
+    -- Bottle normalnie sledzi ruchomy cel. Tu zrzut jest pionowy
+    -- w kolumnie zapamietanej w chwili spawnu.
+    bottle.updateFlight = function(self, dt)
+        self.flightTimer = self.flightTimer + dt
+
+        local progress = math.min(
+            self.flightTimer / self.flightDuration,
+            1
+        )
+
+        self.rotation =
+            self.rotation
+            + self.rotationSpeed * dt * self.facing
+
+        self.x = self.startX
+        self.y =
+            self.startY
+            + (self.targetY - self.startY) * progress
+
+        if progress >= 1 then
+            self.x = self.targetX
+            self.y = self.targetY
+            self:hit()
+        end
+    end
+
+    table.insert(bottles, bottle)
+    return bottle
+end
+
+
+function rebuildBloodRainTargetCycle()
+    if not bloodRainState then
+        return 0
+    end
+
+    bloodRainState.targetCycle = getBloodRainTargets()
+    bloodRainState.targetCycleIndex = 1
+
+    return #bloodRainState.targetCycle
+end
+
+
+function getNextBloodRainTarget()
+    if not bloodRainState then
+        return nil
+    end
+
+    local cycle = bloodRainState.targetCycle or {}
+    local index = bloodRainState.targetCycleIndex or 1
+
+    -- Po przejsciu calej listy budujemy ja od nowa z aktualnie
+    -- zywych przeciwnikow na prawej polowie areny.
+    if index > #cycle then
+        if rebuildBloodRainTargetCycle() <= 0 then
+            return nil
+        end
+
+        cycle = bloodRainState.targetCycle
+        index = bloodRainState.targetCycleIndex
+    end
+
+    -- Jesli ktos zginal pomiedzy kolejnymi zrzutami, pomijamy go.
+    local safety = 0
+    while safety < 64 do
+        safety = safety + 1
+
+        local target = cycle[index]
+
+        if
+            target
+            and not target.removed
+            and target.isAlive
+            and target:isAlive()
+            and (target.x or 0) >= GAME_W * 0.50
+            and
+            (
+                (target.x or 0)
+                <=
+                (
+                    (
+                        StageLayout
+                        and StageLayout.combatRightX
+                    )
+                    or GAME_W * 0.80
+                )
+            )
+        then
+            bloodRainState.targetCycleIndex = index + 1
+            return target
+        end
+
+        index = index + 1
+
+        if index > #cycle then
+            if rebuildBloodRainTargetCycle() <= 0 then
+                return nil
+            end
+
+            cycle = bloodRainState.targetCycle
+            index = bloodRainState.targetCycleIndex
+        end
+    end
+
+    return nil
+end
+
+
+function spawnBloodRainProjectile()
+    local target =
+        getNextBloodRainTarget()
+
+    if not target then
+        return false
+    end
+
+    -- Nowa karta NA BUTELKI:
+    -- bez cegiel, tylko butelki.
+    return
+        createBloodRainBottle(
+            target
+        )
+        ~= nil
+end
+
+
+function startBloodRain()
+    bloodRainState = {
+        timeLeft = 10.0,
+        spawnInterval = 1.0 / 5.0,
+        spawnTimer = 0,
+        spawned = 0,
+        maxProjectiles = 50,
+        targetCycle = {},
+        targetCycleIndex = 1
+    }
+
+    rebuildBloodRainTargetCycle()
+
+    return true
+end
+function updateBloodRain(dt)
+    if not bloodRainState then
+        return
+    end
+
+    bloodRainState.timeLeft =
+        math.max(
+            0,
+            (bloodRainState.timeLeft or 0) - dt
+        )
+
+    bloodRainState.spawnTimer =
+        (bloodRainState.spawnTimer or 0) - dt
+
+    while
+        bloodRainState.spawnTimer <= 0
+        and bloodRainState.timeLeft > 0
+        and (bloodRainState.spawned or 0) < (bloodRainState.maxProjectiles or 50)
+    do
+        if spawnBloodRainProjectile() then
+            bloodRainState.spawned =
+                (bloodRainState.spawned or 0) + 1
+        end
+
+        bloodRainState.spawnTimer =
+            bloodRainState.spawnTimer
+            + (bloodRainState.spawnInterval or (1.0 / 5.0))
+    end
+
+    if bloodRainState.timeLeft <= 0 then
+        bloodRainState = nil
+    end
+end
+
+
+function findArtilleryOwner()
+    for _, hero in ipairs(heroes or {}) do
+        if hero and not hero.removed and hero.isAlive and hero:isAlive() and hero.unitType == "franco" then
+            return hero
+        end
+    end
+
+    if izzy and not izzy.removed and izzy.isAlive and izzy:isAlive() then
+        return izzy
+    end
+
+    return {
+        x = GAME_W * 0.78,
+        y = GAME_H * 1.05
+    }
+end
+
+
+function rebuildArtilleryTargetCycle()
+    if not artilleryRainState then
+        return 0
+    end
+
+    artilleryRainState.targetCycle = getBloodRainTargets()
+    artilleryRainState.targetCycleIndex = 1
+
+    return #artilleryRainState.targetCycle
+end
+
+
+function getNextArtilleryTarget()
+    if not artilleryRainState then
+        return nil
+    end
+
+    local cycle = artilleryRainState.targetCycle or {}
+    local index = artilleryRainState.targetCycleIndex or 1
+
+    if index > #cycle then
+        if rebuildArtilleryTargetCycle() <= 0 then
+            return nil
+        end
+
+        cycle = artilleryRainState.targetCycle
+        index = artilleryRainState.targetCycleIndex
+    end
+
+    local safety = 0
+    while safety < 64 do
+        safety = safety + 1
+
+        local target = cycle[index]
+
+        if
+            target
+            and not target.removed
+            and target.isAlive
+            and target:isAlive()
+            and (target.x or 0) >= GAME_W * 0.50
+            and
+            (
+                (target.x or 0)
+                <=
+                (
+                    (
+                        StageLayout
+                        and StageLayout.combatRightX
+                    )
+                    or GAME_W * 0.80
+                )
+            )
+        then
+            artilleryRainState.targetCycleIndex = index + 1
+            return target
+        end
+
+        index = index + 1
+
+        if index > #cycle then
+            if rebuildArtilleryTargetCycle() <= 0 then
+                return nil
+            end
+
+            cycle = artilleryRainState.targetCycle
+            index = artilleryRainState.targetCycleIndex
+        end
+    end
+
+    return nil
+end
+
+
+function createArtilleryBertha(target)
+    if not target then return nil end
+    if not BigBertha then return nil end
+
+    local damage = 16
+    local owner = findArtilleryOwner()
+
+    if owner and owner.aoeDamage then
+        damage = owner.aoeDamage
+    elseif owner and owner.bottleDamage then
+        damage = math.max(16, owner.bottleDamage)
+    end
+
+    local scatterX = math.random(-70, 70)
+    local artilleryMaxX =
+        (
+            StageLayout
+            and StageLayout.combatRightX
+        )
+        or GAME_W * 0.80
+
+    local impactX =
+        math.max(
+            GAME_W * 0.50,
+            math.min(
+                artilleryMaxX,
+                (target.x or GAME_W * 0.75)
+                + scatterX
+            )
+        )
+    local impactY = (target.y or GAME_H * 0.25) + GAME_H * 0.020
+    local startY = GAME_H + math.random(150, 300)
+    local fakeOwner = {
+        x = impactX,
+        y = startY - GAME_H * 0.045
+    }
+
+    local bertha = BigBertha(fakeOwner, impactX, impactY, enemies, damage)
+    bertha.x = impactX
+    bertha.y = startY
+    bertha.startX = impactX
+    bertha.startY = startY
+    bertha.targetX = impactX
+    bertha.targetY = impactY
+    bertha.flightTimer = 0
+    bertha.flightDuration = 0.58 + math.random() * 0.16
+    bertha.arcHeight = 0
+    bertha.rotationSpeed = 560 + math.random() * 220
+    bertha.owner = owner or fakeOwner
+    bertha.artilleryProjectile = true
+
+    ------------------------------------------------
+    -- ARTYLERIA BOSS CARD:
+    -- 33% szansy na zwykly STUN 1 s dla kazdego ENEMY
+    -- trafionego wybuchem. Nie uzywamy globalStunTimer,
+    -- wiec nie uruchamiamy starego zoltego stalego "STUN".
+    ------------------------------------------------
+    local baseExplode =
+        bertha.explode
+
+    bertha.explode =
+        function(self)
+            if self.didDamage then
+                return
+            end
+
+            local stunnedCandidates = {}
+
+            if
+                not self.safeReflection
+                and not self.damageHeroes
+            then
+                for _, enemy in ipairs(self.enemies or {}) do
+                    if
+                        enemy
+                        and enemy.isAlive
+                        and enemy:isAlive()
+                        and enemy.team == "enemy"
+                    then
+                        local dx =
+                            math.abs(
+                                (enemy.x or 0)
+                                - (self.x or 0)
+                            )
+
+                        local dy =
+                            math.abs(
+                                (enemy.y or 0)
+                                - (self.y or 0)
+                            )
+
+                        if
+                            dx <= (self.radiusX or 0)
+                            and dy <= (self.radiusY or 0)
+                        then
+                            table.insert(
+                                stunnedCandidates,
+                                enemy
+                            )
+                        end
+                    end
+                end
+            end
+
+            baseExplode(
+                self
+            )
+
+            for _, enemy in ipairs(stunnedCandidates) do
+                if
+                    enemy
+                    and not enemy.removed
+                    and enemy.isAlive
+                    and enemy:isAlive()
+                    and math.random() < 0.33
+                then
+                    if
+                        statusSystem
+                        and statusSystem.applyStun
+                    then
+                        statusSystem:applyStun(
+                            enemy,
+                            {
+                                duration = 1.0
+                            },
+                            self.owner
+                        )
+                    else
+                        enemy.stunTimer =
+                            math.max(
+                                enemy.stunTimer or 0,
+                                1.0
+                            )
+                    end
+                end
+            end
+        end
+
+    table.insert(bigBerthas, bertha)
+    return bertha
+end
+
+
+function spawnArtilleryProjectile()
+    local target = getNextArtilleryTarget()
+    if not target then
+        return false
+    end
+
+    return createArtilleryBertha(target) ~= nil
+end
+
+
+function startArtilleryRain()
+    artilleryRainState = {
+        timeLeft = 10.0,
+        spawnInterval = 1.0 / 4.0,
+        spawnTimer = 0,
+        spawned = 0,
+        maxProjectiles = 40,
+        targetCycle = {},
+        targetCycleIndex = 1
+    }
+
+    rebuildArtilleryTargetCycle()
+    return true
+end
+
+
+function updateArtilleryRain(dt)
+    if not artilleryRainState then
+        return
+    end
+
+    artilleryRainState.timeLeft = math.max(0, (artilleryRainState.timeLeft or 0) - dt)
+    artilleryRainState.spawnTimer = (artilleryRainState.spawnTimer or 0) - dt
+
+    while artilleryRainState.spawnTimer <= 0
+      and artilleryRainState.timeLeft > 0
+      and (artilleryRainState.spawned or 0) < (artilleryRainState.maxProjectiles or 40)
+    do
+        if spawnArtilleryProjectile() then
+            artilleryRainState.spawned = (artilleryRainState.spawned or 0) + 1
+        end
+
+        artilleryRainState.spawnTimer = artilleryRainState.spawnTimer + (artilleryRainState.spawnInterval or (1.0 / 4.0))
+    end
+
+    if artilleryRainState.timeLeft <= 0 then
+        artilleryRainState = nil
+    end
+end
+
+
+------------------------------------------------
+-- BLUE: SMIETNIK OGNIA
+------------------------------------------------
+
+function spawnBurningBinNow(side, damageMultiplier)
+    if not BurningBin then
+        return false
+    end
+
+    side = side or "hero"
+    local damageScale = math.max(0, tonumber(damageMultiplier) or 1)
+
+    local bin = nil
+
+    if side == "enemy" then
+        bin = BurningBin(
+            heroes,
+            {
+                team = "enemy_effect",
+                targetTeam = "hero",
+                direction = -1,
+                mode = "enemy_ram",
+                maxCarry = 4,
+                carryDamage = math.floor(40 * damageScale + 0.5),
+                returnTargets = enemies,
+                directDamage = math.floor(30 * damageScale + 0.5),
+                aoeDamage = 18
+            }
+        )
+    else
+        bin = BurningBin(
+            enemies,
+            {
+                team = "hero_effect",
+                targetTeam = "enemy",
+                direction = 1,
+
+                -- HERO SMIETNIK: taranuje przeciwnikow i jedzie do bramy.
+                -- Nie wybucha przy pierwszym kontakcie.
+                mode = "hero_ram",
+                maxCarry = 4,
+                carryDamage = 40,
+                gateDamage = 60,
+                gateTarget = gate
+            }
+        )
+    end
+
+    table.insert(burningBins, bin)
+    return true
+end
+
+
+function queueBurningBins(count, delayBetween, side)
+    count = math.max(1, math.floor(count or 1))
+    delayBetween = delayBetween or 0.45
+    side = side or "hero"
+
+    local spawned = false
+
+    for i = 1, count do
+        if i == 1 then
+            spawned = spawnBurningBinNow(side) or spawned
+        else
+            table.insert(
+                burningBinSpawnQueue,
+                {
+                    timer = delayBetween * (i - 1),
+                    side = side
+                }
+            )
+        end
+    end
+
+    return spawned or count > 1
+end
+
+
+-- Kilka osobnych salw SMIETNIKOW przed fala.
+-- Kazdy burst ma: count, at (sekundy od startu ostrzezenia), between.
+function queueBurningBinBursts(bursts, side)
+    side = side or "enemy"
+
+    for _, burst in ipairs(bursts or {}) do
+        local count = math.max(0, math.floor(tonumber(burst.count) or 0))
+        local at = math.max(0, tonumber(burst.at) or 0)
+        local between = math.max(0.05, tonumber(burst.between) or 0.35)
+
+        for i = 1, count do
+            local timer = at + between * (i - 1)
+            if timer <= 0 then
+                spawnBurningBinNow(side)
+            else
+                table.insert(
+                    burningBinSpawnQueue,
+                    {
+                        timer = timer,
+                        side = side
+                    }
+                )
+            end
+        end
+    end
+end
+
+
+function queueBurningBinsRandom(count, minDelay, maxDelay, side)
+    count = math.max(1, math.floor(count or 1))
+    minDelay = tonumber(minDelay) or 0.45
+    maxDelay = tonumber(maxDelay) or 1.25
+    if maxDelay < minDelay then maxDelay = minDelay end
+    side = side or "enemy"
+
+    -- Pierwszy smietnik nie wyskakuje w tej samej klatce co spawn grupy.
+    -- Kazdy kolejny dostaje losowy dodatkowy odstep, zeby trzy BINS
+    -- pojawialy sie podczas aktywnej walki, a nie jako osobna fala.
+    local t = minDelay + math.random() * (maxDelay - minDelay)
+    for _=1,count do
+        table.insert(
+            burningBinSpawnQueue,
+            {
+                timer = t,
+                side = side
+            }
+        )
+        t = t + minDelay + math.random() * (maxDelay - minDelay)
+    end
+end
+
+
+function updateBurningBinSpawns(dt)
+    for i = #burningBinSpawnQueue, 1, -1 do
+        local item = burningBinSpawnQueue[i]
+        item.timer = (item.timer or 0) - dt
+
+        if item.timer <= 0 then
+            spawnBurningBinNow(item.side or "hero")
+            table.remove(burningBinSpawnQueue, i)
+        end
+    end
+end
+
+
+function updateBurningBins(dt)
+    updateBurningBinSpawns(dt)
+
+    for _, bin in ipairs(burningBins or {}) do
+        if bin and not bin.removed then
+            bin:update(dt)
+        end
+    end
+end
+
+
+------------------------------------------------
+-- BLUE CARDS - TEST MODE
+------------------------------------------------
+
+function createBlueHero(heroId)
+
+    local hero = nil
+
+    -- BLUE cards omijaja zwykly koszt RESPECT, cooldown HERO
+    -- i standardowy limit kopii. Sama BLUE card placi juz 5 RESPECT.
+    if heroId == "sebix" then
+        hero = Sebix()
+
+    elseif heroId == "alberto" then
+        hero = Alberto()
+
+    elseif heroId == "chudy" then
+        hero = Chudy()
+
+    elseif heroId == "krakowiak" then
+        hero = Krakowiak()
+
+    elseif heroId == "wariat" then
+        hero = Wariat()
+
+    elseif heroId == "ojciec" then
+        hero = Ojciec()
+
+    elseif heroId == "maria" then
+        hero = Maria()
+
+    elseif heroId == "anna" then
+        hero = Anna()
+
+    elseif heroId == "franco" then
+        hero = Franco()
+
+    elseif heroId == "sasha" then
+        hero = Sasha()
+
+    elseif heroId == "szajba" then
+        hero = Szajba()
+
+    elseif heroId == "jobless" then
+        hero = Jobless()
+    end
+
+    if not hero then
+        return nil
+    end
+
+    hero.y =
+        GAME_H
+        *
+        (
+            0.20
+            +
+            math.random() * 0.17
+        )
+
+    hero.summonType =
+        heroId
+
+    -- Sasha korzysta z naturalnej pozycji obronnej.
+    if heroId == "sasha" then
+        hero.defenseY =
+            hero.y
+    end
+
+    -- BLUE summon nie jest powiazany z normalna karta HERO,
+    -- wiec nie trafia do HERO DEAD/discard po smierci.
+    hero._deckCardUID = nil
+    hero._deckCardId = nil
+    hero._deckReturnedOnDeath = nil
+
+    if applyPermanentClassStatsToHero then
+        applyPermanentClassStatsToHero(hero)
+    end
+
+    table.insert(
+        heroes,
+        hero
+    )
+
+    signalHeroReinforcement(
+        hero
+    )
+
+    if achievementManager then
+        achievementManager:recordHeroSpawned(heroId,nil)
+        achievementManager:evaluateLiveConditions(heroes)
+    end
+
+    return hero
+end
+
+
+function spawnBlueHeroCopies(heroId,copies)
+
+    copies =
+        math.max(
+            1,
+            math.floor(
+                copies or 1
+            )
+        )
+
+    local spawned = 0
+
+    for i = 1, copies do
+
+        local hero =
+            createBlueHero(
+                heroId
+            )
+
+        if hero then
+            spawned =
+                spawned + 1
+        end
+    end
+
+    return spawned == copies
+end
+
+
+function spawnRandomRunHeroCopies(count)
+
+    local amount =
+        math.max(
+            0,
+            math.floor(
+                tonumber(count)
+                or 0
+            )
+        )
+
+    if amount <= 0 then
+        return false
+    end
+
+    local pool = {}
+
+    ------------------------------------------------
+    -- Losujemy tylko z HERO wybranych do aktualnego runu.
+    ------------------------------------------------
+    if
+        selectedBattleHeroDeck
+        and
+        #selectedBattleHeroDeck > 0
+    then
+        for _,id in ipairs(selectedBattleHeroDeck) do
+            table.insert(pool,id)
+        end
+    elseif
+        selectedBattleHeroes
+        and
+        #selectedBattleHeroes > 0
+    then
+        for _,id in ipairs(selectedBattleHeroes) do
+            table.insert(pool,id)
+        end
+    end
+
+    if #pool <= 0 then
+        return false
+    end
+
+    local spawned = 0
+
+    for i=1,amount do
+        local heroId =
+            pool[
+                math.random(
+                    1,
+                    #pool
+                )
+            ]
+
+        if createBlueHero(heroId) then
+            spawned = spawned + 1
+        end
+    end
+
+    return spawned > 0
+end
+
+
+function resetLivingHeroHP()
+
+    local hasLivingHero = false
+    local changed = false
+
+    for _,hero in ipairs(heroes or {}) do
+        if
+            hero
+            and hero.unitType ~= "izzy"
+            and not hero.removed
+            and hero.isAlive
+            and hero:isAlive()
+            and hero.maxHP
+        then
+            hasLivingHero = true
+
+            local beforeHP = math.max(0,tonumber(hero.hp) or 0)
+            local maxHP = math.max(beforeHP,tonumber(hero.maxHP) or beforeHP)
+            hero.hp = maxHP
+
+            local gained = math.max(0,maxHP-beforeHP)
+            if gained > 0 then
+                changed = true
+                if combatText then
+                    combatText:add(
+                        hero.x or 0,
+                        (hero.y or 0) + GAME_H*0.075,
+                        "+" .. tostring(math.floor(gained+0.5)) .. " HP",
+                        "healBurst"
+                    )
+                end
+            end
+        end
+    end
+
+    -- Karta jest legalna, gdy na arenie istnieje przynajmniej jeden zywy HERO.
+    -- Pozwala to normalnie zuzyc RESET HP nawet jesli wszyscy akurat maja full HP.
+    return hasLivingHero
+end
+
+
+function activateBlueCard(cardId, sourceX, sourceY, pendingExtraCopies, effectPowerMultiplier, effectTimerMultiplier)
+    effectPowerMultiplier = effectPowerMultiplier or 1
+    effectTimerMultiplier = effectTimerMultiplier or 1
+
+    local def = BlueCardTestData and BlueCardTestData.cards and BlueCardTestData.cards[cardId] or nil
+    if not def then return false end
+
+    if
+        cardId == "free_izzy_hp_50"
+        or cardId == "free_izzy_hp_100"
+    then
+        if izzy and izzy.isAlive and izzy:isAlive() then
+
+            local healAmount =
+                cardId == "free_izzy_hp_100"
+                and 100
+                or 50
+
+            local beforeHP =
+                izzy.hp or 0
+
+            local maxHP =
+                izzy.maxHP
+                or beforeHP
+
+            izzy.hp =
+                math.min(
+                    maxHP,
+                    beforeHP + healAmount
+                )
+
+            local gained =
+                math.max(
+                    0,
+                    (izzy.hp or 0) - beforeHP
+                )
+
+            if
+                gained > 0
+                and stageHUD
+                and stageHUD.animateIzzyHealGain
+            then
+                stageHUD:animateIzzyHealGain(
+                    gained,
+                    sourceX or GAME_W * 0.50,
+                    sourceY or GAME_H * 0.16,
+                    "+"
+                    ..
+                    tostring(
+                        math.floor(
+                            gained + 0.5
+                        )
+                    )
+                    ..
+                    " HP"
+                )
+            end
+
+            return true
+        end
+
+        return false
+    end
+
+    -- NOWE FREE SMIETNIKI: jedna kopia karty na arene.
+    if cardId == "free_bin_x1" then
+        return queueBurningBins(1, 0.45)
+    end
+
+    if cardId == "free_bin_x2" then
+        -- Pierwszy od razu, drugi dokladnie po 2 sekundach.
+        return queueBurningBins(2, 2.0)
+    end
+
+    if cardId == "free_respect_3" then
+        -- FREE kosztuje 0 i daje dokladnie +3 RESPECT.
+        respect = math.min(
+            respectMax or 15,
+            (respect or 0) + 3
+        )
+        return true
+    end
+
+    if cardId == "free_respect_5" then
+        respect = math.min(
+            respectMax or 15,
+            (respect or 0) + 5
+        )
+        return true
+    end
+
+    if cardId == "free_respect_8" then
+        respect = math.min(
+            respectMax or 15,
+            (respect or 0) + 8
+        )
+        return true
+    end
+
+    if cardId == "free_cooldown_reset" then
+        heroCooldownDisabledTimer =
+            10.0 * math.max(1,tonumber(effectTimerMultiplier) or 1)
+        resetAllHeroCardCooldowns()
+        return true
+    end
+
+    if cardId == "free_quick_street" then
+        return spawnRandomRunHeroCopies(1)
+    end
+
+    if cardId == "free_plus_hero_2" then
+        return spawnRandomRunHeroCopies(2)
+    end
+
+    if cardId == "free_plus_hero_3" then
+        return spawnRandomRunHeroCopies(3)
+    end
+
+    if cardId == "free_reset_hero_hp" then
+        return resetLivingHeroHP()
+    end
+
+    if cardId == "free_next_hero_zero" then
+        nextHeroRespectFree = true
+        return true
+    end
+
+    if
+        cardId == "free_arena_damage_plus5"
+        or cardId == "free_arena_damage_plus10"
+        or cardId == "free_arena_hp_plus10"
+        or cardId == "free_arena_support_plus5"
+        or cardId == "free_arena_bleed_plus5"
+        or cardId == "free_arena_damage_x15"
+        or cardId == "free_arena_hp_x15"
+        or cardId == "free_arena_attack_speed_x125"
+        or cardId == "free_arena_support_x15"
+        or cardId == "free_arena_damage_x2"
+        or cardId == "free_arena_hp_x2"
+        or cardId == "free_arena_overkill_all"
+    then
+        return applyArenaFreeCard(cardId) == true
+    end
+
+    if def.permanent == true and applyPermanentClassCard then
+        local permanentApplied = applyPermanentClassCard(cardId)
+        if permanentApplied then
+            return true
+        end
+    end
+
+    return false
+end
+
+
+------------------------------------------------
+-- TACTICAL | ZATWIERDZONE KARTY 1-3
+-- SPARTAN +8 MELEE / GO HERO +10 HERO / STUN 15 S sa OK.
+-- Nie zmieniac ich mechaniki przy kolejnych turach bez osobnej decyzji.
+------------------------------------------------
+
+-- Druga trojka testowa: MUR / ARTYLERIA / KRWAWICA.
+tacticalWallTimer = tacticalWallTimer or 0
+tacticalArtilleryTimer = tacticalArtilleryTimer or 0
+tacticalBloodStreetTimer = tacticalBloodStreetTimer or 0
+tacticalNoMercyTimer = tacticalNoMercyTimer or 0
+tacticalBinAttackTimer = tacticalBinAttackTimer or 0
+
+------------------------------------------------
+-- TACTICAL TEST | 3 KARTY NAD REKA
+------------------------------------------------
+local function getSelectedHeroIdPool(filterClass)
+    local result = {}
+    local deck = selectedBattleHeroDeck or {}
+
+    for _,entry in ipairs(deck) do
+        local id = entry
+        if type(entry) == "table" then
+            id = entry.id or entry.heroId or entry.unitType or entry.summonType
+        end
+        if type(id) == "string" then
+            if not filterClass or getHeroDevelopmentClass(id) == filterClass then
+                table.insert(result,id)
+            end
+        end
+    end
+
+    return result
+end
+
+local function spawnRandomHeroesFromPool(pool,count,collect)
+    if not pool or #pool == 0 then return false, {} end
+    local spawned = 0
+    local spawnedHeroes = {}
+    for _=1,(count or 1) do
+        local id = pool[math.random(1,#pool)]
+        local hero = createBlueHero(id)
+        if hero then
+            spawned = spawned + 1
+            if collect then
+                table.insert(spawnedHeroes, hero)
+            end
+        end
+    end
+    return spawned > 0, spawnedHeroes
+end
+
+local function applyTimedHeroDoubleStats(
+    hero,
+    timerField,
+    baseHpField,
+    duration
+)
+
+    if not hero then
+        return
+    end
+
+    hero[timerField] =
+        math.max(
+            hero[timerField] or 0,
+            duration or 15.0
+        )
+
+    if
+        hero.maxHP
+        and hero.hp
+        and not hero[baseHpField]
+    then
+        hero[baseHpField] =
+            hero.maxHP
+
+        hero.maxHP =
+            hero.maxHP * 2
+
+        hero.hp =
+            hero.hp * 2
+    end
+end
+
+
+local function armAllLivingHeroesForPreset(
+    timerField,
+    baseHpField,
+    duration,
+    wallMode
+)
+
+    for _, hero in ipairs(heroes or {}) do
+
+        if
+            hero
+            and hero.isAlive
+            and hero:isAlive()
+        then
+            applyTimedHeroDoubleStats(
+                hero,
+                timerField,
+                baseHpField,
+                duration
+            )
+
+            if
+                wallMode
+                and getHeroDevelopmentClass(hero) == "tank"
+            then
+                hero._tacticalWallOverkill = true
+                hero._disableGrabDuringWall = true
+            end
+        end
+    end
+end
+
+
+local function getHeroTacticalCanonicalMaxHP(hero)
+    if not hero or not hero.maxHP then return nil end
+
+    local values = {
+        hero.maxHP,
+        hero._tacticalSpartanBaseMaxHP,
+        hero._tacticalWallBaseMaxHP,
+        hero._tacticalBloodBaseMaxHP,
+        hero._tacticalEveryoneOutBaseMaxHP,
+        hero._tacticalStackBaseMaxHP
+    }
+
+    local result = nil
+    for _,value in ipairs(values) do
+        if type(value) == "number" and value > 0 then
+            result = result and math.min(result,value) or value
+        end
+    end
+
+    return result or hero.maxHP
+end
+
+
+local function refreshHeroStackingTacticalHP(hero)
+    if not hero or not hero.maxHP then return end
+
+    local activeCount = 0
+
+    if (hero._tacticalSpartanBuffTimer or 0) > 0 then activeCount = activeCount + 1 end
+    if (hero._tacticalWallBuffTimer or 0) > 0 then activeCount = activeCount + 1 end
+    if (hero._tacticalBloodBuffTimer or 0) > 0 then activeCount = activeCount + 1 end
+    if (hero._tacticalEveryoneOutTimer or 0) > 0 then activeCount = activeCount + 1 end
+    if (hero._tacticalNoMercyTimer or 0) > 0 then activeCount = activeCount + 1 end
+
+    if activeCount <= 0 then
+        if hero._tacticalStackBaseMaxHP then
+            local base = hero._tacticalStackBaseMaxHP
+            hero.maxHP = base
+            if hero.hp then hero.hp = math.min(hero.hp,base) end
+            hero._tacticalStackBaseMaxHP = nil
+        end
+        return
+    end
+
+    if not hero._tacticalStackBaseMaxHP then
+        hero._tacticalStackBaseMaxHP =
+            getHeroTacticalCanonicalMaxHP(hero) or hero.maxHP
+    end
+
+    local desiredMax =
+        hero._tacticalStackBaseMaxHP * (2 ^ activeCount)
+
+    local oldMax = hero.maxHP
+
+    if oldMax and oldMax > 0 and desiredMax ~= oldMax then
+        local ratio = hero.hp and (hero.hp / oldMax) or 1
+        hero.maxHP = desiredMax
+        if hero.hp then
+            hero.hp =
+                math.max(
+                    0,
+                    math.min(
+                        desiredMax,
+                        desiredMax * ratio
+                    )
+                )
+        end
+    end
+end
+
+
+local function applyStackingTacticalBuff(hero,timerField,duration)
+    if not hero or not hero.maxHP then return end
+
+    if not hero._tacticalStackBaseMaxHP then
+        hero._tacticalStackBaseMaxHP =
+            getHeroTacticalCanonicalMaxHP(hero) or hero.maxHP
+    end
+
+    hero[timerField] =
+        math.max(
+            hero[timerField] or 0,
+            duration or 0
+        )
+
+    refreshHeroStackingTacticalHP(hero)
+end
+
+
+local function applyNoMercyToLivingHeroes(duration)
+    duration = duration or 60.0
+
+    for _,hero in ipairs(heroes or {}) do
+        if
+            hero
+            and hero.unitType ~= "izzy"
+            and hero.isAlive
+            and hero:isAlive()
+        then
+            applyStackingTacticalBuff(
+                hero,
+                "_tacticalNoMercyTimer",
+                duration
+            )
+        end
+    end
+end
+
+
+local function cloneAllLivingHeroesOnArena()
+    local snapshot = {}
+
+    for _,hero in ipairs(heroes or {}) do
+        if
+            hero
+            and hero.unitType ~= "izzy"
+            and hero.isAlive
+            and hero:isAlive()
+        then
+            local id = hero.summonType or hero.unitType
+
+            if type(id) == "string" and id ~= "" then
+                table.insert(snapshot,id)
+            end
+        end
+    end
+
+    if #snapshot <= 0 then return false end
+
+    local spawned = 0
+
+    for _,id in ipairs(snapshot) do
+        local clone = createBlueHero(id)
+        if clone then spawned = spawned + 1 end
+    end
+
+    return spawned > 0
+end
+
+
+local function queueTacticalBinAttack()
+    -- Dwa smietniki od razu na aktualnej arenie.
+    queueBurningBins(2,0.35,"hero")
+
+    -- Dodatkowe 3 fizyczne BIN x2 trafiaja TYMCZASOWO do puli
+    -- losowanej razem z HERO. Nie podlegaja pacingowi BUILD/FREE/GOLD,
+    -- sa widoczne w liczniku DECK i znikaja po zagraniu / koncu areny.
+    local injected = 0
+    if battleDeckManager and battleDeckManager.addTemporaryHeroPoolCopies then
+        injected = battleDeckManager:addTemporaryHeroPoolCopies("free_bin_x2",3)
+    elseif battleDeckManager and battleDeckManager.addTemporaryActionCopies then
+        -- Awaryjna kompatybilnosc ze starszym DeckManagerem.
+        injected = battleDeckManager:addTemporaryActionCopies("free_bin_x2",3)
+    end
+
+    return true
+end
+
+
+-- =========================================================
+-- TACTICAL BOMBARDMENT | odwrocone enemy PRE_BOMBARDMENT
+-- Ta sama gestosc zrzutow, ok. x1.5 czasu (x1.5 liczby pociskow),
+-- damage x2 wzgledem enemy bombardmentu. Cele losowe wsrod wszystkich
+-- zywych ENEMY, rowniez tych w trakcie wejscia.
+-- =========================================================
+tacticalBombardmentState = tacticalBombardmentState or nil
+
+local function getRandomTacticalBombardmentEnemy()
+    local pool = {}
+    for _,enemy in ipairs(enemies or {}) do
+        if enemy and not enemy.removed and enemy.isAlive and enemy:isAlive() then
+            table.insert(pool,enemy)
+        end
+    end
+    if #pool <= 0 then return nil end
+    return pool[math.random(1,#pool)]
+end
+
+local function makeHeroBombardmentOwner(y)
+    return {x=-GAME_W*0.055,y=y or GAME_H*0.72,team="hero",unitType="tactical_bombardment"}
+end
+
+local function spawnTacticalBombardmentBrick()
+    local target=getRandomTacticalBombardmentEnemy(); if not target or not Brick then return false end
+    local tier=math.max(1,math.min(3,tonumber(activeMapBattleTier) or 1))
+    local damage=({30,50,70})[tier]
+    local sy=GAME_H*(0.64+math.random()*0.18); local owner=makeHeroBombardmentOwner(sy)
+    local p=Brick(-math.random(90,180),sy,target,owner,damage)
+    p.rotationSpeed=(math.random(0,1)==0 and -1 or 1)*(420+math.random()*220)
+    p.tacticalBombardmentProjectile=true; table.insert(bricks,p); return true
+end
+
+local function spawnTacticalBombardmentBottle()
+    local target=getRandomTacticalBombardmentEnemy(); if not target or not Bottle then return false end
+    local tier=math.max(1,math.min(3,tonumber(activeMapBattleTier) or 1))
+    local damage=({20,26,30})[tier]
+    local sy=GAME_H*(0.64+math.random()*0.18); local owner=makeHeroBombardmentOwner(sy)
+    local p=Bottle(owner,target,damage,{})
+    p.x=-GAME_W*0.055; p.y=sy; p.startX=p.x; p.startY=sy
+    p.rotationSpeed=520+math.random()*240; p.tacticalBombardmentProjectile=true
+    table.insert(bottles,p); return true
+end
+
+local function spawnTacticalBombardmentBertha()
+    local target=getRandomTacticalBombardmentEnemy(); if not target or not BigBertha then return false end
+    local sy=GAME_H*(0.68+math.random()*0.16); local owner=makeHeroBombardmentOwner(sy)
+    local p=BigBertha(owner,target.x or GAME_W*0.65,(target.y or GAME_H*0.3)+GAME_H*0.02,enemies,40)
+    p.rotationSpeed=520; p.tacticalBombardmentProjectile=true; table.insert(bigBerthas,p); return true
+end
+
+local function spawnTacticalBombardmentSmallBin()
+    local target=getRandomTacticalBombardmentEnemy(); if not target or not SmallBinProjectile then return false end
+    local p=SmallBinProjectile(target,enemies)
+    p.owner={team="hero",unitType="tactical_bombardment_bin"}
+    p.heroes=enemies; p.primaryDamage=60; p.splashDamage=40
+    p.startX=-GAME_W*0.045; p.x=p.startX
+    p.startY=GAME_H*(0.72+math.random()*0.12); p.y=p.startY
+    p.targetX=target.x or GAME_W*0.65; p.targetY=target.y or GAME_H*0.3
+    p.isLivingHero=function(self,u) return u and not u.removed and u.isAlive and u:isAlive() and u.team=="enemy" end
+    table.insert(flyingBins,p); return true
+end
+
+local function startTacticalBombardment()
+    local q={}
+    for _=1,15 do table.insert(q,"brick") end
+    for _=1,15 do table.insert(q,"bottle") end
+    for i=#q,2,-1 do local j=math.random(1,i); q[i],q[j]=q[j],q[i] end
+    tacticalBombardmentState={phase="mixed",timer=0.10,mixedQueue=q,berthaLeft=3,binLeft=5,rate=3}
+    return true
+end
+
+function updateTacticalBombardment(dt)
+    local st=tacticalBombardmentState; if not st then return false end
+    st.timer=(st.timer or 0)-(dt or 0); if st.timer>0 then return true end
+    if st.phase=="mixed" then
+        local k=table.remove(st.mixedQueue,1)
+        if k=="brick" then spawnTacticalBombardmentBrick() else spawnTacticalBombardmentBottle() end
+        if #st.mixedQueue>0 then st.timer=1.0/(st.rate or 3) else st.phase="bertha"; st.timer=0.55 end
+        return true
+    elseif st.phase=="bertha" then
+        if st.berthaLeft>0 then spawnTacticalBombardmentBertha(); st.berthaLeft=st.berthaLeft-1; st.timer=(st.berthaLeft>0) and 0.78 or 0.75
+        else st.phase="bin"; st.timer=0 end
+        return true
+    elseif st.phase=="bin" then
+        if st.binLeft>0 then spawnTacticalBombardmentSmallBin(); st.binLeft=st.binLeft-1; st.timer=(st.binLeft>0) and 0.82 or 0.6
+        else tacticalBombardmentState=nil end
+        return true
+    end
+    tacticalBombardmentState=nil; return false
+end
+
+
+local function armTacticalSpartan(spawnedHeroes)
+    if not spawnedHeroes or #spawnedHeroes==0 then return false end
+    if (tacticalWallTimer or 0)>0 then return false end
+
+    tankCardEffects.spartanToken=(tankCardEffects.spartanToken or 0)+1
+    tankCardEffects.spartanActive=true
+    tankCardEffects.spartanTimer=20.0
+    tankCardEffects.spartanShoutTimer=0
+    tankCardEffects.spartanShoutStep=0
+
+    -- Tylko osmiu MELEE przywolanych przez karte tworzy klin i dostaje x2/x2.
+    -- FENCE oraz BULL_COVER nie sa juz kasowane: klin ma je fizycznie spychac.
+    for _,hero in ipairs(spawnedHeroes) do
+        hero._tacticalSpartanFormation=true
+        applyStackingTacticalBuff(hero,"_tacticalSpartanBuffTimer",20.0)
+    end
+    return true
+end
+
+
+local function armTacticalWall(spawnedHeroes,duration)
+    duration=duration or 20.0
+    if tankCardEffects and tankCardEffects.spartanActive and (tankCardEffects.spartanTimer or 0)>0 then return false end
+
+    tacticalWallTimer=math.max(tacticalWallTimer or 0,duration)
+    tacticalWallToken=(tacticalWallToken or 0)+1
+
+    -- Tylko 6 Sasha + 2 Szajba przywolane ta karta tworza MUR i dostaja x2/x2.
+    for _,hero in ipairs(spawnedHeroes or {}) do
+        hero._tacticalWallFormation=true
+        applyStackingTacticalBuff(hero,"_tacticalWallBuffTimer",duration)
+        hero._tacticalWallOverkill=true
+        hero._disableGrabDuringWall=true
+    end
+    return #(spawnedHeroes or {})>0
+end
+
+
+local function armTacticalArtillery(spawned,duration)
+    duration = duration or 10.0
+    tacticalArtilleryTimer = math.max(tacticalArtilleryTimer or 0,duration)
+    for _,hero in ipairs(spawned or {}) do
+        hero._tacticalArtilleryTimer = duration
+        -- Mala losowosc pierwszego strzalu: 0-0.10 s, zeby 5 Franco nie strzelalo idealnie razem.
+        if hero.attackTimer ~= nil then hero.attackTimer = hero.attackTimer - math.random()*0.10 end
+    end
+    return #spawned > 0
+end
+
+local function armTacticalBloodStreet(spawned,duration)
+    duration = duration or 20.0
+    tacticalBloodStreetTimer = math.max(tacticalBloodStreetTimer or 0,duration)
+    for _,hero in ipairs(spawned or {}) do
+        applyStackingTacticalBuff(hero,"_tacticalBloodBuffTimer",duration)
+        hero._tacticalBloodStreet = true
+    end
+    return #spawned > 0
+end
+
+tacticalDelayedHeroSpawns = tacticalDelayedHeroSpawns or {}
+
+local function queueTacticalArtilleryFranco()
+    tacticalArtilleryTimer = math.max(tacticalArtilleryTimer or 0,10.0)
+    tacticalDelayedHeroSpawns = tacticalDelayedHeroSpawns or {}
+    for i=1,5 do
+        table.insert(tacticalDelayedHeroSpawns,{
+            timer=math.max(0,(i-1)*0.12 + (math.random()*0.06-0.03)),
+            kind="artillery_franco"
+        })
+    end
+    return true
+end
+
+function updateTacticalDelayedHeroSpawns(dt)
+    for i=#(tacticalDelayedHeroSpawns or {}),1,-1 do
+        local e=tacticalDelayedHeroSpawns[i]
+        e.timer=(e.timer or 0)-(dt or 0)
+        if e.timer<=0 then
+            if e.kind=="artillery_franco" then
+                local h=createBlueHero("franco")
+                if h then
+                    h._tacticalArtilleryTimer=math.max(0,tacticalArtilleryTimer or 0)
+                    if h.attackTimer~=nil then h.attackTimer=h.attackTimer-math.random()*0.10 end
+                end
+            end
+            table.remove(tacticalDelayedHeroSpawns,i)
+        end
+    end
+end
+
+function activateTopTacticalCard(cardId)
+    if cardId == "tactical_wall" then
+        if tankCardEffects and tankCardEffects.spartanActive and (tankCardEffects.spartanTimer or 0)>0 then
+            return false
+        end
+        local spawned={}
+        for _=1,6 do local h=createBlueHero("sasha"); if h then table.insert(spawned,h) end end
+        for _=1,2 do local h=createBlueHero("szajba"); if h then table.insert(spawned,h) end end
+        return armTacticalWall(spawned,20.0)
+    end
+
+    if cardId == "tactical_artillery" then
+        return queueTacticalArtilleryFranco()
+    end
+
+    if cardId == "tactical_bloody_street" then
+        local spawned={}
+        for _=1,6 do local h=createBlueHero("krakowiak"); if h then table.insert(spawned,h) end end
+        return armTacticalBloodStreet(spawned,20.0)
+    end
+
+    if cardId == "tactical_spartan" then
+        if (tacticalWallTimer or 0)>0 then return false end
+        local pool=getSelectedHeroIdPool("melee")
+        if #pool==0 then pool={"chudy","alberto","jobless"} end
+        local ok,spawned=spawnRandomHeroesFromPool(pool,8,true)
+        if not ok then return false end
+        return armTacticalSpartan(spawned)
+    end
+
+    if cardId == "tactical_everyone_out" then
+        local pool=getSelectedHeroIdPool(nil)
+        if #pool==0 and HeroRoster and HeroRoster.order then pool=HeroRoster.order end
+        local ok,spawned=spawnRandomHeroesFromPool(pool,10,true)
+        if not ok then return false end
+        for _,hero in ipairs(spawned or {}) do
+            applyStackingTacticalBuff(hero,"_tacticalEveryoneOutTimer",15.0)
+        end
+        return true
+    end
+
+    if cardId == "tactical_stun" then
+        tacticalGlobalStunTimer=math.max(tacticalGlobalStunTimer or 0,25.0)
+        for _,enemy in ipairs(enemies or {}) do
+            if enemy and not enemy.removed and enemy.isAlive and enemy:isAlive() then
+                applyGlobalEnemyStun(enemy,tacticalGlobalStunTimer)
+            end
+        end
+        return true
+    end
+
+    if cardId == "tactical_bombardment" then
+        return startTacticalBombardment()
+    end
+
+    if cardId == "tactical_army" then
+        return cloneAllLivingHeroesOnArena()
+    end
+
+    if cardId == "tactical_no_mercy" then
+        tacticalNoMercyTimer=math.max(tacticalNoMercyTimer or 0,60.0)
+        applyNoMercyToLivingHeroes(60.0)
+        return true
+    end
+
+    if cardId == "tactical_bin_attack" then
+        return queueTacticalBinAttack()
+    end
+
+    return false
+end
+
+
+function setupBattleHeroButtons()
+
+    ------------------------------------------------
+    -- Kazda nowa arena zaczyna bez poprzednich FREE "TA ARENA".
+    -- Karty same wracaja, bo DeckManager buduje pule od nowa.
+    ------------------------------------------------
+    resetArenaCardUpgrades()
+
+    -- Nazwa funkcji zostaje dla kompatybilnosci Main,
+    -- ale od teraz buduje prawdziwy deck i dynamiczna reke.
+    heroBattleButtons = {}
+
+    local heroDeck = selectedBattleHeroDeck or {}
+
+    if achievementManager then
+        achievementManager:beginBattle(heroDeck)
+    end
+
+    -- Stare czerwone TEAM cards sa wycofane z aktywnej talii.
+    -- TACTICAL sa osobnym zasobem nad reka i zachowujemy wybor 0-3 kart.
+    local teamCardIds = {}
+    local tacticCardIds = selectedBattleTacticCards or selectedBattleBlueDeck or {}
+
+    -- Jedna wspolna pula losowania ma teraz HERO + BUILD + FREE.
+    -- Wewnetrznie BUILD/FREE siedza w fizycznej puli jednorazowej,
+    -- ale nie maja osobnego slotu ani gwarancji wejscia na reke.
+    local blueCardIds = {}
+
+    -- BUILD tier wynika z kolumny mapy: 1-4 / 5-8 / 9-12.
+    -- BUILD zdobyty wczesniej w tym runie nie moze juz wrocic do losowania.
+    local currentBuildTier = math.max(1,math.min(3,tonumber(activeMapBattleTier) or 1))
+    local achievementRunState =
+        saveManager
+        and saveManager.getAchievementRunState
+        and saveManager:getAchievementRunState()
+        or {buildCardsPlayed={}}
+    local acquiredBuildCards = achievementRunState.buildCardsPlayed or {}
+
+    if developerBossTestActive == true then
+        acquiredBuildCards = {}
+        for id,def in pairs(
+            BlueCardTestData
+            and BlueCardTestData.cards
+            or {}
+        ) do
+            if def and def.cardFamily == "BUILD" then
+                acquiredBuildCards[id] = true
+            end
+        end
+    end
+
+    local buildWeightInfo =
+        BlueCardTestData
+        and BlueCardTestData.getBuildClassWeights
+        and BlueCardTestData.getBuildClassWeights(heroDeck)
+        or {raw={}}
+
+    local actionCardIds =
+        BlueCardTestData
+        and BlueCardTestData.getUnlockedActionPool
+        and BlueCardTestData.getUnlockedActionPool(
+            currentBuildTier,
+            heroDeck,
+            acquiredBuildCards,
+            (worldMapScreen and worldMapScreen.getRunBonusCards and worldMapScreen:getRunBonusCards())
+                or ((saveManager and saveManager:getRun() and saveManager:getRun().runBonusCards) or {})
+        )
+        or {}
+
+    if developerBossTestActive then
+        for _,cardId in ipairs({'free_arena_damage_x15','free_arena_damage_x2'}) do
+            local found=false
+            for _,id in ipairs(actionCardIds) do if id==cardId then found=true;break end end
+            if not found then actionCardIds[#actionCardIds+1]=cardId end
+        end
+    end
+
+    -- Zachowujemy wynik do przyszlego Class XP / ekranow miedzy planszami.
+    -- Na obecnym etapie sluzy juz do wazenia losowania BUILD w tej arenie.
+    battleBuildClassWeightInfo = buildWeightInfo
+
+    battleDeckManager =
+        DeckManager(
+            heroDeck,
+            teamCardIds,
+            blueCardIds,
+            actionCardIds,
+            buildWeightInfo.raw
+        )
+
+    -- TIER II / III: osmy slot reki jest teraz zasada systemowa,
+    -- a nie efektem karty FREE. Tier I = 7 kart / 1 kanal SPECIAL.
+    -- Tier II+ = 8 kart / 2 niezalezne kanaly SPECIAL.
+    if
+        currentBuildTier >= 2
+        and battleDeckManager
+        and battleDeckManager.setHandSize
+    then
+        battleDeckManager:setHandSize(8)
+        battleDeckManager:fillHand()
+    end
+
+    battleCardHUD =
+        BattleCardHUD(
+            battleDeckManager,
+            respectHUD,
+            spawnHeroFromBattleButton,
+            function(cardId, dryRun)
+                local def = BlueCardTestData.cards[cardId]
+                if not def or def.cardFamily ~= "TACTICAL" then return false end
+                if dryRun == true then return true end
+                return activateTopTacticalCard(cardId)
+            end,
+            function(cardId, sourceX, sourceY, pendingExtraCopies)
+                return
+                    activateBlueCard(
+                        cardId,
+                        sourceX,
+                        sourceY,
+                        pendingExtraCopies
+                    )
+            end
+        )
+
+    ------------------------------------------------
+    -- 3 TACTICAL wybrane na ekranie TEAM SELECT.
+    ------------------------------------------------
+    if
+        battleCardHUD
+        and battleCardHUD.setTacticalCards
+    then
+        battleCardHUD:setTacticalCards(
+            tacticCardIds
+            or {}
+        )
+    end
+end
+
+
+function updateBattleHeroUI(dt)
+
+    updateMeleeCardEffects(
+        dt
+    )
+
+    updateBleedCardEffects(
+        dt
+    )
+
+    -- RANGED: timery efektow musza byc odliczane razem z battle UI.
+    -- W poprzedniej wersji funkcja istniala, ale nie byla wywolywana,
+    -- dlatego efekt zostawal aktywny po zniknieciu karty z PENDING.
+    updateRangedCardEffects(
+        dt
+    )
+
+    if heroVoiceSystem then
+        heroVoiceSystem:update(
+            dt,
+            heroes,
+            enemies
+        )
+    end
+
+    if respectHUD then
+        respectHUD:update(dt)
+    end
+
+    -- HeroButton-y sa teraz adapterami konkretnych kart w BattleCardHUD.
+    if battleCardHUD then
+        battleCardHUD:update(dt)
+    end
+end
+
+
+function drawBattleHeroUI()
+
+    if respectHUD then
+        respectHUD:draw()
+    end
+
+    if battleCardHUD then
+        battleCardHUD:draw()
+    end
+end
+
+-- =========================================================
+-- LEVEL 1-1 "PIERWSZE STARCIE"
+--
+-- 10 fal. Pierwsze uczą typów przeciwników,
+-- późniejsze zaczynają się lekko nakładać.
+-- =========================================================
+
+------------------------------------------------
+-- MAP TEST ENCOUNTERS
+-- Tymczasowe fale do testowania flow MAPA -> WALKA -> MAPA.
+-- Balans i docelowe TIER I/II/III ustalimy pozniej.
+------------------------------------------------
+TEST_FIGHT_WAVES = {
+    -- FALA 1: 2 Pala + 2 Pavel. Gdy zostaje maks. 1 z pierwszej grupy,
+    -- wchodzi 1 Ethan + 3 London.
+    {
+        groups = {
+            { pala = 2, pavel = 2, _waitForClear = true, _advanceLiving = 1, _clearDelay = 0.25 },
+            { ethan = 1, london = 3 }
+        },
+        spawnInterval = 0.34,
+        nextDelay = 1.15,
+        groupDelay = 0.70,
+        overlapLiving = 0,
+        groupWaitForClear = true,
+        groupAdvanceLiving = 1,
+        groupClearDelay = 0.25
+    },
+
+    -- FALA 2: 4 London + 3 Pala -> po przetrzebieniu 1 Byk + 2 Ethan.
+    {
+        groups = {
+            { london = 4, pala = 3, _waitForClear = true, _advanceLiving = 1, _clearDelay = 0.30 },
+            { byk = 1, ethan = 2 }
+        },
+        spawnInterval = 0.34,
+        groupDelay = 0.80,
+        nextDelay = 1.10,
+        overlapLiving = 0,
+        groupWaitForClear = true,
+groupAdvanceLiving = 1,
+        groupClearDelay = 0.30
+    },
+
+    -- FALA 3: SHIELD_RANGED S1, a zaraz po uruchomieniu formacji BULL_COVER S1.
+    {
+        groups = {
+            { _tactic = "SHIELD_RANGED", strength = 1, _chainImmediate = true, _chainDelay = 0.70 },
+            { _tactic = "BULL_COVER", strength = 1 }
+        },
+        spawnInterval = 0.08,
+        groupDelay = 0.65,
+        nextDelay = 1.05,
+        overlapLiving = 0,
+        groupWaitForClear = false,
+        groupAdvanceLiving = 1,
+        groupClearDelay = 0.30
+    },
+
+    -- FALA 4: SHIELD_RANGED S2, po rozbiciu formacji 15 losowych ENEMY.
+    {
+        groups = {
+            { _tactic = "SHIELD_RANGED", strength = 2 },
+            { _random = 15 }
+        },
+        randomEnemyKinds = {"pala","szczur","ethan","london","pavel","byk"},
+        spawnInterval = 0.07,
+        groupDelay = 0.70,
+        nextDelay = 1.00,
+        overlapLiving = 0,
+        groupWaitForClear = false,
+        groupAdvanceLiving = 1,
+        groupClearDelay = 0.30
+    }
+}
+
+TEST_ELITE_WAVES = {
+    -- ELITE 1: delikatny start + 1 losowy ENEMY.
+    {
+        groups = {
+            { pala = 2, szczur = 2 }
+        },
+        eliteExtraRandomPerGroup = 1,
+        randomEnemyKinds = {"pala","szczur","ethan","london","pavel","byk"},
+        spawnInterval = 0.54,
+        groupDelay = 1.15,
+        nextDelay = 1.20,
+        overlapLiving = 0,
+        groupWaitForClear = true,
+        groupAdvanceLiving = 1,
+        groupClearDelay = 0.35
+    },
+
+    -- ELITE 2: rozgrzewka pozostaje bez zmian.
+    {
+        groups = {
+            { pala = 6 },
+            { byk = 1 },
+            { szczur = 6, byk = 1 }
+        },
+        spawnInterval = 0.49,
+        groupDelay = 1.30,
+        nextDelay = 1.15,
+        overlapLiving = 0,
+        groupWaitForClear = true,
+        groupAdvanceLiving = 1,
+        groupClearDelay = 0.35
+    },
+
+    -- ELITE 3:
+    -- 6 Pala + 6 Szczur -> po przetrzebieniu 3 Byk ->
+    -- 6 tarczownikow -> 0.5 s pozniej 6 Pavel + 3 London + 3 Ethan razem.
+    {
+        groups = {
+            { pala = 6, szczur = 6, _waitForClear = true, _advanceLiving = 1, _clearDelay = 0.35 },
+            { byk = 3, _waitForClear = false, _delay = 1.20 },
+            { fence = 6, _waitForClear = false, _delay = 0.50 },
+            { fencePavel = 6, london = 3, ethan = 3 }
+        },
+        spawnInterval = 0.08,
+        groupDelay = 0.75,
+        nextDelay = 1.10,
+        overlapLiving = 0,
+        groupWaitForClear = false,
+        groupAdvanceLiving = 1,
+        groupClearDelay = 0.35
+    },
+
+    -- ELITE 4:
+    -- 3 jezdzace smietniki -> trzy grupy po 5 losowych ->
+    -- 3 tarczownikow -> 0.5 s -> 6 Pavel + 5 losowych.
+    {
+        groups = {
+            { _random = 5, _waitForClear = false, _delay = 0.90 },
+            { _random = 5, _waitForClear = false, _delay = 0.90 },
+            { _random = 5, _waitForClear = false, _delay = 0.90 },
+            { fence = 3, _waitForClear = false, _delay = 0.50 },
+            { fencePavel = 6, _random = 5 }
+        },
+        randomEnemyKinds = {"pala","szczur","ethan","london","pavel","byk"},
+        preBurningBins = 3,
+        preBurningBinLead = 1.55,
+        spawnInterval = 0.09,
+        groupDelay = 0.90,
+        nextDelay = 1.00,
+        overlapLiving = 0,
+        groupWaitForClear = false,
+        groupAdvanceLiving = 1,
+        groupClearDelay = 0.35
+    },
+
+    -- ELITE 5: ciezka fala.
+    -- 6 tarczownikow -> 0.5 s -> 10 Pavel.
+    -- Gdy front zostanie rozbity: 10 Byk.
+    -- Gdy Byki wejda w walke: 5 Ethan + 5 London + 5 Szczur + 5 Pala.
+    -- 2 s po wejsciu tej masy: jeszcze 6 Pavel z tylu.
+    {
+        groups = {
+            { fence = 6, _waitForClear = false, _delay = 0.50 },
+            { fencePavel = 10, _waitForClear = true, _advanceLiving = 1, _clearDelay = 0.35 },
+            { byk = 10, _waitForClear = false, _delay = 1.35 },
+            { ethan = 5, london = 5, szczur = 5, pala = 5, _waitForClear = false, _delay = 2.00 },
+            { fencePavel = 6 }
+        },
+        spawnInterval = 0.08,
+        groupDelay = 0.75,
+        nextDelay = 1.00,
+        overlapLiving = 0,
+        groupWaitForClear = false,
+        groupAdvanceLiving = 1,
+        groupClearDelay = 0.35
+    },
+
+    -- ELITE 6: pelne bombardowanie -> 2 jezdzace smietniki ->
+    -- 8 tarczownikow -> 0.5 s -> 10 Pavel -> 30 losowych ->
+    -- po przetrzebieniu pierwszej masy jeszcze 30 losowych.
+    {
+        groups = {
+            { fence = 8, _waitForClear = false, _delay = 0.50 },
+            { fencePavel = 10, _waitForClear = false, _delay = 1.00 },
+            { _random = 30, _waitForClear = true, _advanceLiving = 6, _clearDelay = 0.25 },
+            { _random = 30 }
+        },
+        randomEnemyKinds = {"pala","szczur","ethan","london","pavel","byk"},
+        preProjectileAssault = {
+            bricks = 10,
+            bottles = 10,
+            berthas = 2,
+            bins = 3,
+            rate = 3,
+            postBurningBins = 2,
+            postBurningBinLead = 1.55
+        },
+        spawnInterval = 0.02,
+        groupDelay = 0.75,
+        nextDelay = 1.10,
+        overlapLiving = 0,
+        groupWaitForClear = false,
+        groupAdvanceLiving = 1,
+        groupClearDelay = 0.35
+    }
+}
+
+TEST_BOSS_WAVES = {
+    TEST_FIGHT_WAVES[1], TEST_FIGHT_WAVES[2],
+
+    -- BOSS 3: wersja FIGHT 3 + dwa stare smietniki przed fala.
+    {
+        groups = {
+            { ethan = 3 },
+            { pala = 3 },
+            { szczur = 3 },
+            { szczur = 6 },
+            { ethan = 2, pala = 2, szczur = 2, byk = 3 }
+        },
+        preBurningBins = 2,
+        preBurningBinLead = 1.10,
+        spawnInterval = 0.48,
+        groupDelay = 1.35,
+        nextDelay = 1.20,
+        overlapLiving = 0,
+        groupWaitForClear = true,
+        groupAdvanceLiving = 1,
+        groupClearDelay = 0.35
+    },
+
+    -- BOSS 4: dwa smietniki przed standardowa mieszanka.
+    {
+        groups = {
+            { london = 3, ethan = 3 },
+            { szczur = 3, pala = 3 },
+            { london = 2, ethan = 2, pala = 2, szczur = 2 }
+        },
+        preBurningBins = 2,
+        preBurningBinLead = 1.10,
+        spawnInterval = 0.46,
+        groupDelay = 1.35,
+        nextDelay = 1.10,
+        overlapLiving = 0,
+        groupWaitForClear = true,
+        groupAdvanceLiving = 1,
+        groupClearDelay = 0.35
+    },
+
+    -- BOSS 5: bombardowanie -> 20 losowych ENEMY.
+    { randomGroups={20}, randomEnemyKinds={"pala","szczur","ethan","london","pavel","byk"}, burstAll=true, preProjectileAssault=true, spawnInterval=0.03, nextDelay=1.0, overlapLiving=0 },
+
+    -- BOSS 6: dwa stare smietniki -> 25 losowych ENEMY naraz.
+    { randomGroups={25}, randomEnemyKinds={"pala","szczur","ethan","london","pavel","byk"}, burstAll=true, preBurningBins=2, preBurningBinLead=1.05, spawnInterval=0.02, nextDelay=0.95, overlapLiving=0 },
+
+    -- BOSS 7: bez bombardowania. 6 tarczownikow + 10 Pavel -> 30 losowych.
+    { fenceAssault={carriers=6,pavels=10}, randomGroups={30}, randomEnemyKinds={"pala","szczur","ethan","london","pavel","byk"}, burstAll=true, spawnInterval=0.02, nextDelay=0.90, overlapLiving=0 },
+
+    -- BOSS 8: drugi raz 6 tarczownikow + 10 Pavel -> 30 losowych.
+    { fenceAssault={carriers=6,pavels=10}, randomGroups={30}, randomEnemyKinds={"pala","szczur","ethan","london","pavel","byk"}, burstAll=true, spawnInterval=0.02, nextDelay=0.90, overlapLiving=0 },
+
+    -- BOSS 9: zostaje mocne bombardowanie -> 30 losowych.
+    { randomGroups={30}, randomEnemyKinds={"pala","szczur","ethan","london","pavel","byk"}, burstAll=true, preProjectileAssault=true, spawnInterval=0.02, nextDelay=0.85, overlapLiving=0 },
+
+    -- BOSS 10: bombardowanie -> 40 losowych -> Bolo.
+    -- Bolo na wejściu dostaje dodatkowy mur 6 tarczownikow,
+    -- a jego kolejne posilki maja po 20 ENEMY.
+    { bossEncounter=true, randomGroups={40}, randomEnemyKinds={"pala","szczur","ethan","london","pavel","byk"}, burstAll=true, preProjectileAssault=true, boloOpeningFence=6, spawnInterval=0.02, nextDelay=1.50, overlapLiving=0 }
+}
+
+-- Domyslnie stary test poziomu zostaje ponizej. Przy wejsciu z mapy
+-- LEVEL_1_WAVES jest tymczasowo przelaczane na jedna z powyzszych pul.
+
+-- =========================================================
+-- DEVELOPER TEST ZOMO: 4 pelne fale x 10 minifal.
+-- Dane odseparowane od STANDARD / BOLO. Formacja KORYTARZ
+-- od fali II, tam gdzie sa tarcze + ZOMO1.
+-- =========================================================
+function buildDeveloperZomoWaterTestWaves()
+    local function mini(shields, runners, andrzejs, useCorridor)
+        return {
+            zomo_tarcza = shields or 0,
+            zomo1 = runners or 0,
+            zomo_andrzej = andrzejs or 0,
+            _zomoCorridor = useCorridor == true,
+            -- Przy 1 ENEMY najpierw musi on zginac; dla wiekszych grup
+            -- strict scheduler przechodzi po wybiciu ok. 75% minifali.
+            _clearRatio = ((shields or 0)+(runners or 0)+(andrzejs or 0) <= 1)
+                and 1.00 or 0.75,
+            _clearDelay = 0.45
+        }
+    end
+
+    local groups = {
+        -- FALA 1: lagodny start; 1 ZOMO, potem po 2 bez tarcz.
+        {
+            mini(0,1,0),
+            mini(0,2,0),
+            mini(0,2,0),
+            mini(2,2,0),
+            mini(2,2,0),
+            mini(2,3,1),
+            mini(3,3,1),
+            mini(6,0,3),
+            mini(4,4,1),
+            mini(5,5,1)
+        },
+        -- FALA 2: stopniowy rozwoj, pierwsze wykorzystanie KORYTARZA.
+        {
+            mini(2,2,0),
+            mini(2,2,1),
+            mini(2,3,0,true),
+            mini(3,3,0,true),
+            mini(3,3,2,true),
+            mini(4,4,1,true),
+            mini(5,4,1,true),
+            mini(5,5,2,true),
+            mini(6,6,2,true),
+            mini(7,8,3,true)
+        },
+        -- FALA 3: mocniejszy klin i wiecej Andrzejow.
+        {
+            mini(2,4,1),
+            mini(3,5,1,true),
+            mini(4,5,2,true),
+            mini(4,6,2,true),
+            mini(5,6,2,true),
+            mini(8,7,3,true),
+            mini(5,6,4,true),
+            mini(7,7,3,true),
+            mini(7,7,3,true),
+            mini(7,7,4,true)
+        },
+        -- FALA 4: finalny napor formacji ZOMO.
+        {
+            mini(3,5,1,true),
+            mini(4,5,2,true),
+            mini(4,6,2,true),
+            mini(5,7,2,true),
+            mini(5,7,3,true),
+            mini(5,7,2,true),
+            mini(12,10,6,true),
+            mini(12,10,6,true),
+            mini(12,12,8,true),
+            mini(15,15,12,true)
+        }
+    }
+
+    local waves = {}
+    for index, waveGroups in ipairs(groups) do
+        waves[#waves+1] = {
+            strictMiniWaves = true,
+            requireOwnWaveClear = true,
+            groups = waveGroups,
+            spawnInterval = (index >= 3) and 0.15 or 0.22,
+            nextDelay = 2.5,
+            overlapLiving = 0
+        }
+    end
+    return waves
+end
+
+DEV_ZOMO_TEST_WAVES = buildDeveloperZomoWaterTestWaves()
+
+-- =========================================================
+-- DEVELOPER TEST: BOLO / FINAL BOSS
+-- Bez normalnego 40-ENEMY preludium.
+-- =========================================================
+DEV_BOLO_TEST_WAVES = {
+    {
+        bossEncounter = true,
+        enemies = {},
+        boloOpeningFence = 0,
+        spawnInterval = 0.02,
+        nextDelay = 0.35,
+        overlapLiving = 0
+    }
+}
+
+
+LEVEL_1_WAVES = {
+    ------------------------------------------------
+    -- TEST LONDON / ENEMY TYPES
+    -- Fale 1-4: pojedyncze typy ENEMY w grupach.
+    -- Fale 5-10: rosnacy miks.
+    ------------------------------------------------
+
+    -- WAVE 1: ETHAN = 10, grupy 2 / 4 / 4
+    {
+        enemies = { ethan = 10 },
+        spawnInterval = 0.52,
+        groupBreaks = {2, 6},
+
+        -- Pierwsza fala jest szkoleniowa:
+        -- 2 -> czekamy az zgina -> 4 -> czekamy az zgina -> 4.
+        -- Nadal jest to jedna fala.
+        groupWaitForClear = true,
+        groupClearDelay = 0.75,
+
+        nextDelay = 2.0,
+        overlapLiving = 0
+    },
+
+    -- WAVE 2: PAVEL = 12, grupy 4 / 4 / 4
+    {
+        enemies = { pavel = 12 },
+        spawnInterval = 0.52,
+        groupBreaks = {4, 8},
+        groupWaitForClear = true,
+        groupClearDelay = 0.90,
+        nextDelay = 2.0,
+        overlapLiving = 0
+    },
+
+    -- WAVE 3: SZCZUR = 15, grupy 5 / 5 / 5
+    {
+        enemies = { szczur = 15 },
+        spawnInterval = 0.50,
+        groupBreaks = {5, 10},
+        groupWaitForClear = true,
+        groupClearDelay = 0.90,
+        nextDelay = 2.0,
+        overlapLiving = 0
+    },
+
+    -- WAVE 4: LONDON = 12, grupy 4 / 4 / 4
+    {
+        enemies = { london = 12 },
+        spawnInterval = 0.48,
+        groupBreaks = {4, 8},
+        groupWaitForClear = true,
+        groupClearDelay = 0.90,
+        nextDelay = 1.9,
+        overlapLiving = 0
+    },
+
+    -- WAVE 5: wejscie GORA
+    {
+        entryBias = "top",
+        enemies = {
+            pala = 1,
+            byk = 1,
+            ethan = 3,
+            pavel = 3,
+            szczur = 3,
+            london = 3
+        },
+        spawnInterval = 0.78,
+        nextDelay = 1.8,
+        overlapLiving = 2
+    },
+
+    -- WAVE 6: wejscie DOLEM
+    {
+        entryBias = "bottom",
+        enemies = {
+            pala = 3,
+            byk = 3,
+            ethan = 3,
+            pavel = 3,
+            szczur = 3,
+            london = 3
+        },
+        spawnInterval = 0.74,
+        nextDelay = 1.7,
+        overlapLiving = 2
+    },
+
+    -- WAVE 7: mocniejszy nacisk GORA
+    {
+        entryBias = "top",
+        enemies = {
+            pala = 4,
+            byk = 3,
+            ethan = 4,
+            pavel = 4,
+            szczur = 4,
+            london = 4
+        },
+        spawnInterval = 0.70,
+        nextDelay = 1.6,
+        overlapLiving = 3
+    },
+
+    -- WAVE 8: mocniejszy nacisk DOLEM
+    {
+        entryBias = "bottom",
+        enemies = {
+            pala = 5,
+            byk = 3,
+            ethan = 5,
+            pavel = 5,
+            szczur = 5,
+            london = 5
+        },
+        spawnInterval = 0.66,
+        nextDelay = 1.5,
+        overlapLiving = 3
+    },
+
+    -- WAVE 9: PODWOJNE WEJSCIE TOP + BOTTOM jednoczesnie
+    {
+        dualLaneEntry = true,
+        enemies = {
+            pala = 6,
+            byk = 4,
+            ethan = 6,
+            pavel = 6,
+            szczur = 6,
+            london = 6
+        },
+        spawnInterval = 0.62,
+        nextDelay = 1.3,
+        overlapLiving = 4
+    },
+
+    -- WAVE 10: BOSS TEST
+    -- Najpierw bardzo duza podwojna fala TOP + BOTTOM.
+    -- Po jej wybiciu wychodzi BOLO. Podczas walki boss wzywa
+    -- kolejne mieszane grupy po 10 ENEMY.
+    {
+        bossEncounter = true,
+        dualLaneEntry = true,
+        enemies = {
+            pala = 12,
+            ethan = 12,
+            szczur = 10,
+            pavel = 10,
+            london = 12,
+            byk = 8
+        },
+        spawnInterval = 0.42,
+        nextDelay = 1.6,
+        overlapLiving = 0
+    }
+}
+
+levelWaveIndex = 0
+levelWaveSpawnQueue = {}
+levelWaveSpawnTimer = 0
+levelWaveWaitTimer = 2.0
+levelWaveSpawning = false
+enemyFenceWaveAssaultState = nil
+
+------------------------------------------------
+-- BOLO BOSS TEST
+------------------------------------------------
+boloBossSpawned = false
+boloBossDefeated = false
+boloBossRef = nil
+boloReinforcementQueue = {}
+boloReinforcementTimer = 0
+boloReinforcementSerial = 0
+
+-- Awaryjna oslona Bolo po duzym burst damage:
+-- osobna kolejka, nie blokuje zwyklego reinforcementu.
+boloEmergencyQueue = {}
+boloEmergencyTimer = 0
+boloEmergencySerial = 0
+boloEmergencyActiveId = nil
+
+-- Pauza wewnatrz jednej fali pomiedzy grupami.
+-- Uzywane np. w WAVE 1: 2 / 4 / 4.
+levelWaveGroupWaiting = false
+levelWaveGroupClearTimer = 0
+levelWaveGroupTrackedToken = nil
+levelWaveGroupTrackedThreshold = nil
+levelWaveCurrentGroupToken = nil
+levelWaveCurrentGroupSpawnIndex = 0
+
+-- Prosty scheduler 10 minifal dla nowych scenariuszy BREAKTHROUGH.
+-- Celowo omija legacy groupBreaks/groupStartConfigs.
+levelWaveStrictMiniGroups = nil
+levelWaveStrictMiniIndex = 0
+levelWaveStrictMiniQueue = nil
+levelWaveStrictMiniToken = nil
+levelWaveStrictMiniSpawnIndex = 0
+levelWaveStrictMiniSpawnTimer = 0
+levelWaveStrictMiniWaiting = false
+levelWaveStrictMiniClearTimer = 0
+
+levelComplete = false
+
+
+local function appendWaveCounts(queue,counts)
+    counts = counts or {}
+    local work = {
+        pala = counts.pala or 0,
+        szczur = counts.szczur or 0,
+        ethan = counts.ethan or 0,
+        pavel = counts.pavel or 0,
+        london = counts.london or 0,
+        byk = counts.byk or 0,
+        zomo1 = counts.zomo1 or 0,
+        zomo_tarcza = counts.zomo_tarcza or counts.zomoTarcza or 0,
+        zomo_andrzej = counts.zomo_andrzej or counts.zomoAndrzej or counts.andrzej or 0,
+        fence = counts.fence or 0,
+        fence_pavel = counts.fencePavel or counts.fence_pavel or 0,
+        bull_byk = counts.bullByk or counts.bull_byk or 0,
+        bull_fence = counts.bullFence or counts.bull_fence or 0,
+        bull_ethan = counts.bullEthan or counts.bull_ethan or 0,
+        bull_london = counts.bullLondon or counts.bull_london or 0,
+        bull_pala = counts.bullPala or counts.bull_pala or 0,
+        bull_szczur = counts.bullSzczur or counts.bull_szczur or 0,
+        bull_pavel = counts.bullPavel or counts.bull_pavel or 0
+    }
+
+    -- BULL_COVER:
+    -- front tworza RAZEM Byki + Fence. Byk jest dodawany jako pierwszy,
+    -- bo istniejaca logika BullTactic traktuje go jako kotwice formacji.
+    -- Dopiero po calym froncie wychodzi piechota / wsparcie.
+    --
+    -- To zastepuje poprzednia probe "wszystkie Fence najpierw",
+    -- ktora mogla uruchomic CLEAN bez kotwicy Bull i zatrzymac wejscie M5.
+    if tonumber(activeMapBattleTier)==3 then
+        while work.bull_fence>0 do
+            queue[#queue+1]="bull_fence"
+            work.bull_fence=work.bull_fence-1
+        end
+        while work.bull_byk>0 do
+            queue[#queue+1]="bull_byk"
+            work.bull_byk=work.bull_byk-1
+        end
+    end
+    while work.bull_byk > 0 or work.bull_fence > 0 do
+        if work.bull_byk > 0 then
+            table.insert(queue,"bull_byk")
+            work.bull_byk = work.bull_byk - 1
+        end
+        if work.bull_fence > 0 then
+            table.insert(queue,"bull_fence")
+            work.bull_fence = work.bull_fence - 1
+        end
+    end
+
+    local order = {
+        "bull_ethan","bull_pala","bull_szczur","bull_london","bull_pavel",
+        "fence","zomo_tarcza","zomo_andrzej","zomo1",
+        "ethan","pala","szczur","london","fence_pavel","pavel","byk"
+    }
+
+    local remaining = true
+    while remaining do
+        remaining = false
+        for _,kind in ipairs(order) do
+            if work[kind] > 0 then
+                table.insert(queue,kind)
+                work[kind] = work[kind] - 1
+                remaining = true
+            end
+        end
+    end
+end
+
+local function randomWaveEnemy(kinds)
+    kinds = kinds or {"pala","szczur","ethan","london"}
+    return kinds[math.random(1,#kinds)]
+end
+
+local function copyCounts(dst, src)
+    for k,v in pairs(src or {}) do
+        if type(v) == "number" and string.sub(k,1,1) ~= "_" then
+            dst[k] = (dst[k] or 0) + v
+        end
+    end
+end
+
+local function expandEnemyTacticGroup(tacticGroup)
+    if type(tacticGroup) ~= "table" or not tacticGroup._tactic then
+        return { tacticGroup }
+    end
+
+    local cfg = getEnemyTacticConfig and getEnemyTacticConfig(tacticGroup._tactic, tacticGroup.strength, tacticGroup._countScale)
+    if not cfg then
+        print("ENEMY TACTIC DATA MISSING: " .. tostring(tacticGroup._tactic) .. " S" .. tostring(tacticGroup.strength))
+        return {}
+    end
+
+    local phases = {}
+    local tactic = tacticGroup._tactic
+
+    if tactic == "SHIELD_RANGED" then
+        table.insert(phases, { fence = cfg.fence or 0, _waitForClear = false, _delay = 0.45 })
+        local support = { fencePavel = cfg.pavel or 0, _waitForClear = true, _advanceLiving = 1, _clearDelay = 0.30 }
+        copyCounts(support, cfg.escort)
+        table.insert(phases, support)
+        if (cfg.randomAfter or 0) > 0 then
+            table.insert(phases, { _random = cfg.randomAfter })
+        end
+
+    elseif tactic == "BULL_COVER" then
+        -- BULL_COVER V2: tylko te specjalne kindy sa czescia klina.
+        -- Zwykle "byk" / "fence" poza ta taktyka zachowuja stare AI.
+        table.insert(phases, {
+            bullByk = cfg.byk or 0,
+            _waitForClear = false,
+            _delay = tonumber(cfg.bullFenceDelay) or 0.25
+        })
+        if (cfg.fence or 0) > 0 then
+            table.insert(phases, {
+                bullFence = cfg.fence,
+                _waitForClear = false,
+                _delay = 0.18
+            })
+        end
+        local infantry = {
+            bullPala = cfg.pala or 0,
+            bullEthan = cfg.escort and cfg.escort.ethan or 0,
+            bullLondon = cfg.escort and cfg.escort.london or 0,
+            bullSzczur = cfg.escort and cfg.escort.szczur or 0,
+            _waitForClear = false,
+            _delay = 0.24
+        }
+        table.insert(phases, infantry)
+        table.insert(phases, {
+            bullPavel = cfg.pavel or 0,
+            _waitForClear = true,
+            _advanceLiving = 1,
+            _clearDelay = 0.18
+        })
+
+    elseif tactic == "BREAKTHROUGH" then
+        if (cfg.fence or 0) > 0 then
+            table.insert(phases, { fence = cfg.fence, _waitForClear = false, _delay = 0.25 })
+        end
+        if (cfg.byk or 0) > 0 then
+            table.insert(phases, { byk = cfg.byk, _waitForClear = false, _delay = 0.35 })
+        end
+        local assault = {
+            ethan = cfg.ethan or 0,
+            london = cfg.london or 0,
+            pavel = cfg.pavel or 0,
+            pala = cfg.weakPala or 0,
+            szczur = cfg.weakSzczur or 0,
+            _waitForClear = true,
+            _advanceLiving = 1,
+            _clearDelay = 0.30
+        }
+        table.insert(phases, assault)
+        if (cfg.londonSurge or 0) > 0 then
+            table.insert(phases, { london = cfg.londonSurge })
+        end
+    end
+
+    if #phases > 0 then
+        -- BINS sa eventem W TRAKCIE fali. Marker przypinamy do startu
+        -- pierwszej fazy danej taktyki, nigdy do pre-wave eventu.
+        if (tonumber(tacticGroup._burningBins) or 0) > 0 then
+            phases[1]._burningBins = math.floor(tonumber(tacticGroup._burningBins) or 0)
+        end
+
+        local last = phases[#phases]
+        if tacticGroup._chainImmediate == true then
+            last._waitForClear = false
+            last._delay = tonumber(tacticGroup._chainDelay) or 0.70
+        elseif tacticGroup._waitForClear ~= nil then
+            last._waitForClear = tacticGroup._waitForClear
+            last._delay = tacticGroup._delay or last._delay
+            last._advanceLiving = tacticGroup._advanceLiving or last._advanceLiving
+            last._clearDelay = tacticGroup._clearDelay or last._clearDelay
+        end
+    end
+
+    return phases
+end
+
+function buildWaveQueue(wave)
+    local queue = {}
+
+    -- Nowy format: jawne grupy wejsc. Przy okazji wyliczamy miejsca,
+    -- w ktorych silnik ma zrobic krotka przerwe przed kolejna grupa.
+    if wave.groups or wave.randomGroups then
+        wave.groupBreaks = {}
+        wave.groupBreakConfigs = {}
+        wave.groupStartConfigs = {}
+        local cumulative = 0
+        local groupCount = 0
+        local currentGroupStart = 1
+
+        local function finishGroup(groupConfig)
+            groupCount = groupCount + 1
+            cumulative = #queue
+
+            if type(groupConfig) == "table" and cumulative >= currentGroupStart then
+                wave.groupStartConfigs[currentGroupStart] = {
+                    endIndex = cumulative,
+                    burst = groupConfig._burst == true,
+                    burningBins = math.max(0, math.floor(tonumber(groupConfig._burningBins) or 0)),
+                    burningBinsRandom = groupConfig._burningBinsRandom == true,
+                    burningBinsMinDelay = tonumber(groupConfig._burningBinsMinDelay),
+                    burningBinsMaxDelay = tonumber(groupConfig._burningBinsMaxDelay)
+                }
+            end
+
+            table.insert(wave.groupBreaks,cumulative)
+            if type(groupConfig) == "table" then
+                wave.groupBreakConfigs[cumulative] = {
+                    waitForClear = groupConfig._waitForClear,
+                    delay = groupConfig._delay,
+                    advanceLiving = groupConfig._advanceLiving,
+                    clearDelay = groupConfig._clearDelay,
+                    clearRatio = tonumber(groupConfig._clearRatio),
+                    maxWait = tonumber(groupConfig._maxWait),
+                    groupStart = currentGroupStart,
+                    groupSize = math.max(0, cumulative - currentGroupStart + 1)
+                }
+            end
+            currentGroupStart = cumulative + 1
+        end
+
+        for _,sourceGroup in ipairs(wave.groups or {}) do
+            local expandedGroups = expandEnemyTacticGroup(sourceGroup)
+            for _,group in ipairs(expandedGroups) do
+                appendWaveCounts(queue,group)
+
+                local groupRandom = math.max(0,math.floor(tonumber(group._random) or 0))
+                for _=1,groupRandom do
+                    table.insert(queue,randomWaveEnemy(wave.randomEnemyKinds))
+                end
+
+                local extra = math.max(0,math.floor(tonumber(wave.eliteExtraRandomPerGroup) or 0))
+                for _=1,extra do
+                    table.insert(queue,randomWaveEnemy(wave.randomEnemyKinds))
+                end
+
+                finishGroup(group)
+            end
+        end
+
+        for _,amount in ipairs(wave.randomGroups or {}) do
+            amount = math.max(0,math.floor(tonumber(amount) or 0))
+            for _=1,amount do
+                table.insert(queue,randomWaveEnemy(wave.randomEnemyKinds))
+            end
+            finishGroup()
+        end
+
+        for _,amount in ipairs(wave.postRandomGroups or {}) do
+            amount = math.max(0,math.floor(tonumber(amount) or 0))
+            for _=1,amount do
+                table.insert(queue,randomWaveEnemy(wave.postRandomEnemyKinds))
+            end
+            finishGroup()
+        end
+
+        -- Ostatni break nie jest potrzebny, bo po nim nie ma juz kolejnej grupy.
+        if #wave.groupBreaks > 0 then
+            table.remove(wave.groupBreaks,#wave.groupBreaks)
+        end
+
+        -- Jawne grupy w testowych encounterach przechodza dalej dopiero
+        -- po zbiciu poprzedniej paczki do ustalonego progu (domyslnie 0).
+        if wave.groupWaitForClear == nil then
+            wave.groupWaitForClear = true
+        end
+        return queue
+    end
+
+    -- Legacy format dla starych testow/bossa.
+    appendWaveCounts(queue,wave.enemies or {})
+    return queue
+end
+
+
+-- =========================================================
+-- PRE-WAVE PROJECTILE ASSAULT | FIGHT 4 / ELITE 6 / BOSS 5,7,8,9,10
+-- 10 BRICK + 10 BOTTLE @ 3/s -> 2 BIG BERTHA -> 3 SMALL BIN.
+-- Pociski celuja w HERO od srodka planszy w lewo; cegly/butelki/Berthy
+-- preferuja tylna linie RANGED/SUPPORT.
+-- =========================================================
+local function getLivingPreWaveHeroTargets(preferBackline)
+    local all = {}
+    local preferred = {}
+    local centerX = GAME_W * 0.50
+
+    for _,hero in ipairs(heroes or {}) do
+        if hero
+        and not hero.removed
+        and hero.isAlive
+        and hero:isAlive()
+        and hero.team == "hero"
+        and (hero.x or 0) <= centerX
+        then
+            table.insert(all,hero)
+
+            if hero.unitType ~= "izzy" then
+                local className = getHeroDevelopmentClass and getHeroDevelopmentClass(hero) or nil
+                if className == "ranged" or className == "support" then
+                    table.insert(preferred,hero)
+                end
+            end
+        end
+    end
+
+    if #all <= 0 then
+        for _,hero in ipairs(heroes or {}) do
+            if hero and not hero.removed and hero.isAlive and hero:isAlive() and hero.team == "hero" then
+                table.insert(all,hero)
+            end
+        end
+    end
+
+    if preferBackline and #preferred > 0 and math.random() < 0.78 then
+        return preferred[math.random(1,#preferred)]
+    end
+
+    if #all > 0 then
+        return all[math.random(1,#all)]
+    end
+
+    return nil
+end
+
+local function makeEnemyBarrageOwner(y)
+    return {
+        x = GAME_W + GAME_W * 0.055,
+        y = y or GAME_H * 0.72,
+        team = "enemy",
+        unitType = "prewave_barrage"
+    }
+end
+
+local function spawnEnemyPreWaveBrick()
+    local target = getLivingPreWaveHeroTargets(true)
+    if not target or not Brick then return false end
+
+    local tier = math.max(1,math.min(3,tonumber(activeMapBattleTier) or 1))
+    local damageByTier = {15,25,35}
+    local startX = GAME_W + math.random(90,180)
+    local startY = GAME_H * (0.64 + math.random()*0.18)
+
+    local brick = Brick(startX,startY,target,makeEnemyBarrageOwner(startY),damageByTier[tier])
+    brick.rotationSpeed = (math.random(0,1)==0 and -1 or 1) * (420 + math.random()*220)
+    brick.preWaveEnemyProjectile = true
+    table.insert(bricks,brick)
+    return true
+end
+
+local function spawnEnemyPreWaveBottle()
+    local target = getLivingPreWaveHeroTargets(true)
+    if not target or not Bottle then return false end
+
+    local tier = math.max(1,math.min(3,tonumber(activeMapBattleTier) or 1))
+    local damageByTier = {10,13,15}
+    local startY = GAME_H * (0.64 + math.random()*0.18)
+    local owner = makeEnemyBarrageOwner(startY)
+
+    local bottle = Bottle(owner,target,damageByTier[tier],{})
+    bottle.rotationSpeed = 520 + math.random()*240
+    bottle.preWaveEnemyProjectile = true
+    table.insert(bottles,bottle)
+    return true
+end
+
+local function spawnEnemyPreWaveBertha()
+    local target = getLivingPreWaveHeroTargets(true)
+    if not target or not BigBertha then return false end
+
+    local startY = GAME_H * (0.68 + math.random()*0.16)
+    local owner = makeEnemyBarrageOwner(startY)
+    local impactX = target.x or GAME_W*0.42
+    local impactY = (target.y or GAME_H*0.28) + GAME_H*0.02
+
+    local bertha = BigBertha(owner,impactX,impactY,{},16)
+    bertha.damageHeroes = true
+    bertha.reflectedHeroes = heroes
+    bertha.enemyPreWaveProjectile = true
+    bertha.rotationSpeed = 520
+    table.insert(bigBerthas,bertha)
+    return true
+end
+
+local function spawnEnemyPreWaveSmallBin()
+    local target = getLivingPreWaveHeroTargets(false)
+    if not target or not SmallBinProjectile then return false end
+
+    local bin = SmallBinProjectile(target,heroes)
+    table.insert(flyingBins,bin)
+    return true
+end
+
+local function shuffledMixedPreWaveQueue(bricksCount,bottlesCount)
+    local queue = {}
+    local bricks = math.max(0,math.floor(tonumber(bricksCount) or 10))
+    local bottles = math.max(0,math.floor(tonumber(bottlesCount) or 10))
+    for _=1,bricks do table.insert(queue,"brick") end
+    for _=1,bottles do table.insert(queue,"bottle") end
+
+    for i=#queue,2,-1 do
+        local j=math.random(1,i)
+        queue[i],queue[j]=queue[j],queue[i]
+    end
+    return queue
+end
+
+function startPreWaveProjectileAssault(config)
+    config = type(config)=="table" and config or {}
+    preWaveProjectileAssaultState = {
+        phase = "mixed",
+        timer = 0.10,
+        mixedQueue = shuffledMixedPreWaveQueue(config.bricks,config.bottles),
+        berthaLeft = math.max(0,math.floor(tonumber(config.berthas) or 2)),
+        binLeft = math.max(0,math.floor(tonumber(config.bins) or 3)),
+        projectileRate = math.max(0.25,tonumber(config.rate) or 3),
+        postBurningBins = math.max(0,math.floor(tonumber(config.postBurningBins) or 0)),
+        postBurningBinLead = math.max(0.1,tonumber(config.postBurningBinLead) or 1.55)
+    }
+    if #preWaveProjectileAssaultState.mixedQueue <= 0 then
+        preWaveProjectileAssaultState.phase = "bertha"
+        preWaveProjectileAssaultState.timer = 0.10
+    end
+end
+
+function updatePreWaveProjectileAssault(dt)
+    local state = preWaveProjectileAssaultState
+    if not state then return false end
+
+    state.timer = (state.timer or 0) - dt
+    if state.timer > 0 then return true end
+
+    if state.phase == "mixed" then
+        local kind = table.remove(state.mixedQueue,1)
+        if kind == "brick" then
+            spawnEnemyPreWaveBrick()
+        elseif kind == "bottle" then
+            spawnEnemyPreWaveBottle()
+        end
+
+        if #state.mixedQueue > 0 then
+            state.timer = 1.0/(state.projectileRate or 3)
+        else
+            state.phase = "bertha"
+            state.timer = 0.55
+        end
+        return true
+    end
+
+    if state.phase == "bertha" then
+        if state.berthaLeft > 0 then
+            spawnEnemyPreWaveBertha()
+            state.berthaLeft = state.berthaLeft - 1
+            state.timer = (state.berthaLeft > 0) and 0.78 or 0.75
+        else
+            state.phase = "bin"
+            state.timer = 0
+        end
+        return true
+    end
+
+    if state.phase == "bin" then
+        if state.binLeft > 0 then
+            spawnEnemyPreWaveSmallBin()
+            state.binLeft = state.binLeft - 1
+            state.timer = (state.binLeft > 0) and 0.82 or 1.45
+        else
+            if (state.postBurningBins or 0) > 0 then
+                queueBurningBins(state.postBurningBins, 0.45, "enemy")
+                state.postBurningBins = 0
+                state.phase = "post_burning_bins"
+                state.timer = state.postBurningBinLead or 1.55
+            else
+                state.phase = "finish"
+                state.timer = 0
+            end
+        end
+        return true
+    end
+
+    if state.phase == "post_burning_bins" then
+        state.phase = "finish"
+        state.timer = 0
+        return true
+    end
+
+    preWaveProjectileAssaultState = nil
+    return false
+end
+
+-- =========================================================
+-- ENEMY FENCE ASSAULT
+-- 4/6 nosicieli Fence_Cover -> 3 s -> Pavel z butelkami.
+-- =========================================================
+local function spawnFenceCarrierForWave(kind,index,count)
+    local enemy=nil
+    if kind=="ethan" then
+        enemy=spawnTestEthan(index,"neutral")
+    else
+        enemy=spawnTestSzczur(index,"neutral")
+    end
+    if enemy and attachEnemyFence then
+        attachEnemyFence(enemy,index,count)
+    end
+    return enemy
+end
+
+local function spawnFenceSupportPavel(index)
+    local pavel=spawnTestPavel(index,"neutral",{throwBottle=true})
+    if pavel then
+        pavel._throwBottleInsteadOfBrick=true
+        local tier=math.max(1,math.min(3,tonumber(activeMapBattleTier) or 1))
+        pavel._fenceSupportBottleDamage=({10,13,15})[tier]
+        -- Pavel ma zostac rzucajacym zapleczem zamiast od razu pchac sie w melee.
+        pavel.throwTimer=pavel.throwInterval or pavel.throwTimer
+    end
+    return pavel
+end
+
+function startEnemyFenceWaveAssault(config)
+    config=config or {}
+    local carriers=math.max(0,math.floor(tonumber(config.carriers) or 0))
+    local pavels=math.max(0,math.floor(tonumber(config.pavels) or 0))
+    if carriers<=0 then
+        enemyFenceWaveAssaultState=nil
+        return false
+    end
+    enemyFenceWaveAssaultState={
+        phase="carriers",
+        timer=0.05,
+        carriersLeft=carriers,
+        carrierCount=carriers,
+        carrierSpawned=0,
+        carrierRefs={},
+        pavelsLeft=pavels,
+        pavelCount=pavels
+    }
+    return true
+end
+
+function updateEnemyFenceWaveAssault(dt)
+    local state=enemyFenceWaveAssaultState
+    if not state then return false end
+
+    state.timer=(state.timer or 0)-dt
+    if state.timer>0 then return true end
+
+    if state.phase=="carriers" then
+        if state.carriersLeft>0 then
+            state.carrierSpawned=state.carrierSpawned+1
+            local kind=(state.carrierSpawned%2==1) and "ethan" or "szczur"
+            local carrier=spawnFenceCarrierForWave(kind,state.carrierSpawned,state.carrierCount)
+            if carrier then table.insert(state.carrierRefs,carrier) end
+            state.carriersLeft=state.carriersLeft-1
+            state.timer=(state.carriersLeft>0) and 0.16 or 0.10
+        else
+            state.phase="wait_carriers_entry"
+            state.timer=0
+        end
+        return true
+    end
+
+    if state.phase=="wait_carriers_entry" then
+        local allInside=true
+        for _,carrier in ipairs(state.carrierRefs or {}) do
+            if carrier and not carrier.removed and carrier.stageEntryComplete==false then
+                allInside=false
+                break
+            end
+        end
+        if allInside then
+            state.phase="support_delay"
+            state.timer=3.0
+        else
+            state.timer=0.05
+        end
+        return true
+    end
+
+    if state.phase=="support_delay" then
+        state.phase="pavels"
+        state.timer=0
+        return true
+    end
+
+    if state.phase=="pavels" then
+        if state.pavelsLeft>0 then
+            local index=state.pavelCount-state.pavelsLeft+1
+            spawnFenceSupportPavel(index)
+            state.pavelsLeft=state.pavelsLeft-1
+            state.timer=(state.pavelsLeft>0) and 0.28 or 0.65
+        else
+            state.phase="finish"
+            state.timer=0
+        end
+        return true
+    end
+
+    enemyFenceWaveAssaultState=nil
+    return false
+end
+
+
+------------------------------------------------
+-- ARENA PRESSURE V1 | 2026-10-06
+--
+-- Nie skaluje HP ani DAMAGE enemy.
+-- Reaguje tylko na realna dominacje gracza podczas walki.
+--
+-- V1 do testow:
+--  * mierzy czas czyszczenia minifal,
+--  * straty HERO,
+--  * utrate HP Izziego,
+--  * pozycje frontu HERO,
+--  * podnosi/obniza PRESSURE dopiero po serii wynikow,
+--  * PRESSURE zmienia tylko prog odpalenia nastepnej minifali.
+--
+-- Reinforcementy i dodatkowe przyspieszanie spawnu NIE sa jeszcze wlaczone.
+------------------------------------------------
+
+arenaPressure = arenaPressure or {
+    level = 0,
+    minLevel = 0,
+    maxLevel = 5,
+    goodStreak = 0,
+    badStreak = 0,
+    miniStartedAt = 0,
+    heroDeathsAtStart = 0,
+    izzyHPAtStart = 0,
+    miniStartHeroFrontX = 0
+}
+
+local activeMapBattleColumn = 1
+
+local PRESSURE_CLEAR_RATIO = {
+    [0] = 0.75,
+    [1] = 0.72,
+    [2] = 0.68,
+    [3] = 0.65,
+    [4] = 0.60,
+    [5] = 0.55
+}
+
+local function getArenaPressureBounds()
+    local col = activeMapBattleColumn
+
+    if col <= 4 then
+        return 0,2
+    elseif col <= 6 then
+        return 0,3
+    elseif col <= 8 then
+        return 1,3
+    elseif col <= 10 then
+        return 1,4
+    elseif col == 11 then
+        return 2,4
+    end
+    return 2,5
+end
+
+local function getArenaHeroDeaths()
+    if achievementManager and achievementManager.battleState then
+        return math.max(0,math.floor(tonumber(achievementManager.battleState.heroDeaths) or 0))
+    end
+    if AchievementManager and AchievementManager.battleState then
+        return math.max(0,math.floor(tonumber(AchievementManager.battleState.heroDeaths) or 0))
+    end
+    return 0
+end
+
+local function getArenaHeroFrontX()
+    local front = nil
+    for _,hero in ipairs(heroes or {}) do
+        if hero
+        and not hero.removed
+        and hero.dead ~= true
+        and hero.team == "hero"
+        and (not hero.isAlive or hero:isAlive())
+        then
+            local x = tonumber(hero.x) or 0
+            front = math.max(front or x,x)
+        end
+    end
+    return front or 0
+end
+
+local function resetArenaPressure()
+    local minLevel,maxLevel = getArenaPressureBounds()
+    arenaPressure.level = minLevel
+    arenaPressure.minLevel = minLevel
+    arenaPressure.maxLevel = maxLevel
+    arenaPressure.goodStreak = 0
+    arenaPressure.badStreak = 0
+    arenaPressure.miniStartedAt = ElapsedTime or 0
+    arenaPressure.heroDeathsAtStart = getArenaHeroDeaths()
+    arenaPressure.izzyHPAtStart = (izzy and tonumber(izzy.hp)) or 0
+    arenaPressure.miniStartHeroFrontX = getArenaHeroFrontX()
+
+    print(
+        "PRESSURE RESET: "
+        .. tostring(arenaPressure.level)
+        .. "/5 | min=" .. tostring(minLevel)
+        .. " max=" .. tostring(maxLevel)
+    )
+end
+
+local function pressureRatioForGroup(group)
+    local baseRatio = math.max(0,math.min(1,tonumber(group and group.clearRatio) or 0.75))
+    local level = math.max(0,math.min(5,math.floor(tonumber(arenaPressure.level) or 0)))
+    local pressureRatio = PRESSURE_CLEAR_RATIO[level] or 0.75
+
+    -- Nigdy nie robimy minifali latwiejszej niz jej recznie ustawiona wartosc.
+    -- PRESSURE moze tylko przyspieszyc wejscie kolejnej grupy.
+    return math.min(baseRatio,pressureRatio)
+end
+
+local function pressureOnMiniStart(group)
+    arenaPressure.miniStartedAt = ElapsedTime or 0
+    arenaPressure.heroDeathsAtStart = getArenaHeroDeaths()
+    arenaPressure.izzyHPAtStart = (izzy and tonumber(izzy.hp)) or 0
+    arenaPressure.miniStartHeroFrontX = getArenaHeroFrontX()
+    arenaPressure.miniSize = #(group and group.kinds or {})
+end
+
+local function pressureEvaluateMini(group)
+    local now = ElapsedTime or 0
+    local elapsed = math.max(0,now-(tonumber(arenaPressure.miniStartedAt) or now))
+    local size = math.max(1,#(group and group.kinds or {}))
+
+    -- Oczekiwany czas rosnie z wielkoscia grupy, ale nie liniowo.
+    -- To jest tylko wskaznik dominacji, nie limit czasu.
+    local expected = 4.0 + size * 0.55
+
+    local deathsNow = getArenaHeroDeaths()
+    local heroDeaths = math.max(0,deathsNow-(tonumber(arenaPressure.heroDeathsAtStart) or deathsNow))
+
+    local izzyStart = tonumber(arenaPressure.izzyHPAtStart) or 0
+    local izzyNow = (izzy and tonumber(izzy.hp)) or izzyStart
+    local izzyLoss = math.max(0,izzyStart-izzyNow)
+
+    local frontX = getArenaHeroFrontX()
+    local frontRatio = (GAME_W and GAME_W > 0) and (frontX/GAME_W) or 0.5
+
+    local fast = elapsed <= expected * 0.78
+    local verySlow = elapsed >= expected * 1.55
+    local strongFront = frontRatio >= 0.57
+    local weakFront = frontRatio <= 0.40
+    local izzyHurt = izzyLoss >= 10
+
+    local result = "NEUTRAL"
+
+    if heroDeaths > 0 or izzyHurt or verySlow or weakFront then
+        arenaPressure.badStreak = (arenaPressure.badStreak or 0) + 1
+        arenaPressure.goodStreak = 0
+        result = "BAD"
+
+        if arenaPressure.badStreak >= 2 then
+            local old = arenaPressure.level or 0
+            arenaPressure.level = math.max(arenaPressure.minLevel or 0,old-1)
+            arenaPressure.badStreak = 0
+        end
+
+    elseif fast and strongFront and heroDeaths == 0 and izzyLoss <= 0 then
+        arenaPressure.goodStreak = (arenaPressure.goodStreak or 0) + 1
+        arenaPressure.badStreak = 0
+        result = "GOOD"
+
+        if arenaPressure.goodStreak >= 2 then
+            local old = arenaPressure.level or 0
+            arenaPressure.level = math.min(arenaPressure.maxLevel or 5,old+1)
+            arenaPressure.goodStreak = 0
+        end
+    else
+        -- Neutralna minifala powoli wygasza serie, ale nie zmienia levelu.
+        arenaPressure.goodStreak = math.max(0,(arenaPressure.goodStreak or 0)-1)
+        arenaPressure.badStreak = math.max(0,(arenaPressure.badStreak or 0)-1)
+    end
+
+    print(
+        "PRESSURE MINI: W" .. tostring(levelWaveIndex or 0)
+        .. " M" .. tostring(levelWaveStrictMiniIndex or 0)
+        .. " | " .. result
+        .. " | t=" .. string.format("%.1f",elapsed)
+        .. "/" .. string.format("%.1f",expected)
+        .. " | deaths=" .. tostring(heroDeaths)
+        .. " | izzy-" .. tostring(math.floor(izzyLoss+0.5))
+        .. " | front=" .. tostring(math.floor(frontRatio*100+0.5)) .. "%"
+        .. " | P=" .. tostring(arenaPressure.level or 0)
+    )
+end
+
+
+local function buildStrictMiniWaveGroups(wave)
+    local result = {}
+
+    local function makeRuntimeGroup(group, isChained)
+        local kinds = {}
+        appendWaveCounts(kinds,group)
+        local pavelCover = group._pavelCover == true
+            or activeNormalFightScenarioFamily == 'S_RUN'
+        local pavelCoverFenceCount = 0
+        if pavelCover then
+            local pavels,others,ordered={},{},{}
+            for _,kind in ipairs(kinds) do
+                if kind=='fence' then pavelCoverFenceCount=pavelCoverFenceCount+1
+                elseif kind=='pavel' or kind=='fence_pavel' then pavels[#pavels+1]=kind
+                else others[#others+1]=kind end
+            end
+            if pavelCoverFenceCount>0 and #pavels>0 then
+                local index=1
+                -- Continuous packets, not delayed waves: shield + its two Pavels.
+                local protectedCount=math.min(#pavels,pavelCoverFenceCount*2)
+                for fenceIndex=1,pavelCoverFenceCount do
+                    ordered[#ordered+1]='fence'
+                    local assigned=math.floor(protectedCount*fenceIndex/pavelCoverFenceCount)
+                        -math.floor(protectedCount*(fenceIndex-1)/pavelCoverFenceCount)
+                    for _=1,assigned do
+                        if pavels[index] then ordered[#ordered+1]=pavels[index];index=index+1 end
+                    end
+                end
+                while pavels[index] do ordered[#ordered+1]=pavels[index];index=index+1 end
+                for _,kind in ipairs(others) do ordered[#ordered+1]=kind end
+                kinds=ordered
+            else pavelCover=false end
+        end
+        local ethanAssault=group._ethanAssault == true
+        if ethanAssault then
+            local ordered={}
+            for _,wanted in ipairs({'fence','ethan'}) do
+                for _,kind in ipairs(kinds) do
+                    if kind==wanted then ordered[#ordered+1]=kind end
+                end
+            end
+            for _,kind in ipairs(kinds) do
+                if kind~='fence' and kind~='ethan' then ordered[#ordered+1]=kind end
+            end
+            kinds=ordered
+        end
+        -- CLEAN is a coordinated column, NOT the alternating generic spawn order.
+        -- Shields enter first, then ZOMO1, and Andrzej takes the rear.
+        if group._zomoCorridor == true then
+            local ordered = {}
+            for _,wanted in ipairs({"zomo_tarcza","zomo1","zomo_andrzej"}) do
+                for _,kind in ipairs(kinds) do
+                    if kind == wanted then ordered[#ordered+1] = kind end
+                end
+            end
+            for _,kind in ipairs(kinds) do
+                if kind ~= "zomo_tarcza" and kind ~= "zomo1"
+                    and kind ~= "zomo_andrzej" then
+                    ordered[#ordered+1] = kind
+                end
+            end
+            kinds = ordered
+        end
+
+        local randomCount =
+            math.max(
+                0,
+                math.floor(
+                    tonumber(group._random)
+                    or 0
+                )
+            )
+
+        for _=1,randomCount do
+            table.insert(
+                kinds,
+                randomWaveEnemy(
+                    wave.randomEnemyKinds
+                )
+            )
+        end
+
+        return {
+            kinds = kinds,
+            ethanAssault = ethanAssault,
+            pavelCover = pavelCover,
+            pavelCoverFenceCount = pavelCoverFenceCount,
+            bullCleanV2SharedFormation = group._bullCleanV2SharedFormation == true,
+            bullCleanV2ExpectedFences = group._bullCleanV2ExpectedFences,
+            bullCleanV2ExpectedBulls = group._bullCleanV2ExpectedBulls,
+            clearRatio = tonumber(group._clearRatio) or 0.75,
+            clearDelay = tonumber(group._clearDelay) or 0.12,
+
+            burningBins =
+                math.max(
+                    0,
+                    math.floor(
+                        tonumber(group._burningBins)
+                        or 0
+                    )
+                ),
+
+            burningBinsRandom =
+                group._burningBinsRandom == true,
+
+            burningBinsMinDelay =
+                tonumber(group._burningBinsMinDelay),
+
+            burningBinsMaxDelay =
+                tonumber(group._burningBinsMaxDelay),
+
+            burningBinsLead =
+                tonumber(group._burningBinsLead),
+
+            burningBinsBetween =
+                tonumber(group._burningBinsBetween),
+
+            afterBombardment =
+                type(group._afterBombardment) == "table"
+                and group._afterBombardment
+                or nil,
+
+            afterBombardmentTriggered = false,
+
+            zomoCorridor =
+                group._zomoCorridor == true,
+
+            -- Grupa dopisana po glownym skladzie tej samej minifali.
+            -- Scheduler traktuje ja jak dalsza czesc sekwencji, ale dla
+            -- gracza nadal jest to ta sama zaplanowana minifala.
+            chainedAfterMini =
+                isChained == true
+        }
+    end
+
+    for _,group in ipairs(wave.groups or {}) do
+        local formationOwnerIndex = #result+1
+
+        table.insert(
+            result,
+            makeRuntimeGroup(
+                group,
+                false
+            )
+        )
+
+        if group._bullCleanV2SharedFormation then
+            result[#result].bullCleanV2FormationIndex=formationOwnerIndex
+        end
+
+        ------------------------------------------------
+        -- DODATKOWE GRUPY PO MINIFALI
+        --
+        -- Przyklad:
+        -- glowna grupa -> BOMBARDOWANIE -> 4 Fence + 2 Ethan.
+        --
+        -- updatePreWaveProjectileAssault() blokuje scheduler do czasu
+        -- zakonczenia bombardowania, wiec grupa dopisana tutaj startuje
+        -- dopiero PO nim.
+        ------------------------------------------------
+        if type(group._afterEnemyGroups) == "table" then
+            for _,afterGroup in ipairs(group._afterEnemyGroups) do
+                if type(afterGroup) == "table" then
+                    table.insert(
+                        result,
+                        makeRuntimeGroup(
+                            afterGroup,
+                            true
+                        )
+                    )
+                    if afterGroup._bullCleanV2SharedFormation then
+                        result[#result].bullCleanV2FormationIndex=formationOwnerIndex
+                    end
+                end
+            end
+        end
+    end
+
+    -- Own membership survives overlapping minis and removal of dead units.
+    -- Chained Bull Clean v2 parts belong to the same arriving formation.
+    local cleanupGroups = {}
+    for index,group in ipairs(result) do
+        local owner = group.bullCleanV2SharedFormation
+            and group.bullCleanV2FormationIndex or index
+        local cleanup = cleanupGroups[owner]
+        if not cleanup then
+            cleanup = { members={}, pendingGroups=0, expectedEscorts=0 }
+            cleanupGroups[owner] = cleanup
+        end
+        group.fenceCleanupGroup = cleanup
+        cleanup.pendingGroups = cleanup.pendingGroups + 1
+        for _,kind in ipairs(group.kinds or {}) do
+            if kind ~= "fence" and kind ~= "bull_fence"
+                and kind ~= "zomo_tarcza" then
+                cleanup.expectedEscorts = cleanup.expectedEscorts + 1
+            end
+        end
+    end
+    return result
+end
+
+local function resetStrictMiniWaveState(wave)
+    if (levelWaveIndex or 0) <= 1 then
+        resetArenaPressure()
+    end
+    levelWaveStrictMiniGroups = buildStrictMiniWaveGroups(wave)
+    levelWaveStrictMiniIndex = 1
+    levelWaveStrictMiniQueue = nil
+    levelWaveStrictMiniToken = nil
+    levelWaveStrictMiniSpawnIndex = 0
+    levelWaveStrictMiniSpawnTimer = 0
+    levelWaveStrictMiniWaiting = false
+    levelWaveStrictMiniClearTimer = 0
+end
+
+local function startStrictMiniGroup(wave)
+    local groups = levelWaveStrictMiniGroups or {}
+    local group = groups[levelWaveStrictMiniIndex]
+    if not group then return false end
+
+    levelWaveStrictMiniQueue = {}
+    for _,kind in ipairs(group.kinds or {}) do
+        table.insert(levelWaveStrictMiniQueue,kind)
+    end
+
+    levelWaveStrictMiniToken =
+        tostring(levelWaveIndex or 0)
+        .. ':mini:' .. tostring(levelWaveStrictMiniIndex)
+    levelWaveStrictMiniSpawnIndex = 0
+    levelWaveStrictMiniSpawnTimer = 0
+    levelWaveStrictMiniWaiting = false
+    levelWaveStrictMiniClearTimer = group.clearDelay or 0.12
+
+    pressureOnMiniStart(group)
+
+    print(
+        "MINI START: W" .. tostring(levelWaveIndex or 0)
+        .. " M" .. tostring(levelWaveStrictMiniIndex or 0)
+        .. " | ENEMY " .. tostring(#(group.kinds or {}))
+        .. " | T" .. tostring(activeMapBattleTier or "?")
+        .. " | " .. tostring(activeMapBattleFamily or activeEnemyTacticFamily or "?")
+        .. " | P" .. tostring(arenaPressure.level or 0)
+        .. " | ratio=" .. string.format("%.2f",pressureRatioForGroup(group))
+    )
+
+    if (group.burningBins or 0) > 0 then
+        if group.burningBinsLead then
+            queueBurningBinBursts({{
+                count = group.burningBins,
+                at = group.burningBinsLead,
+                between = group.burningBinsBetween or 0.08
+            }}, 'enemy')
+        elseif group.burningBinsRandom then
+            queueBurningBinsRandom(
+                group.burningBins,
+                group.burningBinsMinDelay or 0.45,
+                group.burningBinsMaxDelay or 1.25,
+                'enemy'
+            )
+        else
+            queueBurningBins(group.burningBins,0.45,'enemy')
+        end
+    end
+
+    return true
+end
+
+-- Zwykli Itani wychodza malymi rzedami; kolejki formacji taktycznych
+-- nadal korzystaja z wlasnego ustawienia i tempa.
+local function ethanEntryRowSize(queue,limit)
+    local count = 0
+    for i = 1, math.min(4,limit or #queue) do
+        if queue[i] ~= "ethan" then break end
+        count = count + 1
+    end
+    if count < 4 then return math.max(1,count) end
+    if (not limit or limit >= 5) and queue[5] == "ethan" then
+        return math.random(2,3)
+    end
+    return 2
+end
+
+local function positionEthanEntryRowMember(enemy,slot,count,spacing,spawnX)
+    local offset = (slot - (count + 1) * 0.5) * spacing
+    enemy._ethanEntryOffsetY = offset
+    enemy.stageEntryY = StageLayout.clampMoveY(StageLayout.enemyExitCenterY + offset)
+    enemy.y = enemy.stageEntryY
+    enemy.x = spawnX + (slot - 1) * GAME_W * 0.003
+end
+
+local function nextEthanEntryDelay(interval)
+    return math.max(interval or 0, math.random(18,34) * 0.01)
+end
+
+local function updateStrictMiniWaveScheduler(dt,wave)
+    local groups = levelWaveStrictMiniGroups or {}
+    if #groups <= 0 then return false end
+
+    if not levelWaveStrictMiniQueue and not levelWaveStrictMiniWaiting then
+        if not startStrictMiniGroup(wave) then return false end
+    end
+
+    if levelWaveStrictMiniWaiting then
+        local isLast = levelWaveStrictMiniIndex >= #groups
+        local livingNow
+        local threshold
+
+        if isLast then
+            -- Koniec pelnej fali: wszystko, co wyszlo w tej fali, musi zginac.
+            livingNow = countLivingEnemiesInFullWave(levelWaveIndex)
+            threshold = 0
+        else
+            local group = groups[levelWaveStrictMiniIndex]
+            livingNow = countLivingEnemiesInWaveGroup(levelWaveStrictMiniToken)
+            local size = #(group.kinds or {})
+            local ratio = pressureRatioForGroup(group)
+            -- Zaokraglenie zgodne z ustaleniem: 2 enemy -> po smierci 1 moze wejsc kolejna.
+            threshold = math.ceil(size * (1 - ratio) - 0.0001)
+        end
+
+        if livingNow <= threshold then
+            levelWaveStrictMiniClearTimer = (levelWaveStrictMiniClearTimer or 0) - dt
+            if levelWaveStrictMiniClearTimer <= 0 then
+                if isLast then
+                    levelWaveSpawning = false
+                    levelWaveWaitTimer = wave.nextDelay or 2.0
+                    levelWaveStrictMiniQueue = nil
+                    levelWaveStrictMiniWaiting = false
+                    return true
+                else
+                    local group = groups[levelWaveStrictMiniIndex]
+                    if group and group.afterBombardment and not group.afterBombardmentTriggered then
+                        group.afterBombardmentTriggered = true
+                        startPreWaveProjectileAssault(group.afterBombardment)
+                        levelWaveStrictMiniClearTimer = 0
+                        return true
+                    end
+
+                    pressureEvaluateMini(group)
+
+                    print(
+                        "MINI CLEAR: W" .. tostring(levelWaveIndex or 0)
+                        .. " M" .. tostring(levelWaveStrictMiniIndex or 0)
+                        .. " | living=" .. tostring(livingNow)
+                        .. " threshold=" .. tostring(threshold)
+                    )
+                    levelWaveStrictMiniIndex = levelWaveStrictMiniIndex + 1
+                    levelWaveStrictMiniQueue = nil
+                    levelWaveStrictMiniWaiting = false
+                    startStrictMiniGroup(wave)
+                end
+            end
+        else
+            levelWaveStrictMiniClearTimer = isLast and (wave.nextDelay or 2.0) or ((groups[levelWaveStrictMiniIndex] and groups[levelWaveStrictMiniIndex].clearDelay) or 0.12)
+        end
+        return true
+    end
+
+    levelWaveStrictMiniSpawnTimer = (levelWaveStrictMiniSpawnTimer or 0) - dt
+    if levelWaveStrictMiniSpawnTimer > 0 then return true end
+
+    if levelWaveStrictMiniQueue and #levelWaveStrictMiniQueue > 0 then
+        local strictGroup = groups[levelWaveStrictMiniIndex]
+        local rowSize = 1
+        if not (strictGroup and (strictGroup.ethanAssault or strictGroup.zomoCorridor)) then
+            rowSize = ethanEntryRowSize(levelWaveStrictMiniQueue)
+        end
+        local spacing = rowSize > 1 and math.random(28,34) or 0
+        local nextIndex = levelWaveStrictMiniSpawnIndex or 0
+        local rowX = GAME_W * (1.07 + nextIndex * 0.006)
+        for slot = 1,rowSize do
+            local kind = table.remove(levelWaveStrictMiniQueue,1)
+            levelWaveStrictMiniSpawnIndex = (levelWaveStrictMiniSpawnIndex or 0) + 1
+            local idx = levelWaveStrictMiniSpawnIndex
+            local beforeEnemyCount = #enemies
+            spawnLevelEnemy(kind,idx,wave.entryBias)
+
+            if string.sub(tostring(kind),1,5) == "bull_" then
+                print(
+                    "BULL SPAWN: W" .. tostring(levelWaveIndex or 0)
+                    .. " M" .. tostring(levelWaveStrictMiniIndex or 0)
+                    .. " | " .. tostring(kind)
+                    .. " | added=" .. tostring(#enemies - beforeEnemyCount)
+                )
+            end
+
+            local spawnX = GAME_W + GAME_W * (0.07 + (idx - 1) * 0.006)
+            for enemyIndex=beforeEnemyCount+1,#enemies do
+                local enemy = enemies[enemyIndex]
+                if enemy then
+                    if rowSize > 1 then
+                        positionEthanEntryRowMember(enemy,slot,rowSize,spacing,rowX)
+                    else
+                        enemy.x = spawnX
+                    end
+                    enemy._waveGroupToken = levelWaveStrictMiniToken
+
+                    if strictGroup and strictGroup.fenceCleanupGroup then
+                        local cleanup = strictGroup.fenceCleanupGroup
+                        enemy._fenceCleanupGroup = cleanup
+                        cleanup.members[#cleanup.members+1] = {
+                            unit=enemy,
+                            carrier=enemy._fenceActive == true
+                                or enemy.unitType == "zomo_tarcza"
+                        }
+                    end
+                    if strictGroup and strictGroup.ethanAssault
+                        and EnemyFence and EnemyFence.registerEthanAssault then
+                        EnemyFence.registerEthanAssault(enemy,strictGroup,kind)
+                    end
+                    if strictGroup and strictGroup.pavelCover
+                        and EnemyFence and EnemyFence.registerPavelCover then
+                        EnemyFence.registerPavelCover(enemy,strictGroup,kind)
+                    end
+                    if tonumber(activeMapBattleTier)==3 and enemy._bullCoverMode
+                        and BullTactic and BullTactic.registerCleanV2 then
+                        local fenceCount,bullCount=0,0
+                        for _,k in ipairs(strictGroup and strictGroup.kinds or {}) do
+                            if k=="bull_fence" then fenceCount=fenceCount+1 end
+                            if k=="bull_byk" then bullCount=bullCount+1 end
+                        end
+                        if strictGroup and strictGroup.bullCleanV2SharedFormation then
+                            enemy._bullCoverGroup = tostring(levelWaveIndex or 0)
+                                .. ':mini:' .. tostring(strictGroup.bullCleanV2FormationIndex)
+                            fenceCount=strictGroup.bullCleanV2ExpectedFences or fenceCount
+                            bullCount=strictGroup.bullCleanV2ExpectedBulls or bullCount
+                        end
+                        BullTactic.registerCleanV2(enemy,fenceCount,bullCount)
+                    end
+                    if strictGroup and kind == "zomo_tarcza" then
+                        -- Zwykla grupa tarczownikow: rozklada sie w naturalna linie.
+                        -- 1 sztuka celuje w srodek/linie HERO, kilka sztuk rozchodzi sie
+                        -- symetrycznie gora/dol zamiast nakladac sie jeden na drugiego.
+                        local shieldCount = 0
+                        for _,groupKind in ipairs(strictGroup.kinds or {}) do
+                            if groupKind == "zomo_tarcza" then
+                                shieldCount = shieldCount + 1
+                            end
+                        end
+
+                        local shieldSlot = 1
+                        for _,other in ipairs(enemies or {}) do
+                            if other ~= enemy
+                            and other._waveGroupToken == levelWaveStrictMiniToken
+                            and other.unitType == "zomo_tarcza"
+                            then
+                                shieldSlot = shieldSlot + 1
+                            end
+                        end
+
+                        enemy._zomoFormationSlot = shieldSlot
+                        enemy._zomoFormationCount = math.max(1,shieldCount)
+                    end
+
+                    if strictGroup and strictGroup.zomoCorridor == true then
+                        enemy._zomoCorridorToken = levelWaveStrictMiniToken
+                        enemy._zomoCorridorExpectedShields = 0
+                        enemy._zomoCorridorExpectedRunners = 0
+                        enemy._zomoCorridorExpectedSupports = 0
+                        for _,groupKind in ipairs(strictGroup.kinds or {}) do
+                            if groupKind == "zomo_tarcza" then
+                                enemy._zomoCorridorExpectedShields = enemy._zomoCorridorExpectedShields + 1
+                            elseif groupKind == "zomo1" then
+                                enemy._zomoCorridorExpectedRunners = enemy._zomoCorridorExpectedRunners + 1
+                            elseif groupKind == "zomo_andrzej" then
+                                enemy._zomoCorridorExpectedSupports = enemy._zomoCorridorExpectedSupports + 1
+                            end
+                        end
+
+                        if kind == "zomo_tarcza" then
+                            enemy._zomoCorridorRole = "shield"
+
+                            local slot = 1
+                            for _,other in ipairs(enemies or {}) do
+                                if other ~= enemy
+                                and other._zomoCorridorToken == levelWaveStrictMiniToken
+                                and other._zomoCorridorRole == "shield" then
+                                    slot = slot + 1
+                                end
+                            end
+
+                            enemy._zomoCorridorSlot = slot
+                            enemy._zomoCorridorPhase = "forming"
+                        elseif kind == "zomo1" then
+                            enemy._zomoCorridorRole = "runner"
+                            enemy._zomoCorridorHold = true
+
+                            local slot = 1
+                            for _,other in ipairs(enemies or {}) do
+                                if other ~= enemy
+                                and other._zomoCorridorToken == levelWaveStrictMiniToken
+                                and other._zomoCorridorRole == "runner" then
+                                    slot = slot + 1
+                                end
+                            end
+
+                            local runnerCount = 0
+                            for _,groupKind in ipairs(strictGroup.kinds or {}) do
+                                if groupKind == "zomo1" then
+                                    runnerCount = runnerCount + 1
+                                end
+                            end
+
+                            enemy._zomoCorridorSlot = slot
+                            enemy._zomoCorridorCount = math.max(1,runnerCount)
+                        elseif kind == "zomo_andrzej" then
+                            enemy._zomoCorridorRole = "support"
+                            local slot = 1
+                            for _,other in ipairs(enemies or {}) do
+                                if other ~= enemy
+                                and other._zomoCorridorToken == levelWaveStrictMiniToken
+                                and other._zomoCorridorRole == "support" then
+                                    slot = slot + 1
+                                end
+                            end
+                            enemy._zomoCorridorSlot = slot
+                        end
+                    end
+                end
+            end
+
+        end
+
+        local interval = wave.spawnInterval or 0.02
+        if rowSize > 1 and levelWaveStrictMiniQueue[1] == "ethan" then
+            interval = nextEthanEntryDelay(interval)
+        end
+        levelWaveStrictMiniSpawnTimer = interval
+    end
+
+    if levelWaveStrictMiniQueue and #levelWaveStrictMiniQueue == 0 then
+        levelWaveStrictMiniQueue = nil
+        levelWaveStrictMiniWaiting = true
+        local group = groups[levelWaveStrictMiniIndex]
+        if group and group.fenceCleanupGroup and not group.fenceCleanupSpawnComplete then
+            group.fenceCleanupSpawnComplete = true
+            local cleanup = group.fenceCleanupGroup
+            cleanup.pendingGroups = math.max(0,cleanup.pendingGroups-1)
+        end
+        levelWaveStrictMiniClearTimer = (group and group.clearDelay) or 0.12
+    end
+
+    return true
+end
+
+
+------------------------------------------------
+-- ZOMO CORRIDOR TEST TACTIC
+------------------------------------------------
+
+zomoCorridorStates = zomoCorridorStates or {}
+
+local function livingZomoCorridorUnits(token,role)
+    local out = {}
+    for _,enemy in ipairs(enemies or {}) do
+        if enemy
+        and enemy._zomoCorridorToken == token
+        and enemy._zomoCorridorRole == role
+        and not enemy.removed
+        and (not enemy.isAlive or enemy:isAlive())
+        then
+            table.insert(out,enemy)
+        end
+    end
+    return out
+end
+
+local function countLivingZomoRangedHeroes()
+    local n = 0
+
+    for _,hero in ipairs(heroes or {}) do
+        if hero
+        and hero ~= izzy
+        and hero.unitType ~= "izzy"
+        and not hero.removed
+        and hero.isAlive
+        and hero:isAlive()
+        then
+            local class = getHeroDevelopmentClass and getHeroDevelopmentClass(hero) or nil
+            if class == "ranged" then
+                n = n + 1
+            end
+        end
+    end
+
+    return n
+end
+
+local function countLivingZomoFrontlineHeroes()
+    local n = 0
+
+    for _,hero in ipairs(heroes or {}) do
+        if hero
+        and hero ~= izzy
+        and hero.unitType ~= "izzy"
+        and not hero.removed
+        and hero.isAlive
+        and hero:isAlive()
+        then
+            local class = getHeroDevelopmentClass and getHeroDevelopmentClass(hero) or nil
+            if class == "melee" or class == "tank" or class == "bleed" then
+                n = n + 1
+            end
+        end
+    end
+
+    return n
+end
+
+local function getLivingZomoBacklineCenterY(defaultY)
+    local sum,count = 0,0
+
+    for _,hero in ipairs(heroes or {}) do
+        if hero
+        and not hero.removed
+        and hero.isAlive
+        and hero:isAlive()
+        then
+            local class = getHeroDevelopmentClass and getHeroDevelopmentClass(hero) or nil
+            if hero == izzy or hero.unitType == "izzy" or class == "ranged" then
+                sum = sum + (hero.y or defaultY or GAME_H*0.50)
+                count = count + 1
+            end
+        end
+    end
+
+    if izzy
+    and not izzy.removed
+    and izzy.isAlive
+    and izzy:isAlive()
+    then
+        local alreadyInHeroes = false
+        for _,hero in ipairs(heroes or {}) do
+            if hero == izzy then alreadyInHeroes = true break end
+        end
+        if not alreadyInHeroes then
+            sum = sum + (izzy.y or defaultY or GAME_H*0.50)
+            count = count + 1
+        end
+    end
+
+    if count > 0 then return sum/count end
+    return defaultY or GAME_H*0.50
+end
+
+-- CLEAN ESCORT: live shield wall is the moving boundary for the rear ranks.
+-- Larger X = further BEHIND the wall (enemies march from right to left).
+local function getCleanEscortFloor(enemy)
+    if not enemy or not enemy._zomoCorridorToken
+        or enemy._zomoCorridorReleased == true then return nil end
+    local role=enemy._zomoCorridorRole
+    if role ~= "runner" and role ~= "support" then return nil end
+    local state=zomoCorridorStates and zomoCorridorStates[enemy._zomoCorridorToken]
+    if state and (state.phase == "rush" or state.phase == "advance"
+        or state.phase == "closing" or state.phase == "hold") then return nil end
+    local front=nil
+    for _,shield in ipairs(enemies or {}) do
+        if shield._zomoCorridorToken == enemy._zomoCorridorToken
+            and shield._zomoCorridorRole == "shield"
+            and not shield.removed and shield.isAlive and shield:isAlive() then
+            -- The rearmost live shield sets the safe boundary: none of the
+            -- support column can overtake even a shield still joining the line.
+            front=math.max(front or -math.huge,shield.x or GAME_W)
+        end
+    end
+    if not front then return nil end -- complete loss of shield cover => release
+    local gap=(role == "runner") and GAME_W*0.050 or GAME_W*0.135
+    return front+gap
+end
+
+function updateZomoCorridorTactics(dt)
+    local tokens = {}
+
+    for _,enemy in ipairs(enemies or {}) do
+        if enemy and enemy._zomoCorridorToken and not enemy.removed then
+            tokens[enemy._zomoCorridorToken] = true
+        end
+    end
+
+    for token,_ in pairs(tokens) do
+        local state = zomoCorridorStates[token]
+        if not state then
+            state = {
+                phase = "forming",
+                timer = 0
+            }
+            zomoCorridorStates[token] = state
+        end
+
+        local shields = livingZomoCorridorUnits(token,"shield")
+        local runners = livingZomoCorridorUnits(token,"runner")
+
+        local minY = StageLayout and StageLayout.moveMinY or GAME_H*0.16
+        local maxY = StageLayout and StageLayout.moveMaxY or GAME_H*0.84
+        local midY = (minY+maxY)*0.5
+        local spanY = math.max(1,maxY-minY)
+        local lineX = GAME_W*0.48
+        local supports = livingZomoCorridorUnits(token,"support")
+        -- The formation cannot open while this minifala is still spawning.
+        -- Counts of LIVING units alone are not enough (some may already have died).
+        local spawnComplete = (levelWaveStrictMiniToken ~= token)
+            or (levelWaveStrictMiniToken == token
+                and levelWaveStrictMiniWaiting == true)
+
+        for _,unit in ipairs(shields) do
+            if unit._boloTacticGroup and not unit._boloTacticGroup.fenceCleanupSpawnComplete then spawnComplete=false end
+        end
+
+        -- During approach, the entire protected column follows the current
+        -- shield wall, rather than running to a fixed point in mid-field.
+        local escortWallX=lineX
+        for _,shield in ipairs(shields) do
+            escortWallX=math.max(escortWallX,shield.x or lineX)
+        end
+
+        -- FORMING: tarczownicy ustawiaja zwarty mur na srodku.
+        if state.phase == "forming" then
+            local readyCount = 0
+            local allEntered = #shields > 0
+
+            local shieldCountForLine = math.max(1,#shields)
+            for _,shield in ipairs(shields) do
+                local slot = math.max(1,math.min(shieldCountForLine,shield._zomoCorridorSlot or 1))
+                local t = (shieldCountForLine <= 1) and 0.5 or ((slot-1)/(shieldCountForLine-1))
+                shield._zomoCorridorTargetX = lineX
+                shield._zomoCorridorTargetY = midY + (t-0.5)*spanY*0.30
+                shield._zomoCorridorPhase = "forming"
+
+                if shield.stageEntryComplete == false then
+                    allEntered = false
+                end
+
+                -- Nie wymagamy juz idealnego trafienia wszystkich 8 jednostek
+                -- co do piksela. Wystarczy, ze mur realnie stoi na pozycji.
+                local xReady = math.abs((shield.x or lineX)-lineX) <= GAME_W*0.024
+                local yReady = math.abs((shield.y or midY)-shield._zomoCorridorTargetY) <= GAME_H*0.050
+                if xReady and yReady then
+                    readyCount = readyCount + 1
+                end
+            end
+
+            -- ZOMO1 czekaja za zwartym murem.
+            for _,runner in ipairs(runners) do
+                local count = math.max(1,runner._zomoCorridorCount or #runners)
+                local slot = math.max(1,runner._zomoCorridorSlot or 1)
+                local firstRowCount = math.ceil(count/2)
+
+                local row = (slot <= firstRowCount) and 1 or 2
+                local rowSlot = (row == 1) and slot or (slot-firstRowCount)
+                local rowCount = (row == 1) and firstRowCount or math.max(1,count-firstRowCount)
+                local centered = rowSlot - (rowCount+1)*0.5
+
+                runner._zomoCorridorHold = true
+                runner._zomoCorridorWaitX = escortWallX + GAME_W*(0.090 + (row-1)*0.028)
+                runner._zomoCorridorWaitY = midY + centered*GAME_H*0.030
+            end
+
+            -- Andrzej stays BEHIND ZOMO1 and the shield wall, but can
+            -- throw gas and heal from that protected support position.
+            local supportsReady = true
+            local supportCount = math.max(1,#supports)
+            for _,support in ipairs(supports) do
+                local slot = support._zomoCorridorSlot or 1
+                local centered = slot - (supportCount+1)*0.5
+                support._zomoCorridorSupportX = escortWallX + GAME_W*0.205
+                support._zomoCorridorSupportY = midY + centered*GAME_H*0.045
+                support._zomoCorridorSupportActive = true
+                if support.stageEntryComplete == false
+                    or math.abs((support.x or 0)-support._zomoCorridorSupportX) > GAME_W*0.055 then
+                    supportsReady = false
+                end
+            end
+            local runnersReady = true
+            for _,runner in ipairs(runners) do
+                if runner.stageEntryComplete == false
+                    or runner._zomoCorridorParked ~= true then
+                    runnersReady = false
+                end
+            end
+            local fullGroupEntered = spawnComplete
+
+            -- Specjalne otwarcie formacji dziala od 4 zywych tarczownikow.
+            -- Gdy mur raz jest ustawiony, "uzbrajamy" taktyke. Drobne ruchy,
+            -- kontakt z HERO albo pojedynczy piksel odchylenia nie zeruja juz
+            -- odliczania. To usuwa zawieszanie sie fazy FORMING.
+            local requiredReady = math.max(4,math.ceil(#shields * 0.75))
+
+            if #shields >= 4 and fullGroupEntered and allEntered
+               and runnersReady and supportsReady
+               and readyCount >= requiredReady then
+                state.formationArmed = true
+            end
+
+            if #shields < 4 then
+                state.formationArmed = false
+                state.timer = 0
+                -- Fallback: when the shield wall is destroyed before forming,
+                -- do not trap surviving runners/supports behind a non-existent wall.
+                if spawnComplete or #shields == 0 then
+                    state.phase = "rush"
+                    for _,support in ipairs(supports) do
+                        support._zomoCorridorSupportActive = false
+                    end
+                    for _,runner in ipairs(runners) do
+                        runner._zomoCorridorHold = false
+                        runner._zomoCorridorReleased = true
+                        runner._zomoCorridorRush = true
+                        runner._zomoCorridorParked = false
+                        local count = math.max(1,runner._zomoCorridorCount or #runners)
+                        local centered = (runner._zomoCorridorSlot or 1)-(count+1)*0.5
+                        runner._zomoCorridorRushX = lineX - GAME_W*0.060
+                        runner._zomoCorridorRushY = midY + centered*GAME_H*0.009
+                    end
+                end
+            elseif state.formationArmed == true then
+                state.timer = (state.timer or 0) + dt
+                if state.timer >= 2.00 then
+                    state.phase = "opening"
+                    state.timer = 0
+                    state.formationArmed = nil
+                end
+            end
+
+        -- OPENING: trzech w dol, trzech w gore, srodek robi sie pusty.
+        elseif state.phase == "opening" then
+            local allOpen = #shields > 0
+            local shieldCountOpen = math.max(1,#shields)
+            local lowerCount = math.floor(shieldCountOpen/2)
+            local upperCount = shieldCountOpen - lowerCount
+
+            for _,shield in ipairs(shields) do
+                local slot = math.max(1,math.min(shieldCountOpen,shield._zomoCorridorSlot or 1))
+                local targetNorm
+
+                if slot <= lowerCount then
+                    -- Delikatne zejscie jednej polowy w dol.
+                    local denom = math.max(1,lowerCount-1)
+                    targetNorm = 0.34 + ((slot-1)/denom)*0.10
+                else
+                    -- Delikatne wejscie drugiej polowy w gore.
+                    local upperSlot = slot-lowerCount
+                    local denom = math.max(1,upperCount-1)
+                    targetNorm = 0.56 + ((upperSlot-1)/denom)*0.10
+                end
+
+                shield._zomoCorridorTargetX = lineX
+                shield._zomoCorridorTargetY = minY + spanY*targetNorm
+                shield._zomoCorridorPhase = "opening"
+
+                if math.abs((shield.y or 0)-shield._zomoCorridorTargetY) > GAME_H*0.018 then
+                    allOpen = false
+                end
+            end
+
+            for _,runner in ipairs(runners) do
+                local count = math.max(1,runner._zomoCorridorCount or #runners)
+                local slot = math.max(1,runner._zomoCorridorSlot or 1)
+                local firstRowCount = math.ceil(count/2)
+
+                local row = (slot <= firstRowCount) and 1 or 2
+                local rowSlot = (row == 1) and slot or (slot-firstRowCount)
+                local rowCount = (row == 1) and firstRowCount or math.max(1,count-firstRowCount)
+                local centered = rowSlot - (rowCount+1)*0.5
+
+                runner._zomoCorridorHold = true
+                runner._zomoCorridorWaitX = lineX + GAME_W*(0.090 + (row-1)*0.028)
+                runner._zomoCorridorWaitY = midY + centered*GAME_H*0.030
+            end
+
+            -- Po rozpoczeciu otwierania nie czekamy juz na idealne ustawienie
+            -- kazdej tarczy co do piksela. Luka fizycznie powstaje szybko, wiec
+            -- po stalej chwili ZOMO1 dostaja rozkaz szarzy.
+            state.timer = (state.timer or 0) + dt
+
+            if state.timer >= 0.70 then
+                state.phase = "rush"
+                state.timer = 0
+
+                for _,support in ipairs(supports) do
+                    support._zomoCorridorSupportActive = false
+                end
+                for _,runner in ipairs(runners) do
+                    runner._zomoCorridorHold = false
+                    runner._zomoCorridorReleased = true
+                    runner._zomoCorridorRush = true
+                    runner._zomoCorridorParked = false
+
+                    -- Najpierw MUSI przebiec przez srodek wyrwy.
+                    -- Dopiero po przekroczeniu muru wraca zwykly targeting.
+                    local count = math.max(1,runner._zomoCorridorCount or #runners)
+                    local slot = math.max(1,runner._zomoCorridorSlot or 1)
+                    local centered = slot - (count+1)*0.5
+                    runner._zomoCorridorRushX = lineX - GAME_W*0.060
+                    runner._zomoCorridorRushY = midY + centered*GAME_H*0.009
+                end
+            end
+
+        -- RUSH: tarcze trzymaja otwarty korytarz, ZOMO1 wbiegaja do walki.
+        elseif state.phase == "rush" then
+            -- FAILSAFE: podczas calej fazy RUSH zaden ZOMO1 nie moze zostac
+            -- z flaga HOLD po starej fazie parkowania. Wymuszamy szarze co klatke.
+            for _,runner in ipairs(runners) do
+                runner._zomoCorridorHold = false
+                runner._zomoCorridorReleased = true
+                -- An engaged runner has already contacted a HERO or completed
+                -- its sprint. Do not restart RUSH and cancel the first attack.
+                if runner._zomoCorridorChargeEngaged ~= true then
+                    runner._zomoCorridorRush = true
+                end
+                runner._zomoCorridorParked = false
+
+                if runner._zomoCorridorRushX == nil and runner._zomoCorridorChargeEngaged ~= true then
+                    local count = math.max(1,runner._zomoCorridorCount or #runners)
+                    local slot = math.max(1,runner._zomoCorridorSlot or 1)
+                    local centered = slot - (count+1)*0.5
+                    runner._zomoCorridorRushX = lineX - GAME_W*0.060
+                    runner._zomoCorridorRushY = midY + centered*GAME_H*0.009
+                end
+            end
+
+            local shieldCountOpen = math.max(1,#shields)
+            local lowerCount = math.floor(shieldCountOpen/2)
+            local upperCount = shieldCountOpen - lowerCount
+
+            for _,shield in ipairs(shields) do
+                local slot = math.max(1,math.min(shieldCountOpen,shield._zomoCorridorSlot or 1))
+                local targetNorm
+
+                if slot <= lowerCount then
+                    local denom = math.max(1,lowerCount-1)
+                    targetNorm = 0.34 + ((slot-1)/denom)*0.10
+                else
+                    local upperSlot = slot-lowerCount
+                    local denom = math.max(1,upperCount-1)
+                    targetNorm = 0.56 + ((upperSlot-1)/denom)*0.10
+                end
+
+                shield._zomoCorridorTargetX = lineX
+                shield._zomoCorridorTargetY = minY + spanY*targetNorm
+                shield._zomoCorridorPhase = "open"
+            end
+
+            -- Mur pozostaje otwarty podczas szarzy, ale jak w systemie FENCE:
+            -- gdy gracz nie ma juz zadnego MELEE / TANK / BLEED, tarczownicy
+            -- nie stoja biernie. Cala linia rusza dalej na RANGED + IZZY.
+            -- Nie trzeba czekac na smierc wszystkich ZOMO1.
+            local frontlineAlive = countLivingZomoFrontlineHeroes()
+            if #runners == 0 or frontlineAlive <= 0 then
+                state.phase = "advance"
+                state.advanceX = lineX
+                state.timer = 0
+            end
+
+        -- ADVANCE: po wybiciu szarzy tarczownicy sami przesuwaja front.
+        elseif state.phase == "advance" then
+            -- Jak FENCE: po utracie frontu gracza cala linia zdobywa teren.
+            -- Nie polujemy pojedynczo na RANGED, bo rozbiloby to mur. Zamiast
+            -- tego tarczownicy maszeruja razem i kontaktowo bija/pushuja kazdego
+            -- RANGED oraz IZZY'EGO, ktory znajdzie sie na drodze.
+            local slowAdvance = GAME_W * 0.018 * dt
+            local izzyX =
+                (izzy and izzy.x)
+                or (StageLayout and StageLayout.combatLeftX)
+                or GAME_W*0.10
+            local finalX = izzyX + GAME_W*0.055
+
+            state.advanceX =
+                math.max(
+                    finalX,
+                    (state.advanceX or lineX) - slowAdvance
+                )
+
+            local targetCenterY = getLivingZomoBacklineCenterY(midY)
+            local shieldCountAdvance = math.max(1,#shields)
+
+            for _,shield in ipairs(shields) do
+                local slot =
+                    math.max(
+                        1,
+                        math.min(
+                            shieldCountAdvance,
+                            shield._zomoCorridorSlot or 1
+                        )
+                    )
+
+                local t =
+                    (shieldCountAdvance <= 1)
+                    and 0.5
+                    or ((slot-1)/(shieldCountAdvance-1))
+
+                shield._zomoCorridorTargetX = state.advanceX
+                shield._zomoCorridorTargetY =
+                    math.max(
+                        minY,
+                        math.min(
+                            maxY,
+                            targetCenterY + (t-0.5)*spanY*0.30
+                        )
+                    )
+                shield._zomoCorridorForceIzzy = true
+                shield._zomoCorridorPhase = "advance"
+            end
+
+        -- CLOSING: zachowane dla innych przyszlych wariantow.
+        elseif state.phase == "closing" then
+            local allClosed = #shields > 0
+            local shieldCountForLine = math.max(1,#shields)
+            for _,shield in ipairs(shields) do
+                local slot = math.max(1,math.min(shieldCountForLine,shield._zomoCorridorSlot or 1))
+                local t = (shieldCountForLine <= 1) and 0.5 or ((slot-1)/(shieldCountForLine-1))
+                shield._zomoCorridorTargetX = lineX
+                shield._zomoCorridorTargetY = midY + (t-0.5)*spanY*0.30
+                shield._zomoCorridorPhase = "closing"
+
+                if math.abs((shield.y or 0)-shield._zomoCorridorTargetY) > GAME_H*0.018 then
+                    allClosed = false
+                end
+            end
+
+            if allClosed then
+                state.phase = "hold"
+            end
+
+        elseif state.phase == "hold" then
+            local shieldCountForLine = math.max(1,#shields)
+            for _,shield in ipairs(shields) do
+                local slot = math.max(1,math.min(shieldCountForLine,shield._zomoCorridorSlot or 1))
+                local t = (shieldCountForLine <= 1) and 0.5 or ((slot-1)/(shieldCountForLine-1))
+                shield._zomoCorridorTargetX = lineX
+                shield._zomoCorridorTargetY = midY + (t-0.5)*spanY*0.30
+                shield._zomoCorridorPhase = "hold"
+            end
+        end
+    end
+end
+
+local function strictMiniEnemyIsReallyAlive(enemy)
+    if not enemy or enemy.removed then return false end
+    if enemy.dead == true then return false end
+
+    local hp = tonumber(enemy.hp)
+    if hp ~= nil and hp <= 0 then return false end
+
+    if type(enemy.isAlive) == "function" then
+        local ok,alive = pcall(enemy.isAlive,enemy)
+        if ok then return alive == true end
+    end
+
+    -- Tylko jako ostatni fallback traktujemy obiekt jako zywy.
+    return true
+end
+
+function countLivingEnemiesInWaveGroup(token)
+    if not token then return 0 end
+    local n = 0
+    for _,enemy in ipairs(enemies or {}) do
+        if
+            enemy
+            and enemy._waveGroupToken == token
+            and strictMiniEnemyIsReallyAlive(enemy)
+        then
+            n = n + 1
+        end
+    end
+    return n
+end
+
+function countLivingEnemiesInFullWave(waveIndex)
+    local prefix = tostring(waveIndex or 0) .. ":"
+    local n = 0
+    for _,enemy in ipairs(enemies or {}) do
+        local token = enemy and enemy._waveGroupToken or nil
+        if
+            enemy
+            and type(token) == "string"
+            and string.sub(token,1,#prefix) == prefix
+            and strictMiniEnemyIsReallyAlive(enemy)
+        then
+            n = n + 1
+        end
+    end
+    return n
+end
+
+
+function startLevelWave(index)
+
+    local wave =
+        LEVEL_1_WAVES[index]
+
+    if not wave then
+        return
+    end
+
+    levelWaveIndex = index
+
+    -- ACTION TIER:
+    -- fale 1-3 = Tier I
+    -- fale 4-6 = Tier II
+    -- fale 7+  = Tier II + Tier III
+    -- ACTION pool przebudowujemy TYLKO przy faktycznej zmianie tieru.
+    -- Nie przy kazdej fali, bo to moglo ponownie wydawac fizyczne
+    -- kopie kart globalnych, np. ODDAJ 3 KARTY.
+    -- TEST NOWEGO WSPOLNEGO DECKU:
+    -- przez cala plansze pozostaje aktywny Tier I ustawiony przy starcie.
+    -- Nie przebudowujemy puli na fali 4/7, zeby spokojnie przetestowac
+    -- wszystkie 15 BUILD Tier I oraz trzy FREE RESPECT.
+
+    if wave.strictMiniWaves == true then
+        levelWaveSpawnQueue = {}
+        resetStrictMiniWaveState(wave)
+    else
+        levelWaveSpawnQueue =
+            buildWaveQueue(
+                wave
+            )
+        levelWaveStrictMiniGroups = nil
+    end
+
+    levelWaveSpawnTimer = 0
+    levelWaveSpawnedCount = 0
+    levelWaveSpawning = true
+    levelWaveGroupWaiting = false
+    levelWaveGroupClearTimer = 0
+    levelWaveGroupAdvanceLivingOverride = nil
+    levelWaveGroupClearDelayOverride = nil
+    levelWaveGroupTrackedToken = nil
+    levelWaveGroupTrackedThreshold = nil
+    levelWaveGroupWaitElapsed = 0
+    levelWaveGroupMaxWait = nil
+    levelWaveCurrentGroupToken = nil
+    levelWaveCurrentGroupSpawnIndex = 0
+    levelWaveTriggeredGroupStarts = {}
+
+    if index == 10 then
+        boloBossSpawned = false
+        boloBossDefeated = false
+        boloBossRef = nil
+        boloReinforcementQueue = {}
+        boloReinforcementTimer = 0
+        boloReinforcementSerial = 0
+        boloEmergencyQueue = {}
+        boloEmergencyTimer = 0
+        boloEmergencySerial = 0
+        boloEmergencyActiveId = nil
+    end
+
+    signalEnemyWaveIncoming()
+
+    if wave.preProjectileAssault then
+        startPreWaveProjectileAssault(wave.preProjectileAssault)
+    end
+
+    if wave.fenceAssault then
+        startEnemyFenceWaveAssault(wave.fenceAssault)
+    end
+
+    -- Jawne ostrzezenie smietnikami przed specjalna fala.
+    if wave.preBurningBinBursts then
+        queueBurningBinBursts(wave.preBurningBinBursts, "enemy")
+        levelWaveSpawnTimer = math.max(levelWaveSpawnTimer or 0, tonumber(wave.preBurningBinLead) or 1.0)
+    elseif (tonumber(wave.preBurningBins) or 0) > 0 then
+        queueBurningBins(math.floor(wave.preBurningBins), 0.45, "enemy")
+        levelWaveSpawnTimer = math.max(levelWaveSpawnTimer or 0, tonumber(wave.preBurningBinLead) or 1.0)
+    end
+
+    ------------------------------------------------
+    -- ENEMY BURNING BIN - TESTOWY PROGRES
+    -- WAVE 5: 1
+    -- WAVE 6: 1
+    -- WAVE 7: 3
+    -- WAVE 8: 2
+    -- WAVE 9: 3
+    -- WAVE 10: 4
+    ------------------------------------------------
+    local legacyBinWaves =
+        LEVEL_1_WAVES ~= TEST_FIGHT_WAVES
+        and LEVEL_1_WAVES ~= TEST_ELITE_WAVES
+        and LEVEL_1_WAVES ~= TEST_BOSS_WAVES
+
+    if legacyBinWaves and (index == 5 or index == 6) then
+        queueBurningBins(1, 0.45, "enemy")
+    elseif legacyBinWaves and index == 7 then
+        queueBurningBins(3, 0.45, "enemy")
+    elseif legacyBinWaves and index == 8 then
+        queueBurningBins(2, 0.45, "enemy")
+    elseif legacyBinWaves and index == 9 then
+        queueBurningBins(3, 0.45, "enemy")
+    elseif legacyBinWaves and index == 10 then
+        queueBurningBins(4, 0.45, "enemy")
+    end
+end
+
+
+-- Skalowanie zwyklych ENEMY wedlug aktualnego tieru mapy.
+-- HP: TIER I x1.00 / TIER II x1.25 / TIER III x1.75.
+-- DAMAGE jest ustawiany recznie per ENEMY/per atak, aby wzrost trudnosci
+-- byl wyrazny i nie zalezal od jednego globalnego mnoznika.
+local ENEMY_TIER_DAMAGE = {
+    -- Nowa progresja obrazen 2026-10-06.
+    -- T1 pozostaje baza.
+    -- T2/T3 rosna wedlug roli jednostki, a nie jednym wspolnym mnoznikiem.
+    pala = {
+        damage = {12,24,40}
+    },
+    szczur = {
+        damage = {6,13,21}
+    },
+    ethan = {
+        punchDamage = {10,25,40},
+        kickDamage = {20,35,55},
+        -- Butelka na razie bez zmiany: nie byla czescia tej korekty balansu.
+        bottleDamage = {10,12,18}
+    },
+    london = {
+        damage = {15,24,38},
+        bleedDamage = {3,6,10}
+    },
+    pavel = {
+        brickDamage = {15,28,45},
+        meleeDamage = {6,14,22}
+    },
+    byk = {
+        damage = {35,65,110}
+    }
+}
+
+function applyEnemyTierScaling(enemy)
+    if not enemy or enemy.isBoss == true then
+        return enemy
+    end
+
+    local tier = math.max(1,math.min(3,tonumber(activeMapBattleTier) or 1))
+    local hpMult = 1.0
+
+    if tier == 2 then
+        hpMult = 1.25
+    elseif tier == 3 then
+        hpMult = 1.75
+    end
+
+    -- Zachowujemy czyste HP z konstruktora i zawsze liczymy od bazy.
+    enemy._tierBaseStats = enemy._tierBaseStats or {}
+    local base = enemy._tierBaseStats
+
+    if base.maxHP == nil and enemy.maxHP ~= nil then
+        base.maxHP = tonumber(enemy.maxHP) or 1
+    end
+
+    if base.maxHP then
+        enemy.maxHP = math.max(1, math.floor(base.maxHP * hpMult + 0.5))
+        enemy.hp = enemy.maxHP
+    end
+
+    -- Dokladne wartosci obrazen dla aktualnych typow ENEMY.
+    local unitType = tostring(enemy.unitType or "")
+    local damageDef = ENEMY_TIER_DAMAGE[unitType]
+    if damageDef then
+        for field,values in pairs(damageDef) do
+            if enemy[field] ~= nil and values[tier] ~= nil then
+                enemy[field] = values[tier]
+            end
+        end
+    end
+
+    enemy._tierScalingApplied = true
+    enemy._tierScalingTier = tier
+    enemy._tierHpMultiplier = hpMult
+
+    return enemy
+end
+
+
+function applyWaveEntryBiasToEnemy(
+    enemy,
+    entryBias
+)
+
+    if not enemy then
+        return
+    end
+
+    entryBias =
+        entryBias
+        or "neutral"
+
+    enemy.entryBias =
+        entryBias
+
+    enemy._entryBiasActive =
+        entryBias == "top"
+        or entryBias == "bottom"
+end
+
+
+function spawnLevelEnemy(
+    kind,
+    index,
+    entryBias
+)
+
+    if kind == "pala" then
+
+        spawnTestPala(
+            index,
+            entryBias
+        )
+
+    elseif kind == "szczur" then
+
+        spawnTestSzczur(
+            index,
+            entryBias
+        )
+
+    elseif kind == "pavel" then
+
+        spawnTestPavel(
+            index,
+            entryBias
+        )
+
+    elseif kind == "byk" then
+
+        spawnTestByk(
+            index,
+            entryBias
+        )
+
+    elseif kind == "ethan" then
+
+        spawnTestEthan(
+            index,
+            entryBias
+        )
+
+    elseif kind == "london" then
+
+        spawnTestLondon(
+            index,
+            entryBias
+        )
+
+    elseif kind == "zomo1" then
+
+        spawnTestZomo1(
+            index,
+            entryBias
+        )
+
+    elseif kind == "zomo_tarcza" then
+
+        spawnTestZomoTarcza(
+            index,
+            entryBias
+        )
+
+    elseif kind == "zomo_andrzej" then
+
+        spawnTestPanAndrzej(
+            index,
+            entryBias
+        )
+
+    elseif kind == "fence" then
+
+        local fenceKind = (index % 2 == 0) and "ethan" or "szczur"
+        local enemy = spawnFenceCarrierForWave(fenceKind,index,3)
+        if enemy then
+            applyWaveEntryBiasToEnemy(enemy,entryBias)
+        end
+
+    elseif kind == "fence_pavel" then
+
+        local pavel = spawnFenceSupportPavel(index)
+        if pavel then
+            applyWaveEntryBiasToEnemy(pavel,entryBias)
+        end
+
+    elseif kind == "bull_byk" then
+
+        local byk = spawnTestByk(index,entryBias)
+        if byk then
+            byk._bullCoverMode = true
+            byk._bullCoverRole = "bull"
+            byk._bullCoverGroup = (levelWaveStrictMiniToken or tostring(levelWaveIndex or 0))
+            byk._bullCoverSlot = index
+        end
+
+    elseif kind == "bull_fence" then
+
+        local fenceKind = (index % 2 == 0) and "ethan" or "szczur"
+        local enemy = spawnFenceCarrierForWave(fenceKind,index,3)
+        if enemy then
+            applyWaveEntryBiasToEnemy(enemy,entryBias)
+            enemy._bullCoverMode = true
+            enemy._bullCoverRole = "fence"
+            enemy._bullCoverSpawnMaxX = math.max(enemy.x or GAME_W*1.08,GAME_W*1.08)
+            enemy._bullCoverGroup = (levelWaveStrictMiniToken or tostring(levelWaveIndex or 0))
+            enemy._bullCoverSlot = index
+        end
+
+    elseif kind == "bull_ethan" or kind == "bull_london" or kind == "bull_pala" or kind == "bull_szczur" then
+
+        local baseKind = string.gsub(kind,"^bull_","")
+        local before = #enemies
+        spawnLevelEnemy(baseKind,index,entryBias)
+        for i=before+1,#enemies do
+            local enemy = enemies[i]
+            if enemy then
+                enemy._bullCoverMode = true
+                enemy._bullCoverRole = "infantry"
+                enemy._bullCoverSpawnMaxX = math.max(enemy.x or GAME_W*1.08,GAME_W*1.08)
+                enemy._bullCoverGroup = (levelWaveStrictMiniToken or tostring(levelWaveIndex or 0))
+                enemy._bullCoverSlot = index
+            end
+        end
+
+    elseif kind == "bull_pavel" then
+
+        local pavel = spawnTestPavel(index,entryBias)
+        if pavel then
+            pavel._bullCoverMode = true
+            pavel._bullCoverRole = "pavel"
+            pavel._bullCoverSpawnMaxX = math.max(pavel.x or GAME_W*1.08,GAME_W*1.08)
+            pavel._bullCoverGroup = (levelWaveStrictMiniToken or tostring(levelWaveIndex or 0))
+            pavel._bullCoverSlot = index
+        end
+
+    elseif kind == "bolo" then
+
+        spawnTestBolo()
+    end
+end
+
+
+function spawnTestBolo()
+
+    if boloBossSpawned then
+        return boloBossRef
+    end
+
+    if not Bolo then
+        return nil
+    end
+
+    local boss = Bolo()
+
+    boloBossSpawned = true
+    boloBossDefeated = false
+    boloBossRef = boss
+
+    table.insert(enemies,boss)
+
+    local currentWave = LEVEL_1_WAVES and LEVEL_1_WAVES[levelWaveIndex or 0] or nil
+    local openingFence = currentWave and math.floor(tonumber(currentWave.boloOpeningFence) or 0) or 0
+    if openingFence > 0 and startEnemyFenceWaveAssault then
+        startEnemyFenceWaveAssault({carriers=openingFence,pavels=0})
+    end
+
+    if queueBoloReinforcementWave then queueBoloReinforcementWave(1,true) end
+    return boss
+end
+
+
+function onBoloDefeated(boss)
+    if boss and boss.unitType == "bolo" then
+        boloBossDefeated = true
+        finalBossStorySnapshot = {
+            boloX = boss.x,
+            boloY = boss.y,
+            iziY = izzy and izzy.y or nil
+        }
+        -- Bolo is the final objective: treat his death as the destroyed gate.
+        -- Keep the standard stage-clear sequence, regardless of living minions.
+        if gate then
+            gate.hp = 0
+            gate.dead = true
+            gate.destroyed = true
+            gate.vulnerable = false
+        end
+        gateAssaultStarted = true
+        stadiumRushStarted = true
+        if stadiumScene then stadiumScene:setGateOpen(true) end
+        -- Cancel all unlaunched special support, including HP-threshold rushes.
+        boss._healthOrders={};boss._healthOrder=nil;boss._healthRushQueue={}
+        boss._healthZomoRemaining=0
+        bricks={};bottles={};bigBerthas={};gasGrenades={};flyingBins={};burningBins={}
+        if combatText then combatText.items={};combatText.bossSpeechQueue={} end
+        -- Po smierci BOLO nie wychodza juz kolejne elementy fal.
+        boloReinforcementQueue = {}
+        boloEmergencyQueue = {}
+        preWaveProjectileAssaultState=nil
+        boss._bombardmentOrder=nil
+        for i=#(burningBinSpawnQueue or {}),1,-1 do
+            if burningBinSpawnQueue[i]._boloSupport then table.remove(burningBinSpawnQueue,i) end
+        end
+        -- Nie wpuszczamy jednostek oczekujacych jeszcze na wejscie.
+        if pendingEnemyEntries then pendingEnemyEntries = {} end
+    end
+end
+
+
+function getBoloActiveReinforcementAlive()
+
+    if not boloActiveReinforcementId then
+        return 0
+    end
+
+    local alive = 0
+
+    for _,enemy in ipairs(enemies or {}) do
+        if
+            enemy
+            and not enemy.removed
+            and enemy._boloReinforcementId == boloActiveReinforcementId
+            and enemy.isAlive
+            and enemy:isAlive()
+        then
+            alive = alive + 1
+        end
+    end
+
+    return alive
+end
+
+
+-- One reinforcement system for both the map finale and developer test.
+local BOLO_MINION_CAP=36
+local BOLO_REINFORCEMENT_POOLS={
+ [1]={
+  {fence=4,pavel=8,london=2,szczur=2,_pavelCover=true},
+  {bullFence=4,bullByk=4,bullLondon=4,bullSzczur=2,bullEthan=2},
+  {fence=4,ethan=8,london=2,szczur=2,_ethanAssault=true},
+  {zomo_tarcza=4,zomo1=6,zomo_andrzej=1,_zomoCorridor=true}
+ },
+ [2]={
+  {fence=5,pavel=10,london=3,szczur=2,_pavelCover=true},
+  {bullFence=5,bullByk=5,bullLondon=4,bullSzczur=3,bullEthan=2},
+  {fence=5,ethan=10,london=3,szczur=2,_ethanAssault=true},
+  {zomo_tarcza=5,zomo1=7,zomo_andrzej=1,_zomoCorridor=true}
+ },
+ [3]={
+  {fence=6,pavel=12,london=3,szczur=3,_pavelCover=true},
+  {bullFence=6,bullByk=6,bullLondon=4,bullSzczur=4,bullEthan=3},
+  {fence=6,ethan=12,london=3,szczur=3,_ethanAssault=true},
+  {zomo_tarcza=6,zomo1=8,zomo_andrzej=2,_zomoCorridor=true}
+ }
+}
+
+function isBoloReinforcementClearedEnough()
+    if #(boloReinforcementQueue or {})>0 then return false end
+    if not boloActiveReinforcementId or (boloActiveReinforcementTotal or 0)<=0 then return true end
+    return getBoloActiveReinforcementAlive()<=math.floor(boloActiveReinforcementTotal*.15+.0001)
+end
+
+local function nextBoloTactic(boss,phase)
+    boss._reinforcementBags=boss._reinforcementBags or {}
+    local bag=boss._reinforcementBags[phase]
+    if not bag or #bag==0 then
+        bag={1,2,3,4}
+        for i=#bag,2,-1 do local j=math.random(1,i);bag[i],bag[j]=bag[j],bag[i] end
+        -- Only the encounter opening is fixed; keep the other three shuffled.
+        if phase==1 and boss._lastReinforcementTactic==nil then
+            for i,tactic in ipairs(bag) do
+                if tactic==2 then bag[1],bag[i]=bag[i],bag[1];break end
+            end
+        end
+        if bag[1]==boss._lastReinforcementTactic then bag[1],bag[2]=bag[2],bag[1] end
+        boss._reinforcementBags[phase]=bag
+    elseif bag[1]==boss._lastReinforcementTactic and #bag>1 then
+        bag[1],bag[2]=bag[2],bag[1]
+    end
+    local tactic=table.remove(bag,1)
+    boss._lastReinforcementTactic=tactic
+    return tactic
+end
+
+function startBoloSupportBombardment(boss)
+    if not boss or boss~=boloBossRef or boloBossDefeated or not boss:isAlive()
+        or preWaveProjectileAssaultState then return false end
+    startPreWaveProjectileAssault({
+        bricks=math.random(6,10),bottles=math.random(5,9),berthas=math.random(1,2),bins=0,rate=3
+    })
+    -- Reuse the normal enemy burning bins: two, 2 s after the pair, two more.
+    local before=#burningBinSpawnQueue
+    queueBurningBinBursts({
+        {count=2,at=0,between=.35},
+        {count=2,at=2.35,between=.35}
+    },'enemy')
+    for i=before+1,#burningBinSpawnQueue do burningBinSpawnQueue[i]._boloSupport=true end
+    return true
+end
+
+function queueBoloReinforcementWave(phase,force)
+    local boss=boloBossRef
+    if boloBossDefeated or not boss or not boss.isAlive or not boss:isAlive()
+        or not isBoloReinforcementClearedEnough() then return false end
+    phase=math.max(1,math.min(3,math.floor(tonumber(phase) or 1)))
+    local living=0
+    for _,unit in ipairs(enemies or {}) do
+        -- HP-threshold ZOMO are an independent rush, not part of the normal-wave cap.
+        if unit~=boss and not unit._boloHealthRush and not unit.removed
+            and unit.isAlive and unit:isAlive() then living=living+1 end
+    end
+    -- Reserve enough slots before consuming a shuffled choice.
+    local largest=phase==1 and 16 or (phase==2 and 20 or 24)
+    if living+#(boloReinforcementQueue or {})+largest>BOLO_MINION_CAP then return false end
+    -- Before minis 5, 9, 13...: one visible order, then the old pre-wave barrage.
+    -- Neither HP changes nor repeated scheduler requests can duplicate it.
+    local nextMini=(boloBossReinforcementSerial or 0)+1
+    if boss._bombardmentOrder then return false end
+    if nextMini>1 and (nextMini-1)%4==0 and boss._lastBombardmentMini~=nextMini then
+        if preWaveProjectileAssaultState or not boss.introDone or not boss.requestBombardmentOrder then return false end
+        boss:requestBombardmentOrder(nextMini)
+        return false
+    end
+    local tactic=nextBoloTactic(boss,phase)
+    local source=BOLO_REINFORCEMENT_POOLS[phase][tactic]
+    local runtime=buildStrictMiniWaveGroups({groups={source}})[1]
+    boloBossReinforcementSerial=(boloBossReinforcementSerial or 0)+1
+    boloActiveReinforcementId=boloBossReinforcementSerial
+    boloActiveReinforcementTotal=#runtime.kinds
+    boloActiveReinforcementSpawned=0
+    runtime.boloToken='bolo:mini:'..boloActiveReinforcementId
+    runtime._expectedBullFences=source.bullFence or 0
+    runtime._expectedBulls=source.bullByk or 0
+    runtime.boloTactic=tactic
+    runtime.boloPhase=phase
+    local firstBias=boloActiveReinforcementId%2==0 and 'bottom' or 'top'
+    for i,kind in ipairs(runtime.kinds) do
+        boloReinforcementQueue[#boloReinforcementQueue+1]={
+            kind=kind,slot=i,group=runtime,
+            bias=i%2==1 and firstBias or (firstBias=='top' and 'bottom' or 'top'),
+            reinforcementId=boloActiveReinforcementId
+        }
+    end
+    boloReinforcementTimer=0
+    if signalEnemyWaveIncoming then signalEnemyWaveIncoming() end
+    print('BOLO MINI: phase '..phase..' tactic '..tactic..' count '..boloActiveReinforcementTotal)
+    return true
+end
+
+function getBoloEmergencyAlive()
+
+    if not boloEmergencyActiveId then
+        return 0
+    end
+
+    local alive = 0
+
+    for _,enemy in ipairs(enemies or {}) do
+        if
+            enemy
+            and not enemy.removed
+            and enemy._boloEmergencyId == boloEmergencyActiveId
+            and enemy.isAlive
+            and enemy:isAlive()
+        then
+            alive = alive + 1
+        end
+    end
+
+    return alive
+end
+
+
+function queueBoloEmergencyProtectionWave(phase)
+    -- Compatibility hook: no second independent army can bypass the minifala cap.
+    return false
+end
+
+function updateBoloEmergencyQueue(dt)
+
+    if #boloEmergencyQueue <= 0 then
+        return
+    end
+
+    boloEmergencyTimer =
+        (boloEmergencyTimer or 0)
+        - dt
+
+    if boloEmergencyTimer > 0 then
+        return
+    end
+
+    local entry =
+        table.remove(
+            boloEmergencyQueue,
+            1
+        )
+
+    if entry then
+
+        local beforeCount =
+            #(enemies or {})
+
+        spawnLevelEnemy(
+            entry.kind,
+            #boloEmergencyQueue + 1,
+            entry.bias
+        )
+
+        local afterCount =
+            #(enemies or {})
+
+        if afterCount > beforeCount then
+            for i=beforeCount+1,afterCount do
+                local enemy =
+                    enemies[i]
+
+                if enemy then
+                    enemy._boloEmergencyId =
+                        entry.emergencyId
+                        or boloEmergencyActiveId
+                end
+            end
+        end
+    end
+
+    -- Awaryjna oslona wychodzi szybko, jak kontratak.
+    boloEmergencyTimer = 0.12
+end
+
+
+function updateBoloReinforcementQueue(dt)
+    if boloBossDefeated or #(boloReinforcementQueue or {})==0 then return end
+    boloReinforcementTimer=(boloReinforcementTimer or 0)-dt
+    if boloReinforcementTimer>0 then return end
+    local entry=table.remove(boloReinforcementQueue,1)
+    local group=entry.group
+    local before=#enemies
+    spawnLevelEnemy(entry.kind,entry.slot,entry.bias)
+    for index=before+1,#enemies do
+        local unit=enemies[index]
+        unit._boloReinforcementId=entry.reinforcementId
+        unit._waveGroupToken=group.boloToken
+        unit._boloTacticGroup=group
+        local cleanup=group.fenceCleanupGroup
+        unit._fenceCleanupGroup=cleanup
+        cleanup.members[#cleanup.members+1]={unit=unit,carrier=unit._fenceActive==true or unit.unitType=='zomo_tarcza'}
+        if group.pavelCover and EnemyFence and EnemyFence.registerPavelCover then
+            EnemyFence.registerPavelCover(unit,group,entry.kind)
+        end
+        if group.ethanAssault and EnemyFence and EnemyFence.registerEthanAssault then
+            EnemyFence.registerEthanAssault(unit,group,entry.kind)
+        end
+        if unit._bullCoverMode then
+            unit._bullCoverGroup=group.boloToken
+            if BullTactic and BullTactic.registerCleanV2 then
+                BullTactic.registerCleanV2(unit,group._expectedBullFences or 0,group._expectedBulls or 0)
+            end
+        end
+        if group.zomoCorridor then
+            unit._zomoCorridorToken=group.boloToken
+            local shields,runners,supports=0,0,0
+            for _,kind in ipairs(group.kinds) do
+                if kind=='zomo_tarcza' then shields=shields+1
+                elseif kind=='zomo1' then runners=runners+1
+                elseif kind=='zomo_andrzej' then supports=supports+1 end
+            end
+            unit._zomoCorridorExpectedShields=shields
+            unit._zomoCorridorExpectedRunners=runners
+            unit._zomoCorridorExpectedSupports=supports
+            local role=entry.kind=='zomo_tarcza' and 'shield' or (entry.kind=='zomo1' and 'runner' or 'support')
+            unit._zomoCorridorRole=role
+            group._zomoRoleCounts=group._zomoRoleCounts or {}
+            group._zomoRoleCounts[role]=(group._zomoRoleCounts[role] or 0)+1
+            unit._zomoCorridorSlot=group._zomoRoleCounts[role]
+            if role=='shield' then unit._zomoFormationSlot=unit._zomoCorridorSlot;unit._zomoFormationCount=shields
+            elseif role=='runner' then unit._zomoCorridorCount=runners;unit._zomoCorridorHold=true end
+        end
+    end
+    boloActiveReinforcementSpawned=(boloActiveReinforcementSpawned or 0)+(#enemies-before)
+    if #boloReinforcementQueue==0 then
+        group.fenceCleanupGroup.pendingGroups=0
+        group.fenceCleanupSpawnComplete=true
+    end
+    boloReinforcementTimer=.06
+end
+
+function countLivingEnemies()
+
+    local count = 0
+
+    for _, enemy in ipairs(enemies) do
+
+        if
+            enemy
+            and
+            enemy:isAlive()
+        then
+
+            count = count + 1
+        end
+    end
+
+    return count
+end
+
+
+local function countLivingBoloMinions()
+    local count = 0
+    for _,enemy in ipairs(enemies or {}) do
+        if enemy and enemy.isAlive and enemy:isAlive() and enemy.unitType ~= "bolo" then
+            count = count + 1
+        end
+    end
+    return count
+end
+
+function updateTestWaves(dt)
+    -- BLOKADA SPAWNU po pokonaniu BOLO, rowniez w rozpoczetym schedulerze.
+    if boloBossDefeated and boloBossRef then return end
+
+    -- Developerski test samej armatki: zadnych fal i zadnego Gate Assault.
+    -- Nie ustawiamy gateAssaultStarted=true, bo BattleCardHUD
+    -- blokuje wtedy wystawianie nowych HERO z reki.
+    if developerZomoWaterOnlyTest == true and activeArenaKind == "ZOMO" then
+        return
+    end
+
+    -- TACTICAL STUN zatrzymuje caly scheduler fal/minifal i bombardowania pre-wave.
+    -- Enemy juz obecni (rowniez w trakcie wejscia) sa obslugiwani przez global stun.
+    if (tacticalGlobalStunTimer or 0) > 0 then
+        return
+    end
+
+    updateBoloEmergencyQueue(dt)
+    updateBoloReinforcementQueue(dt)
+
+    if updatePreWaveProjectileAssault(dt) then
+        return
+    end
+
+    if updateEnemyFenceWaveAssault(dt) then
+        return
+    end
+
+    if levelComplete or gateAssaultStarted then
+        return
+    end
+
+    ------------------------------------------------
+    -- START PIERWSZEJ FALI
+    ------------------------------------------------
+
+    if levelWaveIndex == 0 then
+
+        levelWaveWaitTimer =
+            levelWaveWaitTimer - dt
+
+        if levelWaveWaitTimer <= 0 then
+
+            startLevelWave(1)
+        end
+
+        return
+    end
+
+
+    local wave =
+        LEVEL_1_WAVES[
+            levelWaveIndex
+        ]
+
+    -- Nowe BREAKTHROUGH korzysta z osobnego, prostego schedulera minifal.
+    -- Nie przechodzi przez legacy groupBreaks/groupStartConfigs.
+    if wave and wave.strictMiniWaves == true and levelWaveSpawning then
+        updateStrictMiniWaveScheduler(dt,wave)
+        return
+    end
+
+    ------------------------------------------------
+    -- SPAWN W RAMACH FALI
+    ------------------------------------------------
+
+    if levelWaveSpawning then
+
+        ------------------------------------------------
+        -- CZEKAJ NA WYBICIE POPRZEDNIEJ GRUPY
+        ------------------------------------------------
+        if levelWaveGroupWaiting then
+            local livingNow
+
+            if levelWaveGroupTrackedToken then
+                livingNow = countLivingEnemiesInWaveGroup(levelWaveGroupTrackedToken)
+            else
+                livingNow = countLivingEnemies()
+            end
+
+            local advanceLiving =
+                math.max(0, math.floor(tonumber(
+                    levelWaveGroupTrackedThreshold ~= nil
+                    and levelWaveGroupTrackedThreshold
+                    or (levelWaveGroupAdvanceLivingOverride ~= nil and levelWaveGroupAdvanceLivingOverride or wave.groupAdvanceLiving)
+                ) or 0))
+
+            -- Bezpiecznik MINI-FALI: 75% jest glownym triggerem, ale jedna
+            -- grupa nie moze zablokowac kolejnej przez 8-10 sekund.
+            -- Liczymy czas od chwili, gdy cala mini-fala zostala wypuszczona.
+            levelWaveGroupWaitElapsed = (levelWaveGroupWaitElapsed or 0) + dt
+            local maxWaitReached =
+                levelWaveGroupMaxWait ~= nil
+                and levelWaveGroupWaitElapsed >= levelWaveGroupMaxWait
+
+            if livingNow <= advanceLiving then
+                levelWaveGroupClearTimer =
+                    (levelWaveGroupClearTimer or 0) - dt
+
+                if levelWaveGroupClearTimer <= 0 then
+                    levelWaveGroupWaiting = false
+                    levelWaveSpawnTimer = 0
+                    levelWaveGroupAdvanceLivingOverride = nil
+                    levelWaveGroupClearDelayOverride = nil
+                    levelWaveGroupTrackedToken = nil
+                    levelWaveGroupTrackedThreshold = nil
+                    levelWaveGroupWaitElapsed = 0
+                    levelWaveGroupMaxWait = nil
+                end
+            elseif maxWaitReached then
+                -- Timeout nie konczy pelnej fali; tylko wpuszcza kolejna MINI-FALE.
+                -- Niedobitki poprzedniej grupy dalej normalnie walcza.
+                levelWaveGroupWaiting = false
+                levelWaveSpawnTimer = 0
+                levelWaveGroupAdvanceLivingOverride = nil
+                levelWaveGroupClearDelayOverride = nil
+                levelWaveGroupTrackedToken = nil
+                levelWaveGroupTrackedThreshold = nil
+                levelWaveGroupWaitElapsed = 0
+                levelWaveGroupMaxWait = nil
+            else
+                -- Odliczanie przerwy zaczyna sie dopiero po zejsciu do progu grupy.
+                levelWaveGroupClearTimer =
+                    levelWaveGroupClearDelayOverride or wave.groupClearDelay or 0.75
+            end
+
+            return
+        end
+
+        levelWaveSpawnTimer =
+            levelWaveSpawnTimer - dt
+
+        if
+            levelWaveSpawnTimer <= 0
+            and #levelWaveSpawnQueue > 0
+        then
+
+            local spawnedThisTick = 0
+            local ethanRowSize = 1
+
+            -- Eventy przypisane do startu konkretnej grupy.
+            -- BurningBin jest uruchamiany dopiero po rozpoczeciu aktywnej fali,
+            -- dzieki czemu Sasha moze go odbic w ENEMY.
+            local nextSpawnNumber = (levelWaveSpawnedCount or 0) + 1
+            local startCfg = wave.groupStartConfigs and wave.groupStartConfigs[nextSpawnNumber] or nil
+            if startCfg and not levelWaveTriggeredGroupStarts[nextSpawnNumber] then
+                levelWaveTriggeredGroupStarts[nextSpawnNumber] = true
+                levelWaveCurrentGroupToken =
+                    tostring(levelWaveIndex or 0)
+                    .. ":" ..
+                    tostring(nextSpawnNumber)
+                levelWaveCurrentGroupSpawnIndex = 0
+
+                if (startCfg.burningBins or 0) > 0 then
+                    if startCfg.burningBinsRandom == true then
+                        queueBurningBinsRandom(
+                            startCfg.burningBins,
+                            startCfg.burningBinsMinDelay or 0.45,
+                            startCfg.burningBinsMaxDelay or 1.25,
+                            "enemy"
+                        )
+                    else
+                        queueBurningBins(startCfg.burningBins, 0.45, "enemy")
+                    end
+                end
+            end
+
+            -- Kazda mini-fala startuje przy tej samej bramie.
+            -- Lokalny indeks rozciaga tylko aktualna grupe bardzo delikatnie
+            -- (ok. 0.6% szerokosci planszy na kolejna jednostke), zamiast
+            -- odsuwac spawn na podstawie calej pozostalej kolejki fali.
+            local function compactCurrentMiniWaveSpawn(beforeEnemyCount)
+                levelWaveCurrentGroupSpawnIndex =
+                    (levelWaveCurrentGroupSpawnIndex or 0) + 1
+
+                local localIndex = levelWaveCurrentGroupSpawnIndex
+                local spawnX =
+                    GAME_W
+                    + GAME_W
+                    * (
+                        0.07
+                        + (localIndex - 1) * 0.006
+                    )
+
+                for enemyIndex = beforeEnemyCount + 1, #enemies do
+                    local enemy = enemies[enemyIndex]
+                    if enemy then
+                        enemy.x = spawnX
+                    end
+                end
+
+                return localIndex
+            end
+
+            ------------------------------------------------
+            -- Grupa z _burst=true wychodzi praktycznie naraz.
+            ------------------------------------------------
+            if startCfg and startCfg.burst == true then
+                local groupSize = math.max(0, (startCfg.endIndex or nextSpawnNumber) - nextSpawnNumber + 1)
+                for _ = 1, groupSize do
+                    if #levelWaveSpawnQueue <= 0 then break end
+                    local kind = table.remove(levelWaveSpawnQueue,1)
+                    local spawnIndex = (levelWaveCurrentGroupSpawnIndex or 0) + 1
+                    local bias = (spawnedThisTick % 2 == 0) and "top" or "bottom"
+                    local beforeEnemyCount = #enemies
+                    spawnLevelEnemy(kind,spawnIndex,bias)
+                    compactCurrentMiniWaveSpawn(beforeEnemyCount)
+                    for enemyIndex = beforeEnemyCount + 1, #enemies do
+                        if enemies[enemyIndex] then
+                            enemies[enemyIndex]._waveGroupToken = levelWaveCurrentGroupToken
+                        end
+                    end
+                    spawnedThisTick = spawnedThisTick + 1
+                end
+
+            ------------------------------------------------
+            -- WAVE 9/10:
+            -- dwie podfale wychodza NARAZ.
+            -- Pierwszy ENEMY dostaje TOP, drugi BOTTOM.
+            ------------------------------------------------
+            elseif wave.burstAll == true then
+
+                while #levelWaveSpawnQueue > 0 do
+                    local kind = table.remove(levelWaveSpawnQueue,1)
+                    local spawnIndex = (levelWaveCurrentGroupSpawnIndex or 0) + 1
+                    local bias = (spawnedThisTick % 2 == 0) and "top" or "bottom"
+                    local beforeEnemyCount = #enemies
+                    spawnLevelEnemy(kind,spawnIndex,bias)
+                    compactCurrentMiniWaveSpawn(beforeEnemyCount)
+                    for enemyIndex = beforeEnemyCount + 1, #enemies do
+                        if enemies[enemyIndex] then
+                            enemies[enemyIndex]._waveGroupToken = levelWaveCurrentGroupToken
+                        end
+                    end
+                    spawnedThisTick = spawnedThisTick + 1
+                end
+
+            elseif wave.dualLaneEntry == true then
+
+                local laneOrder = {
+                    "top",
+                    "bottom"
+                }
+
+                for laneIndex = 1, 2 do
+
+                    if #levelWaveSpawnQueue > 0 then
+
+                        local kind =
+                            table.remove(
+                                levelWaveSpawnQueue,
+                                1
+                            )
+
+                        local spawnIndex =
+                            (levelWaveCurrentGroupSpawnIndex or 0) + 1
+
+                        local beforeEnemyCount = #enemies
+                        spawnLevelEnemy(
+                            kind,
+                            spawnIndex,
+                            laneOrder[laneIndex]
+                        )
+                        compactCurrentMiniWaveSpawn(beforeEnemyCount)
+                        for enemyIndex = beforeEnemyCount + 1, #enemies do
+                            if enemies[enemyIndex] then
+                                enemies[enemyIndex]._waveGroupToken = levelWaveCurrentGroupToken
+                            end
+                        end
+
+                        spawnedThisTick =
+                            spawnedThisTick + 1
+                    end
+                end
+
+            else
+                if levelWaveSpawnQueue[1] == "ethan" then
+                    local remaining = #levelWaveSpawnQueue
+                    for _,breakAfter in ipairs(wave.groupBreaks or {}) do
+                        if breakAfter >= nextSpawnNumber then
+                            remaining = math.min(remaining,breakAfter - nextSpawnNumber + 1)
+                        end
+                    end
+                    ethanRowSize = ethanEntryRowSize(levelWaveSpawnQueue,remaining)
+                end
+
+                local spacing = ethanRowSize > 1 and math.random(28,34) or 0
+                local startIndex = levelWaveCurrentGroupSpawnIndex or 0
+                local rowX = GAME_W * (1.07 + startIndex * 0.006)
+                for slot = 1,ethanRowSize do
+                    local kind = table.remove(levelWaveSpawnQueue,1)
+                    local beforeEnemyCount = #enemies
+                    spawnLevelEnemy(kind,startIndex + slot,wave.entryBias)
+                    compactCurrentMiniWaveSpawn(beforeEnemyCount)
+                    for enemyIndex = beforeEnemyCount + 1, #enemies do
+                        local enemy = enemies[enemyIndex]
+                        if enemy then
+                            enemy._waveGroupToken = levelWaveCurrentGroupToken
+                            if ethanRowSize > 1 then
+                                positionEthanEntryRowMember(enemy,slot,ethanRowSize,spacing,rowX)
+                            end
+                        end
+                    end
+                end
+                spawnedThisTick = ethanRowSize
+            end
+
+
+            levelWaveSpawnedCount =
+                (levelWaveSpawnedCount or 0)
+                +
+                spawnedThisTick
+
+
+            local groupBreakReached = false
+            local groupBreakConfig = nil
+
+            for _, breakAfter in ipairs(wave.groupBreaks or {}) do
+
+                if
+                    levelWaveSpawnedCount >= breakAfter
+                    and
+                    (
+                        levelWaveSpawnedCount
+                        -
+                        spawnedThisTick
+                    )
+<
+                    breakAfter
+                then
+                    groupBreakReached = true
+                    groupBreakConfig = wave.groupBreakConfigs and wave.groupBreakConfigs[breakAfter] or nil
+                    break
+                end
+            end
+
+            local waitForClear = wave.groupWaitForClear == true
+            if groupBreakConfig and groupBreakConfig.waitForClear ~= nil then
+                waitForClear = groupBreakConfig.waitForClear == true
+            end
+
+            if
+                groupBreakReached
+                and waitForClear
+                and #levelWaveSpawnQueue > 0
+            then
+                levelWaveGroupWaiting = true
+                levelWaveGroupAdvanceLivingOverride = groupBreakConfig and groupBreakConfig.advanceLiving or nil
+                levelWaveGroupClearDelayOverride = groupBreakConfig and groupBreakConfig.clearDelay or nil
+                levelWaveGroupTrackedToken = nil
+                levelWaveGroupTrackedThreshold = nil
+                levelWaveGroupWaitElapsed = 0
+                levelWaveGroupMaxWait = nil
+
+                local clearRatio = groupBreakConfig and tonumber(groupBreakConfig.clearRatio) or nil
+                if clearRatio then
+                    clearRatio = math.max(0, math.min(1, clearRatio))
+                    local groupStart = math.floor(tonumber(groupBreakConfig.groupStart) or 0)
+                    local groupSize = math.max(0, math.floor(tonumber(groupBreakConfig.groupSize) or 0))
+                    if groupStart > 0 and groupSize > 0 then
+                        levelWaveGroupTrackedToken =
+                            tostring(levelWaveIndex or 0)
+                            .. ":" ..
+                            tostring(groupStart)
+                        levelWaveGroupTrackedThreshold =
+                            math.max(0, math.floor(groupSize * (1 - clearRatio) + 0.0001))
+
+                        -- Dla minifal 75% CLEAR nie ma automatycznego timeoutu.
+                        -- Kolejna grupa rusza po rzeczywistym przerzedzeniu tej konkretnej grupy.
+                        -- Timeout moze byc uzyty tylko jawnie przez _maxWait w danych.
+                        levelWaveGroupMaxWait =
+                            tonumber(groupBreakConfig.maxWait)
+                    end
+                end
+
+                levelWaveGroupClearTimer =
+                    levelWaveGroupClearDelayOverride or wave.groupClearDelay or 0.75
+
+                levelWaveSpawnTimer = 0
+
+            else
+                local breakDelay = groupBreakConfig and tonumber(groupBreakConfig.delay) or nil
+                levelWaveSpawnTimer =
+                    groupBreakReached
+                    and
+                    (breakDelay or wave.groupDelay or wave.spawnInterval)
+                    or
+                    wave.spawnInterval
+                if not groupBreakReached and ethanRowSize > 1 and levelWaveSpawnQueue[1] == "ethan" then
+                    levelWaveSpawnTimer = nextEthanEntryDelay(levelWaveSpawnTimer)
+                end
+            end
+        end
+
+        if
+            #levelWaveSpawnQueue == 0
+            and not levelWaveGroupWaiting
+        then
+            levelWaveSpawning = false
+            levelWaveWaitTimer =
+                wave.nextDelay
+        end
+
+        return
+    end
+
+
+    ------------------------------------------------
+    -- KONIEC FALI / LEKKIE NAKŁADANIE
+    ------------------------------------------------
+
+    local living
+
+    if wave.requireOwnWaveClear == true then
+        -- Dla nowych 10-minifalowych fal koniec pelnej fali zalezy tylko
+        -- od ENEMY, ktorzy faktycznie wyszli w TEJ fali.
+        -- Stary/stuck/off-screen obiekt z poprzedniej fali nie moze blokowac progresji.
+        living = countLivingEnemiesInFullWave(levelWaveIndex)
+    else
+        living = countLivingEnemies()
+    end
+
+    ------------------------------------------------
+    -- BOSS ENCOUNTER
+    ------------------------------------------------
+    if wave.bossEncounter == true then
+
+        -- Prelude wybity -> chwila ciszy -> wejscie Bolo.
+        if not boloBossSpawned then
+
+            if living <= 0 then
+                levelWaveWaitTimer = levelWaveWaitTimer - dt
+
+                if levelWaveWaitTimer <= 0 then
+                    spawnTestBolo()
+                    levelWaveWaitTimer = 999
+                end
+            end
+
+            return
+        end
+
+        -- Unified shuffled reinforcement pool; every request respects the
+        -- 85% own-group threshold, completed spawn and global cap.
+        if not boloBossDefeated and boloBossRef and boloBossRef.isAlive and boloBossRef:isAlive() then
+            local introDone = boloBossRef.introDone ~= false
+            if introDone and #boloReinforcementQueue == 0 and countLivingBoloMinions() <= 0 then
+                queueBoloReinforcementWave(boloBossRef.bossPhase or 1,true)
+            end
+            return
+        end
+
+        -- Legacy cleanup fallback; onBoloDefeated already ends the final arena.
+        if boloBossDefeated then
+
+            local reinforcementBusy =
+                #boloReinforcementQueue > 0
+
+            if living <= 0 and not reinforcementBusy then
+                gateAssaultStarted = true
+
+                if gate and gate.setVulnerable then
+                    gate:setVulnerable(true)
+                end
+            end
+        end
+
+        return
+    end
+
+
+    local canAdvance =
+        living <=
+        (
+            wave.overlapLiving
+            or
+            0
+        )
+
+    if canAdvance then
+
+        levelWaveWaitTimer =
+            levelWaveWaitTimer - dt
+
+        if levelWaveWaitTimer <= 0 then
+
+            local nextIndex =
+                levelWaveIndex + 1
+
+            if nextIndex <= #LEVEL_1_WAVES then
+
+                startLevelWave(
+                    nextIndex
+                )
+
+            elseif living == 0 then
+
+                -- Po ostatniej fali ZOMO woz pozostaje celem, ale
+                -- nie blokujemy reki HERO przez gateAssaultStarted.
+                if activeArenaKind ~= "ZOMO" then
+                    gateAssaultStarted = true
+                end
+
+                if gate and gate.setVulnerable then
+                    gate:setVulnerable(true)
+                end
+            end
+        end
+    end
+end
+
+
+
+------------------------------------------------
+-- RUN MENU / PODGLAD DECKU
+------------------------------------------------
+
+local function countList(list)
+    local out={}
+    for _,id in ipairs(list or {}) do out[id]=(out[id] or 0)+1 end
+    return out
+end
+
+function getCurrentRunTierForPreview()
+    if gameState=="battle" then
+        return math.max(1,math.min(3,tonumber(activeMapBattleTier) or 1))
+    end
+    if worldMapScreen and worldMapScreen.nodeById then
+        local node=worldMapScreen.nodeById[worldMapScreen.currentNodeId or ""]
+        local col=node and tonumber(node.column) or 1
+        return math.max(1,math.min(3,math.ceil(col/4)))
+    end
+    return 1
+end
+
+function buildRunDeckPreviewData()
+    local run=saveManager and saveManager:getRun() or nil
+    local heroDeck=(run and run.heroDeck) or selectedBattleHeroDeck or {}
+    local tactical=(run and run.tacticalCards) or selectedBattleTacticCards or {}
+    local bonus=(run and run.runBonusCards) or {}
+    local usedTactical=(run and run.usedTacticalCards) or {}
+
+    local heroCounts=countList(heroDeck)
+    local tacticalCounts=countList(tactical)
+    local bonusCounts=countList(bonus)
+    local counts={}
+    local disabledIds={}
+    for id,n in pairs(heroCounts) do counts[id]=n end
+
+    -- Log kart jest zrodlem prawdy dla stanu LIVE.
+    -- BUILD zuzywa sie na caly run; FREE/GOLD zuzywaja kopie tylko na biezacej arenie.
+    local buildUsed={}
+    local arenaUsed={}
+    local cardLog=run and run.cardLog or nil
+    local currentArenaIndex=cardLog and tonumber(cardLog.arenaIndex) or 0
+    if cardLog and cardLog.entries then
+        for _,entry in ipairs(cardLog.entries) do
+            local id=entry and entry.cardId
+            local cat=entry and entry.category
+            if id and cat=="BUILD" then
+                buildUsed[id]=(buildUsed[id] or 0)+1
+            elseif
+                id
+                and (cat=="FREE" or cat=="GOLD")
+                and gameState=="battle"
+                and tonumber(entry.arena)==currentArenaIndex
+            then
+                arenaUsed[id]=(arenaUsed[id] or 0)+1
+            end
+        end
+    end
+
+    local heroIds={}
+    local seen={}
+    for _,id in ipairs(heroDeck) do
+        if not seen[id] then seen[id]=true; heroIds[#heroIds+1]=id end
+    end
+
+    local buildIds={}
+    local buildSeen={}
+    local raw=(BlueCardTestData and BlueCardTestData.getBuildClassWeights and BlueCardTestData.getBuildClassWeights(heroDeck).raw) or {}
+    local function addBuild(id)
+        if buildSeen[id] then return end
+        local def=BlueCardTestData and BlueCardTestData.cards and BlueCardTestData.cards[id] or nil
+        local cls=def and string.lower(def.buildClass or "") or ""
+        if def and def.cardFamily=="BUILD" and (tonumber(raw[cls]) or 0)>0 then
+            buildSeen[id]=true
+            buildIds[#buildIds+1]=id
+            local remaining=(buildUsed[id] or 0)>0 and 0 or 1
+            counts[id]=remaining
+            if remaining<=0 then disabledIds[id]=true end
+        end
+    end
+    if BlueCardTestData then
+        for _,id in ipairs(BlueCardTestData.buildGalleryIds or {}) do addBuild(id) end
+        if #buildIds==0 then
+            for _,list in ipairs({BlueCardTestData.tier1Ids or {},BlueCardTestData.tier2Ids or {},BlueCardTestData.tier3Ids or {}}) do
+                for _,id in ipairs(list) do addBuild(id) end
+            end
+        end
+    end
+
+    local tacticalIds={}
+    for _,id in ipairs(tactical) do
+        if not usedTactical[id] then
+            tacticalIds[#tacticalIds+1]=id
+            counts[id]=tacticalCounts[id] or 1
+        end
+    end
+
+    local freeIds={}
+    local freeSeen={}
+
+    -- LIVE bonusy TACTICAL wpiete do puli losowanej razem z HERO.
+    -- Liczymy kopie w draw pile oraz juz dobrane na reke.
+    local function getLiveHeroBonusCopies(id)
+        if
+            battleDeckManager
+            and battleDeckManager.getHeroBonusCardCount
+        then
+            return battleDeckManager:getHeroBonusCardCount(id)
+        end
+        return 0
+    end
+
+    local function addFree(id)
+        if not id or freeSeen[id] then return end
+        local def=BlueCardTestData and BlueCardTestData.cards and BlueCardTestData.cards[id] or nil
+        if not def or def.cardFamily=="BUILD" then return end
+
+        local base=(achievementManager and achievementManager:isCardUnlocked(id)) and 1 or 0
+        local liveTacticalBonus=getLiveHeroBonusCopies(id)
+        local total=base+(bonusCounts[id] or 0)+liveTacticalBonus
+        if total<=0 then return end
+
+        freeSeen[id]=true
+        freeIds[#freeIds+1]=id
+        local remaining=math.max(0,total-(arenaUsed[id] or 0))
+        counts[id]=remaining
+        if remaining<=0 then disabledIds[id]=true end
+    end
+
+    if BlueCardTestData then
+        for _,id in ipairs(BlueCardTestData.freeGalleryIds or {}) do addFree(id) end
+    end
+    -- Bonus z TREASURE/ELITE moze byc permanentnie zablokowany,
+    -- ale nadal musi pojawic sie w podgladzie tego runu.
+    for _,id in ipairs(bonus) do addFree(id) end
+
+    return {
+        currentTier=getCurrentRunTierForPreview(),
+        counts=counts,
+        disabledIds=disabledIds,
+        heroIds=heroIds,
+        buildIds=buildIds,
+        tacticalIds=tacticalIds,
+        freeIds=freeIds
+    }
+end
+
+function getCurrentArenaBuildSummaryIds()
+    local run=saveManager and saveManager:getRun() or nil
+    local log=run and run.cardLog or nil
+    local result={}
+    if not log or not log.entries then return result end
+
+    local arenaIndex=tonumber(log.arenaIndex) or 0
+    for _,entry in ipairs(log.entries) do
+        if
+            entry
+            and entry.category=="BUILD"
+            and tonumber(entry.arena)==arenaIndex
+            and entry.cardId
+        then
+            result[#result+1]=entry.cardId
+        end
+    end
+    return result
+end
+
+function ensureRunPauseMenu()
+    if runPauseMenu then return runPauseMenu end
+    runPauseMenu=RunPauseMenu(
+        function() runPauseMenu:close() end,
+        function()
+            runDeckScreen=RunDeckScreen(function() runDeckScreen=nil end,buildRunDeckPreviewData())
+        end,
+        function()
+            runDeckScreen=nil
+            runPauseMenu:close()
+            resetBattleRunForTeamSelect()
+            resetRunDevelopment()
+            if saveManager then saveManager:clearRun() end
+            openMainMenu()
+        end
+    )
+    return runPauseMenu
+end
+
+function openRunPauseMenu()
+    if not saveManager or not saveManager:hasActiveRun() then return false end
+    ensureRunPauseMenu():open()
+    return true
+end
+
+function isRunOverlayActive()
+    return runDeckScreen~=nil or (runPauseMenu and runPauseMenu:isActive())
+end
+
+------------------------------------------------
+-- WORLD MAP -> BATTLE TEST FLOW
+------------------------------------------------
+activeMapBattleNodeId = nil
+activeMapBattleNodeType = nil
+activeMapBattleTier = 1
+activeNormalFightScenarioFamily = nil
+lastNormalFightScenarioFamily = nil
+
+------------------------------------------------
+-- TEMP TEST | BULL_COVER WORLD MAP
+-- 2026-10-05
+--
+-- TYLKO DO TESTOW BALANSU FAL.
+-- true  = kolumny 1-12 sa zawsze FIGHT / BULL_COVER,
+--         bez ZOMO patrolu i bez specjalnych node'ow.
+-- false = normalna mapa gry.
+--
+-- PO TESTACH WROCIC DO false / USUNAC TEN BLOK.
+------------------------------------------------
+TEST_FORCE_BULL_COVER_WORLD_MAP = false
+-- Temporary S_RUN test. Counts are still the old scenarios, pending redesign.
+TEST_FORCE_S_RUN_WORLD_MAP = false
+-- Temporary balance test: preserve column tier/scenario routing.
+TEST_FORCE_BREAK_T_WORLD_MAP = false
+
+------------------------------------------------
+-- TEMP TEST | BALANCE TELEMETRY
+-- true = zapis statystyk runu do AWAY_DAYS_BALANCE.csv
+-- false = telemetry off
+------------------------------------------------
+BALANCE_TEST_MODE = true
+
+-- Obiekt tworzymy dopiero w setup(), kiedy wszystkie zakladki Codea
+-- sa juz zaladowane.
+balanceTelemetry = nil
+
+local function copySimpleList(list)
+    local out = {}
+    for i,v in ipairs(list or {}) do out[i] = v end
+    return out
+end
+
+
+------------------------------------------------
+-- WORLD MAP -> TEAM MANAGER PRZED ARENA
+--
+-- Pierwsza arena w runie korzysta z teamu startowego.
+-- Od drugiej areny kazdy FIGHT / ELITE / BOSS najpierw
+-- otwiera aktualny TEAM MANAGER z limitem 6 wymian.
+-- TEAM node na mapie nadal korzysta z TeamManagerScreen
+-- bez opcji, czyli ma pelna wymiane calego decku.
+------------------------------------------------
+
+pendingWorldMapBattleNode = nil
+
+function openPreBattleTeamManager(node)
+    if
+        not node
+        or
+        (
+            node.type ~= "fight"
+            and node.type ~= "elite"
+            and node.type ~= "boss"
+        )
+    then
+        return false
+    end
+
+    if not TeamManagerScreen then
+        return startWorldMapBattle(node)
+    end
+
+    pendingWorldMapBattleNode = node
+
+    local function actuallyOpenManager()
+
+        if not worldMapScreen then
+            pendingWorldMapBattleNode = nil
+            return startWorldMapBattle(node)
+        end
+
+        local currentDeck =
+            copySimpleList(
+                selectedBattleHeroDeck
+                or {}
+            )
+
+        worldMapScreen.teamManagerScreen =
+            TeamManagerScreen(
+                currentDeck,
+
+                function(newDeck,uniqueHeroes,changesUsed)
+
+                    selectedBattleHeroDeck =
+                        copySimpleList(
+                            newDeck
+                            or currentDeck
+                        )
+
+                    selectedBattleHeroes =
+                        uniqueHeroes
+                        or getUniqueHeroIds(
+                            selectedBattleHeroDeck
+                        )
+
+                    ------------------------------------------------
+                    -- TACTICAL zostaja bez zmian.
+                    ------------------------------------------------
+
+                    -- Zapisz nowy sklad jeszcze przed startem walki,
+                    -- zeby CONTINUE po wyjsciu zachowal aktualny team.
+                    local mapState =
+                        worldMapScreen
+                        and worldMapScreen.exportRunState
+                        and worldMapScreen:exportRunState()
+                        or nil
+
+                    if mapState then
+                        saveCurrentRunFromMap(mapState)
+                    end
+
+                    local target =
+                        pendingWorldMapBattleNode
+                        or node
+
+                    pendingWorldMapBattleNode = nil
+
+                    ------------------------------------------------
+                    -- TEAM MANAGER -> czarne piksele -> ARENA.
+                    -- Dalej startWorldMapBattle odpala normalny
+                    -- cytat / countdown / setup areny z istniejacego flow.
+                    ------------------------------------------------
+                    startScreenPixelTransition(
+                        function()
+
+                            if worldMapScreen then
+                                worldMapScreen.teamManagerScreen = nil
+                            end
+
+                            startWorldMapBattle(
+                                target
+                            )
+                        end,
+                        {
+                            coverDuration = 0.62,
+                            holdDuration = 0.48,
+                            revealDuration = 0.68
+                        }
+                    )
+                end,
+
+                function()
+                    ------------------------------------------------
+                    -- W tym flow nie trzeba nic zmieniac:
+                    -- anulowanie wraca na mape i nie startuje areny.
+                    ------------------------------------------------
+                    pendingWorldMapBattleNode = nil
+
+                    if worldMapScreen then
+                        worldMapScreen.teamManagerScreen = nil
+                    end
+                end,
+
+                {
+                    maxChanges = 6,
+                    fullExchange = false
+                }
+            )
+    end
+
+    ------------------------------------------------
+    -- MAPA -> czarne piksele -> TEAM MANAGER.
+    ------------------------------------------------
+    if isScreenPixelTransitionActive() then
+        actuallyOpenManager()
+    else
+        startScreenPixelTransition(
+            actuallyOpenManager,
+            {
+                coverDuration = 0.62,
+                holdDuration = 0.42,
+                revealDuration = 0.68
+            }
+        )
+    end
+
+    return true
+end
+
+
+function prepareWorldMapBattle(node)
+    if
+        not node
+        or
+        (
+            node.type ~= "fight"
+            and node.type ~= "elite"
+            and node.type ~= "boss"
+        )
+    then
+        return false
+    end
+
+    ------------------------------------------------
+    -- PIERWSZA ARENA:
+    -- bez managera, team wybrany na poczatku runu.
+    ------------------------------------------------
+    local column =
+        tonumber(node.column)
+        or 1
+
+    -- Po kolumnie 13 gracz ma juz pelny TEAM MANAGER.
+    -- Przed finalowym BOSSEM nie pokazujemy kolejnego mini-managera.
+    if node.type == "boss" and node.id == "boss" then
+        if isScreenPixelTransitionActive() then
+            return startWorldMapBattle(node)
+        end
+        startScreenPixelTransition(function()
+            startWorldMapBattle(node)
+        end, {
+            coverDuration = 0.62,
+            holdDuration = 0.48,
+            revealDuration = 0.68
+        })
+        return true
+    end
+
+    if column <= 1 then
+
+        if isScreenPixelTransitionActive() then
+            return startWorldMapBattle(node)
+        end
+
+        startScreenPixelTransition(
+            function()
+                startWorldMapBattle(node)
+            end,
+            {
+                coverDuration = 0.62,
+                holdDuration = 0.48,
+                revealDuration = 0.68
+            }
+        )
+
+        return true
+    end
+
+    ------------------------------------------------
+    -- DRUGA I KOLEJNE ARENY:
+    -- max 6 realnych wymian przed kazda walka.
+    ------------------------------------------------
+    return openPreBattleTeamManager(node)
+end
+
+
+local function getMapScenarioNumber(column)
+    local c = math.max(1, math.floor(tonumber(column) or 1))
+    local withinTier = ((c - 1) % 4) + 1
+    return (withinTier >= 3) and 2 or 1
+end
+
+local function printArenaScenarioInfo(node, family)
+    local column = math.max(1, math.floor(tonumber(node and node.column) or 1))
+    local tier = math.max(1, math.min(3, math.ceil(column / 4)))
+    local scenario = getMapScenarioNumber(column)
+    local familyName = tostring(family or (node and node.scenarioFamily) or (node and node.type) or 'UNKNOWN')
+    local waveCount = (type(LEVEL_1_WAVES) == 'table') and #LEVEL_1_WAVES or 0
+
+    print('ARENA START: T' .. tostring(tier)
+        .. ' | ' .. familyName
+        .. ' | S' .. tostring(scenario)
+        .. ' | COL ' .. tostring(column)
+        .. ' | WAVES ' .. tostring(waveCount))
+end
+
+function startWorldMapBattle(node)
+    if
+        not node
+        or (node.type ~= "fight" and node.type ~= "elite" and node.type ~= "boss")
+    then
+        return false
+    end
+
+    local heroDeck = copySimpleList(selectedBattleHeroDeck)
+    local tacticDeck = copySimpleList(selectedBattleTacticCards)
+    if #tacticDeck == 0 then
+        tacticDeck = copySimpleList(selectedBattleBlueDeck)
+    end
+
+    -- Czysta arena, ale bez kasowania wyboru gracza i bez konczenia RUN-u.
+    local requestedArenaKind =
+        (node.arenaKind == "ZOMO" or node.scenarioFamily == "ZOMO_TEST")
+        and "ZOMO" or "STANDARD"
+    resetBattleRunForTeamSelect(requestedArenaKind)
+
+    selectedBattleHeroDeck = heroDeck
+    selectedBattleHeroes = getUniqueHeroIds(heroDeck)
+    selectedBattleTacticCards = tacticDeck
+    selectedBattleBlueDeck = tacticDeck
+
+    activeMapBattleColumn = math.max(1, math.min(12, math.floor(tonumber(node.column) or 1)))
+    activeMapBattleNodeId = node.id
+    activeMapBattleNodeType = node.zomoIntercept and "zomo_intercept"
+        or (node.worldMapZomo and "zomo" or node.type)
+    activeMapBattleTier = math.max(1,math.min(3,math.ceil((tonumber(node.column) or 1)/4)))
+
+    if saveManager and saveManager.beginCardLogArena then
+        saveManager:beginCardLogArena(node.type,activeMapBattleTier)
+    end
+
+    if requestedArenaKind == "ZOMO" then
+        -- Osobny rodzaj areny ma pierwszenstwo nad FIGHT/ELITE/BOSS.
+        activeNormalFightScenarioFamily = "ZOMO_TEST"
+        DEV_ZOMO_TEST_WAVES = buildDeveloperZomoWaterTestWaves()
+        LEVEL_1_WAVES = DEV_ZOMO_TEST_WAVES
+    elseif node.type == "boss" then
+        -- World Map BOSS = ta sama jednoetapowa arena, ktora przetestowalismy
+        -- w menu TWORCA, ale z aktualnym deckiem i rozwojem prawdziwego runu.
+        -- NIE ustawiamy developerBossTestActive i NIE wywolujemy MAX BUILD.
+        developerBossTestActive = false
+        LEVEL_1_WAVES = DEV_BOLO_TEST_WAVES
+    elseif node.type == "elite" then
+        -- ELITE: F1-F4 = dynamiczny MIX tego samego tieru/scenariusza, F5-F6 = stale fale ELITE.
+        local eliteWaves, elitePlan = nil, nil
+        if buildEliteScenario then
+            eliteWaves, elitePlan = buildEliteScenario(activeMapBattleTier, node.column)
+        end
+        LEVEL_1_WAVES = eliteWaves or TEST_ELITE_WAVES
+        print("ELITE SCENARIO: T" .. tostring(activeMapBattleTier))
+        if elitePlan then
+            print("ELITE MIX PLAN: F1=" .. tostring(elitePlan[1])
+                .. " F2=" .. tostring(elitePlan[2])
+                .. " F3=" .. tostring(elitePlan[3])
+                .. " F4=" .. tostring(elitePlan[4])
+                .. " F5=ELITE_FIXED F6=ELITE_FIXED")
+        end
+    else
+        -- Zwykly FIGHT: rodzina jest wylosowana juz podczas generowania
+        -- WORLD MAP. Ikona na mapie odpowiada wiec realnej planszy.
+        local family = node.scenarioFamily
+
+        if TEST_FORCE_BREAK_T_WORLD_MAP then
+            family = "BREAK_T"
+        elseif TEST_FORCE_BULL_COVER_WORLD_MAP then
+            family = "BULL_COVER"
+        elseif TEST_FORCE_S_RUN_WORLD_MAP then
+            family = 'S_RUN'
+        end
+
+        if not family then
+            local families = getNormalFightScenarioFamilies and getNormalFightScenarioFamilies() or {"MIX"}
+            local choices = {}
+            for _,candidate in ipairs(families) do
+                if candidate ~= lastNormalFightScenarioFamily or #families <= 1 then
+                    table.insert(choices,candidate)
+                end
+            end
+            if #choices <= 0 then choices = families end
+            family = choices[math.random(1,#choices)]
+        end
+
+        lastNormalFightScenarioFamily = family
+        activeNormalFightScenarioFamily = family
+        activeNormalFightMixPlan = nil
+
+        if family == "MIX" and buildMixedNormalFightScenario then
+            local mixedWaves, mixPlan = buildMixedNormalFightScenario(activeMapBattleTier, node.column)
+            LEVEL_1_WAVES = mixedWaves or TEST_FIGHT_WAVES
+            activeNormalFightMixPlan = mixPlan
+            if mixPlan then
+                print("MIX PLAN: F1=" .. tostring(mixPlan[1])
+                    .. " F2=" .. tostring(mixPlan[2])
+                    .. " F3=" .. tostring(mixPlan[3])
+                    .. " F4=" .. tostring(mixPlan[4]))
+            end
+        else
+            LEVEL_1_WAVES = getNormalFightScenario and getNormalFightScenario(activeMapBattleTier,family,node.column) or TEST_FIGHT_WAVES
+        end
+
+        -- BREAKTHROUGH: pierwsza mini-fala ma wejsc szybko po starcie areny.
+        -- Sam dobieg od bramy i tak daje graczowi chwile na pierwsza karte.
+        if family == "BREAK_T" then
+            levelWaveWaitTimer = 0.50
+        end
+
+        print("NORMAL FIGHT SCENARIO: T" .. tostring(activeMapBattleTier) .. " " .. tostring(family))
+    end
+
+    -- Czytelna diagnostyka kazdej planszy: Tier + rodzina + scenariusz + kolumna + liczba fal.
+    -- Przyklad: ARENA START: T2 | BULL_COVER | S1 | COL 5 | WAVES 4
+    printArenaScenarioInfo(node, activeNormalFightScenarioFamily or node.scenarioFamily or node.type)
+
+    -- Bezpiecznik: arena walki nie moze wystartowac bez prawidlowej tabeli fal.
+    -- Zamiast przypadkowego STAGE CLEAR dostaniemy jednoznaczny komunikat w konsoli.
+    if type(LEVEL_1_WAVES) ~= "table" or #LEVEL_1_WAVES <= 0 then
+        print("ARENA ERROR: brak fal dla T" .. tostring(activeMapBattleTier)
+            .. " | " .. tostring(activeNormalFightScenarioFamily or node.scenarioFamily or node.type)
+            .. " | S" .. tostring(getMapScenarioNumber(node.column))
+            .. " | COL " .. tostring(node.column))
+        return false
+    end
+
+    setupBattleHeroButtons()
+
+    if BALANCE_TEST_MODE and balanceTelemetry then
+        local scenarioNumber=1
+        local column=tonumber(node.column) or 1
+        local withinTier=((column-1)%4)+1
+        if withinTier>=3 then scenarioNumber=2 end
+
+        balanceTelemetry:startRun({
+            tier=activeMapBattleTier,
+            scenario=scenarioNumber,
+            family=activeNormalFightScenarioFamily or node.scenarioFamily or node.type,
+            column=column,
+            nodeId=node.id,
+            nodeType=activeMapBattleNodeType
+        })
+    end
+
+    gameState = "battle"
+
+    return true
+end
+
+local function saveCompletedArenaCheckpoint()
+    if not worldMapScreen or not saveManager or not saveManager:hasActiveRun() then return false end
+    local previousMapState=worldMapScreen:exportRunState()
+    local completed
+    if activeMapBattleNodeType=="zomo_intercept" and worldMapScreen.completeZomoIntercept then
+        completed=worldMapScreen:completeZomoIntercept(true)
+    else
+        completed=worldMapScreen:completeBattleNode(activeMapBattleNodeId,true)
+    end
+    if not completed then return false end
+
+    local buildState=achievementManager and achievementManager.buildCheckpointState
+        and achievementManager:buildCheckpointState()
+    if not saveCurrentRunFromMap(worldMapScreen:exportRunState(),buildState) then
+        worldMapScreen:applyRunState(previousMapState)
+        return false
+    end
+    if buildState then achievementManager:confirmBuildCheckpoint(buildState) end
+    return true
+end
+
+function finishWorldMapBattleAndReturn()
+    if not activeMapBattleNodeId then
+        return false
+    end
+
+    local finishedNodeType = activeMapBattleNodeType
+    local hadArenaGoldReward = arenaGoldRewardGranted == true
+    -- Bezpiecznik przed mapa/save: po zwyciestwie nie moze
+    -- pozostac zaden bonus GOLD / BLUE "TA ARENA".
+    resetArenaCardUpgrades()
+
+    local heroDeck = copySimpleList(selectedBattleHeroDeck)
+    local tacticDeck = copySimpleList(selectedBattleTacticCards)
+    if #tacticDeck == 0 then
+        tacticDeck = copySimpleList(selectedBattleBlueDeck)
+    end
+
+    activeMapBattleNodeId = nil
+    activeMapBattleNodeType = nil
+    activeMapBattleTier = 1
+
+    resetBattleRunForTeamSelect()
+    selectedBattleHeroDeck = heroDeck
+    selectedBattleHeroes = getUniqueHeroIds(heroDeck)
+    selectedBattleTacticCards = tacticDeck
+    selectedBattleBlueDeck = tacticDeck
+
+    if finishedNodeType == "boss" then
+        if saveManager then saveManager:clearRun() end
+        resetRunDevelopment()
+        openMainMenu()
+        return true
+    end
+
+    local run = saveManager and saveManager:getRun() or nil
+    openWorldMapTestFromMenu(run)
+
+    -- ELITE reward appears after the result and any achievement reveal.
+    -- Use the newly reconstructed live map, not the old battle map instance.
+    -- Its GO callback adds the selected GOLD to runBonusCards and saves the run.
+    if not hadArenaGoldReward and (finishedNodeType == "elite" or finishedNodeType == "zomo")
+        and worldMapScreen
+        and worldMapScreen.openEliteReward
+    then
+        worldMapScreen:openEliteReward()
+    end
+
+    return true
+end
+
+
+------------------------------------------------
+-- MENU GLOWNE / TEAM SELECT
+------------------------------------------------
+
+function applyDeveloperUnlockMode()
+
+    if not HeroRoster then
+        return
+    end
+
+    local unlockAll =
+        saveManager
+        and
+        saveManager:isDeveloperUnlockAll()
+
+    if unlockAll then
+
+        if HeroRoster.unlockAll then
+            HeroRoster.unlockAll()
+        end
+
+    else
+
+        if HeroRoster.resetUnlocks then
+            HeroRoster.resetUnlocks()
+        end
+
+        if achievementManager then
+            for _,id in ipairs(HeroRoster.order or {}) do
+                if achievementManager:isHeroUnlocked(id) then
+                    HeroRoster.unlock(id)
+                else
+                    HeroRoster.lock(id)
+                end
+            end
+        end
+    end
+end
+
+
+function getUniqueHeroIds(deck)
+
+    local result = {}
+    local seen = {}
+
+    for _,id in ipairs(
+        deck
+        or {}
+    ) do
+
+        if not seen[id] then
+
+            seen[id] = true
+
+            table.insert(
+                result,
+                id
+            )
+        end
+    end
+
+    return result
+end
+
+
+function saveCurrentRunFromMap(mapState,achievementRun)
+
+    if
+        not saveManager
+        or not saveManager:hasActiveRun()
+    then
+        return false
+    end
+
+    ------------------------------------------------
+    -- CHECKPOINT zapisuje tylko staly rozwoj BUILD.
+    -- GOLD / BLUE "TA ARENA" nigdy nie sa czescia save'a.
+    ------------------------------------------------
+    if type(mapState) == "table" then
+        mapState.clubFlags=copyClubFlags(runClubFlags)
+        mapState.runDevelopment =
+            exportRunDevelopmentState
+            and exportRunDevelopmentState()
+            or nil
+    end
+
+    return
+        saveManager:updateRun(
+            selectedBattleHeroDeck
+            or {},
+            selectedBattleTacticCards
+            or {},
+            mapState,
+            achievementRun
+        )
+end
+
+
+local function buildGlobalTransitionPixels()
+    local pixels = {}
+    local cell = 64
+    local overscan = 12
+    local cols = math.ceil((GAME_W + overscan * 2) / cell) + 1
+    local rows = math.ceil((GAME_H + overscan * 2) / cell) + 1
+
+    for cy = 0, rows do
+        for cx = 0, cols do
+            pixels[#pixels + 1] = {
+                x = -overscan + cx * cell + math.random(-18, 18),
+                y = -overscan + cy * cell + math.random(-18, 18),
+                size = cell + math.random(2, 24),
+                coverOrder = math.random(),
+                revealOrder = math.random()
+            }
+        end
+    end
+
+    return pixels
+end
+
+function isScreenPixelTransitionActive()
+    return screenPixelTransition ~= nil
+end
+
+function startScreenPixelTransition(switchCallback, options)
+    if screenPixelTransition then return false end
+
+    options = options or {}
+
+    local startCovered = options.startCovered == true
+
+    screenPixelTransition = {
+        phase = startCovered and "hold" or "cover",
+        timer = 0,
+        coverDuration = tonumber(options.coverDuration) or 0.68,
+        holdDuration = tonumber(options.holdDuration) or 0.75,
+        revealDuration = tonumber(options.revealDuration) or 0.68,
+        skipReveal = options.skipReveal == true,
+        pixels = buildGlobalTransitionPixels(),
+        switchCallback = switchCallback,
+        switched = false
+    }
+
+    -- Wejscie z ARENA INTRO startuje juz na czarnym ekranie.
+    -- Nie pokazujemy wtedy ani jednej klatki WORLD MAP pod faza cover:
+    -- od razu ladujemy arene pod pelna czernia, potem tylko reveal.
+    if startCovered then
+        screenPixelTransition.switched = true
+        local cb = screenPixelTransition.switchCallback
+        screenPixelTransition.switchCallback = nil
+        if cb then cb() end
+    end
+
+    return true
+end
+
+local function updateScreenPixelTransition(dt)
+    local tr = screenPixelTransition
+    if not tr then return end
+
+    dt = math.max(0, dt or 0)
+    tr.timer = (tr.timer or 0) + dt
+
+    if tr.phase == "cover" then
+        if tr.timer >= tr.coverDuration then
+            tr.phase = "hold"
+            tr.timer = 0
+
+            if not tr.switched then
+                tr.switched = true
+                local cb = tr.switchCallback
+                tr.switchCallback = nil
+                if cb then cb() end
+            end
+        end
+    elseif tr.phase == "hold" then
+        if tr.timer >= tr.holdDuration then
+            if tr.skipReveal then
+                screenPixelTransition = nil
+            else
+                tr.phase = "reveal"
+                tr.timer = 0
+            end
+        end
+    elseif tr.phase == "reveal" then
+        if tr.timer >= tr.revealDuration then
+            screenPixelTransition = nil
+        end
+    end
+end
+
+local function drawScreenPixelTransition()
+    local tr = screenPixelTransition
+    if not tr then return end
+
+    local threshold = 1
+    local fullBlack = false
+
+    if tr.phase == "cover" then
+        local p = math.max(0, math.min(1, (tr.timer or 0) / tr.coverDuration))
+        threshold = p * p * (3 - 2 * p)
+    elseif tr.phase == "hold" then
+        threshold = 1
+        fullBlack = true
+    elseif tr.phase == "reveal" then
+        local p = math.max(0, math.min(1, (tr.timer or 0) / tr.revealDuration))
+        local eased = p * p * (3 - 2 * p)
+        threshold = 1 - eased
+    end
+
+    pushStyle()
+    rectMode(CENTER)
+    noStroke()
+    fill(0, 0, 0, 255)
+
+    local pixels = tr.pixels or {}
+    for _, px in ipairs(pixels) do
+        local order = (tr.phase == "reveal") and px.revealOrder or px.coverOrder
+        if order <= threshold then
+            rect(px.x, px.y, px.size, px.size)
+        end
+    end
+
+    -- Pelna czern z overscanem usuwa 1-3 px szczeliny na krawedziach viewportu
+    -- wynikajace z fractional scale / zaokraglen fizycznego ekranu.
+    if fullBlack or (tr.phase == "cover" and threshold > 0.90) then
+        local alpha = 255
+        if not fullBlack then
+            alpha = 255 * math.max(0, math.min(1, (threshold - 0.90) / 0.10))
+        end
+        rectMode(CORNER)
+        fill(0, 0, 0, alpha)
+        rect(-8, -8, GAME_W + 16, GAME_H + 16)
+    end
+
+    popStyle()
+end
+
+local function openCampaignScene(id,onFinished,musicOverride)
+    local screen
+    screen=CampaignFilms.create(id,function()
+        local function advance()
+            if storyIntroScreen~=screen then return end
+            storyIntroScreen=nil
+            onFinished()
+        end
+        if not startScreenPixelTransition(advance) then advance() end
+    end)
+    if not screen then return false end
+    if musicOverride then
+        screen.musicId = musicOverride
+    elseif type(id) == "number" and id >= 7 and id <= 12 then
+        screen.musicId = "storytheme_07_12"
+    else
+        screen.musicId = "storytheme_01_06"
+    end
+    if id == 13 then
+        screen.logoMusicId = "storytheme_07_12"
+    end
+    storyIntroScreen=screen
+    gameState="story_intro"
+    return true
+end
+
+local function openPendingStoryBonus(onFinished)
+    if not achievementManager or not achievementManager:hasPendingStoryBonus() then return false end
+    return openCampaignScene("bonus",function()
+        achievementManager:markStoryBonusRevealed()
+        onFinished()
+    end)
+end
+
+local CAMPAIGN_INTRO_SCENES={"opening",7,8,"8B","storyTeaser"}
+
+function openStoryIntro()
+    local scenes=CAMPAIGN_INTRO_SCENES
+    local index=0
+    local function advance()
+        index=index+1
+        if not openCampaignScene(scenes[index],advance,"storytheme_01_06") then
+            openTeamSelectFromMenu()
+        end
+    end
+    advance()
+end
+
+local function openMenuFilm(id)
+    local function returnToFilms() gameState="main_menu" end
+    if id=="bonus" then return openPendingStoryBonus(returnToFilms) end
+    if not achievementManager or not achievementManager:isStoryFilmUnlocked(id) then return false end
+    stopIzzyVoice()
+    return openCampaignScene(id,returnToFilms)
+end
+
+
+function openMotivationIntro()
+
+    gameState = "motivation_intro"
+
+    motivationIntroScreen =
+        MotivationIntroScreen(
+            function()
+                startScreenPixelTransition(
+                    function()
+                        motivationIntroScreen = nil
+                        openTeamSelectFromMenu()
+                    end
+                )
+            end
+        )
+end
+
+
+local function openGameCredits(onFinished)
+    local credits=IzzyTalkPreview(function()
+        izzyTalkScreen=nil
+        onFinished()
+    end,5,{isGameCutscene=true})
+    credits.creditsActive=true
+    credits.creditsTime=0
+    izzyTalkScreen=credits
+    gameState="izzy_talk"
+end
+
+function openMainMenu()
+
+    developerBossTestActive = false
+
+    gameState =
+        "main_menu"
+
+    mainMenu =
+        MainMenu(
+            function()
+                startScreenPixelTransition(
+                    function()
+                        openStoryIntro()
+                    end
+                )
+            end,
+
+            function()
+                continueSavedRun()
+            end,
+
+            function()
+                openCardBrowserFromMenu()
+            end,
+
+            function()
+                openDeveloperMenu()
+            end,
+
+            saveManager
+            and
+            saveManager:hasActiveRun(),
+            openMenuFilm,
+            function()
+                openGameCredits(openMainMenu)
+            end
+        )
+end
+
+
+function startDeveloperZomoTest()
+
+    -- Ta sama pelna pula HERO co w TEST BOLO; tylko typ areny jest ZOMO.
+    local heroDeck = {
+        "chudy","chudy",
+        "jobless","jobless",
+        "alberto","alberto",
+        "sebix","sebix",
+        "ojciec","ojciec",
+        "franco","franco",
+        "sasha","sasha",
+        "szajba","szajba",
+        "wariat","wariat",
+        "krakowiak","krakowiak",
+        "maria","maria",
+        "anna","anna"
+    }
+
+    resetBattleRunForTeamSelect("ZOMO")
+    developerBossTestActive = false
+    developerZomoWaterOnlyTest = false -- ODLACZONY TEST SAMEJ ARMATKI
+
+    activeMapBattleNodeId = nil
+    activeMapBattleNodeType = "developer_zomo_test"
+    activeMapBattleTier = 3
+    activeNormalFightScenarioFamily = "ZOMO_TEST"
+
+    selectedBattleHeroDeck = heroDeck
+    selectedBattleHeroes = getUniqueHeroIds(heroDeck)
+    selectedBattleTacticCards = {
+        "tactical_stun",
+        "tactical_bombardment",
+        "tactical_no_mercy"
+    }
+    selectedBattleBlueDeck = {}
+
+    -- Zawsze swieze cztery fale. Nie zmieniamy fal normalnej gry.
+    DEV_ZOMO_TEST_WAVES = buildDeveloperZomoWaterTestWaves()
+    LEVEL_1_WAVES = DEV_ZOMO_TEST_WAVES
+    gateAssaultStarted = false
+    if gate then gate:setVulnerable(false) end
+
+    local appliedBuildCount = applyDeveloperMaxBuild()
+
+    -- Tymczasowo odblokowujemy komplet HERO na potrzeby przyciskow.
+    -- Nie zapisujemy stalego unlock-all w save gracza.
+    local oldDeveloperUnlockAll = false
+    if saveManager and saveManager.isDeveloperUnlockAll then
+        oldDeveloperUnlockAll = saveManager:isDeveloperUnlockAll() == true
+    end
+    if saveManager and saveManager.setDeveloperUnlockAll then
+        saveManager:setDeveloperUnlockAll(true)
+    end
+    if applyDeveloperUnlockMode then applyDeveloperUnlockMode() end
+    setupBattleHeroButtons()
+    if saveManager and saveManager.setDeveloperUnlockAll then
+        saveManager:setDeveloperUnlockAll(oldDeveloperUnlockAll)
+    end
+    if applyDeveloperUnlockMode then applyDeveloperUnlockMode() end
+
+    levelWaveWaitTimer = 8.0 -- Same opening grace in the ZOMO preview.
+    gameState = "battle"
+    print("DEV ZOMO: 4 WAVES x 10 MINI | FULL HERO 24 | MAX BUILD = "
+        .. tostring(appliedBuildCount) .. " | POLICE TRUCK")
+    return true
+end
+
+function applyDeveloperMaxBuild()
+
+    resetRunDevelopment()
+
+    local buildIds = {}
+
+    for id,def in pairs(
+        BlueCardTestData
+        and BlueCardTestData.cards
+        or {}
+    ) do
+        if def and def.cardFamily == "BUILD" and def.buildStat then
+            table.insert(
+                buildIds,
+                {
+                    id = id,
+                    tier = tonumber(def.tier) or 1
+                }
+            )
+        end
+    end
+
+    table.sort(
+        buildIds,
+        function(a,b)
+            if a.tier ~= b.tier then
+                return a.tier < b.tier
+            end
+            return tostring(a.id) < tostring(b.id)
+        end
+    )
+
+    local applied = 0
+
+    for _,entry in ipairs(buildIds) do
+        if applyPermanentClassCard(entry.id) then
+            applied = applied + 1
+        end
+    end
+
+    return applied
+end
+
+
+function startDeveloperBoloTest()
+
+    local heroDeck = {
+        "chudy","chudy",
+        "jobless","jobless",
+        "alberto","alberto",
+
+        "sebix","sebix",
+        "ojciec","ojciec",
+        "franco","franco",
+
+        "sasha","sasha",
+        "szajba","szajba",
+
+        "wariat","wariat",
+        "krakowiak","krakowiak",
+
+        "maria","maria",
+        "anna","anna"
+    }
+
+    resetBattleRunForTeamSelect()
+
+    developerBossTestActive = true
+
+    selectedBattleHeroDeck = heroDeck
+    selectedBattleHeroes = getUniqueHeroIds(heroDeck)
+
+    selectedBattleTacticCards = {
+        "tactical_stun",
+        "tactical_bombardment",
+        "tactical_no_mercy"
+    }
+
+    selectedBattleBlueDeck = {}
+
+    activeMapBattleNodeId = nil
+    activeMapBattleNodeType = "developer_bolo_test"
+    activeMapBattleTier = 3
+    activeNormalFightScenarioFamily = "BOLO_TEST"
+
+    LEVEL_1_WAVES = DEV_BOLO_TEST_WAVES
+
+    local appliedBuildCount =
+        applyDeveloperMaxBuild()
+
+    local oldDeveloperUnlockAll = false
+
+    if saveManager and saveManager.isDeveloperUnlockAll then
+        oldDeveloperUnlockAll =
+            saveManager:isDeveloperUnlockAll() == true
+    end
+
+    if saveManager and saveManager.setDeveloperUnlockAll then
+        saveManager:setDeveloperUnlockAll(true)
+    end
+
+    if applyDeveloperUnlockMode then
+        applyDeveloperUnlockMode()
+    end
+
+    setupBattleHeroButtons()
+
+    if saveManager and saveManager.setDeveloperUnlockAll then
+        saveManager:setDeveloperUnlockAll(oldDeveloperUnlockAll)
+    end
+
+    if applyDeveloperUnlockMode then
+        applyDeveloperUnlockMode()
+    end
+
+    levelWaveWaitTimer = 0.30
+    gameState = "battle"
+
+    print(
+        "DEV BOLO TEST: FULL ROSTER 24 | MAX BUILD = "
+        .. tostring(appliedBuildCount)
+        .. " | BOLO: 3 HP PHASES / 4 SHUFFLED TACTICS / 85% CLEAR"
+    )
+
+    return true
+end
+
+
+local function openDeveloperCampaignPreview(finaleOnly)
+    local function returnToDeveloper()
+        gameState="developer_menu"
+    end
+    if finaleOnly then
+        openCampaignScene(13,returnToDeveloper)
+        return
+    end
+
+    local index=0
+    local function advance()
+        index=index+1
+        if index<=#CAMPAIGN_INTRO_SCENES then
+            openCampaignScene(CAMPAIGN_INTRO_SCENES[index],advance,"storytheme_01_06")
+        elseif index<=#CAMPAIGN_INTRO_SCENES+12 then
+            openCampaignScene(index-#CAMPAIGN_INTRO_SCENES,advance)
+        else
+            returnToDeveloper()
+        end
+    end
+    advance()
+end
+
+function openDeveloperMenu()
+
+    gameState =
+"developer_menu"
+
+    developerScreen =
+        DeveloperScreen(
+            saveManager,
+            function()
+                openMainMenu()
+            end,
+            function()
+                startScreenPixelTransition(
+                    function()
+                        startDeveloperZomoTest()
+                    end,
+                    {
+                        coverDuration = 0.50,
+                        holdDuration = 0.25,
+                        revealDuration = 0.55
+                    }
+                )
+            end,
+
+            function()
+                startScreenPixelTransition(
+                    function()
+                        startDeveloperBoloTest()
+                    end,
+                    {
+                        coverDuration = 0.50,
+                        holdDuration = 0.25,
+                        revealDuration = 0.55
+                    }
+                )
+            end,
+            openDeveloperCampaignPreview
+        )
+end
+
+
+function continueSavedRun()
+
+    if
+        not saveManager
+        or not saveManager:hasActiveRun()
+    then
+        return false
+    end
+
+    local run =
+        saveManager:getRun()
+
+    if not run then
+        return false
+    end
+
+    selectedBattleHeroDeck =
+        run.heroDeck
+        or {}
+
+    selectedBattleHeroes =
+        getUniqueHeroIds(
+            selectedBattleHeroDeck
+        )
+
+    selectedBattleTacticCards =
+        run.tacticalCards
+        or {}
+
+    selectedBattleBlueDeck =
+        selectedBattleTacticCards
+
+    ------------------------------------------------
+    -- CONTINUE:
+    -- permanentne BUILD-y wracaja z ostatniego checkpointu.
+    -- GOLD / BLUE "TA ARENA" zawsze sa wyzerowane.
+    ------------------------------------------------
+    local savedDevelopment =
+        run.mapState
+        and run.mapState.runDevelopment
+        or nil
+
+    if savedDevelopment and restoreRunDevelopmentState then
+        restoreRunDevelopmentState(
+            savedDevelopment
+        )
+    else
+        -- A legacy save without a development checkpoint cannot retain RAM upgrades.
+        resetRunDevelopment()
+    end
+
+    setupBattleHeroButtons()
+
+    openWorldMapTestFromMenu(
+        run
+    )
+
+    return true
+end
+
+
+function applyTemporaryBullCoverWorldMapTest()
+    if not (TEST_FORCE_BREAK_T_WORLD_MAP or TEST_FORCE_BULL_COVER_WORLD_MAP or TEST_FORCE_S_RUN_WORLD_MAP) or not worldMapScreen then
+        return
+    end
+
+    ------------------------------------------------
+    -- TEST BALANSU:
+    -- wszystkie glowne pola 1-12 = zwykly FIGHT BULL_COVER.
+    --
+    -- Tier nadal wynika z kolumny:
+    --   1-4   = Tier I
+    --   5-8   = Tier II
+    --   9-12  = Tier III
+    --
+    -- Scenariusz nadal wynika z pozycji w Tierze:
+    --   kolumny 1-2 w Tierze = scenariusz 1
+    --   kolumny 3-4 w Tierze = scenariusz 2
+    ------------------------------------------------
+    for _,node in ipairs(worldMapScreen.nodes or {}) do
+        local column=tonumber(node.column) or 0
+
+        if column>=1 and column<=12 then
+            node.type="fight"
+            node.scenarioFamily=TEST_FORCE_BREAK_T_WORLD_MAP and 'BREAK_T' or (TEST_FORCE_S_RUN_WORLD_MAP and 'S_RUN' or 'BULL_COVER')
+            node.arenaKind=nil
+            node.zomoIntercept=nil
+        end
+    end
+
+    ------------------------------------------------
+    -- Na czas testow BULL nie pozwalamy ZOMO przerwac trasy.
+    ------------------------------------------------
+    if worldMapScreen.zomoPatrol then
+        worldMapScreen.zomoPatrol.defeated=true
+    end
+
+    worldMapScreen.zomoTravel=nil
+    worldMapScreen.zomoPendingNodeId=nil
+    worldMapScreen.zomoAwaitingReward=false
+
+    if worldMapScreen.updateReachable then
+        worldMapScreen:updateReachable()
+    end
+
+    print('TEMP TEST: WORLD MAP = '..(TEST_FORCE_BREAK_T_WORLD_MAP and 'BREAK_T' or (TEST_FORCE_S_RUN_WORLD_MAP and 'S_RUN' or 'BULL_COVER'))..' (COLUMNS 1-12)')
+end
+
+
+function openWorldMapTestFromMenu(runState)
+    runClubFlags=copyClubFlags(runState and runState.mapState and runState.mapState.clubFlags)
+
+    gameState =
+        "world_map_test"
+
+    local savedMapState =
+        runState
+        and
+        runState.mapState
+        or nil
+
+    worldMapScreen =
+        WorldMapScreen(
+            function()
+                -- BACK z mapy wraca do wyboru druzyny.
+                openTeamSelectFromMenu()
+            end,
+
+            function(node)
+                prepareWorldMapBattle(node)
+            end,
+
+            function(mapState)
+                saveCurrentRunFromMap(
+                    mapState
+                )
+            end,
+
+            savedMapState,
+
+            function(node)
+                prepareWorldMapBattle(node)
+            end,
+
+            function()
+                openRunPauseMenu()
+            end
+        )
+
+    ------------------------------------------------
+    -- TYMCZASOWY TEST FAL BULL_COVER.
+    -- Nakladamy go PO restore savedState, zeby nawet CONTINUE
+    -- nie przywrocilo zwyklej mieszanej mapy.
+    ------------------------------------------------
+    applyTemporaryBullCoverWorldMapTest()
+
+    ------------------------------------------------
+    -- Pierwszy stabilny zapis nowo wygenerowanej mapy.
+    ------------------------------------------------
+    if
+        worldMapScreen
+        and
+        worldMapScreen.exportRunState
+        and
+        saveManager
+        and
+        saveManager:hasActiveRun()
+    then
+
+        saveCurrentRunFromMap(
+            worldMapScreen:exportRunState()
+        )
+    end
+end
+
+
+function openProceduralCardTestFromMenu()
+
+    gameState =
+        "procedural_card_test"
+
+    proceduralCardTestScreen =
+        ProceduralCardTestScreen(
+            function()
+                openMainMenu()
+            end
+        )
+end
+
+
+function openCardBrowserFromMenu()
+
+    gameState =
+        "card_browser"
+
+    cardBrowserScreen =
+        CardBrowserScreen(
+            function()
+                openMainMenu()
+            end
+        )
+end
+
+
+function openTeamSelectFromMenu()
+
+    gameState =
+        "team_select"
+
+    teamSelectScreen =
+        (
+            TeamSelectCarouselScreen
+            and
+            TeamSelectCarouselScreen(
+                function(heroDeck,uniqueHeroes,tacticalDeck)
+
+                    selectedBattleHeroDeck =
+                        heroDeck
+                        or {}
+
+                    selectedBattleHeroes =
+                        uniqueHeroes
+                        or {}
+
+                    selectedBattleBlueDeck =
+                        tacticalDeck
+                        or {}
+
+                    selectedBattleTacticCards =
+                        tacticalDeck
+                        or {}
+
+                    ------------------------------------------------
+                    -- OST zapisuje STARTOWY wybor.
+                    ------------------------------------------------
+                    if saveManager then
+
+                        saveManager:saveLastTeam(
+                            selectedBattleHeroDeck,
+                            selectedBattleTacticCards
+                        )
+
+                        -- Nowy RUN zawsze zaczyna rozwoj HERO/BUILD od zera.
+                        resetRunDevelopment()
+
+                        saveManager:startNewRun(
+                            selectedBattleHeroDeck,
+                            selectedBattleTacticCards
+                        )
+                    end
+
+                    setupBattleHeroButtons()
+
+
+                    startScreenPixelTransition(
+                        function()
+                            openWorldMapTestFromMenu()
+                        end
+                    )
+                end,
+
+                function()
+                    openMainMenu()
+                end,
+
+                function()
+
+                    if saveManager then
+                        return
+                            saveManager:getLastTeam()
+                    end
+
+                    return nil
+                end
+            )
+        )
+        or
+        TeamSelectScreen(
+            function(heroDeck,uniqueHeroes,tacticalDeck)
+
+                selectedBattleHeroDeck =
+                    heroDeck
+                    or {}
+
+                selectedBattleHeroes =
+                    uniqueHeroes
+                    or {}
+
+                selectedBattleBlueDeck =
+                    tacticalDeck
+                    or {}
+
+                selectedBattleTacticCards =
+                    tacticalDeck
+                    or {}
+
+                if saveManager then
+
+                    saveManager:saveLastTeam(
+                        selectedBattleHeroDeck,
+                        selectedBattleTacticCards
+                    )
+
+                    -- Nowy RUN zawsze zaczyna rozwoj HERO/BUILD od zera.
+                    resetRunDevelopment()
+
+                    saveManager:startNewRun(
+                        selectedBattleHeroDeck,
+                        selectedBattleTacticCards
+                    )
+                end
+
+                setupBattleHeroButtons()
+
+
+                startScreenPixelTransition(
+                    function()
+                        openWorldMapTestFromMenu()
+                    end
+                )
+            end,
+
+            function()
+                openMainMenu()
+            end
+        )
+    -- Only the initial full team-selection screen, never the pre-battle manager.
+    GameTeamSelectionVoice = {screen=teamSelectScreen,pending=true}
+
+end
+
+
+function updateFinalBossVictoryExit(dt)
+    local snap=finalBossStorySnapshot or {}
+    local positions=getFinalBossDialoguePositions(snap.boloX,snap.boloY)
+    local gateY=StageLayout.enemyExitCenterY
+    local turnX=StageLayout.enemyEntrySpreadStartX or GAME_W*.89
+    local exitX=GAME_W+GAME_W*.16
+    local busy=false
+    local function walk(unit,x,y,speed)
+        unit.target=nil;unit.isMoving=true;unit.state='walk'
+        local dx=x-(unit.x or x);local dy=y-(unit.y or y)
+        local distance=math.sqrt(dx*dx+dy*dy)
+        local step=math.min(distance,speed*dt)
+        if distance>0 then unit.x=unit.x+dx/distance*step;unit.y=unit.y+dy/distance*step end
+        unit.facing=dx>=0 and 1 or -1
+        if unit.updateWalkAnimation then unit:updateWalkAnimation(dt) end
+        return distance<=speed*dt+1
+    end
+    local elapsed=(pendingStageClearData.totalDuration or 4.2)-(pendingStageClearData.timer or 0)
+    local function leave(unit,speed)
+        -- First merge into the gate lane, then pass through the opening.
+        if not unit._finalGateLaneReached then
+            if walk(unit,turnX,gateY,speed) then unit._finalGateLaneReached=true end
+        elseif walk(unit,exitX,gateY,speed) then unit.removed=true end
+    end
+    for _,enemy in ipairs(enemies or {}) do
+        if enemy and not enemy.removed and enemy.unitType~='bolo'
+            and enemy.isAlive and enemy:isAlive() then
+            if enemy.stageEntryComplete==false then enemy.removed=true
+            else busy=true;leave(enemy,GAME_W*.32) end
+        end
+    end
+    for _,hero in ipairs(heroes or {}) do
+        if hero and hero~=izzy and hero.unitType~='izzy' and not hero.removed
+            and hero.isAlive and hero:isAlive() then
+            busy=true
+            if elapsed>=.60 then leave(hero,GAME_W*.28) end
+        end
+    end
+    if izzy and not izzy.removed then
+        if walk(izzy,positions.iziX,positions.iziY,GAME_W*.16) then
+            izzy.state='idle';izzy.isMoving=false
+            izzy.facing=(snap.boloX or GAME_W*.6)>=izzy.x and 1 or -1
+            if izzy.updateIdleAnimation then izzy:updateIdleAnimation(dt) end
+            snap.iziX=izzy.x;snap.iziY=izzy.y
+        else busy=true end
+    end
+    if stadiumScene then stadiumScene:setGateOpen(true) end
+    if rainLayer and rainLayer.update then rainLayer:update(dt) end
+    return not busy
+end
+
+local function openArenaInfoResult(data,onContinue,transition)
+    local function advance()
+        arenaInfoResultScreen = nil
+        onContinue()
+    end
+    arenaInfoResultScreen = ArenaInfoScreen(data and data.arenaInfo,function()
+        if not transition or not startScreenPixelTransition(advance,
+            {holdDuration=.18,revealDuration=.68}) then advance() end
+    end)
+end
+
+function openFinalBossStoryFromArena(data)
+    local previewOnly = developerBossTestActive == true
+        or activeMapBattleNodeType == "developer_bolo_test"
+    pendingStageClearData=nil
+    stageClearScreen=nil
+
+    local function openCredits()
+        openGameCredits(function()
+            openArenaInfoResult(data,function()
+                if not previewOnly and saveManager then saveManager:clearRun() end
+                resetRunDevelopment()
+                resetBattleRunForTeamSelect()
+                openMainMenu()
+            end)
+        end)
+    end
+    if not openCampaignScene(13,openCredits) then openCredits() end
+    return true
+end
+
+
+------------------------------------------------
+-- STAGE CLEAR
+------------------------------------------------
+
+-- Presentation occurs AFTER the result screen's button, on win AND defeat.
+-- GO acknowledges exactly one reward, then advances to the next.
+function openArenaUnlockReveals(onFinished)
+    local rewards = achievementManager
+        and achievementManager.getPendingUnlockRewards
+        and achievementManager:getPendingUnlockRewards()
+        or {}
+    local index = 0
+    local function advance()
+        index = index + 1
+        local reward = rewards[index]
+        if not reward then
+            newCardUnlockScreen = nil
+            if onFinished then onFinished() end
+            return
+        end
+        local function continueReward()
+            if achievementManager and achievementManager.markUnlockRewardRevealed then
+                achievementManager:markUnlockRewardRevealed(reward)
+            end
+            advance()
+        end
+        if reward.rewardType=="HERO" and HeroUnlockFilm and HeroUnlockFilm.find(reward.rewardId) then
+            newCardUnlockScreen=HeroUnlockFilm(reward.rewardId,continueReward)
+        elseif NewCardUnlockScreen then
+            newCardUnlockScreen=NewCardUnlockScreen(reward,continueReward)
+        else
+            newCardUnlockScreen=nil
+            if onFinished then onFinished() end
+        end
+    end
+    advance()
+end
+
+-- Club flags belong to the current run and share its map checkpoint.
+runClubFlags={}
+clubFlagImageCache={}
+function copyClubFlags(source)
+    local result={}
+    local seen={}
+    for _,record in ipairs(type(source)=="table" and source or {}) do
+        local heroIndex=tonumber(record.heroIndex)
+        if heroIndex and heroIndex==math.floor(heroIndex) and heroIndex>=1
+            and heroIndex<=12 and not seen[heroIndex] then
+            seen[heroIndex]=true
+            result[#result+1]={heroIndex=heroIndex,angle=math.max(-2,math.min(2,tonumber(record.angle) or 0))}
+        end
+    end
+    return result
+end
+function drawRunClubFlags()
+    pushStyle();spriteMode(CENTER);noSmooth();noTint()
+    for slot,record in ipairs(runClubFlags or {}) do
+        local hero=ClubFlagHeroes and ClubFlagHeroes[record.heroIndex]
+        if hero then
+            local img=clubFlagImageCache[hero.flag]
+            if img==nil then
+                local ok,loaded=pcall(function()return readImage(asset[hero.flag])end)
+                img=ok and loaded or false
+                clubFlagImageCache[hero.flag]=img
+            end
+            if img then
+                pushMatrix()
+                translate(167.2+(slot-1)*163.4,707.3)
+                rotate(record.angle or 0)
+                sprite(img,0,0,135,202.5)
+                popMatrix()
+            end
+        end
+    end
+    popStyle()
+end
+function openArenaFlagResult(data)
+    -- Re-entry from rewards must never award or replay a flag twice.
+    if data.clubFlagHandled then openArenaVictoryResult(data,true);return end
+    data.clubFlagHandled=true
+    local isDeveloperTest=activeMapBattleNodeType=="developer_bolo_test"
+        or activeMapBattleNodeType=="developer_zomo_test"
+    if isDeveloperTest or not activeMapBattleNodeId or not ClubFlagHeroes then
+        openArenaVictoryResult(data,true);return
+    end
+    local owned={}
+    for _,record in ipairs(runClubFlags or {}) do owned[record.heroIndex]=true end
+    local candidates={}
+    for i=1,#ClubFlagHeroes do if not owned[i] then candidates[#candidates+1]=i end end
+    if #candidates==0 then openArenaVictoryResult(data,true);return end
+    local selected=candidates[math.random(#candidates)]
+    local hero=ClubFlagHeroes[selected]
+    local assets={flag=hero.flag,back=hero.back,idle=hero.prefix.."_idle_01",walk={}}
+    for i=1,4 do assets.walk[i]=string.format("%s_walk_%02d",hero.prefix,i) end
+    pendingStageClearData=nil
+    stageClearScreen=HanysFlagPreview(function()
+        runClubFlags[#runClubFlags+1]={heroIndex=selected,angle=math.random()*4-2}
+        startScreenPixelTransition(function()openArenaVictoryResult(data,true)end,
+            {holdDuration=.18,revealDuration=.68})
+    end,assets)
+end
+
+-- Use the original map node. RANDOM can create a fight, but it stays RANDOM
+-- for story progress. A patrol interception also leaves its map node unresolved.
+local function openArenaStoryResult(data)
+    local map=worldMapScreen
+    local node=map and map.nodeById and map.nodeById[activeMapBattleNodeId]
+    local column=node and tonumber(node.column)
+    if not column or column<1 or column>AchievementData.storyFilmCount
+        or (node.type~="fight" and node.type~="elite" and node.type~="zomo")
+        or activeMapBattleNodeType=="zomo_intercept" then
+        openArenaVictoryResult(data)
+        return
+    end
+
+    local function openRewards()
+        gameState="battle"
+        openArenaVictoryResult(data)
+    end
+    pendingStageClearData=nil
+    if achievementManager then achievementManager:unlockStoryFilm(column) end
+    stopIzzyVoice()
+    local opened=openCampaignScene(column,function()
+        if not openPendingStoryBonus(openRewards) then openRewards() end
+    end)
+    if not opened then openRewards() end
+end
+
+-- Shared live victory presentation. The arena result is frozen at STAGE CLEAR.
+function openArenaVictoryResult(data,showKozak)
+    pendingStageClearData = nil
+    -- ZOMO/ELITE award GOLD before opening the results.
+    if not data.finalBoss and not data.goldRewardHandled
+        and (activeMapBattleNodeType=="zomo" or activeMapBattleNodeType=="elite") then
+        data.goldRewardHandled=true
+        local delivered=false
+        stageClearScreen=TreasureRewardScreen(function(rewardId)
+            if delivered then return end
+            delivered=true
+            if rewardId and worldMapScreen then
+                worldMapScreen.runBonusCards=worldMapScreen.runBonusCards or {}
+                table.insert(worldMapScreen.runBonusCards,rewardId)
+            end
+            -- The completed checkpoint and reward are saved together by the
+            -- existing finishWorldMapBattleAndReturn after all result screens.
+            arenaGoldRewardGranted=true
+            startScreenPixelTransition(function()
+                openArenaVictoryResult(data,showKozak)
+            end,{holdDuration=.18,revealDuration=.68})
+        end,"ELITE_GOLD")
+        return
+    end
+    local function openExistingResult()
+        stageClearScreen = nil
+        if data.finalBoss then
+            openFinalBossStoryFromArena(data)
+            return
+        end
+        stageClearScreen = StageClearScreen(heroes,izzy,function()
+            openCardsAfterStageClear()
+        end,data.buildCardIds or {},data.battleInfo or {})
+        if stageClearScreen.beginPostParade then
+            stageClearScreen:beginPostParade()
+        end
+    end
+    if not showKozak then
+        stageClearScreen = nil
+        openArenaInfoResult(data,openExistingResult,true)
+        return
+    end
+    stageClearScreen = KozakKolejkiScreen(data.heroSummary,function()
+        startScreenPixelTransition(openExistingResult,
+            {holdDuration=.18,revealDuration=.68})
+    end,nil,false)
+    stageClearScreen.liveArenaResult = true
+end
+
+function openCardsAfterStageClear()
+    stageClearScreen = nil
+    -- BOSS konczy run: po podsumowaniu przechodzi do sceny finalowej.
+    if activeMapBattleNodeType == "boss" then
+        return openFinalBossStoryFromArena()
+    end
+    if activeMapBattleNodeType == "developer_bolo_test" then
+        resetBattleRunForTeamSelect()
+        openTeamSelectFromMenu()
+        return true
+    end
+    if activeMapBattleNodeId and not saveCompletedArenaCheckpoint() then
+        print("ARENA CHECKPOINT: zapis nieudany; CONTINUE wroci do poprzedniego pola")
+    end
+    openArenaUnlockReveals(function()
+        if activeMapBattleNodeId then
+            finishWorldMapBattleAndReturn()
+            return
+        end
+        resetBattleRunForTeamSelect()
+        openTeamSelectFromMenu()
+    end)
+end
+
+
+
+local function buildVictoryTransitionRunners()
+    local source={}
+    local seen={}
+    for _,h in ipairs(heroes or {}) do
+        if h and not h.removed and h.isAlive and h:isAlive() and h.walkFrames and #h.walkFrames>0 then
+            local key=h.unitType or h.summonType or tostring(h)
+            if not seen[key] then
+                seen[key]=true
+                source[#source+1]=h
+            end
+        end
+    end
+    if #source==0 and izzy and izzy.walkFrames and #izzy.walkFrames>0 then source[1]=izzy end
+
+    local out={}
+    if #source==0 then return out end
+    local rows={GAME_H*0.31,GAME_H*0.37,GAME_H*0.43}
+    local count=math.max(8,math.min(14,#source*2))
+    for i=1,count do
+        local u=source[((i-1)%#source)+1]
+        local row=((i-1)%#rows)+1
+        out[#out+1]={
+            frames=u.walkFrames,
+            frame=math.random(1,#u.walkFrames),
+            frameTimer=0,
+            frameTime=u.walkFrameTime or 0.10,
+            x=-GAME_W*(0.10+0.105*(i-1))-math.random(0,70),
+            y=rows[row]+math.random(-10,10),
+            speed=GAME_W*(0.27+0.025*row+0.01*(i%3)),
+            scale=(u.scale or 1.5)*(UNIT_VISUAL_SCALE or 2.2)*0.90,
+            row=row
+        }
+    end
+    return out
+end
+
+local function updateVictoryTransitionRunners(dt)
+    if not pendingStageClearData then return end
+    for _,r in ipairs(pendingStageClearData.runners or {}) do
+        r.x=r.x+r.speed*dt
+        r.frameTimer=r.frameTimer+dt
+        while r.frameTimer>=r.frameTime do
+            r.frameTimer=r.frameTimer-r.frameTime
+            r.frame=(r.frame%#r.frames)+1
+        end
+        if r.x>GAME_W+180 then
+            r.x=-180-math.random(0,260)
+        end
+    end
+end
+
+local function buildVictoryBlackPixels()
+    local pixels={}
+    local cell=64
+    local cols=math.ceil(GAME_W/cell)+1
+    local rows=math.ceil(GAME_H/cell)+1
+    for cy=0,rows do
+        for cx=0,cols do
+            pixels[#pixels+1]={
+                x=cx*cell+math.random(-18,18),
+                y=cy*cell+math.random(-18,18),
+                size=cell+math.random(-8,20),
+                order=math.random()
+            }
+        end
+    end
+    return pixels
+end
+
+function startStageClearIfNeeded()
+
+    if
+        gameState ~= "battle"
+        or stageClearScreen
+        or pendingStageClearData
+        or defeatScreen
+        or not stadiumRushStarted
+        or not gate
+        or not gate.destroyed
+        or not izzy
+        or izzy.dead
+        or izzy.removed
+    then
+        return false
+    end
+
+    ------------------------------------------------
+    -- STAGE CLEAR SAFETY GUARD
+    -- Normalna / ELITE arena moze przejsc do STAGE CLEAR dopiero, gdy
+    -- scheduler faktycznie doszedl do ostatniej pelnej fali i uruchomil
+    -- faze ataku na brame. Chroni to przed zaliczeniem nowej planszy
+    -- przez pozostalosci stanu z poprzedniej areny.
+    ------------------------------------------------
+    local isBossClear =
+        activeMapBattleNodeType == "boss"
+        or activeMapBattleNodeType == "developer_bolo_test"
+
+    local isZomoClear = activeArenaKind == "ZOMO"
+
+    if not isBossClear and not isZomoClear then
+        local expectedWaves = (type(LEVEL_1_WAVES) == "table") and #LEVEL_1_WAVES or 0
+        local reachedFinalWave =
+            expectedWaves > 0
+            and (tonumber(levelWaveIndex) or 0) >= expectedWaves
+
+        if not gateAssaultStarted or not reachedFinalWave then
+            return false
+        end
+    end
+
+    -- Finalowy BOSS nie przyznaje automatycznego achievementu za ukonczenie
+    -- ani nie pokazuje dodatkowego ekranu odkrytej nagrody.
+    if achievementManager and activeMapBattleNodeType ~= "boss"
+        and activeMapBattleNodeType ~= "developer_bolo_test" then
+        achievementManager:recordBattleCompleted(heroes)
+    end
+
+    ------------------------------------------------
+    -- WYGRANA ARENY
+    -- Jeden dzwiek dokladnie w chwili wejscia w STAGE CLEAR.
+    ------------------------------------------------
+    playGameSound("winsound_01")
+
+    ------------------------------------------------
+    -- IZZY: VICTORY SHOUT
+    -- Raz, w chwili rozpoczecia STAGE CLEAR.
+    ------------------------------------------------
+    if
+        izzy
+        and izzy.victoryShout
+    then
+        izzy:victoryShout()
+    end
+
+    local battleState = achievementManager and achievementManager.battleState or {}
+
+    ------------------------------------------------
+    -- VICTORY HEAL - WIDOCZNY JESZCZE NA EKRANIE WALKI
+    -- NORMAL AREA: +50 HP IZZY
+    -- ELITE AREA:  +100 HP IZZY
+    ------------------------------------------------
+    local victoryHealRequested = (activeMapBattleNodeType == "elite" or activeMapBattleNodeType == "zomo") and 100 or 50
+    local victoryHealApplied = 0
+    if izzy and izzy.isAlive and izzy:isAlive() then
+        local beforeHP = tonumber(izzy.hp) or 0
+        local maxHP = tonumber(izzy.maxHP) or beforeHP
+        izzy.hp = math.min(maxHP, beforeHP + victoryHealRequested)
+        victoryHealApplied = math.max(0, (tonumber(izzy.hp) or beforeHP) - beforeHP)
+
+        -- Ten efekt jest rysowany przez HUD na samej planszy, więc gracz
+        -- widzi jednocześnie komunikat oraz wzrost paska HP Izziego.
+        if victoryHealApplied > 0 and stageHUD and stageHUD.animateIzzyHealGain then
+            stageHUD:animateIzzyHealGain(
+                victoryHealApplied,
+                izzy.x or GAME_W * 0.50,
+                (izzy.y or GAME_H * 0.30) + GAME_H * 0.06,
+                "+" .. tostring(math.floor(victoryHealApplied + 0.5)) .. " HP IZZY"
+            )
+        end
+    end
+
+    local battleInfo = {
+        tier = activeMapBattleTier,
+        nodeType = activeMapBattleNodeType,
+        enemyKills = battleState and battleState.enemyKills or 0,
+        heroDeaths = battleState and battleState.heroDeaths or 0
+    }
+
+    -- Najpierw zostajemy jeszcze na planszy walki: STAGE CLEAR + heal + shout.
+    -- Dopiero po krótkim holdzie przechodzimy do czarnego fade/parady.
+    local completedArenaBuildIds =
+        getCurrentArenaBuildSummaryIds()
+
+    local isFinalBossClear=(activeMapBattleNodeType=="boss"
+        or activeMapBattleNodeType=="developer_bolo_test")
+    -- Bolo ustawia HP bramy na zero skryptem. Na reszcie aren
+    -- utracone HP celu (bramy albo wozu) to obrazenia zadane przez gracza.
+    local totalDamage = battleState.totalDamage or 0
+    if not isFinalBossClear then
+        totalDamage = totalDamage + math.max(0,(gate.maxHP or 0)-(gate.hp or 0))
+    end
+    local heroSummary = achievementManager and achievementManager.getBattleHeroSummary
+        and achievementManager:getBattleHeroSummary() or {heroes={},winner=nil}
+    local killLeader
+    for _,row in ipairs(heroSummary.heroes) do
+        if row.kills > 0 and (not killLeader or row.kills > killLeader.kills
+            or (row.kills == killLeader.kills and row.damage > killLeader.damage)) then
+            killLeader = row
+        end
+    end
+    pendingStageClearData = {
+        timer = 4.2,
+        totalDuration = 4.2,
+        battleInfo = battleInfo,
+        heroSummary = heroSummary,
+        arenaInfo = {
+            heroSpawns = battleState.heroSpawns,
+            heroDeaths = battleInfo.heroDeaths,
+            enemyKills = battleInfo.enemyKills,
+            killLeader = killLeader,
+            totalDamage = totalDamage,
+            elapsed = battleState.elapsed,
+            buildPlays = battleState.buildPlays
+        },
+        buildCardIds = completedArenaBuildIds,
+        runners = isFinalBossClear and {} or buildVictoryTransitionRunners(),
+        blackPixels = isFinalBossClear and {} or buildVictoryBlackPixels(),
+        finalBoss = isFinalBossClear
+    }
+    updateGameMusicForState()
+
+    if BALANCE_TEST_MODE and balanceTelemetry and balanceTelemetry.active then
+        if ArenaDirector then ArenaDirector:finishReport("victory") end
+        balanceTelemetry:endRun("victory")
+    end
+
+    ------------------------------------------------
+    -- KONIEC ARENY = RESET GOLD / BLUE "TA ARENA".
+    --
+    -- Podczas walki DECK pokazuje:
+    -- BUILD + aktualne bonusy tej areny.
+    --
+    -- Od STAGE CLEAR dalej DECK / TEAM MANAGER / przeglad kart
+    -- maja pokazywac juz tylko permanentne BUILD-y.
+    ------------------------------------------------
+    resetArenaCardUpgrades()
+
+    -- Reka znika od prawej do lewej od razu po zakonczeniu planszy.
+    -- Jednoczesnie BattleCardHUD blokuje dalsze zagrywanie kart.
+    if battleCardHUD and battleCardHUD.startStageEndExit then
+        battleCardHUD:startStageEndExit()
+    end
+
+    return true
+end
+
+
+------------------------------------------------
+-- IZZY DEFEAT / POWROT DO TEAM SELECT
+------------------------------------------------
+
+-- Jawny rodzaj areny. Bez parametru reset ZAWSZE wybiera klasyczna brame.
+activeArenaKind = "STANDARD"
+
+function resetBattleRunForTeamSelect(requestedArenaKind)
+    activeMapBattleColumn = 1
+
+    activeArenaKind = requestedArenaKind == "ZOMO" and "ZOMO" or "STANDARD"
+    GameArenaOpeningVoice = {remaining=2.0,pending=true}
+    arenaGoldRewardGranted = false
+    developerZomoWaterOnlyTest = false
+    -- Reset metadanych poprzedniej planszy: nie przenosimy ZOMO do innej walki.
+    activeNormalFightScenarioFamily = nil
+
+    combatText = CombatText()
+    heroVoiceSystem = HeroVoiceSystem(combatText)
+    statusSystem = StatusSystem(combatText)
+    combatSystem = CombatSystem(combatText)
+    targetingSystem = TargetingSystem()
+
+    screenBlood = ScreenBlood()
+    groundBlood = GroundBlood()
+    rainLayer = RainLayer and RainLayer() or nil
+    stadiumScene = StadiumScene()
+    stageHUD = StageHUD()
+    gate = Gate()
+    respectHUD = RespectHUD()
+
+    defeatScreen = nil
+    stageClearScreen = nil
+    newCardUnlockScreen = nil
+    pendingIzzyDefeatHandExit = nil
+
+    -- KRYTYCZNY RESET VICTORY FLOW:
+    -- stary pending STAGE CLEAR nie moze przejsc na nastepna plansze.
+    pendingStageClearData = nil
+
+
+
+    gateAssaultStarted = false
+    stadiumRushStarted = false
+
+    levelWaveIndex = 0
+    levelWaveSpawnQueue = {}
+    levelWaveSpawnTimer = 0
+    -- ZOMO opening: 8 s to deploy HERO and attack the truck before infantry.
+    -- Later waves and the water cannon retain their normal timing.
+    levelWaveWaitTimer = activeArenaKind == "ZOMO" and 8.0 or 2.0
+    levelWaveSpawning = false
+    levelWaveStrictMiniGroups = nil
+    levelWaveStrictMiniIndex = 0
+    levelWaveStrictMiniQueue = nil
+    levelWaveStrictMiniWaiting = false
+    tacticalGlobalStunTimer = 0
+    tacticalWallTimer = 0
+    tacticalArtilleryTimer = 0
+    tacticalBloodStreetTimer = 0
+    tacticalBombardmentState = nil
+    tacticalDelayedHeroSpawns = {}
+    tacticalNoMercyTimer = 0
+    tacticalBinAttackTimer = 0
+    levelWaveGroupWaiting = false
+    levelWaveGroupClearTimer = 0
+    levelWaveGroupWaitElapsed = 0
+    levelWaveGroupMaxWait = nil
+    boloBossSpawned = false
+    boloBossDefeated = false
+    boloBossRef = nil
+    if activeMapBattleNodeType ~= "boss" then
+        finalBossStorySnapshot = nil
+    end
+    boloReinforcementQueue = {}
+    boloReinforcementTimer = 0
+    boloReinforcementSerial = 0
+    boloEmergencyQueue = {}
+    boloEmergencyTimer = 0
+    boloEmergencySerial = 0
+    boloEmergencyActiveId = nil
+    levelComplete = false
+
+    respect = 4.0
+    respectMax = 15.0
+    resetRespectDropCooldown()
+    resetRespectDropOneCooldown()
+    resetCombatCooldownDropCooldown()
+
+    heroCooldownRemaining = {}
+    heroCooldownDisabledTimer = 0
+
+    for unitType, duration in pairs(heroCooldownDuration or {}) do
+        heroCooldownRemaining[unitType] = duration
+    end
+
+    heroes = {}
+    enemies = {}
+    bricks = {}
+    bottles = {}
+    gasGrenades = {}
+    ZOMO_ANDRZEJ_THROW_STATE = nil -- nowa arena = nowa wspolna sekwencja Andrzejow
+    -- Tokeny strict minifal sa uzywane ponownie miedzy testami/arenami,
+    -- dlatego stan KORYTARZA musi zaczynac sie od zera.
+    zomoCorridorStates = {}
+    medkits = {}
+    for _, oldBin in ipairs(burningBins or {}) do
+        if oldBin.stopRollingSound then oldBin:stopRollingSound() end
+        if oldBin.releaseCarriedSurvivors then oldBin:releaseCarriedSurvivors() end
+    end
+    burningBins = {}
+    burningBinSpawnQueue = {}
+    flyingBins = {}
+    preWaveProjectileAssaultState = nil
+    enemyFenceWaveAssaultState = nil
+    if resetEnemyFenceSystem then resetEnemyFenceSystem() end
+    if resetBullTacticSystem then resetBullTacticSystem() end
+    resetEnemyIzzyRushState()
+    bloodRainState = nil
+    artilleryRainState = nil
+    bigBerthas = {}
+
+    izzy = Izzy()
+    table.insert(heroes, izzy)
+
+    heroBattleButtons = {}
+    battleCardHUD = nil
+    battleDeckManager = nil
+    selectedBattleHeroDeck = {}
+    selectedBattleBlueDeck = {}
+end
+
+
+function openMainMenuAfterDefeat()
+
+    ------------------------------------------------
+    -- Prawdziwa przegrana konczy RUN.
+    -- META + OST zostaja.
+    ------------------------------------------------
+    if saveManager then
+        saveManager:clearRun()
+    end
+
+    resetRunDevelopment()
+    resetBattleRunForTeamSelect()
+    openMainMenu()
+end
+
+
+function openTeamSelectAfterDefeat()
+
+    ------------------------------------------------
+    -- Prawdziwa przegrana konczy RUN.
+    -- META + OST zostaja.
+    ------------------------------------------------
+    if saveManager then
+        saveManager:clearRun()
+    end
+
+    -- Przegrana konczy RUN: rozwoj klas nie moze przejsc do nowej gry.
+    resetRunDevelopment()
+
+    resetBattleRunForTeamSelect()
+
+    openTeamSelectFromMenu()
+end
+
+
+function startIzzyDefeatIfNeeded()
+
+    if
+        gameState ~= "battle"
+        or
+        defeatScreen
+        or
+        newCardUnlockScreen
+        or
+        not izzy
+        or
+        not izzy.dead
+    then
+        return
+    end
+
+    ------------------------------------------------
+    -- IZZY DEAD -> NAJPIERW CHOWAMY REKE
+    --
+    -- Nie przechodzimy od razu do czarnego DefeatScreen.
+    -- Przez krotki moment zostajemy na zamrozonej arenie,
+    -- blokujemy karty i spuszczamy je od prawej do lewej.
+    -- BattleCardHUD animuje ten efekt na realnym DeltaTime,
+    -- nawet gdy swiat ma dt=0.
+    ------------------------------------------------
+
+    if not pendingIzzyDefeatHandExit then
+        if BALANCE_TEST_MODE and balanceTelemetry and balanceTelemetry.active then
+            if ArenaDirector then ArenaDirector:finishReport("defeat") end
+            balanceTelemetry:endRun("defeat")
+        end
+
+        if battleCardHUD and battleCardHUD.startStageEndExit then
+            battleCardHUD:startStageEndExit()
+        end
+
+        pendingIzzyDefeatHandExit = {
+            timer = 0.72,
+            duration = 0.72
+        }
+
+        return
+    end
+
+    local realDt = math.max(0, DeltaTime or 0)
+    pendingIzzyDefeatHandExit.timer =
+        math.max(
+            0,
+            (pendingIzzyDefeatHandExit.timer or 0) - realDt
+        )
+
+    if (pendingIzzyDefeatHandExit.timer or 0) > 0 then
+        return
+    end
+
+    pendingIzzyDefeatHandExit = nil
+
+    defeatScreen =
+        DefeatScreen(
+            izzy,
+            function()
+                defeatScreen = nil
+                openArenaUnlockReveals(function()
+                    openMainMenuAfterDefeat()
+                end)
+            end
+        )
+end
+
+
+------------------------------------------------
+-- SETUP
+------------------------------------------------
+
+function setup()
+    allDamagePermanentMultiplier = 1
+    resetPermanentClassUpgrades()
+    resetArenaCardUpgrades()
+
+    Localization:load()
+
+    ------------------------------------------------
+    -- BALANCE TELEMETRY
+    -- Tworzymy dopiero tutaj, po zaladowaniu wszystkich tabow.
+    ------------------------------------------------
+    if BALANCE_TEST_MODE then
+        if BalanceTelemetry then
+            balanceTelemetry = BalanceTelemetry()
+            print("BALANCE TELEMETRY: READY")
+            if balanceTelemetry.printExportInfo then
+                balanceTelemetry:printExportInfo()
+            end
+        else
+            balanceTelemetry = nil
+            print("BALANCE TELEMETRY ERROR: brak zakladki BalanceTelemetry.lua")
+        end
+    else
+        balanceTelemetry = nil
+    end
+
+    ------------------------------------------------
+    -- SAVE MANAGER
+    ------------------------------------------------
+    saveManager =
+        SaveManager()
+
+    achievementManager =
+        AchievementManager
+        and AchievementManager(saveManager)
+        or nil
+
+    ------------------------------------------------
+    -- TWORCA moze nadpisac blokady do testow.
+    -- Achievementy pozostana osobnym realnym stanem META.
+    ------------------------------------------------
+    applyDeveloperUnlockMode()
+
+    updateGameViewport()
+    combatText = CombatText()
+    heroVoiceSystem = HeroVoiceSystem(combatText)
+    statusSystem = StatusSystem(combatText)
+    combatSystem = CombatSystem(combatText)
+    targetingSystem = TargetingSystem()
+    screenBlood = ScreenBlood()
+    groundBlood = GroundBlood()
+    rainLayer = RainLayer and RainLayer() or nil
+    stadiumScene = StadiumScene()
+    stageHUD = StageHUD()
+    gate = Gate()
+    respectHUD = RespectHUD()
+
+
+
+    gateAssaultStarted = false
+    stadiumRushStarted = false
+    defeatScreen = nil
+    stageClearScreen = nil
+    newCardUnlockScreen = nil
+    pendingIzzyDefeatHandExit = nil
+    resetRespectDropCooldown()
+    resetRespectDropOneCooldown()
+    resetCombatCooldownDropCooldown()
+
+    heroes = {}
+    enemies = {}
+    bricks = {}
+    bottles = {}
+    gasGrenades = {}
+    ZOMO_ANDRZEJ_THROW_STATE = nil -- nowa arena = nowa wspolna sekwencja Andrzejow
+    -- Tokeny strict minifal sa uzywane ponownie miedzy testami/arenami,
+    -- dlatego stan KORYTARZA musi zaczynac sie od zera.
+    zomoCorridorStates = {}
+    medkits = {}
+    for _, oldBin in ipairs(burningBins or {}) do
+        if oldBin.stopRollingSound then oldBin:stopRollingSound() end
+        if oldBin.releaseCarriedSurvivors then oldBin:releaseCarriedSurvivors() end
+    end
+    burningBins = {}
+    burningBinSpawnQueue = {}
+    flyingBins = {}
+    preWaveProjectileAssaultState = nil
+    enemyFenceWaveAssaultState = nil
+    if resetEnemyFenceSystem then resetEnemyFenceSystem() end
+    if resetBullTacticSystem then resetBullTacticSystem() end
+    resetEnemyIzzyRushState()
+    bloodRainState = nil
+    artilleryRainState = nil
+    bigBerthas = {}
+
+    izzy = Izzy()
+
+    table.insert(
+        heroes,
+        izzy
+    )
+
+    ------------------------------------------------
+    -- MENU GLOWNE
+    ------------------------------------------------
+
+    openMainMenu()
+end
+
+
+------------------------------------------------
+-- HERO COUNT
+------------------------------------------------
+
+function countHeroType(unitType)
+
+    local count = 0
+
+    for _, hero in ipairs(heroes) do
+
+        if
+            hero
+            and
+            not hero.removed
+            and
+            hero.unitType == unitType
+        then
+
+            count = count + 1
+        end
+    end
+
+    return count
+end
+
+
+------------------------------------------------
+-- REINFORCEMENT SIGNAL
+--
+-- Wywoływane OD RAZU przy kliknięciu summon.
+-- Enemy wiedzą o nadejściu nowego HERO zanim ten
+-- fizycznie pojawi się w polu walki.
+------------------------------------------------
+
+function signalHeroReinforcement(hero)
+
+    ------------------------------------------------
+    -- NOWY SYSTEM:
+    -- bez globalnego cofania / wachlarza Pał.
+    -- Rozdział celów przeliczy się w następnej klatce.
+    ------------------------------------------------
+
+    return
+end
+
+
+
+------------------------------------------------
+-- SPAWN SEBIX
+------------------------------------------------
+
+function spawnTestSebix()
+
+    if
+        not isHeroReady("sebix")
+        or
+        not hasEnoughRespect("sebix")
+    then
+        return
+    end
+
+    if countHeroType("sebix") >= TEST_MAX_SEBIX then
+        return
+    end
+
+    local sebix = Sebix()
+
+    sebix.y =
+        GAME_H *
+        (
+            0.20 +
+            math.random() * 0.17
+        )
+
+    sebix.summonType = "sebix"
+
+    table.insert(
+        heroes,
+        sebix
+    )
+
+    ------------------------------------------------
+    -- POSIŁKI:
+    -- Pały reagują już w chwili kliknięcia Sebixa.
+    ------------------------------------------------
+
+    signalHeroReinforcement(
+        sebix
+    )
+
+    if not spendRespect("sebix") then
+        return
+    end
+
+    startHeroCooldown("sebix")
+end
+
+
+------------------------------------------------
+-- SPAWN ALBERTO
+------------------------------------------------
+
+function spawnTestAlberto()
+
+    if
+        not isHeroReady("alberto")
+        or
+        not hasEnoughRespect("alberto")
+    then
+        return
+    end
+
+    if countHeroType("alberto") >= TEST_MAX_ALBERTO then
+        return
+    end
+
+    local alberto = Alberto()
+
+    alberto.y =
+        GAME_H *
+        (
+            0.20 +
+            math.random() * 0.17
+        )
+
+    alberto.summonType = "alberto"
+
+    table.insert(
+        heroes,
+        alberto
+    )
+
+    ------------------------------------------------
+    -- POSIŁKI:
+    -- Pały reagują już w chwili kliknięcia Alberto.
+    ------------------------------------------------
+
+    signalHeroReinforcement(
+        alberto
+    )
+
+    if not spendRespect("alberto") then
+        return
+    end
+
+    startHeroCooldown("alberto")
+end
+
+
+------------------------------------------------
+-- SPAWN CHUDY
+------------------------------------------------
+
+function spawnTestChudy()
+
+    if
+        not isHeroReady("chudy")
+        or
+        not hasEnoughRespect("chudy")
+    then
+        return
+    end
+
+    if countHeroType("chudy") >= TEST_MAX_CHUDY then
+        return
+    end
+
+    local chudy = Chudy()
+
+    chudy.y =
+        GAME_H *
+        (
+            0.20 +
+            math.random() * 0.17
+        )
+
+    chudy.summonType = "chudy"
+
+    table.insert(
+        heroes,
+        chudy
+    )
+
+    ------------------------------------------------
+    -- POSIŁKI:
+    -- enemy reagują już w chwili kliknięcia Chudego.
+    ------------------------------------------------
+
+    signalHeroReinforcement(
+        chudy
+    )
+
+    if not spendRespect("chudy") then
+        return
+    end
+
+    startHeroCooldown("chudy")
+end
+
+
+------------------------------------------------
+-- TEAM CARD #7: DRUGA ZMIANA
+-- 5 darmowych Krakowiakow; bez zwyklego limitu, Respect
+-- i bez cooldownu karty HERO.
+------------------------------------------------
+
+
+------------------------------------------------
+-- SPAWN KRAKOWIAK
+------------------------------------------------
+
+function spawnTestKrakowiak()
+
+    if
+        not isHeroReady("krakowiak")
+        or
+        not hasEnoughRespect("krakowiak")
+    then
+        return
+    end
+
+    if
+        countHeroType("krakowiak") >=
+        TEST_MAX_KRAKOWIAK
+    then
+        return
+    end
+
+    local krakowiak =
+        Krakowiak()
+
+    krakowiak.y =
+        GAME_H *
+        (
+            0.20 +
+            math.random() * 0.17
+        )
+
+    krakowiak.summonType = "krakowiak"
+
+    table.insert(
+        heroes,
+        krakowiak
+    )
+
+    signalHeroReinforcement(
+        krakowiak
+    )
+
+    if not spendRespect("krakowiak") then
+        return
+    end
+
+    startHeroCooldown("krakowiak")
+end
+
+
+------------------------------------------------
+-- SPAWN WARIAT
+------------------------------------------------
+
+function spawnTestWariat()
+
+    if
+        not isHeroReady("wariat")
+        or
+        not hasEnoughRespect("wariat")
+    then
+        return
+    end
+
+    if
+        countHeroType("wariat") >=
+        TEST_MAX_WARIAT
+    then
+        return
+    end
+
+    local wariat =
+        Wariat()
+
+    wariat.y =
+        GAME_H *
+        (
+            0.20 +
+            math.random() * 0.17
+        )
+
+    wariat.summonType = "wariat"
+
+    table.insert(
+        heroes,
+        wariat
+    )
+
+    signalHeroReinforcement(
+        wariat
+    )
+
+    if not spendRespect("wariat") then
+        return
+    end
+
+    startHeroCooldown("wariat")
+end
+
+
+
+------------------------------------------------
+-- SPAWN OJCIEC
+------------------------------------------------
+
+function spawnTestOjciec()
+
+    if
+        not isHeroReady("ojciec")
+        or
+        not hasEnoughRespect("ojciec")
+    then
+        return
+    end
+
+    if
+        countHeroType("ojciec") >=
+        TEST_MAX_OJCIEC
+    then
+        return
+    end
+
+    local ojciec =
+        Ojciec()
+
+    ojciec.y =
+        GAME_H *
+        (
+            0.20 +
+            math.random() * 0.17
+        )
+
+    ojciec.summonType = "ojciec"
+
+    table.insert(
+        heroes,
+        ojciec
+    )
+
+    signalHeroReinforcement(
+        ojciec
+    )
+
+    if not spendRespect("ojciec") then
+        return
+    end
+
+    startHeroCooldown("ojciec")
+end
+
+
+
+------------------------------------------------
+-- SPAWN MARIA
+------------------------------------------------
+
+function spawnTestMaria()
+
+    if
+        not isHeroReady("maria")
+        or
+        not hasEnoughRespect("maria")
+    then
+        return
+    end
+
+    if
+        countHeroType("maria") >=
+        TEST_MAX_MARIA
+    then
+        return
+    end
+
+    local maria =
+        Maria()
+
+    maria.y =
+        GAME_H *
+        (
+            0.20 +
+            math.random() * 0.17
+        )
+
+    maria.summonType = "maria"
+
+    table.insert(
+        heroes,
+        maria
+    )
+
+    signalHeroReinforcement(
+        maria
+    )
+
+    if not spendRespect("maria") then
+        return
+    end
+
+    startHeroCooldown("maria")
+end
+
+
+
+
+------------------------------------------------
+-- SPAWN ANNA
+------------------------------------------------
+
+function spawnTestAnna()
+
+    if
+        not isHeroReady("anna")
+        or
+        not hasEnoughRespect("anna")
+    then
+        return
+    end
+
+    if
+        countHeroType("anna") >=
+        TEST_MAX_ANNA
+    then
+        return
+    end
+
+    local anna =
+        Anna()
+
+    anna.y =
+        GAME_H *
+        (
+            0.20 +
+            math.random() * 0.17
+        )
+
+    anna.summonType =
+        "anna"
+
+    table.insert(
+        heroes,
+        anna
+    )
+
+    signalHeroReinforcement(
+        anna
+    )
+
+    if not spendRespect("anna") then
+        return
+    end
+
+    startHeroCooldown(
+        "anna"
+    )
+end
+
+
+
+------------------------------------------------
+-- SPAWN FRANCO
+------------------------------------------------
+
+function spawnTestFranco()
+
+    if
+        not isHeroReady("franco")
+        or
+        not hasEnoughRespect("franco")
+    then
+        return
+    end
+
+    if
+        countHeroType("franco") >=
+        TEST_MAX_FRANCO
+    then
+        return
+    end
+
+    local franco =
+        Franco()
+
+    franco.y =
+        GAME_H *
+        (
+            0.20 +
+            math.random() * 0.17
+        )
+
+    franco.summonType = "franco"
+
+    table.insert(
+        heroes,
+        franco
+    )
+
+    signalHeroReinforcement(
+        franco
+    )
+
+    if not spendRespect("franco") then
+        return
+    end
+
+    startHeroCooldown("franco")
+end
+
+
+------------------------------------------------
+-- SPAWN SASHA
+------------------------------------------------
+
+function spawnTestSasha()
+
+    if
+        not isHeroReady("sasha")
+        or
+        not hasEnoughRespect("sasha")
+    then
+        return
+    end
+
+    if
+        countHeroType("sasha") >=
+        TEST_MAX_SASHA
+    then
+        return
+    end
+
+    local sasha =
+        Sasha()
+
+    sasha.y =
+        GAME_H *
+        (
+            0.20 +
+            math.random() * 0.17
+        )
+
+    -- po losowym Y zapisujemy naturalną pozycję obronną
+    sasha.defenseY =
+        sasha.y
+
+    sasha.summonType = "sasha"
+
+    table.insert(
+        heroes,
+        sasha
+    )
+
+    signalHeroReinforcement(
+        sasha
+    )
+
+    if not spendRespect("sasha") then
+        return
+    end
+
+    startHeroCooldown("sasha")
+end
+
+
+------------------------------------------------
+-- SPAWN SZAJBA
+------------------------------------------------
+
+function spawnTestSzajba()
+
+    if
+        not isHeroReady("szajba")
+        or
+        not hasEnoughRespect("szajba")
+    then
+        return
+    end
+
+    if
+        countHeroType("szajba") >=
+        TEST_MAX_SZAJBA
+    then
+
+        return
+    end
+
+    local szajba =
+        Szajba()
+
+    szajba.y =
+        GAME_H *
+        (
+            0.20 +
+            math.random() * 0.17
+        )
+
+    szajba.summonType = "szajba"
+
+    table.insert(
+        heroes,
+        szajba
+    )
+
+    signalHeroReinforcement(
+        szajba
+    )
+
+    if not spendRespect("szajba") then
+        return
+    end
+
+    startHeroCooldown("szajba")
+end
+
+
+------------------------------------------------
+-- SPAWN JOBLESS (HERO TEST)
+------------------------------------------------
+
+function spawnTestJobless()
+
+    if
+        not isHeroReady("jobless")
+        or
+        not hasEnoughRespect("jobless")
+    then
+        return
+    end
+
+    if countHeroType("jobless") >= TEST_MAX_JOBLESS then
+        return
+    end
+
+    local jobless = Jobless()
+
+    jobless.y =
+        GAME_H *
+        (
+            0.20 +
+            math.random() * 0.17
+        )
+
+    jobless.summonType = "jobless"
+
+    table.insert(heroes, jobless)
+
+    signalHeroReinforcement(jobless)
+
+    if not spendRespect("jobless") then
+        return
+    end
+
+    startHeroCooldown("jobless")
+end
+
+
+------------------------------------------------
+-- NOWA FALA ENEMY NADCHODZI
+------------------------------------------------
+
+function signalEnemyWaveIncoming()
+
+    local responders = {}
+
+    for _, hero in ipairs(heroes or {}) do
+        if hero
+            and not hero.removed
+            and hero:isAlive()
+            and hero.onEnemyWaveIncoming
+        then
+            local canReact = true
+
+            if hero.canReactToEnemyWaveIncoming then
+                canReact = hero:canReactToEnemyWaveIncoming()
+            end
+
+            if canReact then
+                table.insert(responders, hero)
+            end
+        end
+    end
+
+    table.sort(
+        responders,
+        function(a, b)
+            return a.y > b.y
+        end
+    )
+
+    local count = #responders
+
+    for index, hero in ipairs(responders) do
+        hero:onEnemyWaveIncoming(index, count)
+    end
+end
+
+
+------------------------------------------------
+-- SPAWN PALA
+------------------------------------------------
+
+function spawnTestPala(
+    index,
+    entryBias
+)
+
+    local pala = Pala()
+
+    pala.x =
+        GAME_W +
+        GAME_W *
+        (
+            0.07 +
+            (index - 1) * 0.025
+        )
+
+    pala.stageEntryComplete = false
+    pala.stageEntryY = StageLayout.enemyExitCenterY
+    pala.y = pala.stageEntryY
+
+    applyWaveEntryBiasToEnemy(
+        pala,
+        entryBias
+    )
+
+    applyEnemyTierScaling(pala)
+
+    table.insert(
+        enemies,
+        pala
+    )
+end
+
+
+------------------------------------------------
+-- SPAWN SZCZUR
+------------------------------------------------
+
+function spawnTestSzczur(
+    index,
+    entryBias
+)
+
+    local szczur =
+        Szczur()
+
+    szczur.x =
+        GAME_W +
+        GAME_W *
+        (
+            0.07 +
+            (index - 1) * 0.025
+        )
+
+    szczur.stageEntryComplete = false
+    szczur.stageEntryY = StageLayout.enemyExitCenterY
+    szczur.y = szczur.stageEntryY
+
+    applyWaveEntryBiasToEnemy(
+        szczur,
+        entryBias
+    )
+
+    applyEnemyTierScaling(szczur)
+
+    table.insert(
+        enemies,
+        szczur
+    )
+
+    return szczur
+end
+
+
+------------------------------------------------
+-- SPAWN PAVEL
+------------------------------------------------
+
+function spawnTestPavel(
+    index,
+    entryBias,
+    options
+)
+
+    local pavel =
+        Pavel()
+
+    pavel.x =
+        GAME_W +
+        GAME_W *
+        (
+            0.07 +
+            (index - 1) * 0.025
+        )
+
+    pavel.stageEntryComplete = false
+    pavel.stageEntryY = StageLayout.enemyExitCenterY
+    pavel.y = pavel.stageEntryY
+
+    applyWaveEntryBiasToEnemy(
+        pavel,
+        entryBias
+    )
+
+    applyEnemyTierScaling(pavel)
+
+    if options and options.throwBottle then
+        pavel._throwBottleInsteadOfBrick = true
+    end
+
+    table.insert(
+        enemies,
+        pavel
+    )
+
+    return pavel
+end
+
+
+------------------------------------------------
+-- SPAWN BYK
+------------------------------------------------
+
+function spawnTestByk(
+    index,
+    entryBias
+)
+
+    local byk =
+        Byk()
+
+    byk.x =
+        GAME_W +
+        GAME_W *
+        (
+            0.07 +
+            (index - 1) * 0.025
+        )
+
+    byk.stageEntryComplete = false
+    byk.stageEntryY = StageLayout.enemyExitCenterY
+    byk.y = byk.stageEntryY
+
+    applyWaveEntryBiasToEnemy(
+        byk,
+        entryBias
+    )
+
+    applyEnemyTierScaling(byk)
+
+    table.insert(
+        enemies,
+        byk
+    )
+
+    return byk
+end
+
+
+------------------------------------------------
+-- SPAWN ETHAN (ENEMY)
+------------------------------------------------
+
+function spawnTestEthan(
+    index,
+    entryBias
+)
+
+    local ethan =
+        Ethan()
+
+    ethan.x =
+        GAME_W +
+        GAME_W *
+        (
+            0.07 +
+            (index - 1) * 0.025
+        )
+
+    ethan.stageEntryComplete = false
+    ethan.stageEntryY = StageLayout.enemyExitCenterY
+    ethan.y = ethan.stageEntryY
+
+    applyWaveEntryBiasToEnemy(
+        ethan,
+        entryBias
+    )
+
+    applyEnemyTierScaling(ethan)
+
+    table.insert(
+        enemies,
+        ethan
+    )
+
+    return ethan
+end
+
+
+------------------------------------------------
+-- SPAWN ZOMO 1
+------------------------------------------------
+
+function spawnTestZomo1(
+    index,
+    entryBias
+)
+
+    local zomo =
+        Zomo1()
+
+    zomo.x =
+        GAME_W +
+        GAME_W *
+        (
+            0.07 +
+            (index - 1) * 0.025
+        )
+
+    zomo.stageEntryComplete = false
+    zomo.stageEntryY = StageLayout.enemyExitCenterY
+    zomo.y = zomo.stageEntryY
+
+    applyWaveEntryBiasToEnemy(
+        zomo,
+        entryBias
+    )
+
+    applyEnemyTierScaling(zomo)
+
+    table.insert(
+        enemies,
+        zomo
+    )
+
+    return zomo
+end
+
+
+------------------------------------------------
+-- SPAWN ZOMO TARCZA
+------------------------------------------------
+
+function spawnTestZomoTarcza(
+    index,
+    entryBias
+)
+
+    local zomo =
+        ZomoTarcza()
+
+    zomo.x =
+        GAME_W +
+        GAME_W *
+        (
+            0.07 +
+            (index - 1) * 0.018
+        )
+
+    zomo.stageEntryComplete = false
+
+    -- Gdy pozniej wypuscimy szostke naraz, rozkladamy ja od razu
+    -- na szesc pozycji Y. To jest baza pod klin/korytarz ZOMO.
+    local minY = StageLayout.moveMinY
+    local maxY = StageLayout.moveMaxY
+    local slot = ((index - 1) % 6) + 1
+    local t = (slot - 1) / 5
+    zomo.stageEntryY = minY + (maxY - minY) * t
+    zomo.y = zomo.stageEntryY
+    zomo._zomoShieldSlotIndex = slot
+
+    applyWaveEntryBiasToEnemy(
+        zomo,
+        entryBias
+    )
+
+    -- ZOMO TARCZA ma wlasne stale statystyki testowe.
+    -- Nie skalujemy go teraz tierem, zeby test 350 HP byl czytelny.
+
+    table.insert(
+        enemies,
+        zomo
+    )
+
+    return zomo
+end
+
+
+------------------------------------------------
+-- SPAWN ZOMO ANDRZEJ
+------------------------------------------------
+
+function spawnTestPanAndrzej(
+    index,
+    entryBias
+)
+
+    local andrzej =
+        PanAndrzej()
+
+    andrzej.x =
+        GAME_W +
+        GAME_W *
+        (
+            0.07 +
+            (index - 1) * 0.020
+        )
+
+    andrzej.stageEntryComplete = false
+    andrzej.stageEntryY = StageLayout.randomEnemyExitY()
+    andrzej.y = andrzej.stageEntryY
+
+    applyWaveEntryBiasToEnemy(
+        andrzej,
+        entryBias
+    )
+
+    -- Testowe statystyki Andrzeja sa stale: 80 HP / 2 x 45 DMG.
+    -- Skala wizualna 1.50 jest taka sama jak u HERO i pozostalych ZOMO.
+
+    table.insert(
+        enemies,
+        andrzej
+    )
+
+    return andrzej
+end
+
+
+------------------------------------------------
+-- SPAWN LONDON
+------------------------------------------------
+
+function spawnTestLondon(
+    index,
+    entryBias
+)
+
+    local london =
+        London()
+
+    london.x =
+        GAME_W +
+        GAME_W *
+        (
+            0.07 +
+            (index - 1) * 0.025
+        )
+
+    london.stageEntryComplete = false
+    london.stageEntryY = StageLayout.enemyExitCenterY
+    london.y = london.stageEntryY
+
+    applyWaveEntryBiasToEnemy(
+        london,
+        entryBias
+    )
+
+    applyEnemyTierScaling(london)
+
+    table.insert(
+        enemies,
+        london
+    )
+end
+
+
+------------------------------------------------
+-- SAME TEAM SEPARATION
+--
+-- Wspólne dla HERO i ENEMY.
+-- Jednostki mogą walczyć przy tym samym X,
+-- ale nie powinny stać dokładnie jedna na drugiej.
+------------------------------------------------
+
+TEAM_SEPARATION_X_NEAR =
+    GAME_W * 0.055
+
+TEAM_SEPARATION_MIN_Y =
+    GAME_H * 0.035
+
+TEAM_SEPARATION_SPEED =
+    GAME_H * 0.10
+
+
+function clampUnitY(unit)
+
+    if not unit then
+        return
+    end
+
+    if
+        unit.minY
+        and
+        unit.y < unit.minY
+    then
+
+        unit.y =
+            unit.minY
+    end
+
+    if
+        unit.maxY
+        and
+        unit.y > unit.maxY
+    then
+
+        unit.y =
+            unit.maxY
+    end
+end
+
+
+
+
+
+function applyTeamSeparation(units, dt)
+
+    for i = 1, #units - 1 do
+
+        local a =
+            units[i]
+
+        if
+            a
+            and
+            a:isAlive()
+            and
+            a.stageEntryComplete ~= false
+        then
+
+            for j = i + 1, #units do
+
+                local b =
+                    units[j]
+
+                if
+                    b
+                    and
+                    b:isAlive()
+                    and
+                    b.stageEntryComplete ~= false
+                    and
+                    a.team == b.team
+                then
+
+                    local dx =
+                        math.abs(
+                            a.x -
+                            b.x
+                        )
+
+                    local dy =
+                        a.y -
+                        b.y
+
+                    local absY =
+                        math.abs(dy)
+
+                    if
+                        dx <
+                        TEAM_SEPARATION_X_NEAR
+                        and
+                        absY <
+                        TEAM_SEPARATION_MIN_Y
+                    then
+
+                        ------------------------------------------------
+                        -- Jeśli są idealnie na sobie,
+                        -- rozdziel je deterministycznie.
+                        ------------------------------------------------
+
+                        local direction = 1
+
+                        if absY > 0.001 then
+
+                            direction =
+                                dy > 0
+                                and 1
+                                or -1
+
+                        else
+
+                            direction =
+                                i < j
+                                and 1
+                                or -1
+                        end
+
+                        local missing =
+                            TEAM_SEPARATION_MIN_Y -
+                            absY
+
+                        local push =
+                            math.min(
+                                missing * 0.5,
+                                TEAM_SEPARATION_SPEED * dt
+                            )
+
+                        local controlledA=EnemyFence and EnemyFence.isPavelCoverPositionControlled
+                            and EnemyFence.isPavelCoverPositionControlled(a)
+                            or (EnemyFence and EnemyFence.isEthanAssaultHeld and EnemyFence.isEthanAssaultHeld(a))
+                        local controlledB=EnemyFence and EnemyFence.isPavelCoverPositionControlled
+                            and EnemyFence.isPavelCoverPositionControlled(b)
+                            or (EnemyFence and EnemyFence.isEthanAssaultHeld and EnemyFence.isEthanAssaultHeld(b))
+                        -- S_RUN owns the compact shield/Pavel slots. Move only
+                        -- ordinary neighbours; never undo the formation here.
+                        if not controlledA then
+                            a.y=a.y+direction*push*(controlledB and 2 or 1)
+                        end
+                        if not controlledB then
+                            b.y=b.y-direction*push*(controlledA and 2 or 1)
+                        end
+
+                        clampUnitY(a)
+                        clampUnitY(b)
+                    end
+                end
+            end
+        end
+    end
+end
+
+
+------------------------------------------------
+-- TARGET RESERVATIONS
+--
+-- Każda żywa jednostka "rezerwuje" swój aktualny cel.
+-- TargetingSystem wykorzystuje tę liczbę, żeby kilka
+-- jednostek nie rzucało się bez potrzeby na ten sam cel.
+------------------------------------------------
+
+function prepareTargetReservations()
+
+    ------------------------------------------------
+    -- RESET
+    ------------------------------------------------
+
+    for _, hero in ipairs(heroes or {}) do
+
+        if hero then
+            hero._targetReservations = 0
+        end
+    end
+
+    for _, enemy in ipairs(enemies or {}) do
+
+        if enemy then
+            enemy._targetReservations = 0
+        end
+    end
+
+    if gate then
+        gate._targetReservations = 0
+    end
+
+
+    ------------------------------------------------
+    -- JUŻ ISTNIEJĄCE CELE HERO
+    ------------------------------------------------
+
+    for _, hero in ipairs(heroes or {}) do
+
+        if
+            hero
+            and
+            hero.isAlive
+            and
+            hero:isAlive()
+            and
+            hero.target
+            and
+            hero.target.isAlive
+            and
+            hero.target:isAlive()
+        then
+
+            hero.target._targetReservations =
+                (hero.target._targetReservations or 0)
+                + 1
+        end
+    end
+
+
+    ------------------------------------------------
+    -- JUŻ ISTNIEJĄCE CELE ENEMY
+    ------------------------------------------------
+
+    for _, enemy in ipairs(enemies or {}) do
+
+        if
+            enemy
+            and
+            enemy.isAlive
+            and
+            enemy:isAlive()
+            and
+            enemy.target
+            and
+            enemy.target.isAlive
+            and
+enemy.target:isAlive()
+        then
+
+            enemy.target._targetReservations =
+                (enemy.target._targetReservations or 0)
+                + 1
+        end
+    end
+end
+
+
+------------------------------------------------
+-- ENEMY MELEE ENGAGEMENT LIMIT
+--
+-- Maksymalnie 3 Pały aktywnie ścigają / atakują
+-- jednego HERO. Nadmiar wraca do roli DEFEND.
+------------------------------------------------
+
+function prepareEnemyMeleeEngagements()
+
+    ------------------------------------------------
+    -- WSPÓLNY SYSTEM MELEE ENEMY: PAŁA + SZCZUR + BYK
+    --
+    -- Najważniejsza zasada:
+    -- enemy najpierw szuka HERO z najmniejszą liczbą
+    -- przypisanych przeciwników.
+    --
+    -- Dzięki temu Szczur nie może przebiec przez 10 HERO
+    -- tylko dlatego, że widzi Franco po lewej.
+    --
+    -- Pała, Szczur i Byk mają IDENTYCZNY sposób wyboru celu.
+    ------------------------------------------------
+
+    local targets =
+        getEnemyHeroTargets()
+
+
+    local function isManagedMeleeEnemy(enemy)
+
+        return
+            enemy
+            and
+            enemy.isAlive
+            and
+            enemy:isAlive()
+            and
+            (
+                enemy.unitType == "pala"
+                or
+                enemy.unitType == "szczur"
+                or
+                enemy.unitType == "byk"
+            )
+    end
+
+
+    local function isAllowedTarget(hero)
+
+        if
+            not hero
+            or
+            not hero.isAlive
+            or
+            not hero:isAlive()
+        then
+
+            return false
+        end
+
+        for _, allowed in ipairs(targets) do
+
+            if allowed == hero then
+                return true
+            end
+        end
+
+        return false
+    end
+
+
+
+
+    ------------------------------------------------
+    -- BRAK CELÓW
+    ------------------------------------------------
+
+    if #targets == 0 then
+
+        for _, enemy in ipairs(enemies or {}) do
+
+            if isManagedMeleeEnemy(enemy) then
+
+                enemy.target = nil
+                enemy.role = "idle"
+                enemy.canMeleeAttack = false
+                enemy.queueIndex = nil
+            end
+        end
+
+        return
+    end
+
+
+    ------------------------------------------------
+    -- RESET WSPÓLNYCH GRUP / OBCIĄŻENIA
+    ------------------------------------------------
+
+    for _, hero in ipairs(targets) do
+
+        hero._enemyMeleeAssigned = 0
+        hero._enemyMeleeGroup = {}
+    end
+
+
+    ------------------------------------------------
+    -- LISTA ŻYWYCH PAŁ, SZCZURÓW I BYKÓW.
+    --
+    -- Locked attack zachowujemy jako pierwszy,
+    -- żeby rozpoczęty cios nie zmieniał celu w pół animacji.
+    ------------------------------------------------
+
+    local managed = {}
+
+    for _, enemy in ipairs(enemies or {}) do
+
+        if isManagedMeleeEnemy(enemy) then
+
+            table.insert(
+                managed,
+                enemy
+            )
+        end
+    end
+
+
+    table.sort(
+        managed,
+        function(a, b)
+
+            if
+                a.attackSlotLocked
+                ~= b.attackSlotLocked
+            then
+
+                return
+                    a.attackSlotLocked == true
+            end
+
+            ------------------------------------------------
+            -- Drobna stabilizacja:
+            -- jednostka z poprawnym istniejącym targetem
+            -- jest rozpatrywana wcześniej.
+            ------------------------------------------------
+
+            local aHas =
+                isAllowedTarget(a.target)
+
+            local bHas =
+                isAllowedTarget(b.target)
+
+            if aHas ~= bHas then
+                return aHas
+            end
+
+            return false
+        end
+    )
+
+
+    ------------------------------------------------
+    -- PRZYDZIAŁ CELÓW
+    ------------------------------------------------
+
+    for _, enemy in ipairs(managed) do
+
+        local best = nil
+        local bestLoad = math.huge
+        local bestDistance = math.huge
+
+
+        ------------------------------------------------
+        -- Jeśli enemy już wykonuje atak i cel żyje,
+        -- nie przełączamy go w połowie animacji.
+        ------------------------------------------------
+
+        if
+            enemy.attackSlotLocked
+            and
+            isAllowedTarget(enemy.target)
+        then
+
+            best =
+                enemy.target
+
+        else
+
+            for _, hero in ipairs(targets) do
+
+                local load =
+                    hero._enemyMeleeAssigned
+                    or 0
+
+                local dx =
+                    hero.x -
+                    enemy.x
+
+                local dy =
+                    hero.y -
+                    enemy.y
+
+                local distance =
+                    dx * dx +
+                    dy * dy
+
+
+                ------------------------------------------------
+                -- KOLEJNOŚĆ DECYZJI:
+                --
+                -- 1. najmniejsze obciążenie HERO
+                -- 2. dystans
+                --
+                -- Pała i Szczur używają dokładnie tej samej
+                -- logiki wyboru celu.
+                ------------------------------------------------
+
+                if
+                    not best
+                    or
+                    load < bestLoad
+                    or
+                    (
+                        load == bestLoad
+                        and
+                        distance < bestDistance
+                    )
+                then
+
+                    best =
+                        hero
+
+                    bestLoad =
+                        load
+
+                    bestDistance =
+                        distance
+                end
+            end
+        end
+
+
+        if best then
+
+            enemy.target =
+                best
+
+            enemy.role =
+                "engage"
+
+            best._enemyMeleeAssigned =
+                (
+                    best._enemyMeleeAssigned
+                    or 0
+                ) + 1
+
+            table.insert(
+                best._enemyMeleeGroup,
+                enemy
+            )
+        end
+    end
+
+
+    ------------------------------------------------
+    -- LAST STAND IZZY
+    --
+    -- Jeśli został tylko Izzy, wszystkie Pały, Szczury i Byki
+    -- mogą wejść do walki i dostają rozproszone sloty.
+    ------------------------------------------------
+
+    local izzyLastStand =
+        #targets == 1
+        and
+        targets[1]
+        and
+        targets[1].unitType == "izzy"
+
+
+    if izzyLastStand then
+
+        local group =
+            targets[1]._enemyMeleeGroup
+            or {}
+
+        local slotPattern = {
+            {  0.034,  0.000 },
+            {  0.025,  0.040 },
+            {  0.025, -0.040 },
+            {  0.065,  0.020 },
+            {  0.065, -0.020 },
+            {  0.060,  0.065 },
+            {  0.060, -0.065 },
+            { -0.018,  0.055 },
+            { -0.018, -0.055 },
+            { -0.050,  0.010 },
+            { -0.050, -0.030 },
+            {  0.010,  0.085 },
+            {  0.010, -0.085 }
+        }
+
+
+        for index, enemy in ipairs(group) do
+
+            enemy.canMeleeAttack = true
+            enemy.queueIndex = nil
+
+            local patternIndex =
+                (
+                    (index - 1)
+                    %
+                    #slotPattern
+                ) + 1
+
+            local ring =
+                math.floor(
+                    (index - 1)
+                    /
+                    #slotPattern
+                )
+
+            local slot =
+                slotPattern[
+                    patternIndex
+                ]
+
+            enemy.lastStandSlotActive = true
+
+            ------------------------------------------------
+            -- LAST STAND CONTACT DISTANCE
+            --
+            -- Przyblizamy wszystkie sloty enemy do Izziego.
+            -- Zachowujemy ich rozklad gora/dol i kolejne ringi,
+            -- ale dystans X jest teraz 35% mniejszy.
+            ------------------------------------------------
+
+            local lastStandXDistanceScale =
+                0.65
+
+            enemy.lastStandSlotOffsetX =
+                GAME_W *
+                (
+                    slot[1] *
+                    lastStandXDistanceScale
+                    +
+                    ring * 0.020
+                )
+
+            enemy.lastStandSlotOffsetY =
+                GAME_H *
+                slot[2]
+
+            ------------------------------------------------
+            -- LAST STAND ATTACK FIX
+            --
+            -- Slot sluzy tylko do ustawienia enemy wokol IZZY.
+            -- Nie wymagamy juz idealnego wejscia w punkt slotu,
+            -- bo przy kilku jednostkach separacja / praca nog
+            -- powodowala, ze prawie nie rozpoczynaly ataku.
+            --
+            -- Sam cios nadal wymaga REALNEGO bliskiego dystansu
+            -- do IZZY, wiec nie bedzie bicia "z powietrza".
+            ------------------------------------------------
+
+            enemy.lastStandSlotToleranceX =
+                GAME_W * 0.10
+
+            enemy.lastStandSlotToleranceY =
+                GAME_H * 0.10
+
+            enemy.lastStandAttackDistanceX =
+                GAME_W * 0.052
+
+            enemy.lastStandAttackDistanceY =
+                GAME_H * 0.072
+        end
+
+        return
+    end
+
+
+    ------------------------------------------------
+    -- POZA LAST STAND
+    ------------------------------------------------
+
+    for _, enemy in ipairs(managed) do
+
+        enemy.lastStandSlotActive =
+            false
+    end
+
+
+    ------------------------------------------------
+    -- WSPÓLNY LIMIT 3 AKTYWNYCH MELEE NA HERO.
+    --
+    -- Pała + Szczur + Byk liczą się razem.
+    ------------------------------------------------
+
+    for _, hero in ipairs(targets) do
+
+        local group =
+            hero._enemyMeleeGroup
+            or {}
+
+
+        table.sort(
+            group,
+            function(a, b)
+
+                if
+                    a.attackSlotLocked
+                    ~= b.attackSlotLocked
+                then
+
+                    return
+                        a.attackSlotLocked == true
+                end
+
+
+                local adx =
+                    hero.x - a.x
+
+                local ady =
+                    hero.y - a.y
+
+                local bdx =
+                    hero.x - b.x
+
+                local bdy =
+                    hero.y - b.y
+
+
+                return
+                    adx * adx +
+                    ady * ady
+                    <
+                    bdx * bdx +
+                    bdy * bdy
+            end
+        )
+
+
+        local activeCount = 0
+
+
+        ------------------------------------------------
+        -- Najpierw rozpoczęte ataki.
+        ------------------------------------------------
+
+        for _, enemy in ipairs(group) do
+
+            if
+                enemy.attackSlotLocked
+                and
+                activeCount < 3
+            then
+
+                enemy.canMeleeAttack = true
+                enemy.queueIndex = nil
+
+                activeCount =
+                    activeCount + 1
+            end
+        end
+
+
+        ------------------------------------------------
+        -- Potem uzupełniamy do 3.
+        ------------------------------------------------
+
+        local queueIndex = 0
+
+        for _, enemy in ipairs(group) do
+
+            if not enemy.attackSlotLocked then
+
+                if activeCount < 3 then
+
+                    enemy.canMeleeAttack = true
+                    enemy.queueIndex = nil
+
+                    activeCount =
+                        activeCount + 1
+
+                else
+
+                    queueIndex =
+                        queueIndex + 1
+
+                    enemy.canMeleeAttack = false
+                    enemy.queueIndex =
+                        queueIndex
+                end
+            end
+        end
+    end
+end
+
+
+------------------------------------------------
+-- ENEMY DOSTĘPNI JAKO CELE HERO
+-- Enemy wybiegający jeszcze z furtki nie sa normalnym targetem.
+-- Po przekroczeniu combatRightX maja dodatkowo 0.25 s ENTRY GRACE:
+-- ich AI juz dziala, ale HERO nie moze jeszcze wybrac ich jako nowego celu.
+------------------------------------------------
+
+function getHeroEnemyTargets()
+
+    local activeEnemies = {}
+
+    for _, enemy in ipairs(enemies or {}) do
+
+        if
+            enemy
+            and
+            not enemy.removed
+            and
+            enemy.isAlive
+            and
+            enemy:isAlive()
+            and
+            enemy.stageEntryComplete ~= false
+            and
+            (enemy.combatEntryGrace or 0) <= 0
+        then
+
+            -- TACTICAL STUN zamraza ENEMY i scheduler, ale nie zmienia
+            -- normalnych zasad targetowania HERO. Przeciwnik dopiero
+            -- wchodzacy przez brame nie staje sie przedwczesnie celem RANGED.
+            table.insert(activeEnemies, enemy)
+        end
+    end
+
+    -- Brama jest celem dopiero po wybiciu ostatniej fali.
+    if
+        #activeEnemies == 0
+        and gate
+        and gate:isAlive()
+        and (gateAssaultStarted or (gate.isDeveloperZomoTruck and gate.vehicleArrived))
+        and (not gate.isDeveloperZomoTruck or not gate:hasLivingZomo())
+    then
+        gate:setVulnerable(true)
+        return { gate }
+    end
+
+    if gate and gate.isDeveloperZomoTruck then gate:setVulnerable(false) end
+    return activeEnemies
+end
+
+
+------------------------------------------------
+-- STADIUM RUSH PO ZNISZCZENIU BRAMY
+------------------------------------------------
+
+function updateHeroStadiumRush(hero, dt)
+    if not hero or hero.removed or not hero.isAlive or not hero:isAlive() then
+        return
+    end
+
+    hero.target = nil
+    hero.stadiumRush = true
+    hero.facing = 1
+    hero.isMoving = true
+    hero.state = "walk"
+
+    local targetY = StageLayout.enemyExitCenterY
+    local dy = targetY - (hero.y or targetY)
+    local yStep = GAME_H * 0.22 * dt
+    if math.abs(dy) <= yStep then
+        hero.y = targetY
+    else
+        hero.y = hero.y + (dy > 0 and yStep or -yStep)
+    end
+
+    local speed = hero.moveSpeed or (GAME_W * 0.10)
+    hero.x = (hero.x or 0) + speed * dt
+
+    if hero.updateWalkAnimation then
+        hero:updateWalkAnimation(dt)
+    end
+
+    if hero.x > GAME_W + GAME_W * 0.08 then
+        hero.stadiumExited = true
+    end
+end
+
+function updateStadiumRush(dt)
+    stadiumRushStarted = true
+    local waiting = 0
+
+    for _, hero in ipairs(heroes or {}) do
+        if hero and not hero.removed and hero.isAlive and hero:isAlive() then
+            if not hero.stadiumExited then
+                waiting = waiting + 1
+                updateHeroStadiumRush(hero, dt)
+            end
+        end
+    end
+
+    if waiting == 0 then
+        levelComplete = true
+    end
+end
+
+
+------------------------------------------------
+-- GATE ASSAULT FORMATION
+--
+-- Duza grupa HERO nie probuje juz wejsc w jeden punkt bramy.
+-- 6 pierwszych HERO dostaje osobne sloty ataku na osi Y.
+-- Pozostali czekaja w rzedach za nimi i przejmuja wolne miejsca.
+------------------------------------------------
+
+GATE_ASSAULT_ACTIVE_SLOTS = 6
+GATE_ASSAULT_ROW_X_GAP = GAME_W * 0.060
+GATE_ASSAULT_QUEUE_Y_MARGIN = GAME_H * 0.010
+
+
+function isGateAssaultActiveNow()
+
+    if
+        (not gateAssaultStarted and not (gate and gate.isDeveloperZomoTruck and gate.vehicleArrived))
+        or
+        not gate
+        or
+        not gate.isAlive
+        or
+        not gate:isAlive()
+    then
+        return false
+    end
+
+    if gate.isDeveloperZomoTruck and gate.hasLivingZomo then
+        -- ZOMO: atak na woz w KAZDEJ pustej chwili, takze miedzy minifalami.
+        -- Liczymy rowniez jednostki w trakcie wchodzenia na arene.
+        return gate.vehicleArrived == true and not gate:hasLivingZomo()
+    end
+
+    for _, enemy in ipairs(enemies or {}) do
+        if
+            enemy
+            and
+            not enemy.removed
+            and
+            enemy.isAlive
+            and
+            enemy:isAlive()
+            and
+            enemy.stageEntryComplete ~= false
+        then
+            return false
+        end
+    end
+
+    return true
+end
+
+
+function isGateAssaultRangedHero(hero)
+
+    if not hero then
+        return false
+    end
+
+    local kind =
+        hero.summonType
+        or
+        hero.unitType
+
+    return
+        kind == "sebix"
+        or
+        kind == "ojciec"
+        or
+        kind == "franco"
+end
+
+
+function isGateAssaultMeleeHero(hero)
+
+    if
+        not hero
+        or
+        hero == izzy
+        or
+        hero.unitType == "izzy"
+        or
+        hero.summonType == "izzy"
+    then
+        return false
+    end
+
+    return
+        not isGateAssaultRangedHero(
+            hero
+        )
+end
+
+
+function getLivingGateAssaultHeroes()
+
+    local list = {}
+
+    for _, hero in ipairs(heroes or {}) do
+        if
+            hero
+            and
+            not hero.removed
+            and
+            hero.isAlive
+            and
+            hero:isAlive()
+            and
+            isGateAssaultMeleeHero(hero)
+        then
+            table.insert(list, hero)
+        end
+    end
+
+    -- Najblizsi bramy dostaja pierwszenstwo w pierwszym rzedzie.
+    table.sort(
+        list,
+        function(a, b)
+            return
+                (a.x or 0)
+                >
+                (b.x or 0)
+        end
+    )
+
+    return list
+end
+
+
+function getGateAssaultSlotY(slotIndex)
+
+    local bottom =
+        gate.hitBottom
+        or
+        (gate.y - GAME_H * 0.07)
+
+    local top =
+        gate.hitTop
+        or
+        (gate.y + GAME_H * 0.07)
+
+    local margin =
+        GATE_ASSAULT_QUEUE_Y_MARGIN
+
+    bottom = bottom + margin
+    top = top - margin
+
+    if GATE_ASSAULT_ACTIVE_SLOTS <= 1 then
+        return (bottom + top) * 0.5
+    end
+
+    local p =
+        (slotIndex - 1)
+        /
+        (GATE_ASSAULT_ACTIVE_SLOTS - 1)
+
+    return
+        bottom
+        +
+        (top - bottom)
+        *
+        p
+end
+
+
+function getOrCreateGateAttackProxy(hero)
+
+    if hero._gateAttackProxy then
+        return hero._gateAttackProxy
+    end
+
+    local proxy = {
+        unitType = "gate",
+        team = "enemy",
+        isStructure = true,
+        isBoss = true,
+        boss = true,
+        canBeDragged = false,
+        removed = false,
+        dead = false
+    }
+
+    function proxy:isAlive()
+        return
+            gate
+            and
+            gate.isAlive
+            and
+            gate:isAlive()
+    end
+
+    function proxy:takeDamage(amount, hitData)
+        if
+            not gate
+            or
+            not gate.takeDamage
+        then
+            return 0
+        end
+
+        return
+            gate:takeDamage(
+                amount,
+                hitData
+            )
+    end
+
+    function proxy:heal(amount)
+        return 0
+    end
+
+    hero._gateAttackProxy = proxy
+
+    return proxy
+end
+
+
+function prepareGateAttackProxy(hero, slotIndex)
+
+    local proxy =
+        getOrCreateGateAttackProxy(hero)
+
+    local targetData =
+        gate
+        and gate.getAssaultTargetData
+        and gate:getAssaultTargetData(hero, slotIndex)
+        or nil
+
+    proxy.x =
+        (targetData and targetData.x)
+        or gate.hitLeft
+        or gate.x
+
+    proxy.y =
+        (targetData and targetData.y)
+        or getGateAssaultSlotY(
+            slotIndex
+        )
+
+    proxy.centerX =
+        (targetData and targetData.centerX)
+        or gate.centerX
+        or gate.x
+
+    proxy.centerY =
+        (targetData and targetData.centerY)
+        or proxy.y
+
+    proxy.hitLeft =
+        (targetData and targetData.hitLeft)
+        or gate.hitLeft
+        or gate.x
+
+    proxy.hitRight =
+        (targetData and targetData.hitRight)
+        or gate.hitRight
+        or proxy.hitLeft
+
+    proxy.hitBottom =
+        (targetData and targetData.hitBottom)
+        or gate.hitBottom
+        or proxy.y
+
+    proxy.hitTop =
+        (targetData and targetData.hitTop)
+        or gate.hitTop
+        or proxy.y
+
+    proxy.hp =
+        gate.hp
+
+    proxy.maxHP =
+        gate.maxHP
+
+    proxy.dead =
+        not gate:isAlive()
+
+    proxy.removed =
+        gate.removed == true
+
+    return proxy
+end
+
+
+function moveHeroToGateQueue(hero, queueIndex, dt)
+
+    -- Po 6 HERO na rzad.
+    local zeroIndex =
+        queueIndex - 1
+
+    local row =
+        math.floor(
+            zeroIndex
+            /
+            GATE_ASSAULT_ACTIVE_SLOTS
+        )
+        +
+        1
+
+    local lane =
+        (zeroIndex
+        %
+        GATE_ASSAULT_ACTIVE_SLOTS)
+        +
+        1
+
+    local targetData =
+        gate
+        and gate.getAssaultTargetData
+        and gate:getAssaultTargetData(hero, lane)
+        or nil
+
+    local baseX =
+        (targetData and targetData.queueX)
+        or (gate.hitLeft or gate.x)
+
+    local targetX =
+        baseX
+        -
+        GATE_ASSAULT_ROW_X_GAP
+        *
+        row
+
+    local targetY =
+        (targetData and targetData.queueY)
+        or getGateAssaultSlotY(
+            lane
+        )
+
+
+    local dx =
+        targetX
+        -
+        (hero.x or targetX)
+
+    local dy =
+        targetY
+        -
+        (hero.y or targetY)
+
+    local speed =
+        hero.moveSpeed
+        or
+        (GAME_W * 0.10)
+
+    local xStep =
+        speed
+        *
+        dt
+
+    local yStep =
+        GAME_H
+        *
+        0.16
+        *
+        dt
+
+    if math.abs(dx) <= xStep then
+        hero.x = targetX
+    else
+        hero.x =
+            hero.x
+            +
+            (dx > 0 and xStep or -xStep)
+    end
+
+    if math.abs(dy) <= yStep then
+        hero.y = targetY
+    else
+        hero.y =
+            hero.y
+            +
+            (dy > 0 and yStep or -yStep)
+    end
+
+    hero.target = nil
+    hero.facing = 1
+
+    local arrived =
+        math.abs(
+            hero.x - targetX
+        )
+        <
+        GAME_W * 0.006
+        and
+        math.abs(
+            hero.y - targetY
+        )
+        <
+        GAME_H * 0.010
+
+    if arrived then
+        hero.isMoving = false
+
+        if hero.state ~= "dead" then
+            hero.state = "combat_hold"
+        end
+    else
+        hero.isMoving = true
+
+        if hero.state ~= "dead" then
+            hero.state = "walk"
+        end
+
+        if hero.updateWalkAnimation then
+            hero:updateWalkAnimation(dt)
+        end
+    end
+
+    clampUnitY(hero)
+end
+
+
+function buildGateAssaultAssignments()
+
+    local assignments = {}
+    local living =
+        getLivingGateAssaultHeroes()
+
+    for index, hero in ipairs(living) do
+
+        if
+            index
+            <=
+            GATE_ASSAULT_ACTIVE_SLOTS
+        then
+            assignments[hero] = {
+                active = true,
+                slot = index
+            }
+        else
+            assignments[hero] = {
+                active = false,
+                queueIndex =
+                    index
+-
+                    GATE_ASSAULT_ACTIVE_SLOTS
+            }
+        end
+    end
+
+    return assignments
+end
+
+
+------------------------------------------------
+-- GLOBAL STUN: TRYB NATARCIA HERO
+------------------------------------------------
+
+function isGlobalEnemyStunActiveNow()
+    -- Przy TACTICAL STUN tryb trwa pelne 15 sekund nawet wtedy,
+    -- gdy aktualna grupa zostala wybita i kolejni ENEMY dopiero wychodza.
+    if (tacticalGlobalStunTimer or 0) > 0 then
+        return true
+    end
+
+    for _, enemy in ipairs(enemies or {}) do
+        if
+            enemy
+            and not enemy.removed
+            and enemy.isAlive
+            and enemy:isAlive()
+            and isEnemyGloballyStunned
+            and isEnemyGloballyStunned(enemy)
+        then
+            return true
+        end
+    end
+
+    return false
+end
+
+
+------------------------------------------------
+-- TACTICAL SPARTAN: CZASOWE X2 HP / X2 DMG
+------------------------------------------------
+local updateTacticalSecondWaveBuff
+
+local function updateTacticalSpartanBuff(hero,dt)
+    if updateTacticalSecondWaveBuff then
+        updateTacticalSecondWaveBuff(hero,dt)
+    end
+    local timer = hero and (hero._tacticalSpartanBuffTimer or 0) or 0
+    if timer <= 0 then return end
+
+    timer = math.max(0, timer - dt)
+    hero._tacticalSpartanBuffTimer = timer
+
+    if timer <= 0 then
+        if hero._tacticalSpartanBaseMaxHP then
+            local baseMax = hero._tacticalSpartanBaseMaxHP
+            hero.maxHP = baseMax
+            if hero.hp then hero.hp = math.min(hero.hp, baseMax) end
+            hero._tacticalSpartanBaseMaxHP = nil
+        end
+        hero._tacticalSpartanFormation = nil
+    end
+end
+
+updateTacticalSecondWaveBuff = function(hero,dt)
+    if not hero then return end
+    local function tick(field,baseField,clearFields)
+        local t = hero[field] or 0
+        if t <= 0 then return end
+        t = math.max(0,t-dt)
+        hero[field] = t
+        if t <= 0 then
+            if hero[baseField] then
+                local base = hero[baseField]
+                hero.maxHP = base
+                if hero.hp then hero.hp = math.min(hero.hp,base) end
+                hero[baseField] = nil
+            end
+            for _,f in ipairs(clearFields or {}) do hero[f]=nil end
+        end
+    end
+    tick("_tacticalWallBuffTimer","_tacticalWallBaseMaxHP",{"_tacticalWallOverkill","_disableGrabDuringWall","_tacticalWallFormation"})
+    tick("_tacticalBloodBuffTimer","_tacticalBloodBaseMaxHP",{"_tacticalBloodStreet"})
+    tick("_tacticalEveryoneOutTimer","_tacticalEveryoneOutBaseMaxHP",{})
+
+    if (hero._tacticalArtilleryTimer or 0) > 0 then
+        hero._tacticalArtilleryTimer =
+            math.max(
+                0,
+                (hero._tacticalArtilleryTimer or 0) - dt
+            )
+    end
+
+
+    if (hero._tacticalNoMercyTimer or 0) > 0 then
+        hero._tacticalNoMercyTimer =
+            math.max(
+                0,
+                (hero._tacticalNoMercyTimer or 0) - dt
+            )
+    end
+
+    refreshHeroStackingTacticalHP(hero)
+end
+
+local function moveTowardX(value,target,step)
+    if value < target then return math.min(value + step,target) end
+    if value > target then return math.max(value - step,target) end
+    return value
+end
+
+------------------------------------------------
+-- UPDATE HEROES
+------------------------------------------------
+
+-- One hierarchy for both BLEED heroes, evaluated before every class update.
+-- In particular, a living old target must not hide an Ethan breach.
+local function getBleedRoleTargets(hero, candidates, team)
+    local function alive(unit)
+        return unit and not unit.removed and unit.dead ~= true
+            and unit.isAlive and unit:isAlive()
+    end
+    local function isFence(unit)
+        return (unit._fenceActive == true and (unit._fenceHP or 0)>0)
+            or unit.unitType == "fence" or unit.unitType == "zomo_tarcza"
+    end
+    local function isIzzy(unit)
+        return unit and (unit == izzy or unit.unitType == "izzy"
+            or unit.summonType == "izzy")
+    end
+    local pools={{},{},{},{},{},{},{}}
+    for _,enemy in ipairs(candidates or {}) do
+        if alive(enemy) and enemy.stageEntryComplete ~= false
+            and (enemy.combatEntryGrace or 0)<=0 then
+            local kind=enemy.summonType or enemy.unitType
+            local tier
+            if alive(izzy) and isIzzy(enemy.target) then
+                tier=1
+            elseif not isFence(enemy) then
+                local breached=false
+                if kind == "ethan" and (enemy.pushMode or enemy.breakthroughMode) then
+                    -- Compare against the local MELEE/TANK front, rather than
+                    -- an infiltrating BLEED already running behind the Fence.
+                    local frontX
+                    for _,ally in ipairs(team or {}) do
+                        if alive(ally) and not ally._carriedByHeroBin
+                            and math.abs((ally.y or 0)-(enemy.y or 0))<=GAME_H*0.14 then
+                            local class=getHeroDevelopmentClass(ally)
+                            if class == "melee" or class == "tank" then
+                                frontX=math.max(frontX or 0,ally.x or 0)
+                            end
+                        end
+                    end
+                    local crossed=(enemy.x or GAME_W)<GAME_W*0.50
+                        or (frontX and (enemy.x or GAME_W)<frontX-GAME_W*0.025)
+                    if crossed or alive(enemy.bleedInterceptTarget) then
+                        enemy._bleedBrokeHeroLine=true
+                    end
+                    breached=enemy._bleedBrokeHeroLine == true
+                end
+                if breached then tier=2
+                elseif kind == "pavel" then tier=3
+                elseif kind == "london" then tier=4
+                elseif kind == "ethan" then tier=5
+                else tier=6 end
+            else
+                -- Last remaining targets: BLEED can attack the shield carrier.
+                tier=7
+            end
+            if tier then pools[tier][#pools[tier]+1]=enemy end
+        end
+    end
+    for rank,pool in ipairs(pools) do
+        if #pool>0 then return pool,rank end
+    end
+    return {},nil
+end
+
+local function applyBleedRoleTarget(hero, pool, rank)
+    hero._bleedRolePriority=rank
+    -- Finish the animation against its original target, then reconsider on
+    -- the next frame. Never redirect an already-started damage event.
+    if hero.state == "attack" then return end
+    local chosen
+    for _,enemy in ipairs(pool) do
+        if enemy == hero.target then chosen=enemy;break end
+    end
+    if not chosen then
+        local distance=math.huge
+        for _,enemy in ipairs(pool) do
+            local dx=(enemy.x or 0)-(hero.x or 0)
+            local dy=(enemy.y or 0)-(hero.y or 0)
+            local d=dx*dx+dy*dy
+            if d<distance then chosen=enemy;distance=d end
+        end
+    end
+    hero.target=chosen
+    hero._bleedBreakthroughActive=chosen ~= nil
+    if chosen and hero.updateFacing then hero:updateFacing() end
+end
+
+-- RANGED GROUP TARGETING: shared slots, independent attack clocks.
+local function rangedAlive(unit)
+    return unit and not unit.removed and unit.isAlive and unit:isAlive()
+end
+
+local function rangedVisible(enemy)
+    return rangedAlive(enemy) and enemy.stageEntryComplete ~= false
+        and (enemy.combatEntryGrace or 0) <= 0
+        and not (enemy.isHiddenFromRanged and enemy:isHiddenFromRanged())
+end
+
+local function rangedInRange(hero, enemy)
+    local dx=math.abs(enemy.x-hero.x)
+    local dy=math.abs(enemy.y-hero.y)
+    -- Sebix's existing brick check has no minimum/Y restriction.
+    if hero.unitType == "sebix" then return dx <= hero.maxRange end
+    return dx >= (hero.minRange or 0) and dx <= hero.maxRange
+        and dy <= (hero.rangeY or GAME_H)
+end
+
+local function rangedRank(hero, enemy, immediate)
+    if rangedAlive(izzy) then
+        local dx=math.abs(enemy.x-izzy.x)
+        local dy=math.abs(enemy.y-izzy.y)
+        local committed=(enemy.target==izzy or enemy.attackTarget==izzy or enemy.meleeTarget==izzy)
+            and dx<=GAME_W*0.17 and dy<=GAME_H*0.16
+        if committed or (dx<=GAME_W*0.065 and dy<=GAME_H*0.085) then return 1 end
+    end
+    if enemy==immediate then return 2 end
+    if (activeArenaKind=="ZOMO" or (boloBossSpawned and not boloBossDefeated)) and enemy.unitType=="zomo_andrzej" then return 3 end
+    if enemy.unitType=="pavel" then return 4 end
+    if (enemy._fenceActive and (enemy._fenceHP or 0)>0)
+        or enemy.unitType=="fence" or enemy.unitType=="zomo_tarcza" then return 5 end
+    return 6
+end
+
+function prepareRangedGroupTargets(team, candidates)
+    local visible, members, loads={}, {}, {}
+    for _,enemy in ipairs(candidates or {}) do
+        if rangedVisible(enemy) then visible[#visible+1]=enemy end
+    end
+    for _,hero in ipairs(team or {}) do
+        hero._rangedGroupManaged=nil
+        if rangedAlive(hero) and not hero._carriedByHeroBin
+            and getHeroDevelopmentClass(hero)=="ranged" then
+            members[#members+1]=hero
+            hero._rangedGroupManaged=true
+        end
+    end
+    -- Started animations retain their target, even if range changes.
+    local locked={}
+    for _,hero in ipairs(members) do
+        if hero.state=="pick" or hero.state=="throw" or hero.state=="melee" or hero.state=="attack" then
+            local target
+            if hero.state=="melee" then target=hero.meleeTarget or hero.target
+            elseif hero.state=="throw" then target=hero.throwTarget or hero.target
+            else target=hero.target end
+            if rangedAlive(target) then
+                locked[hero]=true
+                hero._rangedGroupTarget=target
+                loads[target]=(loads[target] or 0)+1
+            end
+        end
+    end
+    for _,hero in ipairs(members) do
+        if not locked[hero] then
+            local immediate
+            if hero.findImmediateThreat then immediate=hero:findImmediateThreat(visible)
+            elseif hero.findMeleeThreat then immediate=hero:findMeleeThreat(visible) end
+            local pools={{},{},{},{},{},{}}
+            for _,enemy in ipairs(visible) do
+                local rank=rangedRank(hero,enemy,immediate)
+                if rangedInRange(hero,enemy) or rank<=2 then
+                    pools[rank][#pools[rank]+1]=enemy
+                end
+            end
+            local function choose(pool, capped)
+                local best,bestScore
+                for _,enemy in ipairs(pool) do
+                    local load=loads[enemy] or 0
+                    if not capped or load<3 then
+                        local dx,dy=enemy.x-hero.x,enemy.y-hero.y
+                        local score=dx*dx+dy*dy
+                        -- Keep a valid assignment; otherwise fill an existing group.
+                        if enemy==hero._rangedGroupTarget then score=score-100*GAME_W*GAME_W
+                        elseif load>0 then score=score-10*GAME_W*GAME_W end
+                        if hero.unitType=="franco" and hero.countCluster then
+                            score=score-hero:countCluster(enemy,pool)*GAME_W*GAME_W
+                        end
+                        if not best or score<bestScore then best,bestScore=enemy,score end
+                    end
+                end
+                return best
+            end
+            local chosen
+            for rank,pool in ipairs(pools) do
+                chosen=choose(pool,rank>2)
+                if chosen then break end
+            end
+            -- All reachable slots occupied: allow overflow rather than idle.
+            if not chosen then
+                for _,pool in ipairs(pools) do
+                    chosen=choose(pool,false)
+                    if chosen then break end
+                end
+            end
+            -- With nothing reachable, retain normal approach AI. Remote Pavels
+            -- cannot displace any reachable lower-priority target above.
+            if not chosen then chosen=choose(visible,false) end
+            hero._rangedGroupTarget=chosen
+            hero.target=chosen
+            if chosen then loads[chosen]=(loads[chosen] or 0)+1 end
+        end
+    end
+    return visible
+end
+-- END RANGED GROUP TARGETING
+
+-- IZZY DEFENSE ALARM: local emergency overrides ordinary breach quotas.
+local function getIzzyDefenseEnemies(candidates)
+    local pool={}
+    if not rangedAlive(izzy) then return pool end
+    for _,enemy in ipairs(candidates or {}) do
+        local allowed=rangedAlive(enemy) and not enemy._carriedByHeroBin
+            and not enemy.isDragged and enemy.stageEntryComplete~=false
+        local alarm=false
+        if allowed then
+            local dx=math.abs(enemy.x-izzy.x)
+            local dy=math.abs(enemy.y-izzy.y)
+            local attacking=enemy.target==izzy or enemy.attackTarget==izzy or enemy.meleeTarget==izzy
+            alarm=(attacking and dx<=GAME_W*.18 and dy<=GAME_H*.18)
+                or (dx<=GAME_W*.085 and dy<=GAME_H*.10)
+                or (enemy._izzyDefenseAlarm and dx<=GAME_W*.22 and dy<=GAME_H*.20)
+        end
+        if enemy then enemy._izzyDefenseAlarm=alarm or nil end
+        if alarm then pool[#pool+1]=enemy end
+    end
+    return pool
+end
+
+local function applyIzzyDefenseTarget(hero,pool,loads)
+    local cls=getHeroDevelopmentClass(hero)
+    local managed=cls=='melee' or cls=='tank' or cls=='bleed' or cls=='ranged'
+    local old=hero._izzyDefenseTarget
+    hero._izzyDefenseTarget=nil
+    if not managed or not rangedAlive(hero) or hero._carriedByHeroBin
+        or hero.isDragged then return false end
+    local locked=hero.state=='attack' or hero.state=='throw' or hero.state=='pick'
+        or hero.state=='melee'
+    if #pool==0 then
+        if old and hero.target==old and not locked then hero.target=nil end
+        return false
+    end
+    local chosen
+    for _,enemy in ipairs(pool) do if enemy==old then chosen=enemy;break end end
+    if not chosen then
+        local bestLoad,bestDistance
+        for _,enemy in ipairs(pool) do
+            local load=loads[enemy] or 0
+            local dx,dy=enemy.x-hero.x,enemy.y-hero.y
+            local d=dx*dx+dy*dy
+            if not chosen or load<bestLoad or (load==bestLoad and d<bestDistance) then
+                chosen,bestLoad,bestDistance=enemy,load,d
+            end
+        end
+    end
+    hero._izzyDefenseTarget=chosen
+    loads[chosen]=(loads[chosen] or 0)+1
+    if not locked then
+        hero.target=chosen
+        if cls=='ranged' then hero._rangedGroupTarget=chosen end
+        -- A fresh summon may defend before reaching its usual staging column.
+        -- Finish the offscreen entrance; never teleport it to combat.
+        if hero.state=='enter' and hero.x>=((StageLayout and StageLayout.combatLeftX) or 0)
+            and math.abs(chosen.x-hero.x)<=GAME_W*.12
+            and math.abs(chosen.y-hero.y)<=GAME_H*.13 then
+            hero.state='combat'
+            hero.isMoving=false
+        end
+    end
+    return true
+end
+-- END IZZY DEFENSE ALARM
+
+function updateHeroes(dt)
+
+    if gate and gate.destroyed then
+        updateStadiumRush(dt)
+        return
+    end
+
+    local heroEnemyTargets =
+        getHeroEnemyTargets()
+
+    local rangedGroupVisible = prepareRangedGroupTargets(heroes, heroEnemyTargets)
+    local izzyDefenseEnemies=getIzzyDefenseEnemies(heroEnemyTargets)
+    local izzyDefenseLoads={}
+
+    -- TACTICAL STUN dotyczy tylko ENEMY + schedulera.
+    -- HERO, a szczegolnie RANGED, zachowuja normalne AI, zasieg i pozycje.
+    -- Nie wolno im wchodzic do srodka grupy ani wracac sztucznie do IZZY.
+    local globalStunOffense = false
+
+    local gateAssaultActive =
+        isGateAssaultActiveNow()
+
+    local gateAssignments =
+        gateAssaultActive
+        and
+        buildGateAssaultAssignments()
+        or
+        nil
+
+    ------------------------------------------------
+    -- PRZEBICIE FRONTU: OGRANICZENIE POSCIGU.
+    --
+    -- Gdy pojedynczy ENEMY przedrze sie na lewa polowe planszy,
+    -- nie wolno mu sciagnac za soba calej grupy MELEE / TANK / BLEED.
+    --
+    -- Jesli zyje choc jeden RANGED, do jednego przebitego ENEMY
+    -- wysylamy maksymalnie 1 frontowego HERO. RANGED nadal moze
+    -- pomagac z dystansu.
+    -- Jesli nie ma zadnego RANGED, wysylamy maksymalnie 2 frontowych HERO.
+    --
+    -- Pozostali frontowi HERO ignoruja przebitego ENEMY i dalej
+    -- walcza z przeciwnikami pozostajacymi na froncie.
+    ------------------------------------------------
+    local breachLineX = GAME_W * 0.50
+    local breachedEnemies = {}
+    local breachedEnemySet = {}
+    local hasUnbreachedEnemy=false
+
+    for _, enemy in ipairs(heroEnemyTargets or {}) do
+        if
+            enemy
+            and enemy.isAlive
+            and enemy:isAlive()
+            and enemy.stageEntryComplete ~= false
+            and (enemy.x or GAME_W) < breachLineX
+            -- Shield walls are frontline, regardless of their arena X.
+            and not ((enemy._fenceActive and (enemy._fenceHP or 0)>0)
+                or enemy.unitType=='fence' or enemy.unitType=='zomo_tarcza')
+        then
+            table.insert(breachedEnemies, enemy)
+            breachedEnemySet[enemy] = true
+        end
+    end
+
+    for _,enemy in ipairs(heroEnemyTargets or {}) do
+        if enemy and enemy.isAlive and enemy:isAlive() and not enemy.removed
+            and enemy.stageEntryComplete~=false and not breachedEnemySet[enemy] then
+            hasUnbreachedEnemy=true
+            break
+        end
+    end
+
+    local hasLivingRanged = false
+    for _, candidate in ipairs(heroes or {}) do
+        if
+            candidate
+            and not candidate.removed
+            and candidate.dead ~= true
+            and candidate.state ~= "dead"
+            and getHeroDevelopmentClass(candidate) == "ranged"
+        then
+            hasLivingRanged = true
+            break
+        end
+    end
+
+    local maxFrontRespondersPerBreach = hasLivingRanged and 1 or 2
+    local breachAssignments = {}
+    local breachLoad = {}
+    for _, enemy in ipairs(breachedEnemies) do
+        breachLoad[enemy] = 0
+    end
+
+    local function isBreachResponder(hero)
+        if
+            not hero
+            or hero.removed
+            or hero.dead == true
+            or hero.state == "dead"
+            or hero.unitType == "izzy"
+            or hero.summonType == "izzy"
+        then
+            return false
+        end
+
+        local className = getHeroDevelopmentClass(hero)
+        return
+            className == "melee"
+            or className == "tank"
+            or className == "bleed"
+    end
+
+    -- Najpierw zachowujemy poprzednie poprawne przydzialy, zeby
+    -- responder nie zmienial sie co klatke podczas biegu.
+    for _, hero in ipairs(heroes or {}) do
+        local oldTarget = hero and hero._breachResponseTarget or nil
+        if
+            isBreachResponder(hero)
+            and oldTarget
+            and breachedEnemySet[oldTarget]
+            and (breachLoad[oldTarget] or 0) < maxFrontRespondersPerBreach
+        then
+            breachAssignments[hero] = oldTarget
+            breachLoad[oldTarget] = (breachLoad[oldTarget] or 0) + 1
+        elseif hero then
+            hero._breachResponseTarget = nil
+        end
+    end
+
+    -- BLEED responds first to an Ethan BREAKER; other breaches retain
+    -- the existing MELEE -> BLEED -> TANK order.
+    for _, enemy in ipairs(breachedEnemies) do
+        while (breachLoad[enemy] or 0) < maxFrontRespondersPerBreach do
+            local bestHero = nil
+            local bestPriority = math.huge
+            local bestDistance = math.huge
+
+            for _, hero in ipairs(heroes or {}) do
+                if isBreachResponder(hero) and not breachAssignments[hero] then
+                    local className = getHeroDevelopmentClass(hero)
+                    local ethanBreaker = (enemy.unitType == "ethan" or enemy.summonType == "ethan")
+                        and (enemy.pushMode or enemy.breakthroughMode)
+                    local priority =
+                        ethanBreaker and className == "bleed" and 0
+                        or className == "melee" and 1
+                        or className == "bleed" and 2
+                        or 3
+
+                    local dx = (hero.x or 0) - (enemy.x or 0)
+                    local dy = (hero.y or 0) - (enemy.y or 0)
+                    local distance = dx * dx + dy * dy
+
+                    if
+                        not bestHero
+                        or priority < bestPriority
+                        or (priority == bestPriority and distance < bestDistance)
+                    then
+                        bestHero = hero
+                        bestPriority = priority
+                        bestDistance = distance
+                    end
+                end
+            end
+
+            if not bestHero then
+                break
+            end
+
+            breachAssignments[bestHero] = enemy
+            bestHero._breachResponseTarget = enemy
+            breachLoad[enemy] = (breachLoad[enemy] or 0) + 1
+        end
+    end
+
+    -- KRWAWICA: brak limitu Krakowiakow na jednego ENEMY.
+    -- Smart targeting rozdziela cele miekko, ale cala zgraja moze skupic sie na jednym celu.
+
+    for _, hero in ipairs(heroes) do
+
+        if
+            hero
+            and
+            not hero.removed
+            and not hero._carriedByHeroBin
+        then
+
+            ------------------------------------------------
+            -- SPECJALNY SZTURM BRAMY
+            ------------------------------------------------
+            local gateAssignment =
+                gateAssignments
+                and
+                gateAssignments[hero]
+                or
+                nil
+
+            if
+                gateAssaultActive
+                and
+                gateAssignment
+                and
+                not gateAssignment.active
+            then
+
+                moveHeroToGateQueue(
+                    hero,
+                    gateAssignment.queueIndex,
+                    dt
+                )
+
+            else
+
+            ------------------------------------------------
+            -- OBRONA:
+            -- melee dostaje tylko enemy, ktore weszly w strefe;
+            -- long range dostaje pelna liste i moze normalnie
+            -- atakowac zza plecow melee.
+            ------------------------------------------------
+
+            local targetsForHero =
+                heroEnemyTargets
+
+            if
+                gateAssaultActive
+                and
+                (
+                    hero == izzy
+                    or
+                    hero.unitType == "izzy"
+                    or
+                    hero.summonType == "izzy"
+                )
+            then
+                targetsForHero = {}
+            end
+
+            if
+                gateAssaultActive
+                and
+                gateAssignment
+                and
+                gateAssignment.active
+            then
+
+                local proxy =
+                    prepareGateAttackProxy(
+                        hero,
+                        gateAssignment.slot
+                    )
+
+                targetsForHero = {
+                    proxy
+                }
+            end
+
+            if not gateAssaultActive and not globalStunOffense then
+                targetsForHero = heroEnemyTargets
+            end
+
+            -- Lua ignoruje nadmiarowe argumenty:
+            -- Sebix:update(dt, enemies, bricks)
+            -- Alberto:update(dt, enemies)
+
+            local izzyGateHoldX = nil
+
+            if
+                gateAssaultActive
+                and
+                (
+                    hero == izzy
+                    or
+                    hero.unitType == "izzy"
+                    or
+                    hero.summonType == "izzy"
+                )
+            then
+                izzyGateHoldX =
+                    hero.x
+            end
+
+            ------------------------------------------------
+            -- TACTICAL STUN: RANGED ma wtedy pelny zasieg planszy.
+            -- Zmieniamy parametry tylko na czas pojedynczego update(),
+            -- wiec po zakonczeniu STUN wracaja dokladnie stare wartosci.
+            ------------------------------------------------
+            local stunRangeRestore = nil
+            local preUpdateHeroClass = getHeroDevelopmentClass(hero)
+
+            -- CLEANUP po starej wersji TACTICAL STUN:
+            -- stary kod zapisywal RANGED origin i po wygasnieciu wymuszal
+            -- marsz/facing w lewo. Nowa wersja nie steruje pozycja HERO.
+            if hero._stunReleaseOriginX ~= nil then
+                hero._stunReleaseOriginX = nil
+                if hero.state == "walk" and not hero.target then
+                    hero.state = "idle"
+                    hero.isMoving = false
+                end
+            end
+
+            ------------------------------------------------
+            -- CLASS ROLES V1
+            -- TANK: ANCHOR przeciw pushowi Byka.
+            -- RANGED: przy aktywnym Fence poluje na backline.
+            -- BLEED: infiltruje Fence i wybiera nosicieli / backline.
+            ------------------------------------------------
+            if preUpdateHeroClass == "tank" then
+                hero.pushResistance = 0.35
+            end
+
+            local activeFencePresent = false
+            local activeBullCoverPresent = false
+            for _,enemyCandidate in ipairs(heroEnemyTargets or {}) do
+                if enemyCandidate and enemyCandidate.isAlive and enemyCandidate:isAlive() then
+                    if
+                        enemyCandidate._fenceActive == true
+                        and (enemyCandidate._fenceHP or 0) > 0
+                    then
+                        activeFencePresent = true
+                    end
+
+                    if
+                        BullTactic
+                        and BullTactic.isFormationActiveForEnemy
+                        and BullTactic.isFormationActiveForEnemy(enemyCandidate)
+                    then
+                        activeBullCoverPresent = true
+                    end
+                end
+            end
+
+            local function classPriorityTargets(sourceTargets, priorities)
+                for _,wantedType in ipairs(priorities or {}) do
+                    local picked = {}
+                    for _,candidate in ipairs(sourceTargets or {}) do
+                        if
+                            candidate
+                            and candidate.isAlive
+                            and candidate:isAlive()
+                            and (candidate.unitType == wantedType or candidate.summonType == wantedType)
+                        then
+                            table.insert(picked,candidate)
+                        end
+                    end
+                    if #picked > 0 then return picked end
+                end
+                return nil
+            end
+
+            if preUpdateHeroClass == "ranged" then
+                -- Keep the full visible pool for self-defense and physical AoE.
+                -- The group assignment controls the actual primary throw target.
+                targetsForHero = rangedGroupVisible
+            end
+            ------------------------------------------------
+            -- TACTICAL STUN: TYLKO RANGED moze bic ENEMY za brama.
+            -- MELEE / TANK / BLEED czyszcza przeciwnikow, ktorzy faktycznie
+            -- weszli juz na arene. Gdy takich celow nie ma, wracaja powoli
+            -- na linie oczekiwania zamiast dreptac przy granicy zasiegu.
+            ------------------------------------------------
+            local stunFrontWait = false
+
+            if globalStunOffense and preUpdateHeroClass ~= "ranged" then
+                local enteredTargets = {}
+                for _, target in ipairs(heroEnemyTargets or {}) do
+                    if target and target.stageEntryComplete ~= false then
+                        table.insert(enteredTargets,target)
+                    end
+                end
+                targetsForHero = enteredTargets
+
+                local isFrontClass =
+                    preUpdateHeroClass == "melee"
+                    or preUpdateHeroClass == "tank"
+                    or preUpdateHeroClass == "bleed"
+
+                stunFrontWait = isFrontClass and #enteredTargets == 0
+            end
+
+            if globalStunOffense and preUpdateHeroClass == "ranged" then
+                stunRangeRestore = {
+                    minRange = hero.minRange,
+                    maxRange = hero.maxRange,
+                    rangeY = hero.rangeY,
+                    seriesTargetRangeX = hero.seriesTargetRangeX,
+                    seriesTargetRangeY = hero.seriesTargetRangeY
+                }
+
+                hero.minRange = 0
+                hero.maxRange = GAME_W * 2.0
+
+                if hero.rangeY ~= nil then
+                    hero.rangeY = GAME_H * 2.0
+                end
+                if hero.seriesTargetRangeX ~= nil then
+                    hero.seriesTargetRangeX = GAME_W * 2.0
+                end
+                if hero.seriesTargetRangeY ~= nil then
+                    hero.seriesTargetRangeY = GAME_H * 2.0
+                end
+            end
+
+            ------------------------------------------------
+            -- PRZEBICIE FRONTU: przydzial 1:1 / 2:1.
+            --
+            -- RANGED pozostaje bez zmian i moze pomagac z dystansu.
+            -- Dla MELEE / TANK / BLEED wybrany responder dostaje
+            -- przebitego ENEMY jako priorytet. Pozostali nie widza
+            -- przebitych ENEMY jako celow, wiec nie odwracaja sie wszyscy.
+            ------------------------------------------------
+            local breachHoldPosition = false
+            local frontClassForBreach =
+                preUpdateHeroClass == "melee"
+                or preUpdateHeroClass == "tank"
+                or preUpdateHeroClass == "bleed"
+
+            if frontClassForBreach and #breachedEnemies > 0 and hasUnbreachedEnemy then
+                local assignedBreach = breachAssignments[hero]
+
+                if assignedBreach then
+                    targetsForHero = { assignedBreach }
+                    hero._breachResponseTarget = assignedBreach
+                else
+                    local filteredTargets = {}
+                    for _, target in ipairs(targetsForHero or {}) do
+                        if not breachedEnemySet[target] then
+                            table.insert(filteredTargets, target)
+                        end
+                    end
+                    targetsForHero = filteredTargets
+
+                    if hero.target and breachedEnemySet[hero.target] then
+                        hero.target = nil
+                    end
+
+                    -- Jesli jedynymi przeciwnikami sa ci, ktorzy sie przebili,
+                    -- pozostali frontowi HERO maja pilnowac swojej pozycji,
+                    -- a nie wracac do IZZY ani dolaczac do poscigu.
+                    breachHoldPosition = #filteredTargets == 0
+                end
+            elseif hero then
+                hero._breachResponseTarget = nil
+            end
+
+            -- BLEED has its own defensive role. Apply it AFTER the generic
+            -- breach/fence filters, which otherwise hide the priority Ethan
+            -- or freeze the hero assigned to a different front responder.
+            if preUpdateHeroClass == "bleed" and not gateAssaultActive then
+                local pool,rank=getBleedRoleTargets(hero,heroEnemyTargets,heroes)
+                targetsForHero=pool
+                breachHoldPosition=false
+                if rank ~= 2 then hero._breachResponseTarget=nil end
+                applyBleedRoleTarget(hero,pool,rank)
+            end
+
+            local defendingIzzy=false
+            if not gateAssaultActive then
+                defendingIzzy=applyIzzyDefenseTarget(hero,izzyDefenseEnemies,izzyDefenseLoads)
+                if defendingIzzy then
+                    targetsForHero=izzyDefenseEnemies
+                    breachHoldPosition=false
+                    hero._breachResponseTarget=hero._izzyDefenseTarget
+                end
+            end
+
+            ------------------------------------------------
+            -- HERO przywolani podczas aktywnego presetu dostaja
+            -- pozostala czesc x2 HP / x2 DMG.
+            ------------------------------------------------
+
+            if (tacticalNoMercyTimer or 0) > 0 then
+                applyStackingTacticalBuff(
+                    hero,
+                    "_tacticalNoMercyTimer",
+                    tacticalNoMercyTimer
+                )
+            end
+
+            ------------------------------------------------
+            -- PUSH ma pierwszenstwo nad nowym targetem.
+            -- Trwajacy ATTACK moze dokonczyc aktualny cios.
+            ------------------------------------------------
+            if
+                HeroTacticalPositioning
+                and not defendingIzzy
+                and
+                HeroTacticalPositioning:shouldForcePresetPositioning(hero)
+                and hero.state ~= "attack"
+            then
+
+                local mayStrikeDuringPush =
+                    HeroTacticalPositioning:
+                        isHeroAttackReadyDuringPush(
+                            hero
+                        )
+
+                if not mayStrikeDuringPush then
+                    -- Cooldown / brak kontaktu:
+                    -- kontynuujemy marsz i fizyczny push.
+                    hero.target = nil
+                    targetsForHero = {}
+                end
+                -- Jesli atak jest gotowy i target jest w zwarciu,
+                -- NIE kasujemy targetu. Klasa wykonuje normalny cios.
+            end
+
+            ------------------------------------------------
+            -- Tymczasowy MOVE SPEED bez zmiany tempa klatek WALK.
+            ------------------------------------------------
+            local tacticalOriginalMoveSpeed =
+                hero.moveSpeed
+
+            if
+                HeroTacticalPositioning
+                and tacticalOriginalMoveSpeed
+            then
+                hero.moveSpeed =
+                    HeroTacticalPositioning:getTemporaryMoveSpeed(hero)
+                    or tacticalOriginalMoveSpeed
+            end
+
+            hero:update(
+                dt,
+                targetsForHero,
+                bricks,
+                bottles,
+                medkits,
+                heroes,
+                bigBerthas
+            )
+
+            if tacticalOriginalMoveSpeed then
+                hero.moveSpeed =
+                    tacticalOriginalMoveSpeed
+            end
+
+            if stunRangeRestore then
+                hero.minRange = stunRangeRestore.minRange
+                hero.maxRange = stunRangeRestore.maxRange
+                hero.rangeY = stunRangeRestore.rangeY
+                hero.seriesTargetRangeX = stunRangeRestore.seriesTargetRangeX
+                hero.seriesTargetRangeY = stunRangeRestore.seriesTargetRangeY
+            end
+
+            ------------------------------------------------
+            -- Jezeli HERO nie zostal wybrany do poscigu i nie ma innych
+            -- przeciwnikow na froncie, zachowuje pozycje sprzed update().
+            -- To blokuje stare no-target AI, ktore potrafilo sciagac go
+            -- w lewo za uciekajacym ENEMY / w strone IZZY.
+            ------------------------------------------------
+            if
+                breachHoldPosition
+                and hero
+                and not hero.removed
+                and hero.dead ~= true
+                and hero.state ~= "dead"
+            then
+                hero.x = tacticPreviousX or hero.x
+                hero.target = nil
+                hero.isMoving = false
+                if hero.state == "walk" or hero.state == "idle" then
+                    hero.state = "combat_hold"
+                end
+            end
+
+            updateTacticalSpartanBuff(hero,dt)
+
+            ------------------------------------------------
+            -- BLOKADA WYMUSZONEGO RUCHU DLA MARTWYCH HERO.
+            -- hero:update() moze w tej samej klatce ustawic stan DEAD.
+            -- Od tego momentu zadna logika HUD/taktyczna/formacyjna nie moze
+            -- juz zmieniac X zwlok. Klatka death zostaje dokladnie tam,
+            -- gdzie HERO zginal, i tylko normalnie znika.
+            ------------------------------------------------
+            local heroCanUseForcedMovement =
+                hero
+                and not hero.removed
+                and hero.dead ~= true
+                and hero.state ~= "dead"
+
+            ------------------------------------------------
+            -- STUN TACTICAL: zachowanie formacji.
+            -- RANGED wychodzi do polowy planszy i ma pelny zasieg.
+            -- MELEE / TANK / BLEED NIE wchodza za brame. Jesli nie maja
+            -- juz celu na arenie, spokojnie wracaja do X=50% i tam STOJA.
+            ------------------------------------------------
+            local heroClass = getHeroDevelopmentClass(hero)
+            if heroCanUseForcedMovement and globalStunOffense then
+                if heroClass == "ranged" then
+                    if not hero._stunReleaseOriginX then
+                        hero._stunReleaseOriginX = hero.x
+                    end
+
+                    local releaseX = GAME_W * 0.50
+                    local speed = math.max(hero.moveSpeed or 0, GAME_W * 0.080)
+                    if (hero.x or 0) < releaseX then
+                        local oldX = hero.x or releaseX
+                        hero.x = moveTowardX(oldX, releaseX, speed * dt)
+                        if math.abs(hero.x - oldX) > 0.01 then
+                            hero.facing = 1
+                            hero.isMoving = true
+                            if hero.state ~= "dead" then hero.state = "walk" end
+                            if hero.updateWalkAnimation then hero:updateWalkAnimation(dt) end
+                        end
+                    end
+                else
+                    -- Stary release zapisywal origin takze MELEE i po STUN-ie
+                    -- potrafil trzymac je w sztucznym stanie powrotu.
+                    hero._stunReleaseOriginX = nil
+                end
+
+                if stunFrontWait then
+                    local waitX = GAME_W * 0.50
+                    local oldX = tacticPreviousX or hero.x or waitX
+                    local speed = math.max(
+                        (hero.moveSpeed or 0) * 0.55,
+                        GAME_W * 0.035
+                    )
+                    local newX = moveTowardX(oldX,waitX,speed * dt)
+
+                    hero.x = newX
+                    hero.target = nil
+                    hero.facing = 1
+
+                    if math.abs(newX - oldX) > 0.01 then
+                        -- Gdy wraca z prawej strony, facing pozostaje w prawo,
+                        -- wiec wizualnie truchta do tylu zamiast jechac na lyzwach.
+                        hero.isMoving = true
+                        if hero.state ~= "dead" then hero.state = "walk" end
+                        if hero.updateWalkAnimation then hero:updateWalkAnimation(dt) end
+                    else
+                        hero.x = waitX
+                        hero.isMoving = false
+                        if hero.state == "walk" or hero.state == "idle" then
+                            hero.state = "combat_hold"
+                        end
+                    end
+                end
+            elseif heroCanUseForcedMovement and hero._stunReleaseOriginX then
+                -- Po STUN formacja wraca plynnie i Z ANIMACJA CHODZENIA.
+                local returnX = hero._stunReleaseOriginX
+                local speed = math.max(hero.moveSpeed or 0, GAME_W * 0.060)
+                local oldX = hero.x or returnX
+                hero.x = moveTowardX(oldX, returnX, speed * dt)
+
+                if math.abs(hero.x - oldX) > 0.01 then
+                    hero.facing = (returnX >= oldX) and 1 or -1
+                    hero.isMoving = true
+                    if hero.state ~= "dead" then hero.state = "walk" end
+                    if hero.updateWalkAnimation then hero:updateWalkAnimation(dt) end
+                end
+
+                if math.abs((hero.x or returnX) - returnX) <= 1 then
+                    hero.x = returnX
+                    hero._stunReleaseOriginX = nil
+                end
+            end
+
+            if heroCanUseForcedMovement and izzyGateHoldX then
+                hero.x = izzyGateHoldX
+                hero.target = nil
+                hero.isMoving = false
+
+                if hero.state == "walk" then
+                    hero.state = "idle"
+                end
+            end
+
+            end -- active gate attacker / normal hero
+        end
+    end
+end
+
+
+------------------------------------------------
+-- DECK HERO DEATH RECYCLING
+--
+-- Karta HERO trafia do stosu zuzytych dopiero w chwili
+-- smierci jednostki, ktora zostala z niej przywolana.
+------------------------------------------------
+
+function updateDeckHeroDeaths()
+
+    if not battleDeckManager then
+        return
+    end
+
+    for _, hero in ipairs(heroes or {}) do
+
+        if
+            hero
+            and
+            hero._deckCardUID
+            and
+            hero._deckReturnedOnDeath ~= true
+        then
+
+            local alive = true
+
+            if hero.dead == true then
+                alive = false
+
+            elseif hero.isAlive then
+                alive = hero:isAlive()
+            end
+
+            if not alive then
+
+                hero._deckReturnedOnDeath =
+                    true
+
+                local heroId =
+                    battleDeckManager:beginHeroDeathRecycle(
+                        hero._deckCardUID
+                    )
+
+                if heroId then
+
+                    local function commitDeadHeroCard()
+                        if battleDeckManager then
+                            battleDeckManager:commitHeroDeath(
+                                heroId
+                            )
+                        end
+                    end
+
+                    if
+                        stageHUD
+                        and
+                        stageHUD.animateHeroDeadToDeck
+                    then
+
+                        stageHUD:animateHeroDeadToDeck(
+                            hero.x,
+                            hero.y + GAME_H * 0.080,
+                            commitDeadHeroCard
+                        )
+
+                    else
+
+                        -- Bez HUD nie blokujemy mechaniki decku.
+                        commitDeadHeroCard()
+                    end
+                end
+            end
+        end
+end
+end
+
+
+------------------------------------------------
+-- UPDATE ENEMIES
+------------------------------------------------
+
+------------------------------------------------
+-- WALL BLOCK HOOK DLA LONDONA
+------------------------------------------------
+function isLondonBlockedByWall(enemy)
+
+    return
+        HeroTacticalPositioning
+        and
+        HeroTacticalPositioning:isEnemyBlockedByDefensiveWall(
+            enemy
+        )
+        == true
+end
+
+
+function getEnemyHeroTargets()
+
+    local ordinaryHeroes = {}
+
+    for _, hero in ipairs(heroes or {}) do
+
+        if
+            hero
+            and
+            hero.unitType ~= "izzy"
+            and
+            hero.isAlive
+            and
+            hero:isAlive()
+        then
+
+            table.insert(
+                ordinaryHeroes,
+                hero
+            )
+        end
+    end
+
+    ------------------------------------------------
+    -- IZZY TARGET SAFETY
+    --
+    -- 3+ zwyklych HERO:
+    -- enemy musza najpierw walczyc z druzyna.
+    -- IZZY nie jest jeszcze legalnym celem.
+    --
+    -- 0-2 zwyklych HERO:
+    -- IZZY dolacza do puli legalnych targetow.
+    -- Nie dostaje automatycznie priorytetu; AI nadal
+    -- wybiera cel wedlug swoich normalnych zasad.
+    ------------------------------------------------
+    if #ordinaryHeroes > 2 then
+        return ordinaryHeroes
+    end
+
+    local targets = {}
+
+    for _, hero in ipairs(ordinaryHeroes) do
+        table.insert(
+            targets,
+            hero
+        )
+    end
+
+    if
+        izzy
+        and
+        izzy.isAlive
+        and
+        izzy:isAlive()
+    then
+        table.insert(
+            targets,
+            izzy
+        )
+    end
+
+    return targets
+end
+
+
+-- BULL_COVER / FENCE WALL
+-- Enemy wchodza z prawej i ida w lewo.
+-- Fence ma byc pierwsza linia; Byki i pozostala eskorta nie moga
+-- wyprzedzic zywego muru Fence z tej samej minifali.
+-- A wall whose entire original escort died has no formation left to protect.
+-- Release only after every scheduled part has finished spawning. Unrelated
+-- later minis cannot keep an old wall active; former carriers are not escorts.
+local function releaseOrphanedEnemyFences()
+    if not EnemyFence or not EnemyFence.isActive or not EnemyFence.breakShield then return end
+    local seen = {}
+    for _,enemy in ipairs(enemies or {}) do
+        local group = enemy._fenceCleanupGroup
+        if group and not seen[group] and not group.released
+            and group.pendingGroups == 0 and group.expectedEscorts > 0 then
+            seen[group] = true
+            local escortAlive = false
+            for _,member in ipairs(group.members) do
+                local unit = member.unit
+                if not member.carrier and unit and not unit.removed and not unit.dead
+                    and unit.isAlive and unit:isAlive() then
+                    escortAlive = true
+                    break
+                end
+            end
+            if not escortAlive then
+                group.released = true
+                for _,member in ipairs(group.members) do
+                    local unit = member.unit
+                    if member.carrier and unit and not unit.removed and not unit.dead
+                        and unit.isAlive and unit:isAlive() then
+                        if EnemyFence.isActive(unit) then
+                            EnemyFence.breakShield(unit,"escort_lost")
+                        end
+                        -- Remove Bull formation constraints as well as the shield.
+                        -- Leave Ethan's carrier marker intact: a former carrier
+                        -- must never be mistaken for a waiting assault runner.
+                        unit._bullCoverMode = nil
+                        unit._bullCoverGroup = nil
+                        unit._bullCoverRole = nil
+                        unit._bullCoverHoldMinX = nil
+                        unit._bullCleanV2 = nil
+                        unit._bullCleanV2Hold = nil
+                        unit._bullCleanV2TargetY = nil
+                        unit._pavelCoverFence = nil
+                        unit._zomoEscortMinX = nil
+                    end
+                end
+            end
+        end
+    end
+end
+
+function updateEnemies(dt)
+
+    -- BOLO VICTORY ROUT: po smierci bossa zadne ENEMY nie walczy ani nie wbiega.
+    -- Ruch jest rysowany przez zwykle draw() jednostek przez 4.2 s przejscia.
+    if boloBossDefeated and (pendingStageClearData or stageClearScreen) then
+        for _, enemy in ipairs(enemies or {}) do
+            if enemy and not enemy.removed and enemy.unitType ~= "bolo"
+                and (not enemy.isAlive or enemy:isAlive()) then
+                enemy._boloEscapeSpeed = enemy._boloEscapeSpeed
+                    or (GAME_W * (0.29 + math.random() * 0.055))
+                enemy.facing = 1
+                enemy.state = "walk"
+                enemy.x = (enemy.x or 0) + enemy._boloEscapeSpeed * dt
+                enemy.y = math.max(GAME_H * 0.12, math.min(GAME_H * 0.90,
+                    (enemy.y or GAME_H * 0.5) + (enemy._boloEscapeLane or 0) * dt))
+                enemy._boloEscapeLane = enemy._boloEscapeLane
+                    or (math.random(-24,24))
+                if enemy.updateWalkAnimation then enemy:updateWalkAnimation(dt) end
+                if enemy.x > GAME_W + GAME_W * 0.16 then enemy.removed = true end
+            end
+        end
+        return
+    end
+
+    releaseOrphanedEnemyFences()
+    if updateEnemyFenceSystem then updateEnemyFenceSystem(dt) end
+
+    local ordinaryHeroCount = 0
+    for _,hero in ipairs(heroes or {}) do
+        if hero and not hero.removed and hero.unitType ~= "izzy" and hero.isAlive and hero:isAlive() then
+            ordinaryHeroCount = ordinaryHeroCount + 1
+        end
+    end
+
+    if ordinaryHeroCount > 0 then
+        enemyIzzyRushEligible = true
+        enemyIzzyRushTimer = 0
+        enemyIzzyRushActive = false
+    elseif enemyIzzyRushEligible == true then
+        enemyIzzyRushTimer = math.min(999, (enemyIzzyRushTimer or 0) + dt)
+        if enemyIzzyRushActive ~= true and enemyIzzyRushTimer >= 3.0 then
+            enemyIzzyRushActive = true
+            if EnemyFence and EnemyFence.breakAll then
+                EnemyFence.breakAll("izzy_rush")
+            elseif breakAllEnemyFences then
+                breakAllEnemyFences("izzy_rush")
+            end
+        end
+    end
+
+    updateZomoCorridorTactics(dt)
+
+    local heroTargets = getEnemyHeroTargets()
+
+    for _, enemy in ipairs(enemies) do
+        if enemy and not enemy.removed then
+
+            ------------------------------------------------
+            -- COMBAT ENTRY GRACE
+            ------------------------------------------------
+            if (enemy.combatEntryGrace or 0) > 0 then
+                enemy.combatEntryGrace =
+                    math.max(
+                        0,
+                        enemy.combatEntryGrace - dt
+                    )
+            end
+
+            -- ENEMY, ktory pojawil sie juz PO zagraniu TACTICAL STUN,
+            -- dziedziczy pozostaly czas okna natychmiast po spawnie.
+            if
+                (tacticalGlobalStunTimer or 0) > 0
+                and enemy.isAlive
+                and enemy:isAlive()
+                and (enemy.globalStunTimer or 0) <= 0
+            then
+                applyGlobalEnemyStun(
+                    enemy,
+                    tacticalGlobalStunTimer
+                )
+            end
+
+            if enemy._carriedByHeroBin then
+                enemy.target = nil
+                enemy.isMoving = false
+                if enemy.updateEffects then enemy:updateEffects(dt) end
+            elseif updateGlobalEnemyStun(enemy, dt) then
+                -- Globalny stun zatrzymuje AI, ruch i ataki, ale NIE moze
+                -- zamrazac efektow wizualnych jednostki. Krew / push / inne
+                -- efekty musza dalej dostawac dt i normalnie znikac.
+                if enemy.updateEffects then
+                    enemy:updateEffects(dt)
+                elseif enemy.updateBloodBursts then
+                    enemy:updateBloodBursts(dt)
+                end
+            elseif BullTactic and BullTactic.updateCleanV2Unit
+                and BullTactic.updateCleanV2Unit(enemy,dt) then
+                -- Waiting bulls follow the shield wall; normal attack AI is paused.
+            else
+                -- Active from the FIRST frame of entry, not only after
+                -- StageLayout has marked the unit as combat-ready.
+                enemy._zomoEscortMinX = getCleanEscortFloor(enemy)
+                local entryActive = false
+                if enemy.stageEntryComplete == false
+                    and StageLayout and StageLayout.updateEnemyEntry then
+                    local covered=EnemyFence and EnemyFence.getPavelCoverAnchor
+                        and EnemyFence.getPavelCoverAnchor(enemy)
+                    local assaultHeld=EnemyFence and EnemyFence.isEthanAssaultHeld
+                        and EnemyFence.isEthanAssaultHeld(enemy)
+                    if not covered and not assaultHeld then entryActive = StageLayout.updateEnemyEntry(enemy, dt) end
+                end
+
+                if not entryActive then
+                    local fenceHandled =
+                        updateEnemyFenceCarrier
+                        and updateEnemyFenceCarrier(enemy,dt,heroTargets)
+                        or false
+
+                    if not fenceHandled then
+                        enemy:update(dt, heroTargets, bricks, bottles, bigBerthas)
+                    end
+                elseif enemy.updateEffects then
+                    -- Tak samo podczas kontrolowanego wejscia na arene:
+                    -- nie zamrazamy juz aktywnych efektow trafienia.
+                    enemy:updateEffects(dt)
+                elseif enemy.updateBloodBursts then
+                    enemy:updateBloodBursts(dt)
+                end
+                -- Secondary safeguard: AI / avoidance cannot move an escorted
+                -- runner or support ahead of the moving shield wall.
+                local escortFloor=getCleanEscortFloor(enemy)
+                if escortFloor then enemy.x=math.max(enemy.x or escortFloor,escortFloor) end
+                if enemy._bullCoverMode and BullTactic and BullTactic.getEscortFloor then
+                    local bullFloor = BullTactic.getEscortFloor(enemy,enemies)
+                    enemy._bullCoverHoldMinX = bullFloor
+                    if bullFloor then enemy.x=math.max(enemy.x or bullFloor,bullFloor) end
+                end
+
+            end
+        end
+    end
+
+end
+
+
+------------------------------------------------
+-- STAGE 16:9 - OGRANICZENIA ARENY
+------------------------------------------------
+
+function applyStageArenaBounds()
+
+    local livingEnemyCount = 0
+    for _, enemy in ipairs(enemies or {}) do
+        if enemy and enemy.isAlive and enemy:isAlive() then
+            livingEnemyCount = livingEnemyCount + 1
+        end
+    end
+
+    for _, hero in ipairs(heroes or {}) do
+        if hero and not hero.removed then
+            hero.y = StageLayout.clampMoveY(hero.y)
+            local gateAssaultOpen =
+                gateAssaultStarted == true
+                or (gate and gate.destroyed == true)
+                or (gate and gate.isDeveloperZomoTruck and gate.vehicleArrived and not gate:hasLivingZomo())
+
+            if hero.unitType ~= "izzy" and not gateAssaultOpen then
+                local heroClass = getHeroDevelopmentClass(hero)
+                local stunRelease = isGlobalEnemyStunActiveNow()
+                local maxHeroX = StageLayout.combatRightX
+
+                if stunRelease and heroClass == "ranged" then
+                    maxHeroX = math.max(maxHeroX, GAME_W * 0.50)
+                end
+
+                -- Podczas powrotu po STUN nie teleportujemy jednostki
+                -- na linie; updater wyzej cofa ja plynnie.
+                if not hero._stunReleaseOriginX and hero.x > maxHeroX then
+                    hero.x = maxHeroX
+                end
+            end
+        end
+    end
+
+    for _, enemy in ipairs(enemies or {}) do
+        if enemy and not enemy.removed and enemy.stageEntryComplete ~= false then
+            enemy.y = StageLayout.clampMoveY(enemy.y)
+            local gateMaxX = StageLayout.enemyGateMaxX(enemy.y)
+            if enemy.x > gateMaxX then enemy.x = gateMaxX end
+        end
+    end
+end
+
+
+function updateStadiumGateVisualState()
+
+    if not stadiumScene then
+        return
+    end
+
+    local shouldOpen =
+        (gate and gate.destroyed == true)
+        or levelWaveSpawning == true
+
+    if not shouldOpen then
+
+        for _, enemy in ipairs(enemies or {}) do
+
+            if
+                enemy
+                and
+                not enemy.removed
+                and
+                enemy.stageEntryComplete == false
+            then
+
+                shouldOpen = true
+                break
+            end
+        end
+    end
+
+    stadiumScene:setGateOpen(
+        shouldOpen
+    )
+end
+
+
+------------------------------------------------
+-- UPDATE BRICKS
+------------------------------------------------
+
+function updateBricks(dt)
+
+    for _, brick in ipairs(bricks) do
+
+        if
+            brick
+            and
+            not brick.removed
+        then
+
+            brick:update(dt)
+        end
+    end
+end
+
+
+------------------------------------------------
+-- UPDATE BOTTLES
+------------------------------------------------
+
+function updateBottles(dt)
+
+    for _, bottle in ipairs(bottles or {}) do
+
+        if bottle and not bottle.removed then
+            bottle:update(dt)
+        end
+    end
+end
+
+
+------------------------------------------------
+-- UPDATE GAS GRENADES
+------------------------------------------------
+
+function updateGasGrenades(dt)
+    for _, grenade in ipairs(gasGrenades or {}) do
+        if grenade and not grenade.removed then
+            grenade:update(dt,heroes)
+        end
+    end
+end
+
+
+------------------------------------------------
+-- UPDATE MEDKITS
+------------------------------------------------
+
+function updateMedkits(dt)
+
+    for _, medkit in ipairs(medkits or {}) do
+
+        if medkit and not medkit.removed then
+
+            medkit:update(
+                dt,
+                heroes
+            )
+        end
+    end
+end
+
+
+------------------------------------------------
+-- UPDATE BIG BERTHA
+------------------------------------------------
+
+function updateBigBerthas(dt)
+
+    for _, projectile in ipairs(bigBerthas or {}) do
+
+        if projectile
+        and not projectile.removed then
+
+
+            projectile:update(dt)
+        end
+    end
+end
+
+
+
+------------------------------------------------
+-- UPDATE SMALL FLYING BINS
+------------------------------------------------
+function updateFlyingBins(dt)
+    for _,projectile in ipairs(flyingBins or {}) do
+        if projectile and not projectile.removed then
+            projectile:update(dt)
+        end
+    end
+end
+
+------------------------------------------------
+-- CLEANUP
+------------------------------------------------
+
+function cleanupRemoved()
+
+    for i = #heroes, 1, -1 do
+
+        if
+            heroes[i]
+            and
+            heroes[i].removed
+        then
+
+            table.remove(
+                heroes,
+                i
+            )
+        end
+    end
+
+    for i = #enemies, 1, -1 do
+
+        if
+            enemies[i]
+            and
+            enemies[i].removed
+        then
+
+            table.remove(
+                enemies,
+                i
+            )
+        end
+    end
+
+    for i = #bricks, 1, -1 do
+
+        if
+            bricks[i]
+            and
+            bricks[i].removed
+        then
+
+            table.remove(
+                bricks,
+                i
+            )
+        end
+    end
+
+    for i = #bottles, 1, -1 do
+
+        if
+            bottles[i]
+            and
+            bottles[i].removed
+        then
+
+            table.remove(
+                bottles,
+                i
+            )
+        end
+    end
+
+    for i = #gasGrenades, 1, -1 do
+        if
+            gasGrenades[i]
+            and
+            gasGrenades[i].removed
+        then
+            table.remove(gasGrenades,i)
+        end
+    end
+
+    for i = #medkits, 1, -1 do
+
+        if
+            medkits[i]
+            and
+            medkits[i].removed
+        then
+
+            table.remove(
+                medkits,
+                i
+            )
+        end
+    end
+
+
+    for i = #bigBerthas, 1, -1 do
+
+        if
+            bigBerthas[i]
+            and
+            bigBerthas[i].removed
+        then
+
+            table.remove(
+                bigBerthas,
+                i
+            )
+        end
+    end
+
+    for i = #flyingBins, 1, -1 do
+        if flyingBins[i] and flyingBins[i].removed then
+            table.remove(flyingBins, i)
+        end
+    end
+
+    for i = #burningBins, 1, -1 do
+        if burningBins[i] and burningBins[i].removed then
+            table.remove(burningBins, i)
+        end
+    end
+
+end
+
+
+------------------------------------------------
+-- Y SORT
+------------------------------------------------
+
+function buildUnitDrawList()
+
+    local list = {}
+
+    for _, hero in ipairs(heroes) do
+
+        if
+            hero
+            and
+            not hero.removed
+        then
+
+            table.insert(
+                list,
+                hero
+            )
+        end
+    end
+
+    for _, enemy in ipairs(enemies) do
+
+        if
+            enemy
+            and
+            not enemy.removed
+        then
+
+            table.insert(
+                list,
+                enemy
+            )
+        end
+    end
+
+    for _, bin in ipairs(burningBins or {}) do
+        if bin and not bin.removed then
+            table.insert(list, bin)
+        end
+    end
+
+    -- wyższe Y najpierw,
+    -- niższe Y później
+
+    table.sort(
+        list,
+
+        function(a, b)
+
+            return
+                a.y >
+                b.y
+        end
+    )
+
+    return list
+end
+
+
+------------------------------------------------
+-- HERO BUTTON
+------------------------------------------------
+
+function drawHeroButton(button)
+
+    if not button.image then
+        return
+    end
+
+    local remaining =
+        heroCooldownRemaining[
+            button.unitType
+        ]
+        or
+        0
+
+    local ready =
+        remaining <= 0
+
+    local cost =
+        getHeroRespectCost(
+            button.unitType
+        )
+
+    local enoughRespect =
+        respect >= cost
+
+    pushMatrix()
+    pushStyle()
+
+    translate(
+        button.x,
+        button.y
+    )
+
+    scale(
+        button.scale
+    )
+
+    if
+        not ready
+        or
+        not enoughRespect
+    then
+
+        tint(
+            130,
+            130,
+            130,
+            145
+        )
+    end
+
+    sprite(
+        button.image,
+        0,
+        0
+    )
+
+    popStyle()
+    popMatrix()
+
+
+    ------------------------------------------------
+    -- COOLDOWN
+    ------------------------------------------------
+
+    if not ready then
+
+        pushStyle()
+
+        fill(
+            255,
+            255,
+            255,
+            240
+        )
+
+        font(
+            "VCROSDMono"
+        )
+
+        fontSize(18)
+        textMode(CENTER)
+
+        text(
+            tostring(
+                math.ceil(
+                    remaining
+                )
+            ),
+            button.x,
+            button.y
+        )
+
+        popStyle()
+    end
+
+
+    ------------------------------------------------
+    -- KOSZT RESPECT POD PRZYCISKIEM
+    ------------------------------------------------
+
+    pushStyle()
+
+    if enoughRespect then
+        fill(
+            255,
+            255,
+            255,
+            230
+        )
+    else
+        fill(
+            180,
+            180,
+            180,
+            190
+        )
+    end
+
+    font(
+        "VCROSDMono"
+    )
+
+    fontSize(13)
+    textMode(CENTER)
+
+    text(
+        "R" .. tostring(cost),
+        button.x,
+        button.y - GAME_H * 0.045
+    )
+
+    popStyle()
+end
+
+
+------------------------------------------------
+-- TEST UI
+------------------------------------------------
+
+function drawWaveButton(button)
+
+    pushStyle()
+
+    rectMode(CENTER)
+
+    fill(
+        20,
+        20,
+        20,
+        180
+    )
+
+    stroke(
+        255,
+        255,
+        255,
+        180
+    )
+
+    strokeWidth(1)
+
+    rect(
+        button.x,
+        button.y,
+        button.w,
+        button.h
+    )
+
+    fill(255)
+
+    font(
+        "VCROSDMono"
+    )
+
+    fontSize(18)
+
+    textMode(CENTER)
+
+    text(
+        tostring(
+            button.count
+        ),
+        button.x,
+        button.y
+    )
+
+    popStyle()
+end
+
+
+function isTouchInsideWaveButton(
+    touch,
+    button
+)
+
+    return
+        touch.x >=
+        button.x -
+        button.w * 0.5
+        and
+        touch.x <=
+        button.x +
+        button.w * 0.5
+        and
+        touch.y >=
+        button.y -
+        button.h * 0.5
+        and
+        touch.y <=
+        button.y +
+        button.h * 0.5
+end
+
+
+function drawTestUI()
+
+    if USE_NEW_HERO_UI then
+        drawBattleHeroUI()
+        return
+    end
+
+    ------------------------------------------------
+    -- HERO BUTTONS
+    ------------------------------------------------
+
+    drawHeroButton(
+        testSebixButton
+    )
+
+    drawHeroButton(
+        testAlbertoButton
+    )
+
+    drawHeroButton(
+        testChudyButton
+    )
+
+    drawHeroButton(
+        testKrakowiakButton
+    )
+
+
+    drawHeroButton(
+        testWariatButton
+    )
+
+
+    drawHeroButton(
+        testOjciecButton
+    )
+
+
+    drawHeroButton(
+        testMariaButton
+    )
+
+    drawHeroButton(
+        testFrancoButton
+    )
+
+
+    drawHeroButton(
+        testSashaButton
+    )
+
+
+    drawHeroButton(
+        testSzajbaButton
+    )
+
+
+    ------------------------------------------------
+    -- RESPECT INFO
+    ------------------------------------------------
+
+    pushStyle()
+
+    fill(
+        255,
+        255,
+        255,
+        240
+    )
+
+    font(
+        "VCROSDMono"
+    )
+
+    fontSize(17)
+    textMode(CENTER)
+
+    text(
+        "RESPECT: "
+        ..
+        tostring(
+            math.floor(
+                respect + 0.001
+            )
+        )
+        ..
+        "/"
+        ..
+        tostring(
+            math.floor(
+                respectMax
+            )
+        ),
+        GAME_W * 0.50,
+        GAME_H * 0.825
+    )
+
+    popStyle()
+
+
+
+
+end
+
+
+
+------------------------------------------------
+-- CENTRAL GAME AUDIO V2
+-- Muzyka + SFX walki + glosnosc / mute.
+-- Wszystkie assety sa mapowane statycznie, bez asset[id].
+------------------------------------------------
+
+GameAudio = GameAudio or {}
+
+local function gameAudioNow()
+    return ElapsedTime or 0
+end
+
+local function gameAudioClamp(v,minV,maxV)
+    if v < minV then return minV end
+    if v > maxV then return maxV end
+    return v
+end
+
+if GameAudio.initialized ~= true then
+    GameAudio.initialized = true
+    GameAudio.enabled = true
+    GameAudio.musicVolume = 0.55
+    GameAudio.sfxVolume = 0.80
+    GameAudio.currentMusic = nil
+    GameAudio.lastGlobalHero = -999
+    GameAudio.lastPain = -999
+    GameAudio.nextFightKickAt = -999
+    GameAudio.fightKickBurstLeft = 0
+    GameAudio.lastGlass = -999
+    GameAudio.lastBrick = -999
+    GameAudio.lastBat = -999
+    GameAudio.batSource = nil
+    GameAudio.batStopAt = -999
+    GameAudio.lastPush = -999
+    GameAudio.lastHard = -999
+    GameAudio.lastIndex = {}
+
+    if readLocalData then
+        local savedEnabled = readLocalData("hooligans_audio_enabled")
+        local savedMusicVolume = readLocalData("hooligans_music_volume")
+        local savedSfxVolume = readLocalData("hooligans_sfx_volume")
+        local legacyVolume = readLocalData("hooligans_audio_volume")
+        if savedEnabled ~= nil then
+            GameAudio.enabled = savedEnabled == true or savedEnabled == 1
+        end
+        if type(savedMusicVolume) == "number" then
+            GameAudio.musicVolume = gameAudioClamp(savedMusicVolume,0,1)
+        elseif type(legacyVolume) == "number" then
+            GameAudio.musicVolume = gameAudioClamp(legacyVolume,0,1)
+        end
+        if type(savedSfxVolume) == "number" then
+            GameAudio.sfxVolume = gameAudioClamp(savedSfxVolume,0,1)
+        elseif type(legacyVolume) == "number" then
+            GameAudio.sfxVolume = gameAudioClamp(legacyVolume,0,1)
+        end
+    end
+end
+
+function isGameAudioEnabled()
+    return GameAudio.enabled ~= false
+end
+
+function getGameMusicVolume()
+    return GameAudio.musicVolume or 0.55
+end
+
+local BATTLE_MUSIC_FADE_SECONDS = 5
+
+local function gameAudioPlaybackMusicVolume()
+    local volume = getGameMusicVolume()
+    if GameAudio.currentMusic == "gametheme" and GameAudio.battleMusicStartedAt then
+        local elapsed = gameAudioNow() - GameAudio.battleMusicStartedAt
+        return volume * gameAudioClamp(elapsed / BATTLE_MUSIC_FADE_SECONDS,0,1)
+    end
+    return volume
+end
+
+function getGameSfxVolume()
+    return GameAudio.sfxVolume or 0.80
+end
+
+-- Zgodnosc ze starszym kodem: stara funkcja zwraca glosnosc efektow.
+function getGameAudioVolume()
+    return getGameSfxVolume()
+end
+
+-- Recorded Izzy voice: one shared channel, no captions.
+GameIzzyVoice = {lastIndex={}}
+GameBoloVoice = {boss=nil,remaining=nil}
+GameWorldMapEntryVoice = {screen=nil,visible=false,pending=false}
+
+function isBoloBattleVoiceAllowed()
+    local boss=boloBossRef
+    return isIzzyBattleVoiceAllowed() and boss and boss.introDone==true and not boss.dead and not boss.removed
+        and (boss.hp or 0)>0 and not boloBossDefeated
+        and (activeMapBattleNodeType=="boss" or activeMapBattleNodeType=="developer_bolo_test"
+            or developerBossTestActive)
+end
+
+function updateBoloBattleVoice(dt)
+    local v=GameBoloVoice
+    local boss=boloBossRef
+    if gameState~="battle" or not boss or boss.dead or boss.removed
+        or (boss.hp or 0)<=0 or boloBossDefeated then
+        v.boss=nil;v.remaining=nil
+        return
+    end
+    if not boss.introDone then v.boss=nil;v.remaining=nil;return end
+    if v.boss~=boss then
+        v.boss=boss;v.remaining=10+math.random()*4
+    end
+    -- Pause, overlays and pixel transitions suspend the countdown.
+    if not isBoloBattleVoiceAllowed() or not isGameAudioEnabled() or getGameSfxVolume()<=0 then return end
+    v.remaining=math.max(0,v.remaining-math.max(0,dt or 0))
+    if v.remaining<=0 and playIzzyVoice("bolo",false) then
+        v.remaining=10+math.random()*4
+    end
+end
+
+function stopIzzyVoice()
+    local v = GameIzzyVoice
+    if v.source then pcall(function() v.source:stop() end) end
+    v.source=nil
+    v.untilTime=0
+    v.context=nil
+end
+
+function isIzzyBattleVoiceAllowed()
+    return gameState == "battle" and izzy and izzy:isAlive()
+        and not defeatScreen and not pendingIzzyDefeatHandExit
+        and not stageClearScreen and not pendingStageClearData
+        and not (isRunOverlayActive and isRunOverlayActive())
+        and not (isScreenPixelTransitionActive and isScreenPixelTransitionActive())
+end
+
+function isIzzyDeathVoiceAllowed()
+    return defeatScreen~=nil or (gameState=="developer_menu" and developerScreen
+        and developerScreen.mode=="DEFEAT_TEST" and developerScreen.testDefeatScreen~=nil)
+end
+
+function updateIzzyVoice()
+    local v=GameIzzyVoice
+    if not v.context then return end
+    local valid=true
+    if v.context=="bolo_intro" then
+        valid=isIzzyBattleVoiceAllowed() and boloBossRef and not boloBossRef.dead
+            and (boloBossRef.hp or 0)>0 and not boloBossRef.introDone
+    elseif v.context=="bolo" then valid=isBoloBattleVoiceAllowed()
+    elseif v.context=="battle" or v.context=="arena_opening" then valid=isIzzyBattleVoiceAllowed()
+    elseif v.context=="team_intro" then
+        valid=gameState=="team_select" and GameTeamSelectionVoice
+            and GameTeamSelectionVoice.screen==teamSelectScreen
+    elseif v.context=="map_entry" then valid=isWorldMapEntryVisible()
+    elseif v.context=="map" then valid=gameState=="world_map_test"
+    elseif v.context=="clear" then valid=gameState=="battle" and not defeatScreen
+    elseif v.context=="death" then valid=isIzzyDeathVoiceAllowed() end
+    if not valid or not isGameAudioEnabled() or getGameSfxVolume()<=0
+        or gameAudioNow() >= (v.untilTime or 0) then
+        stopIzzyVoice()
+    elseif v.source then
+        pcall(function() v.source.volume=getGameSfxVolume() end)
+    end
+end
+
+local mapEntryVoiceUK = {
+    {"Easy_Mapa_Swiata_01_UK",2.586122449},
+    {"Easy_Mapa_Swiata_02_UK",4.127346939},
+    {"Easy_Mapa_Swiata_03_UK",4.127346939},
+    {"Easy_Mapa_Swiata_04_UK",3.787755102},
+    {"Easy_Mapa_Swiata_05_UK",3.004081633},
+}
+
+local mapReadyVoiceUK = {
+    {"Easy_Mapa_Ready_01_UK",1.724081633},
+    {"Easy_Mapa_Ready_02_UK",1.410612245},
+    {"Easy_Mapa_Ready_03_UK",1.306122449},
+}
+
+local battleVoiceUK = {
+    arena_opening = {
+        {"Easy_Start_Areny_01_UK",3.474285714},
+        {"Easy_Start_Areny_02_UK",4.362448980},
+        {"Easy_Start_Areny_03_UK",3.631020408},
+    },
+    battle = {
+        {"Easy_Okrzyki_Walka_01_UK",3.004081633},
+        {"Easy_Okrzyki_Walka_02_UK",2.507755102},
+        {"Easy_Okrzyki_Walka_03_UK",2.115918367},
+        {"Easy_Okrzyki_Walka_04_UK",1.724081633},
+        {"Easy_Okrzyki_Walka_05_UK",2.351020408},
+        {"Easy_Okrzyki_Walka_06_UK",2.690612245},
+        {"Easy_Okrzyki_Walka_07_UK",2.586122449},
+        {"Easy_Okrzyki_Walka_08_UK",2.351020408},
+        {"Easy_Okrzyki_Walka_09_UK",3.160816327},
+        {"Easy_Okrzyki_Walka_10_UK",3.004081633},
+    },
+    hero = {
+        {"Easy_Zagranie_Boh_01_UK",1.071020408},
+        {"Easy_Zagranie_Boh_02_UK",1.149387755},
+        {"Easy_Zagranie_Boh_03_UK",1.306122449},
+        {"Easy_Zagranie_Boh_04_UK",1.149387755},
+        {"Easy_Zagranie_Boh_05_UK",1.645714286},
+    },
+    -- BOLO (walka 13 / boss). Dlugosci = tymczasowo z wersji PL.
+    -- TODO: wpisz dokladne dlugosci nagran UK.
+    -- Dlugosc intro musi byc taka sama jak Bolo.introDuration (EN) w Bolo.lua.
+    bolo_intro = {
+        {"Bolo_Intro_UK",6.112653061},
+    },
+    bolo = {
+        {"Bolo_Walka_01_UK",1.724081633},
+        {"Bolo_Walka_02_UK",1.959183673},
+        {"Bolo_Walka_03_UK",3.082448980},
+        {"Bolo_Walka_04_UK",0.914285714},
+        {"Bolo_Walka_05_UK",2.194285714},
+        {"Bolo_Walka_06_UK",2.194285714},
+    },
+}
+
+local function izzyRecordedAsset(pool,index)
+    if Localization and Localization.currentLanguage=="EN" then
+        if pool=="clear" then
+            return asset.Easy_Stage_Clear_UK,3.631020408
+        end
+        if pool=="team_intro" then
+            return asset.Easy_Wybor_Druzyny_UK,22.439183673
+        end
+        local clips = pool=="map_entry" and mapEntryVoiceUK or pool=="map" and mapReadyVoiceUK or battleVoiceUK[pool]
+        if clips then
+            local clip=clips[index]
+            local found,a=false,nil
+            if clip then found,a=pcall(function() return asset[clip[1]] end) end
+            if found and a then return a,clip[2] end
+            -- Brak nagrania UK Bolo: tymczasowo gra wersja PL.
+            if pool~="bolo" and pool~="bolo_intro" then return nil end
+        end
+    end
+    if pool=="map_entry" and index==1 then return asset.izzy_wejscie_mapa_01,2.690612245 end
+    if pool=="map_entry" and index==2 then return asset.izzy_wejscie_mapa_02,4.127346939 end
+    if pool=="map_entry" and index==3 then return asset.izzy_wejscie_mapa_03,4.048979592 end
+    if pool=="map_entry" and index==4 then return asset.izzy_wejscie_mapa_04,2.847346939 end
+    if pool=="map_entry" and index==5 then return asset.izzy_wejscie_mapa_05,3.004081633 end
+    if pool=="team_intro" then return asset.izzy_wybor_druzyny,21.237551020 end
+    if pool=="arena_opening" and index==1 then return asset.izzy_start_areny_01,5.067755102 end
+    if pool=="arena_opening" and index==2 then return asset.izzy_start_areny_02,4.519183673 end
+    if pool=="arena_opening" and index==3 then return asset.izzy_start_areny_03,3.866122449 end
+    if pool=="bolo_intro" then return asset.bolo_intro,6.112653061224489 end
+    if pool=="bolo" and index==1 then return asset.bolo_walka_01,1.724081633 end
+    if pool=="bolo" and index==2 then return asset.bolo_walka_02,1.959183673 end
+    if pool=="bolo" and index==3 then return asset.bolo_walka_03,3.082448980 end
+    if pool=="bolo" and index==4 then return asset.bolo_walka_04,0.914285714 end
+    if pool=="bolo" and index==5 then return asset.bolo_walka_05,2.194285714 end
+    if pool=="bolo" and index==6 then return asset.bolo_walka_06,2.194285714 end
+    if pool=="battle" and index==1 then return asset.okrzyki_walka_01,2.507755 end
+    if pool=="battle" and index==2 then return asset.okrzyki_walka_02,1.802449 end
+    if pool=="battle" and index==3 then return asset.okrzyki_walka_03,1.880816 end
+    if pool=="battle" and index==4 then return asset.okrzyki_walka_04,2.272653 end
+    if pool=="battle" and index==5 then return asset.okrzyki_walka_05,2.429388 end
+    if pool=="battle" and index==6 then return asset.okrzyki_walka_06,3.317551 end
+    if pool=="battle" and index==7 then return asset.okrzyki_walka_07,2.690612 end
+    if pool=="battle" and index==8 then return asset.okrzyki_walka_08,2.586122 end
+    if pool=="battle" and index==9 then return asset.okrzyki_walka_09,2.194286 end
+    if pool=="battle" and index==10 then return asset.okrzyki_walka_10,2.586122 end
+    if pool=="hero" and index==1 then return asset.zagranie_boh_01,1.07102 end
+    if pool=="hero" and index==2 then return asset.zagranie_boh_02,1.227755 end
+    if pool=="hero" and index==3 then return asset.zagranie_boh_03,0.992653061 end
+    if pool=="hero" and index==4 then return asset.zagranie_boh_04,1.149388 end
+    if pool=="hero" and index==5 then return asset.zagranie_boh_05,1.149388 end
+    if pool=="map" and index==1 then return asset.izzy_mapa_ready_01,1.567347 end
+    if pool=="map" and index==2 then return asset.izzy_mapa_ready_02,1.645714 end
+    if pool=="map" and index==3 then return asset.izzy_mapa_ready_03,2.115918 end
+    if pool=="clear" and index==1 then return asset.dzwiek_clear,3.160816 end
+    if pool=="death" and index==1 then
+        local key,duration=DefeatScreen.getDeathVoice()
+        return asset[key],duration
+    end
+end
+
+function playIzzyVoice(pool,priority)
+    updateIzzyVoice()
+    if not isGameAudioEnabled() or getGameSfxVolume()<=0 or not sound then return false end
+    if (pool=="battle" or pool=="hero" or pool=="arena_opening")
+        and not isIzzyBattleVoiceAllowed() then return false end
+    if (pool=="battle" or pool=="hero") and GameArenaOpeningVoice
+        and GameArenaOpeningVoice.pending then return false end
+    if pool=="team_intro" and gameState~="team_select" then return false end
+    if pool=="map_entry" and not isWorldMapEntryVisible() then return false end
+    if pool=="map" and gameState~="world_map_test" then return false end
+    if pool=="death" and not isIzzyDeathVoiceAllowed() then return false end
+    if pool=="bolo" and not isBoloBattleVoiceAllowed() then return false end
+    if pool=="bolo_intro" and (not isIzzyBattleVoiceAllowed() or not boloBossRef
+        or not boloBossRef.stageEntryComplete or boloBossRef.introDone or boloBossRef.dead) then return false end
+    if (pool=="battle" or pool=="hero") and boloBossRef and not boloBossRef.introDone then return false end
+    local counts={battle=10,hero=5,map=3,map_entry=5,clear=1,death=1,bolo=6,bolo_intro=1,arena_opening=3,team_intro=1}
+    local count=counts[pool]
+    if not count then return false end
+    local v=GameIzzyVoice
+    if v.context and not priority then return false end
+    local index=math.random(1,count)
+    if count>1 and index==v.lastIndex[pool] then
+        index=math.random(1,count-1)
+        if index>=v.lastIndex[pool] then index=index+1 end
+    end
+    local ok,a,duration=pcall(izzyRecordedAsset,pool,index)
+    if not ok or not a then return false end
+    if priority then stopIzzyVoice() end
+    local played,source=pcall(sound,a,getGameSfxVolume(),1,0,false)
+    if not played then return false end
+    v.source=source
+    if source then pcall(function() source.looping=false end) end
+    v.lastIndex[pool]=index
+    v.untilTime=gameAudioNow()+duration+0.15
+    v.context=({hero="battle"})[pool] or pool
+    return true
+end
+
+-- One recording per map appearance, including returns from node overlays.
+-- Pause and pixel transitions only defer playback; they do not create new entries.
+function isWorldMapEntryVisible()
+    local map=worldMapScreen
+    return gameState=="world_map_test" and map~=nil
+        and not map.nodeIntroScreen and not map.treasureScreen
+        and not map.teamManagerScreen and not map.healScreen
+        and not map.zomoAwaitingReward and not newCardUnlockScreen
+end
+
+function updateWorldMapEntryVoice(resetOnly)
+    local entry=GameWorldMapEntryVoice
+    if gameState~="world_map_test" or not worldMapScreen then
+        entry.screen=nil;entry.visible=false;entry.pending=false
+        return
+    end
+    if resetOnly then return end
+    if isRunOverlayActive and isRunOverlayActive() then return end
+    local visible=isWorldMapEntryVisible()
+    if entry.screen~=worldMapScreen then
+        entry.screen=worldMapScreen;entry.visible=false;entry.pending=false
+    end
+    if visible and not entry.visible then entry.pending=true end
+    entry.visible=visible
+    if not visible then entry.pending=false;return end
+    if not entry.pending or isScreenPixelTransitionActive()
+        or worldMapScreen.travel or worldMapScreen.zomoTravel then return end
+    -- Muting consumes this appearance, so unmuting never queues stale dialogue.
+    if not isGameAudioEnabled() or getGameSfxVolume()<=0 then entry.pending=false;return end
+    if GameIzzyVoice.context then return end
+    playIzzyVoice("map_entry",false)
+    entry.pending=false
+end
+
+-- Two seconds of active, visible arena time; one spoken opening, no captions.
+function updateArenaOpeningVoice(dt)
+    local opening=GameArenaOpeningVoice
+    if not opening or not opening.pending or gameState~="battle" then return end
+    if defeatScreen or pendingIzzyDefeatHandExit or stageClearScreen or pendingStageClearData
+        or (izzy and not izzy:isAlive()) then
+        opening.pending=false
+        return
+    end
+    if not isIzzyBattleVoiceAllowed() then return end
+    opening.remaining=math.max(0,opening.remaining-math.max(0,dt or 0))
+    if opening.remaining>0 then return end
+    -- Muted audio does not leave a stale speech queued for later in the battle.
+    if not isGameAudioEnabled() or getGameSfxVolume()<=0 then
+        opening.pending=false;return
+    end
+    -- Respect a boss introduction or another priority recording already playing.
+    if GameIzzyVoice.context then return end
+    playIzzyVoice("arena_opening",false)
+    opening.pending=false
+end
+
+-- The initial selection alone owns this speech; the mini-manager never queues it.
+function updateInitialTeamVoice()
+    local intro=GameTeamSelectionVoice
+    if not intro or not intro.pending then return end
+    if gameState~="team_select" or teamSelectScreen~=intro.screen then
+        intro.pending=false;return
+    end
+    if isScreenPixelTransitionActive() or (isRunOverlayActive and isRunOverlayActive()) then return end
+    if not isGameAudioEnabled() or getGameSfxVolume()<=0 then intro.pending=false;return end
+    if GameIzzyVoice.context then return end
+    playIzzyVoice("team_intro",false)
+    intro.pending=false
+end
+
+function setGameAudioEnabled(enabled)
+    GameAudio.enabled = enabled == true
+    if saveLocalData then saveLocalData("hooligans_audio_enabled",GameAudio.enabled) end
+    if music then music.muted = not GameAudio.enabled end
+    return GameAudio.enabled
+end
+
+function setGameMusicVolume(volume)
+    GameAudio.musicVolume = gameAudioClamp(tonumber(volume) or 0.55,0,1)
+    if saveLocalData then saveLocalData("hooligans_music_volume",GameAudio.musicVolume) end
+    if music then music.volume = gameAudioPlaybackMusicVolume() end
+    return GameAudio.musicVolume
+end
+
+function setGameSfxVolume(volume)
+    GameAudio.sfxVolume = gameAudioClamp(tonumber(volume) or 0.80,0,1)
+    if saveLocalData then saveLocalData("hooligans_sfx_volume",GameAudio.sfxVolume) end
+    return GameAudio.sfxVolume
+end
+
+-- Zgodnosc ze starszym kodem.
+function setGameAudioVolume(volume)
+    return setGameSfxVolume(volume)
+end
+
+
+local function gameAudioAliveCombatants()
+    local count = 0
+
+    if heroes then
+        for _,u in ipairs(heroes) do
+            if u and not u.dead and (u.hp == nil or u.hp > 0) then
+                count = count + 1
+            end
+        end
+    end
+
+    if enemies then
+        for _,u in ipairs(enemies) do
+            if u and not u.dead and (u.hp == nil or u.hp > 0) then
+                count = count + 1
+            end
+        end
+    end
+
+    return count
+end
+
+local function gameAudioRandomDifferent(key,minIndex,maxIndex)
+    local previous = GameAudio.lastIndex[key]
+    local value = math.random(minIndex,maxIndex)
+    if maxIndex > minIndex and value == previous then
+        value = value + 1
+        if value > maxIndex then value = minIndex end
+    end
+    GameAudio.lastIndex[key] = value
+    return value
+end
+
+local function gameAudioSafeSound(soundAsset,volume)
+    if not soundAsset or not sound then return false end
+
+    -- Wszystkie SFX sa one-shot. Jawnie wymuszamy brak petli,
+    -- zeby zaden WAV nie mogl zostac potraktowany jako zapetlony.
+    local ok,source = pcall(
+        sound,
+        soundAsset,
+        volume,
+        1.0,   -- pitch
+        0.0,   -- pan
+        false  -- loop
+    )
+
+    if not ok then
+        return false
+    end
+
+    -- Dodatkowe zabezpieczenie dla soundsource zwracanego przez Codea.
+    if source then
+        pcall(function()
+            source.looping = false
+        end)
+    end
+
+    return true
+end
+
+local uiSoundFiles = {
+    projectile_deflect = "SPRTField-Wooden_baseball_bat_-Elevenlabs.wav",
+    winsound_01 = "GAMEVideo-8-bit_retro_video_ga-Elevenlabs.wav",
+    ui_back_scroll_sound = "FOLYMisc-A_realistic_close-up-Elevenlabs.wav",
+    levelchs_01 = "BELLMisc-The_sound_of_a_class-Elevenlabs.wav",
+    menu_click = "GAMEVideo-###_Standard_Cute_st-Elevenlabs.wav",
+    buildcardin_01 = "GAMEVideo-XP_awarded_in_the_pr-Elevenlabs.wav",
+    heroin_01 = "WHSH-throw_object_woosh_s-Elevenlabs.wav",
+    coin_freers = "Gold_Coin_win_in_gam_#1-1795729719130.wav",
+    hand_card_fly_in = "Coin_win_#1-1795729610516.wav",
+    card_play_01 = "playing_card_#1-1795728516485.wav",
+    card_play_02 = "playing_card_#2-1795728474019.wav",
+    card_play_04 = "playing_card_#3-1795728474020.wav",
+}
+
+function playGameSound(id)
+    if not sound or not asset or not id or not isGameAudioEnabled() then return false end
+    local v = getGameSfxVolume()
+
+    local uiSoundFile = uiSoundFiles[id]
+    if uiSoundFile then
+        local resolved, clip = pcall(function() return asset .. uiSoundFile end)
+        return resolved and gameAudioSafeSound(clip,v)
+    end
+
+    if id == "izzyms_01" then return gameAudioSafeSound(asset.izzyms_01,v)
+    elseif id == "izzyms_02" then return gameAudioSafeSound(asset.izzyms_02,v)
+    elseif id == "izzyms_03" then return gameAudioSafeSound(asset.izzyms_03,v)
+    elseif id == "izzyms_04" then return gameAudioSafeSound(asset.izzyms_04,v)
+    elseif id == "painfm_01" then return gameAudioSafeSound(asset.painfm_01,v)
+    elseif id == "painfm_02" then return gameAudioSafeSound(asset.painfm_02,v)
+    elseif id == "painfm_03" then return gameAudioSafeSound(asset.painfm_03,v)
+    elseif id == "painlm_01" then return gameAudioSafeSound(asset.painlm_01,v)
+    elseif id == "painlm_02" then return gameAudioSafeSound(asset.painlm_02,v)
+    elseif id == "painlm_03" then return gameAudioSafeSound(asset.painlm_03,v)
+    elseif id == "painlm_04" then return gameAudioSafeSound(asset.painlm_04,v)
+    elseif id == "painlm_05" then return gameAudioSafeSound(asset.painlm_05,v)
+    elseif id == "painlm_06" then return gameAudioSafeSound(asset.painlm_06,v)
+    elseif id == "painlm_07" then return gameAudioSafeSound(asset.painlm_07,v)
+    elseif id == "painlm_08" then return gameAudioSafeSound(asset.painlm_08,v)
+    elseif id == "painlm_09" then return gameAudioSafeSound(asset.painlm_09,v)
+    elseif id == "painlm_10" then return gameAudioSafeSound(asset.painlm_10,v)
+    elseif id == "painlm_11" then return gameAudioSafeSound(asset.painlm_11,v)
+    elseif id == "painlm_12" then return gameAudioSafeSound(asset.painlm_12,v)
+    elseif id == "painlm_13" then return gameAudioSafeSound(asset.painlm_13,v)
+    elseif id == "painlm_14" then return gameAudioSafeSound(asset.painlm_14,v)
+    elseif id == "painlm_15" then return gameAudioSafeSound(asset.painlm_15,v)
+    elseif id == "painlm_16" then return gameAudioSafeSound(asset.painlm_16,v)
+    elseif id == "painlm_17" then return gameAudioSafeSound(asset.painlm_17,v)
+    elseif id == "painlm_18" then return gameAudioSafeSound(asset.painlm_18,v)
+    elseif id == "painlm_19" then return gameAudioSafeSound(asset.painlm_19,v)
+    elseif id == "painlm_20" then return gameAudioSafeSound(asset.painlm_20,v)
+    elseif id == "painlm_21" then return gameAudioSafeSound(asset.painlm_21,v)
+    elseif id == "painlm_22" then return gameAudioSafeSound(asset.painlm_22,v)
+    elseif id == "painlm_23" then return gameAudioSafeSound(asset.painlm_23,v)
+    elseif id == "painlm_24" then return gameAudioSafeSound(asset.painlm_24,v)
+    elseif id == "painlm_25" then return gameAudioSafeSound(asset.painlm_25,v)
+    elseif id == "painlm_26" then return gameAudioSafeSound(asset.painlm_26,v)
+    elseif id == "painlm_27" then return gameAudioSafeSound(asset.painlm_27,v)
+    elseif id == "painlm_28" then return gameAudioSafeSound(asset.painlm_28,v)
+    elseif id == "painlm_29" then return gameAudioSafeSound(asset.painlm_29,v)
+    elseif id == "painlm_30" then return gameAudioSafeSound(asset.painlm_30,v)
+    elseif id == "painlm_31" then return gameAudioSafeSound(asset.painlm_31,v)
+    elseif id == "painlm_32" then return gameAudioSafeSound(asset.painlm_32,v)
+    elseif id == "painlm_33" then return gameAudioSafeSound(asset.painlm_33,v)
+    elseif id == "painlm_34" then return gameAudioSafeSound(asset.painlm_34,v)
+    elseif id == "painlm_35" then return gameAudioSafeSound(asset.painlm_35,v)
+    elseif id == "painlm_36" then return gameAudioSafeSound(asset.painlm_36,v)
+    elseif id == "painlm_37" then return gameAudioSafeSound(asset.painlm_37,v)
+    end
+    return false
+end
+
+local solidImpactFiles = {
+    "SPRTField-Massive_metallic_bas-Elevenlabs.wav",
+    "GAMEArcd-A_punchy_1.3-second_-Elevenlabs.wav",
+    "SPRTField-Huge_baseball_bat_cr-Elevenlabs.wav",
+    "SPRTMisc-Bat_concrete_strike.-Elevenlabs.wav",
+}
+
+function gameAudioSolidImpact()
+    if not sound or not asset or not isGameAudioEnabled() then return false end
+    local index = math.random(1,#solidImpactFiles)
+    local resolved, soundAsset = pcall(function()
+        return asset .. solidImpactFiles[index]
+    end)
+    return resolved and gameAudioSafeSound(soundAsset,getGameSfxVolume())
+end
+
+local barrierImpactFiles = {
+    "FOLYProp-A_heavy_cast_iron_fr-Elevenlabs.wav",
+    "METLImpt-Single_heavy_iron_ha-Elevenlabs.wav",
+    "WEAPSwrd-The_sharp,_metallic_-Elevenlabs 2.wav",
+    "WEAPSwrd-The_sharp,_metallic_-Elevenlabs.wav",
+}
+
+function playRandomGateHitSound()
+    if not sound or not asset or not isGameAudioEnabled() then return false end
+    local index = math.random(1,#barrierImpactFiles)
+    local resolved, soundAsset = pcall(function()
+        return asset .. barrierImpactFiles[index]
+    end)
+    return resolved and gameAudioSafeSound(soundAsset,getGameSfxVolume())
+end
+
+function gameAudioMenuClick()
+    return playGameSound("menu_click")
+end
+
+local heroAttackVoiceFiles = {
+    maria = {
+        "Woman_hit_with_a_sha_#1-1795720378942.wav",
+        "Woman_hit_with_a_sha_#3-1795720378944.wav",
+        "Woman_hit_with_a_sha_#2-1795720307785.wav",
+    },
+    sasha = {
+        "Powerful_man's_short_#2-1795720682618.wav",
+        "Powerful_man's_short_#2-1795720660140.wav",
+        "Powerful_man's_short_#4-1795720660142.wav",
+    },
+}
+
+function gameAudioHeroHit(hero)
+    if not hero or hero.team ~= "hero" then return false end
+    local id = tostring(hero.summonType or hero.unitType or ""):lower()
+    local files = heroAttackVoiceFiles[id]
+    if not files then return false end
+    local now = gameAudioNow()
+    if now - (GameAudio.lastGlobalHero or -999) < 0.34 then return false end
+    if now - (hero._lastHeroSoundTime or -999) < 0.55 then return false end
+    if hero._heroSoundPlayedOnce == true and math.random() >= 0.25 then return false end
+    if not sound or not asset or not isGameAudioEnabled() then return false end
+    local index = math.random(1,#files)
+    local resolved, soundAsset = pcall(function()
+        return asset .. files[index]
+    end)
+    local ok = resolved and gameAudioSafeSound(soundAsset,getGameSfxVolume())
+    if ok then
+        GameAudio.lastGlobalHero = now
+        hero._lastHeroSoundTime = now
+        hero._heroSoundPlayedOnce = true
+    end
+    return ok
+end
+
+function gameAudioPain(target)
+    if not target or target.isStructure then return false end
+    if target.team ~= "hero" and target.team ~= "enemy" then return false end
+
+    local now = gameAudioNow()
+    local combatants = gameAudioAliveCombatants()
+
+    -- Pain ma byc wyraznie slyszalny w malej walce, ale nie tworzyc
+    -- choru krzykow przy kilkudziesieciu jednostkach.
+    local cooldown
+    local chance
+
+    if combatants <= 8 then
+        cooldown = 0.20
+        chance = 0.60
+    elseif combatants <= 16 then
+        cooldown = 0.28
+        chance = 0.42
+    elseif combatants <= 28 then
+        cooldown = 0.36
+        chance = 0.28
+    else
+        cooldown = 0.46
+        chance = 0.18
+    end
+
+    if now - (GameAudio.lastPain or -999) < cooldown then return false end
+    if math.random() >= chance then return false end
+
+    local id = tostring(target.summonType or target.unitType or target.id or ""):lower()
+    local female = id == "maria" or id == "anna"
+    local n,ok
+
+    if female then
+        n = gameAudioRandomDifferent("painfm",1,3)
+        ok = playGameSound(string.format("painfm_%02d",n))
+    else
+        n = gameAudioRandomDifferent("painlm",1,37)
+        ok = playGameSound(string.format("painlm_%02d",n))
+    end
+
+    if ok then GameAudio.lastPain = now end
+    return ok
+end
+
+local fightImpactFiles = {
+    "Sharp_boxing_punch_i_#1-1795718726115.wav",
+    "Sharp_boxing_punch_i_#2-1795718726115.wav",
+    "Sharp_karate_punch_i_#1-1795718676899.wav",
+    "Fight_punching_bag_h_#4-1795718578980.wav",
+    "Fight_karate_punch_i_#1-1795718481417.wav",
+    "Fight_karate_slap_#3-1795718449385.wav",
+    "Fight_karate_slap_#1-1795718449383.wav",
+    "Fight_karate_kick_#4-1795718418098.wav",
+    "Fight_karate_kick_#2-1795718418097.wav",
+    "Fight_karate_kick_#1-1795718418097.wav",
+    "Fight_fist_punch_#2-1795718393044.wav",
+    "Fight_fist_punch_#1-1795718364145.wav",
+}
+
+function gameAudioFightKick(hitData)
+    local source = hitData and hitData.source
+    local sourceId = tostring(source and (source.summonType or source.unitType) or ""):lower()
+    if sourceId == "sasha" then return false end
+    local now = gameAudioNow()
+    if now < (GameAudio.nextFightKickAt or -999) then return false end
+    if not sound or not asset or not isGameAudioEnabled() then return false end
+    local n = gameAudioRandomDifferent("fightImpact",1,#fightImpactFiles)
+    local resolved, soundAsset = pcall(function()
+        return asset .. fightImpactFiles[n]
+    end)
+    local ok = resolved and gameAudioSafeSound(soundAsset,getGameSfxVolume())
+    if not ok then return false end
+    if (GameAudio.fightKickBurstLeft or 0) > 0 then
+        GameAudio.fightKickBurstLeft = GameAudio.fightKickBurstLeft - 1
+        GameAudio.nextFightKickAt = now + 0.09 + math.random()*0.12
+    else
+        local roll = math.random()
+        if roll < 0.22 then
+            GameAudio.fightKickBurstLeft = 2
+            GameAudio.nextFightKickAt = now + 0.09 + math.random()*0.10
+        elseif roll < 0.52 then
+            GameAudio.fightKickBurstLeft = 1
+            GameAudio.nextFightKickAt = now + 0.10 + math.random()*0.13
+        else
+            GameAudio.fightKickBurstLeft = 0
+            GameAudio.nextFightKickAt = now + 0.32 + math.random()*0.58
+        end
+    end
+    return true
+end
+
+local bottleImpactFiles = {
+    "Broken_glass_bottle__#4-1795719826188.wav",
+    "Broken_glass_bottle_#1-1795719773656.wav",
+    "Broken_glass_#1-1795719741166.wav",
+}
+
+local brickImpactFiles = {
+    "Punchy_brick_impact__#2-1795718796841.wav",
+    "Punchy_brick_impact__#3-1795718796841.wav",
+}
+
+function gameAudioProjectileImpact(kind)
+    local now = gameAudioNow()
+    local combatants = gameAudioAliveCombatants()
+
+    -- Przy malej walce kazdy widoczny brick / glass powinien miec dzwiek.
+    -- Dopiero przy duzym tloku zaczynamy przerzedzac sample.
+    local cooldown
+    local chance
+
+    if combatants <= 8 then
+        cooldown = 0.035
+        chance = 1.00
+    elseif combatants <= 16 then
+        cooldown = 0.07
+        chance = 0.90
+    elseif combatants <= 28 then
+        cooldown = 0.11
+        chance = 0.72
+    else
+        cooldown = 0.16
+        chance = 0.52
+    end
+
+    if kind == "bottle" then
+        if now - (GameAudio.lastGlass or -999) < cooldown then return false end
+        if math.random() > chance then return false end
+
+        if not sound or not asset or not isGameAudioEnabled() then return false end
+        local n = gameAudioRandomDifferent("glass",1,#bottleImpactFiles)
+        local resolved, soundAsset = pcall(function()
+            return asset .. bottleImpactFiles[n]
+        end)
+        local ok = resolved and gameAudioSafeSound(soundAsset,getGameSfxVolume())
+        if ok then GameAudio.lastGlass = now end
+        return ok
+
+    elseif kind == "brick" then
+        if now - (GameAudio.lastBrick or -999) < cooldown then return false end
+        if math.random() > chance then return false end
+
+        if not sound or not asset or not isGameAudioEnabled() then return false end
+        local n = gameAudioRandomDifferent("brick",1,#brickImpactFiles)
+        local resolved, soundAsset = pcall(function()
+            return asset .. brickImpactFiles[n]
+        end)
+        local ok = resolved and gameAudioSafeSound(soundAsset,getGameSfxVolume())
+        if ok then GameAudio.lastBrick = now end
+        return ok
+    end
+
+    return false
+end
+
+function gameAudioBatHit()
+    local now = gameAudioNow()
+    if now - (GameAudio.lastBat or -999) < 0.20 then return false end
+    if not sound or not asset or not isGameAudioEnabled() then return false end
+
+    -- Jesli poprzedni dzwiek kija z jakiegos powodu nadal zyje,
+    -- zatrzymujemy go przed uruchomieniem kolejnego.
+    if GameAudio.batSource then
+        pcall(function()
+            GameAudio.batSource.looping = false
+            GameAudio.batSource:stop()
+        end)
+        GameAudio.batSource = nil
+    end
+
+    local n = gameAudioRandomDifferent("bat",1,#solidImpactFiles)
+    local resolved, batAsset = pcall(function()
+        return asset .. solidImpactFiles[n]
+    end)
+    if not resolved or not batAsset then return false end
+
+    local ok,source = pcall(
+        sound,
+        batAsset,
+        getGameSfxVolume(),
+        1.0,
+        0.0,
+        false
+    )
+
+    if not ok then return false end
+
+    if source then
+        pcall(function()
+            source.looping = false
+        end)
+        GameAudio.batSource = source
+
+        -- Fightbat to krotki impact. Twardy watchdog zabezpiecza
+        -- przed przypadkowym zapetleniem WAV/Codea.
+        GameAudio.batStopAt = now + 2.00
+    end
+
+    GameAudio.lastBat = now
+    return true
+end
+
+
+function updateGameAudioSfxWatchdog()
+    local now = gameAudioNow()
+
+    if
+        GameAudio.batSource
+        and now >= (GameAudio.batStopAt or -999)
+    then
+        pcall(function()
+            GameAudio.batSource.looping = false
+            GameAudio.batSource:stop()
+        end)
+
+        GameAudio.batSource = nil
+        GameAudio.batStopAt = -999
+    end
+end
+
+function gameAudioPush()
+    local now = gameAudioNow()
+    if now - (GameAudio.lastPush or -999) < 0.16 then return false end
+    if not sound or not asset or not isGameAudioEnabled() then return false end
+    local resolved, soundAsset = pcall(function()
+        return asset .. "Leg_kick_impact_on_a_#3-1795720809656.wav"
+    end)
+    local ok = resolved and gameAudioSafeSound(soundAsset,getGameSfxVolume())
+    if ok then GameAudio.lastPush = now end
+    return ok
+end
+
+local combatExplosionFiles = {
+    "Explosion_#2-1795720943093.wav",
+    "Explosion_#3-1795720943094.wav",
+    "Explosion_with_spark_#3-1795720988974.wav",
+}
+
+function playCombatExplosionSound()
+    if not sound or not asset or not isGameAudioEnabled() then return false end
+    local available = {}
+    for _,file in ipairs(combatExplosionFiles) do
+        local resolved, clip = pcall(function() return asset .. file end)
+        if resolved and clip then available[#available+1] = clip end
+    end
+    if #available == 0 then return false end
+    return gameAudioSafeSound(available[math.random(1,#available)],getGameSfxVolume())
+end
+
+local binImpactFiles = {
+    "Hit_by_car_#3-1795721116426.wav",
+    "Hit_by_car_#4-1795721116427.wav",
+}
+
+function gameAudioHardHit()
+    local now = gameAudioNow()
+    if now - (GameAudio.lastHard or -999) < 0.08 then return false end
+    if not sound or not asset or not isGameAudioEnabled() then return false end
+    local n = gameAudioRandomDifferent("hard",1,#binImpactFiles)
+    local resolved, clip = pcall(function() return asset .. binImpactFiles[n] end)
+    local ok = resolved and gameAudioSafeSound(clip,getGameSfxVolume())
+    if ok then GameAudio.lastHard = now end
+    return ok
+end
+
+function gameAudioCombatImpact(target,hitData,actualDamage)
+    hitData = hitData or {}
+    local kind = hitData.type or ""
+    local directDamage = (actualDamage or 0) > 0
+        and kind ~= "bleed" and kind ~= "status" and kind ~= "overkill"
+    if directDamage and target and target.unitType == "zomo_tarcza" then
+        playRandomGateHitSound()
+    elseif kind == "bottle" or kind == "brick" then
+        gameAudioProjectileImpact(kind)
+    elseif kind == "melee" or kind == "bolo_punch" or kind == "bolo_punch_splash" or kind == "bolo_kick" or kind == "bolo_kick_splash" then
+        if not hitData.hasWeaponImpactSound then gameAudioFightKick(hitData) end
+    end
+    if directDamage then
+        gameAudioPain(target)
+    end
+end
+
+local function gameAudioDesiredMusic()
+    if newCardUnlockScreen then return "cardstheme" end
+    if defeatScreen then return "deadtheme" end
+    if pendingStageClearData or stageClearScreen or arenaInfoResultScreen then return "cardstheme" end
+    if gameState == "battle" then return "gametheme" end
+
+    if gameState == "story_intro" then
+        if storyIntroScreen and storyIntroScreen.shot == "logo" then
+            return storyIntroScreen.logoMusicId or "menutheme"
+        end
+        return (storyIntroScreen and storyIntroScreen.musicId) or "storytheme_01_06"
+    end
+    if gameState == "izzy_talk" then
+        if izzyTalkScreen and izzyTalkScreen.creditsActive then return "menutheme" end
+        return "storytheme_01_06"
+    end
+    if gameState == "motivation_intro" then return "storytheme_01_06" end
+
+    if gameState == "main_menu" and mainMenu and mainMenu.achievementView then
+        return "cardstheme"
+    end
+    if gameState == "developer_menu" and developerScreen then
+        local mode = developerScreen.mode
+        local preview = developerScreen.storyPreview
+        if mode == "DEFEAT_TEST" then return "deadtheme" end
+        if mode == "STATUS" or mode == "KOZAK_TEST" or mode == "STAGE_TEST"
+            or mode == "REWARD_TEST" or mode == "FLAG_TEST"
+            or (mode == "STORY_TEST" and preview and preview.isHeroUnlockFilm) then
+            return "cardstheme"
+        end
+        if developerScreen.izzyTalkPreview or mode == "STORY_TEST" then
+            return "storytheme_01_06"
+        end
+    end
+    if gameState == "team_select" or gameState == "world_map_test" or gameState == "card_browser" then
+        return "cardstheme"
+    end
+    return "menutheme"
+end
+
+function playGameMusic(id)
+    if not music or not asset or not id then return false end
+
+    if GameAudio.currentMusic == id then
+        music.volume = gameAudioPlaybackMusicVolume()
+        music.muted = not isGameAudioEnabled()
+        return true
+    end
+
+    local musicAsset = nil
+    if id == "menutheme" then musicAsset = asset.menutheme
+    elseif id == "gametheme" then musicAsset = asset.gametheme
+    elseif id == "cardstheme" then musicAsset = asset.cardstheme
+    elseif id == "deadtheme" then musicAsset = asset.deadtheme
+    elseif id == "storytheme_01_06" then musicAsset = asset.storytheme_01_06
+    elseif id == "storytheme_07_12" then musicAsset = asset.storytheme_07_12
+    else return false end
+
+    -- Brak pojedynczego pliku muzycznego nie moze zatrzymac gry.
+    if not musicAsset then return false end
+
+    local v = id == "gametheme" and 0 or getGameMusicVolume()
+    local ok = pcall(music,musicAsset,true,v)
+    if not ok then return false end
+
+    GameAudio.currentMusic = id
+    GameAudio.battleMusicStartedAt = id == "gametheme" and gameAudioNow() or nil
+    music.muted = not isGameAudioEnabled()
+    music.volume = v
+    return true
+end
+
+function updateGameMusicForState()
+    local desired = gameAudioDesiredMusic()
+    if desired then playGameMusic(desired) end
+end
+
+------------------------------------------------
+-- DRAW
+------------------------------------------------
+
+local francoCounter
+
+local function countFrancoForCounter()
+    local count = 0
+    for _, hero in ipairs(heroes or {}) do
+        if (hero.unitType == "franco" or hero.summonType == "franco")
+            and strictMiniEnemyIsReallyAlive(hero) then
+            count = count + 1
+            if count >= 4 then break end
+        end
+    end
+    return count
+end
+
+local function trackFrancoCounterUnit(counter,unit)
+    unit._waveGroupToken = tostring(levelWaveIndex or 0) .. ":franco_counter"
+    counter.units[#counter.units+1] = unit
+end
+
+local function spawnFrancoCounterPavel(counter,index)
+    local pavel = spawnTestPavel(index,"neutral")
+    pavel._francoCounter = true
+    trackFrancoCounterUnit(counter,pavel)
+    return pavel
+end
+
+local function spawnFrancoCounterAndrzej(counter,index,slot)
+    local andrzej = spawnTestPanAndrzej(index,"neutral")
+    andrzej._francoCounterGasSlot = slot
+    andrzej._francoCounterGasDelay = 1.25 + (slot-1)*1.5
+    trackFrancoCounterUnit(counter,andrzej)
+end
+
+local function spawnFrancoCounterReserve(counter)
+    counter.phase = "active"
+    counter.units = {}
+    counter.andrzejDelay = 2
+
+    local cover = {pavelCoverFenceCount=3}
+    local rowX = GAME_W * 1.07
+    for i = 1,3 do
+        local carrier = spawnFenceCarrierForWave("ethan",i,3)
+        positionEthanEntryRowMember(carrier,i,3,32,rowX)
+        EnemyFence.registerPavelCover(carrier,cover,"fence")
+        trackFrancoCounterUnit(counter,carrier)
+
+        local pavel = spawnFrancoCounterPavel(counter,i)
+        pavel.x = carrier.x + EnemyFence.PAVEL_COVER_GAP
+        pavel.y = carrier.y
+        EnemyFence.registerPavelCover(pavel,cover,"pavel")
+    end
+    signalEnemyWaveIncoming()
+end
+
+local function updateFrancoCounter(dt)
+    if not francoCounter or francoCounter.arena ~= enemies then
+        francoCounter = {arena=enemies,phase="waiting"}
+    end
+    local counter = francoCounter
+    if dt <= 0 or gameState ~= "battle"
+        or defeatScreen or pendingIzzyDefeatHandExit or pendingStageClearData
+        or stageClearScreen or boloBossDefeated or levelComplete
+        or not gate or gate.destroyed then
+        return
+    end
+
+    if counter.phase == "waiting" then
+        if countFrancoForCounter() < 4 then
+            counter.delay = nil
+            return
+        end
+        if not counter.delay then
+            counter.delay = 2
+            signalEnemyWaveIncoming()
+            return
+        end
+        counter.delay = counter.delay - dt
+        if counter.delay > 0 then return end
+
+        counter.phase = "active"
+        counter.units = {}
+        for i = 1,5 do spawnFrancoCounterPavel(counter,i) end
+        for i = 1,2 do spawnFrancoCounterAndrzej(counter,i+2,i) end
+        return
+    end
+
+    if counter.phase == "cooldown" then
+        counter.delay = math.max(0,counter.delay-dt)
+        if counter.delay == 0 and countFrancoForCounter() >= 4 then
+            spawnFrancoCounterReserve(counter)
+        end
+        return
+    end
+
+    if counter.andrzejDelay then
+        counter.andrzejDelay = counter.andrzejDelay - dt
+        if counter.andrzejDelay > 0 then return end
+        counter.andrzejDelay = nil
+        spawnFrancoCounterAndrzej(counter,3,1)
+        return
+    end
+
+    for _,unit in ipairs(counter.units) do
+        if strictMiniEnemyIsReallyAlive(unit) then return end
+    end
+
+    counter.phase = "cooldown"
+    counter.delay = 5
+    counter.units = nil
+end
+
+function draw()
+
+    local dt =
+        DeltaTime
+
+    if achievementManager and achievementManager.update then
+        achievementManager:update(dt or 0)
+    end
+
+    -- Cały fizyczny ekran jest czarny.
+    -- Viewport 16:9 jest centrowany na urządzeniu.
+    background(0, 0, 0, 255)
+
+    updateGameViewport()
+    updateScreenPixelTransition(dt)
+
+    -- Zmieniamy utwor tylko wtedy, gdy zmienia sie kontekst.
+    -- TEAM SELECT -> WORLD MAP zachowuje cardstheme bez restartu.
+    if gameState~="story_intro" then updateGameMusicForState() end
+
+    -- Bezpiecznik SFX dziala w kazdym stanie gry, rowniez przed
+    -- wczesnymi returnami z menu/mapy.
+    updateGameAudioSfxWatchdog()
+    updateIzzyVoice()
+    updateWorldMapEntryVoice(true)
+    updateInitialTeamVoice()
+    updateArenaOpeningVoice(dt)
+    updateBoloBattleVoice(dt)
+
+    if arenaInfoResultScreen then
+        beginGameViewport()
+        arenaInfoResultScreen:draw()
+        drawScreenPixelTransition()
+        endGameViewport()
+        return
+    end
+
+    if newCardUnlockScreen then
+        beginGameViewport()
+        newCardUnlockScreen:update(dt or 0)
+        newCardUnlockScreen:draw()
+        endGameViewport()
+        return
+    end
+
+    ------------------------------------------------
+    -- MENU GLOWNE / OPCJE
+    ------------------------------------------------
+
+    if gameState == "main_menu" then
+
+        beginGameViewport()
+
+        if mainMenu then
+            mainMenu:draw()
+        end
+
+        drawScreenPixelTransition()
+        endGameViewport()
+
+        return
+    end
+
+
+    ------------------------------------------------
+    -- MOTIVATION INTRO
+    ------------------------------------------------
+
+    if gameState == "izzy_talk" then
+        beginGameViewport()
+        local talk=izzyTalkScreen
+        if talk then
+            if not isScreenPixelTransitionActive() then talk:update(dt) end
+            if izzyTalkScreen==talk then talk:draw() end
+        end
+        drawScreenPixelTransition()
+        endGameViewport()
+        return
+    end
+
+    if gameState == "story_intro" then
+        beginGameViewport()
+        local intro=storyIntroScreen
+        if intro and not isScreenPixelTransitionActive() then intro:update(dt) end
+        -- Resolve music after update so the ending theme starts with the first logo frame.
+        updateGameMusicForState()
+        if intro and storyIntroScreen==intro then intro:draw() end
+        drawScreenPixelTransition()
+        endGameViewport()
+        return
+    end
+
+    if gameState == "motivation_intro" then
+
+        beginGameViewport()
+
+        if motivationIntroScreen then
+            motivationIntroScreen:update(dt)
+            motivationIntroScreen:draw()
+        end
+
+        drawScreenPixelTransition()
+        endGameViewport()
+
+        return
+    end
+
+
+    ------------------------------------------------
+    -- TWORCA
+    ------------------------------------------------
+
+    if gameState == "developer_menu" then
+
+        beginGameViewport()
+
+        if developerScreen then
+            developerScreen:draw()
+        end
+
+        endGameViewport()
+
+        return
+    end
+
+
+    ------------------------------------------------
+    -- WORLD MAP TEST
+    ------------------------------------------------
+
+    if gameState == "world_map_test" then
+
+        beginGameViewport()
+
+        if worldMapScreen then
+
+            if not isRunOverlayActive() then
+                worldMapScreen:update(dt)
+            end
+
+            worldMapScreen:draw()
+            updateWorldMapEntryVoice()
+        end
+
+        if runPauseMenu and runPauseMenu:isActive() then runPauseMenu:draw() end
+        if runDeckScreen then runDeckScreen:draw() end
+
+        drawScreenPixelTransition()
+        endGameViewport()
+
+        return
+    end
+
+
+    ------------------------------------------------
+    -- PROCEDURAL CARD TEST
+    ------------------------------------------------
+
+    if gameState == "procedural_card_test" then
+
+        beginGameViewport()
+
+        if proceduralCardTestScreen then
+            proceduralCardTestScreen:draw()
+        end
+
+        endGameViewport()
+
+        return
+    end
+
+
+    ------------------------------------------------
+    -- CARD BROWSER
+    ------------------------------------------------
+
+    if gameState == "card_browser" then
+
+        beginGameViewport()
+
+        if cardBrowserScreen then
+            cardBrowserScreen:draw()
+        end
+
+        endGameViewport()
+
+        return
+    end
+
+
+    ------------------------------------------------
+    -- TEAM SELECT
+    ------------------------------------------------
+
+    if gameState == "team_select" then
+
+        beginGameViewport()
+
+        if teamSelectScreen then
+
+            teamSelectScreen:update(
+                dt
+            )
+
+            teamSelectScreen:draw()
+        end
+
+        drawScreenPixelTransition()
+        endGameViewport()
+
+        return
+    end
+
+    if isRunOverlayActive() then
+        dt = 0
+    end
+
+    -- Przy wejsciu do walki arena jest juz zaladowana pod czarnymi pikselami,
+    -- ale logika walki pozostaje zatrzymana do konca reveal. Dzieki temu
+    -- pierwsza fala / AI / timery startuja dopiero po pelnym odslonieciu planszy.
+    if gameState == "battle" and isScreenPixelTransitionActive() then
+        dt = 0
+    end
+
+    ------------------------------------------------
+    -- STAGE CLEAR / IZZY DEFEAT
+    ------------------------------------------------
+
+    if stageClearScreen then
+
+        stageClearScreen:update(dt)
+        dt = 0
+
+    else
+
+        startIzzyDefeatIfNeeded()
+
+        -- Podczas krotkiego zjazdu reki po smierci IZZY
+        -- zatrzymujemy swiat, ale BattleCardHUD nadal animuje sie
+        -- na realnym DeltaTime.
+        if pendingIzzyDefeatHandExit then
+            dt = 0
+        end
+
+        if defeatScreen then
+
+            defeatScreen:update(dt)
+
+            dt =
+                dt *
+                defeatScreen:getWorldTimeScale()
+        end
+    end
+
+    if pendingStageClearData then
+        local transitionDt = DeltaTime or dt or 0
+        pendingStageClearData.timer = math.max(0,(pendingStageClearData.timer or 0)-transitionDt)
+        updateVictoryTransitionRunners(transitionDt)
+        if pendingStageClearData.finalBoss then
+            local ready=updateFinalBossVictoryExit(transitionDt)
+            if pendingStageClearData.timer<=0 and ready and not pendingStageClearData.transitionStarted then
+                local data = pendingStageClearData
+                data.transitionStarted=startScreenPixelTransition(function()
+                    openFinalBossStoryFromArena(data)
+                end,{holdDuration=.18,revealDuration=.68,skipReveal=false})
+            end
+            if pendingStageClearData then drawBattleArenaFrame() end
+            return
+        end
+        if pendingStageClearData.timer <= 0 and not pendingStageClearData.transitionStarted then
+            local data = pendingStageClearData
+            data.transitionStarted = startScreenPixelTransition(function()
+                openArenaStoryResult(data)
+            end,{holdDuration=.18,revealDuration=.68,skipReveal=false})
+        end
+    end
+
+    if
+        gameState == "battle"
+        and battleCardHUD
+        and battleCardHUD.isDiscardModalActive
+        and battleCardHUD:isDiscardModalActive()
+    then
+        dt = 0
+    end
+
+    if gameState == "battle" and not pendingStageClearData and not stageClearScreen
+        and not defeatScreen and not pendingIzzyDefeatHandExit
+        and achievementManager and achievementManager.battleState then
+        local b = achievementManager.battleState
+        b.elapsed = (b.elapsed or 0) + (dt or 0)
+    end
+
+    -- Timer TACTICAL STUN odliczamy raz na klatke, niezaleznie od liczby ENEMY.
+    updateTacticalGlobalStunWindow(dt)
+    updateTacticalBombardment(dt)
+    updateTacticalDelayedHeroSpawns(dt)
+
+    updateFrancoCounter(dt or 0)
+    if ArenaDirector then ArenaDirector:update(dt) end
+    updateTestWaves(dt)
+
+    updateHeroCooldowns(dt)
+    updateRespect(dt)
+    updateRespectDropCooldown(dt)
+    updateBattleHeroUI(dt)
+
+    ------------------------------------------------
+    -- Najpierw zapisujemy obciążenie aktualnych celów.
+    -- Nowe wybory w tej klatce będą już rozkładane.
+    ------------------------------------------------
+
+    prepareTargetReservations()
+    prepareEnemyMeleeEngagements()
+
+    updateTankCardEffects(dt)
+    updateSupportCardEffects(dt)
+
+    ------------------------------------------------
+    -- NORMAL GRID: tylko MELEE / BLEED / TANK.
+    ------------------------------------------------
+    if HeroTacticalPositioning then
+        HeroTacticalPositioning:update(
+            dt,
+            heroes,
+            enemies
+        )
+
+        HeroTacticalPositioning:beforeHeroesUpdate(
+            heroes
+        )
+    end
+
+    -- Po zniszczeniu bramy końcówka pozostaje w pełni żywa: HERO, particle,
+    -- combat text i pozostałe efekty nadal dostają normalne dt.
+    updateHeroes(dt)
+
+    -- BULL_COVER / ANTY-KLIN: po normalnym AI HERO delikatnie kierujemy
+    -- aktywne MELEE w szczeliny klina i aktywujemy ich tymczasowe bonusy.
+    if BullTactic and BullTactic.updateHeroes then
+        BullTactic.updateHeroes(dt,heroes)
+    end
+
+    local stageClearStartedNow =
+        startStageClearIfNeeded()
+
+    if stageClearStartedNow then
+        -- Nie zerujemy dt. STAGE CLEAR jest tylko nakładką na żywą końcówkę
+        -- areny; particle, floating text, shouty i animacje mają dokończyć się płynnie.
+    end
+
+    if BullTactic and BullTactic.beforeEnemiesUpdate then
+        BullTactic.beforeEnemiesUpdate(dt,heroes,enemies)
+    end
+
+    updateEnemies(dt)
+
+    if BullTactic and BullTactic.afterEnemiesUpdate then
+        BullTactic.afterEnemiesUpdate(dt,heroes,enemies)
+    end
+
+    ------------------------------------------------
+    -- Fizyczny push po normalnym update ENEMY.
+    ------------------------------------------------
+    if HeroTacticalPositioning then
+        HeroTacticalPositioning:afterEnemiesUpdate(
+            dt,
+            heroes,
+            enemies
+        )
+    end
+
+    -- Enemy mogli w tej klatce zabic HERO.
+    updateDeckHeroDeaths()
+
+    ------------------------------------------------
+    -- ROZPYCHANIE ENEMY TEJ SAMEJ DRUZYNY
+    -- HERO positioning bedzie obslugiwany przez nowy system gridu.
+    ------------------------------------------------
+    applyTeamSeparation(
+        enemies,
+        dt
+    )
+
+    applyTankFormationAndSpartan(dt)
+
+    applyStageArenaBounds()
+    if ArenaDirector then ArenaDirector:applyMarch(dt) end
+
+    if EnemyFence and EnemyFence.syncPavelCoverPositions then
+        EnemyFence.syncPavelCoverPositions()
+    end
+
+    if EnemyFence and EnemyFence.syncEthanAssaultPositions then
+        EnemyFence.syncEthanAssaultPositions()
+    end
+
+    -- GATE HIT FX: lekki shake grafiki po każdym trafieniu.
+    if gate and gate.update then
+        gate:update(dt)
+    end
+
+    updateStadiumGateVisualState()
+
+    updateBloodRain(dt)
+    updateArtilleryRain(dt)
+    updateBurningBins(dt)
+    updateBricks(dt)
+    updateBottles(dt)
+    updateGasGrenades(dt)
+    updateMedkits(dt)
+    updateBigBerthas(dt)
+    updateFlyingBins(dt)
+
+    if combatText then
+
+        combatText:update(dt)
+    end
+
+    if screenBlood then
+
+        screenBlood:update(dt)
+    end
+
+    if groundBlood then
+
+        groundBlood:update(dt, heroes, enemies)
+    end
+
+    if rainLayer then
+        rainLayer:update(dt)
+    end
+
+    ------------------------------------------------
+    -- BALANCE TELEMETRY
+    -- Po wszystkich update'ach walki, ale PRZED cleanupRemoved(),
+    -- zeby zobaczyc rowniez jednostki, ktore zginely w tej klatce.
+    ------------------------------------------------
+    if BALANCE_TEST_MODE and balanceTelemetry and gameState=="battle" then
+        balanceTelemetry:update(dt)
+    end
+
+    cleanupRemoved()
+
+    ------------------------------------------------
+    -- RENDER STAŁEGO ŚWIATA 2560 x 1440
+    ------------------------------------------------
+
+    drawBattleArenaFrame()
+end
+
+-- Shared render pass, including the live final-boss victory exit.
+function drawBattleArenaFrame()
+    beginGameViewport()
+
+    if stadiumScene then
+        stadiumScene:drawBackground()
+    end
+    drawRunClubFlags()
+
+    ------------------------------------------------
+    -- PIXEL RAIN
+    -- warstwa miedzy tlem planszy a zawodnikami
+    ------------------------------------------------
+
+    if rainLayer then
+        rainLayer:draw()
+    end
+
+    ------------------------------------------------
+    -- PLAMY KRWI NA ZIEMI
+    -- rysowane pod postaciami i pociskami
+    ------------------------------------------------
+
+    if groundBlood then
+        groundBlood:draw()
+    end
+
+    if drawEnemyFenceDrops then
+        drawEnemyFenceDrops()
+    end
+
+    local drawList =
+        buildUnitDrawList()
+
+    for _, unit in ipairs(drawList) do
+
+        if stageClearScreen then
+
+            if
+                unit.team ~= "hero"
+                and
+                unit.unitType ~= "izzy"
+            then
+                unit:draw()
+            end
+
+        elseif
+            not defeatScreen
+            or
+            unit ~= izzy
+        then
+
+            unit:draw()
+
+        end
+
+        if unit.team ~= "hero" and drawEnemyFenceOverlay then
+            drawEnemyFenceOverlay(unit)
+        end
+
+        if unit.team ~= "hero" and drawEnemyGlobalStunIndicator then
+            drawEnemyGlobalStunIndicator(unit)
+        end
+    end
+
+    for _, brick in ipairs(bricks) do
+
+        if
+            brick
+            and
+            not brick.removed
+        then
+
+            brick:draw()
+        end
+    end
+
+
+    for _, bottle in ipairs(bottles) do
+
+        if
+            bottle
+            and
+            not bottle.removed
+        then
+
+            bottle:draw()
+        end
+    end
+
+    for _, medkit in ipairs(medkits) do
+
+        if
+            medkit
+            and
+            not medkit.removed
+        then
+
+            medkit:draw()
+        end
+    end
+
+
+
+    -- Granaty gazowe rysujemy po jednostkach i zwyklych projectile,
+    -- bo aktywna chmura ma zaslaniac fragment areny.
+    for _, grenade in ipairs(gasGrenades or {}) do
+        if grenade and not grenade.removed then
+            grenade:draw()
+        end
+    end
+
+
+    for _, projectile in ipairs(
+        bigBerthas or {}
+    ) do
+
+        if
+            projectile
+            and
+            not projectile.removed
+        then
+
+            projectile:draw()
+        end
+    end
+
+    for _, projectile in ipairs(flyingBins or {}) do
+        if projectile and not projectile.removed then
+            projectile:draw()
+        end
+    end
+
+    ------------------------------------------------
+    -- PIXEL FX
+    -- krew / kurz / szklo / cegly / bombardowanie
+    -- rysowane nad walka, ale pod HUD-em
+    ------------------------------------------------
+
+    if groundBlood and groundBlood.drawEffects then
+        groundBlood:drawEffects()
+    end
+
+    ------------------------------------------------
+    -- FOREGROUND STADIONU
+    -- słupek + przednia część otwartej furtki
+    ------------------------------------------------
+
+    if stadiumScene then
+        stadiumScene:drawForeground()
+    end
+
+    if combatText then
+
+        combatText:draw()
+    end
+
+    -- TACTICAL STUN: centralny, pomaranczowy countdown migajacy raz na sekunde.
+    if drawTacticalGlobalStunOverlay then
+        drawTacticalGlobalStunOverlay()
+    end
+
+    if TEST_MODE then
+
+        drawTestUI()
+    end
+
+    ------------------------------------------------
+    -- HUD ETAPU: GATE + WAVE
+    ------------------------------------------------
+
+    local hud = ensureStageHUD and ensureStageHUD() or stageHUD
+
+    if hud then
+        hud:draw(
+            gate,
+            levelWaveIndex,
+            #LEVEL_1_WAVES,
+            battleDeckManager
+        )
+    end
+
+    -- TACTICAL maja byc nad panelami StageHUD, a nie pod nimi.
+    if battleCardHUD and battleCardHUD.drawTacticalTopSlots then
+        battleCardHUD:drawTacticalTopSlots()
+    end
+
+    -- +3 RESPECT z killa ma byc ponad trzema kartami TACTICAL.
+    if battleCardHUD and battleCardHUD.drawCombatRespectDropTopLayer then
+        battleCardHUD:drawCombatRespectDropTopLayer()
+    end
+
+    ------------------------------------------------
+    -- ODDAJ 3 KARTY: FINALNY PASS MODALA
+    -- Rysujemy dopiero PO StageHUD, wiec duze karty,
+    -- czarny naglowek i OK sa zawsze nad DECK/RESPEKT/FALA.
+    ------------------------------------------------
+    if
+        battleCardHUD
+        and battleCardHUD.drawDiscardModalTopLayer
+        and battleCardHUD.isDiscardModalActive
+        and battleCardHUD:isDiscardModalActive()
+    then
+        battleCardHUD:drawDiscardModalTopLayer()
+    end
+
+    ------------------------------------------------
+    -- STARY TacticCardHUD NIE JEST JUZ RYSOWANY.
+    -- TEAM jest slotem 7 w BattleCardHUD.
+    ------------------------------------------------
+
+    ------------------------------------------------
+    -- KREW NA EKRANIE / OCHLAPANIE KAMERY
+    -- RYSOWANE NA SAMYM KOŃCU, NAD CAŁĄ SCENĄ
+    ------------------------------------------------
+
+    if screenBlood then
+
+        screenBlood:draw()
+    end
+
+    if pendingStageClearData then
+        drawPendingStageClearOverlay()
+        if pendingStageClearData.finalBoss then drawScreenPixelTransition() end
+    end
+
+    ------------------------------------------------
+    -- FULLSCREEN OVERLAY EDGE SEAL
+    --
+    -- Defeat / StageClear sa rysowane po calej arenie jako nakladki.
+    -- Przy fractional viewport scale na iPadzie potrafil zostac 1-3 px
+    -- poprzedniej planszy przy gornej / dolnej krawedzi.
+    -- Czarny overscan wychodzi poza logiczne 2560x1440 i domyka
+    -- fizyczne krawedzie bez wzgledu na zaokraglenie skali.
+    ------------------------------------------------
+    local function drawFullscreenOverlayEdgeSeal()
+        pushStyle()
+        rectMode(CORNER)
+        noStroke()
+        fill(0,0,0,255)
+        rect(-24,-24,GAME_W+48,GAME_H+48)
+        popStyle()
+    end
+
+    if defeatScreen then
+        drawFullscreenOverlayEdgeSeal()
+        defeatScreen:draw()
+    end
+
+    if stageClearScreen then
+        drawFullscreenOverlayEdgeSeal()
+        stageClearScreen:draw()
+    end
+
+    if runPauseMenu and runPauseMenu:isActive() then runPauseMenu:draw() end
+    if runDeckScreen then runDeckScreen:draw() end
+
+    endGameViewport()
+end
+function drawPendingStageClearOverlay()
+    if not pendingStageClearData then return end
+
+    local total=pendingStageClearData.totalDuration or 4.2
+    local remain=pendingStageClearData.timer or 0
+    local elapsed=math.max(0,total-remain)
+
+    -- Od ok. 1.55 s czarne piksele zaczynaja zabierac stadion.
+    -- Po ok. 3.25 s mamy juz pelne czarne tlo, ale HERO nadal biegna.
+    local fadeP=0
+    local eased=0
+    if not pendingStageClearData.finalBoss then
+        fadeP=math.max(0,math.min(1,(elapsed-1.55)/1.70))
+        eased=fadeP*fadeP*(3-2*fadeP)
+    end
+
+    if eased>0 then
+        pushStyle()
+        rectMode(CENTER)
+        noStroke()
+        local pixels=pendingStageClearData.blackPixels or {}
+        local threshold=eased
+        for _,p in ipairs(pixels) do
+            if p.order<=threshold then
+                fill(0,0,0,255)
+                rect(p.x,p.y,p.size,p.size)
+            end
+        end
+        -- koncowka domyka mikroszczeliny miedzy pikselami
+        if fadeP>0.88 then
+            fill(0,0,0,255*math.min(1,(fadeP-0.88)/0.12))
+            rectMode(CORNER)
+            rect(-8,-8,GAME_W+16,GAME_H+16)
+            rectMode(CENTER)
+        end
+        popStyle()
+    end
+
+    -- Dodatkowi HERO dobiegaja z lewej i biegna dalej bez wzgledu na to,
+    -- czy pod nimi jest jeszcze stadion, czy juz czarne tlo.
+    local runners=pendingStageClearData.runners or {}
+    table.sort(runners,function(a,b)
+        if a.row==b.row then return a.x<b.x end
+        return a.row>b.row
+    end)
+    for _,r in ipairs(runners) do
+        local img=r.frames and r.frames[r.frame]
+        if img then
+            pushMatrix()
+            translate(r.x,r.y)
+            scale(r.scale,r.scale)
+            sprite(img,0,0)
+            popMatrix()
+        end
+    end
+
+    -- STAGE CLEAR pozostaje nad calym przejsciem i dopiero pod koniec znika.
+    local titleFade=1
+    if elapsed>3.55 then titleFade=math.max(0,1-(elapsed-3.55)/0.55) end
+    if titleFade>0 then
+        pushStyle()
+        font("VCROSDMono")
+        textMode(CENTER)
+        local tm=ElapsedTime or 0
+        local pulse=0.965+0.065*(0.5+0.5*math.sin(tm*5.0))
+        fontSize(220*pulse)
+        local x=GAME_W*0.5
+        local y=GAME_H*0.5
+        local a=255*titleFade
+        fill(255,255,255,a)
+        local o=6
+        text("STAGE CLEAR",x-o,y)
+        text("STAGE CLEAR",x+o,y)
+        text("STAGE CLEAR",x,y-o)
+        text("STAGE CLEAR",x,y+o)
+        fill(255,235,35,a)
+        text("STAGE CLEAR",x,y)
+        popStyle()
+    end
+end
+
+------------------------------------------------
+-- BUTTON HIT
+------------------------------------------------
+
+function isTouchInsideButton(
+    touch,
+    button
+)
+
+    local dx =
+        touch.x -
+        button.x
+
+    local dy =
+        touch.y -
+        button.y
+
+    return
+        dx * dx +
+        dy * dy
+        <=
+        button.radius *
+        button.radius
+end
+
+
+------------------------------------------------
+-- TOUCH
+------------------------------------------------
+
+function touched(touch)
+
+    -- Podczas globalnego przejscia ekranowego blokujemy wszystkie dotkniecia,
+    -- aby pod czarnymi pikselami nie wykonac podwojnego klikniecia.
+    if isScreenPixelTransitionActive() then
+        return
+    end
+
+    if arenaInfoResultScreen then
+        if touch.state == BEGAN and isInsideGameViewportScreen(touch.x,touch.y) then
+            arenaInfoResultScreen:touched(gameTouch(touch))
+        end
+        return
+    end
+
+    ------------------------------------------------
+    -- MENU GLOWNE
+    ------------------------------------------------
+
+    if gameState == "main_menu" then
+
+        if
+            touch.state == BEGAN
+            and
+            not isInsideGameViewportScreen(
+                touch.x,
+                touch.y
+            )
+        then
+            return
+        end
+
+        touch =
+            gameTouch(
+                touch
+            )
+
+        if mainMenu then
+            mainMenu:touched(
+                touch
+            )
+        end
+
+        return
+    end
+
+    ------------------------------------------------
+    -- MOTIVATION INTRO
+    ------------------------------------------------
+
+    if gameState == "izzy_talk" then
+        if touch.state==BEGAN and not isInsideGameViewportScreen(touch.x,touch.y) then return end
+        touch=gameTouch(touch)
+        if izzyTalkScreen then izzyTalkScreen:touched(touch) end
+        return
+    end
+
+    if gameState == "story_intro" then
+        if touch.state == BEGAN and not isInsideGameViewportScreen(touch.x,touch.y) then return end
+        touch = gameTouch(touch)
+        if storyIntroScreen and not isScreenPixelTransitionActive() then
+            storyIntroScreen:touched(touch)
+        end
+        return
+    end
+
+    if gameState == "motivation_intro" then
+
+        if
+            touch.state == BEGAN
+            and
+            not isInsideGameViewportScreen(
+                touch.x,
+                touch.y
+            )
+        then
+            return
+        end
+
+        touch = gameTouch(touch)
+
+        if motivationIntroScreen then
+            motivationIntroScreen:touched(touch)
+        end
+
+        return
+    end
+
+
+    ------------------------------------------------
+    -- TWORCA
+    ------------------------------------------------
+
+    if gameState == "developer_menu" then
+
+        if
+            touch.state == BEGAN
+            and
+            not isInsideGameViewportScreen(
+                touch.x,
+                touch.y
+            )
+        then
+            return
+        end
+
+        touch =
+            gameTouch(
+                touch
+            )
+
+        if developerScreen then
+            developerScreen:touched(
+                touch
+            )
+        end
+
+        return
+    end
+
+    ------------------------------------------------
+    -- WORLD MAP TEST
+    ------------------------------------------------
+
+    if gameState == "world_map_test" then
+
+        if
+            touch.state == BEGAN
+            and
+            not isInsideGameViewportScreen(
+                touch.x,
+                touch.y
+            )
+        then
+            return
+        end
+
+        touch = gameTouch(touch)
+
+        if runDeckScreen then runDeckScreen:touched(touch); return end
+        if runPauseMenu and runPauseMenu:isActive() then runPauseMenu:touched(touch); return end
+
+        if worldMapScreen then
+            worldMapScreen:touched(touch)
+        end
+
+        return
+    end
+
+
+    ------------------------------------------------
+    -- PROCEDURAL CARD TEST
+    ------------------------------------------------
+
+    if gameState == "procedural_card_test" then
+
+        if
+            touch.state == BEGAN
+            and
+            not isInsideGameViewportScreen(
+                touch.x,
+                touch.y
+            )
+        then
+            return
+        end
+
+        touch = gameTouch(touch)
+
+        if proceduralCardTestScreen then
+            proceduralCardTestScreen:touched(touch)
+        end
+
+        return
+    end
+
+
+    ------------------------------------------------
+    -- CARD BROWSER
+    ------------------------------------------------
+
+    if gameState == "card_browser" then
+
+        if
+            touch.state == BEGAN
+            and
+            not isInsideGameViewportScreen(
+                touch.x,
+                touch.y
+            )
+        then
+            return
+        end
+
+        touch = gameTouch(touch)
+
+        if cardBrowserScreen then
+            cardBrowserScreen:touched(touch)
+        end
+
+        return
+    end
+
+
+    ------------------------------------------------
+    -- TEAM SELECT potrzebuje BEGAN / MOVING / ENDED
+    -- do rozroznienia TAP i PRZYTRZYMANIA.
+    ------------------------------------------------
+
+    if gameState == "team_select" then
+
+        if
+            touch.state == BEGAN
+            and
+            not isInsideGameViewportScreen(
+                touch.x,
+                touch.y
+            )
+        then
+            return
+        end
+
+        touch =
+            gameTouch(
+                touch
+            )
+
+        if teamSelectScreen then
+            teamSelectScreen:touched(
+                touch
+            )
+        end
+
+        return
+    end
+
+    if
+        touch.state == BEGAN
+        and
+        not isInsideGameViewportScreen(
+            touch.x,
+            touch.y
+        )
+    then
+        return
+    end
+
+    if
+        touch.state == BEGAN
+        or
+        touch.state == MOVING
+        or
+        touch.state == ENDED
+    then
+
+        touch =
+            gameTouch(
+                touch
+            )
+    end
+
+    if newCardUnlockScreen then
+        newCardUnlockScreen:touched(touch)
+        return
+    end
+
+    if gameState == "battle" then
+        if runDeckScreen then runDeckScreen:touched(touch); return end
+        if runPauseMenu and runPauseMenu:isActive() then runPauseMenu:touched(touch); return end
+
+        if touch.state == BEGAN then
+            local hud=ensureStageHUD and ensureStageHUD() or stageHUD
+            if hud and hud.menuLeft and hud.menuRight and hud.menuTopH and hud.menuBottomH then
+                local topY=GAME_H-hud.menuTopH
+                local bottomY=GAME_H-hud.menuBottomH
+                if touch.x>=hud.menuLeft and touch.x<=hud.menuRight and touch.y>=bottomY and touch.y<=topY then
+                    if openRunPauseMenu() then gameAudioMenuClick() end
+                    return
+                end
+            end
+        end
+    end
+
+    ------------------------------------------------
+    -- NOWY HUD KART - 6 HERO + 1 TEAM / TAP + HOLD
+    ------------------------------------------------
+
+    if
+        gameState == "battle"
+        and
+        battleCardHUD
+        and
+        not defeatScreen
+        and
+        not stageClearScreen
+    then
+
+        local consumed =
+            battleCardHUD:touched(
+                touch
+            )
+
+        if consumed then
+            return
+        end
+    end
+
+    if touch.state ~= BEGAN then
+        return
+    end
+
+    ------------------------------------------------
+    -- STAGE CLEAR / DEFEAT SCREEN
+    ------------------------------------------------
+
+    if stageClearScreen then
+
+        stageClearScreen:touched(
+            touch
+        )
+
+        return
+    end
+
+    if defeatScreen then
+
+        defeatScreen:touched(
+            touch
+        )
+
+        return
+    end
+
+    ------------------------------------------------
+    -- BattleCardHUD obsluguje karty wyzej.
+    ------------------------------------------------
+
+    if USE_NEW_HERO_UI then
+        return
+    end
+
+
+    if
+        isTouchInsideButton(
+            touch,
+            testSebixButton
+        )
+    then
+
+        spawnTestSebix()
+
+        return
+    end
+
+    if
+        isTouchInsideButton(
+            touch,
+            testAlbertoButton
+        )
+    then
+
+        spawnTestAlberto()
+
+        return
+    end
+
+    if
+        isTouchInsideButton(
+            touch,
+            testChudyButton
+        )
+    then
+
+        spawnTestChudy()
+
+        return
+    end
+
+    if
+        isTouchInsideButton(
+            touch,
+            testKrakowiakButton
+        )
+    then
+
+        spawnTestKrakowiak()
+
+        return
+    end
+
+
+    if
+        isTouchInsideButton(
+            touch,
+            testWariatButton
+        )
+    then
+
+        spawnTestWariat()
+
+        return
+    end
+
+
+    if
+        isTouchInsideButton(
+            touch,
+            testOjciecButton
+        )
+    then
+
+        spawnTestOjciec()
+
+        return
+    end
+
+
+    if
+        isTouchInsideButton(
+            touch,
+            testMariaButton
+        )
+    then
+
+        spawnTestMaria()
+
+        return
+    end
+
+
+    if
+        isTouchInsideButton(
+            touch,
+            testFrancoButton
+        )
+    then
+
+        spawnTestFranco()
+
+        return
+    end
+
+
+    if
+        isTouchInsideButton(
+            touch,
+            testSashaButton
+        )
+    then
+
+        spawnTestSasha()
+
+        return
+    end
+
+
+    if
+        isTouchInsideButton(
+            touch,
+            testSzajbaButton
+        )
+    then
+
+        spawnTestSzajba()
+
+        return
+    end
+end
+
+-- ADAPTIVE ARENA DIRECTOR (trial). Ordinary arenas only; never edits wave data.
+ArenaDirector = { enabled = true }
+-- Keep the existing CSV layout: manoeuvre name in subject, details in note.
+function ArenaDirector:report(event,kind,reason)
+    local telemetry=balanceTelemetry
+    if not BALANCE_TEST_MODE or not telemetry or not telemetry.active
+        or not telemetry.record then return end
+    local n,hp,maxHP,ranged=0,0,0,0
+    for _,h in ipairs(heroes or {}) do
+        if h and not h.removed and h.unitType~="izzy" and h.isAlive and h:isAlive() then
+            n=n+1;hp=hp+(h.hp or 0);maxHP=maxHP+(h.maxHP or h.hp or 1)
+            if getHeroDevelopmentClass and getHeroDevelopmentClass(h)=="ranged" then ranged=ranged+1 end
+        end
+    end
+    telemetry:record(event,kind or "",string.format(
+        "reason=%s;director_t=%.2f;heroes_without_izzy=%d;rangers=%d;team_hp_pct=%.1f;dominance=%.2f;cooldown=%.2f;manoeuvres_this_wave=%d",
+        reason or "",self.clock or 0,n,ranged,maxHP>0 and hp/maxHP*100 or 0,
+        self.dominance or 0,self.cooldown or 0,self.count or 0))
+end
+function ArenaDirector:finishReport(reason)
+    if self.active then self:report("DIRECTOR_END",self.active.kind,reason) end
+    if self.pending then self:report("DIRECTOR_CANCEL",self.pending.kind,reason) end
+    self.active=nil;self.pending=nil
+end
+function ArenaDirector:reset()
+    self.arena = enemies
+    self.clock, self.dominance, self.cooldown = 0, 0, 0
+    self.wave, self.used, self.count = nil, {}, 0
+    self.observed, self.samples, self.heroHP = {}, {}, {}
+    self.active, self.pending = nil, nil
+    self.damagePressure = 0
+    self.rightHeld,self.rangerSafe,self.clusterHeld=0,0,0
+    self.replacements={};self.previousCount=0
+end
+function ArenaDirector:eligible()
+    local wave = LEVEL_1_WAVES and LEVEL_1_WAVES[levelWaveIndex or 1]
+    return self.enabled and gameState == "battle" and activeArenaKind ~= "ZOMO"
+        and activeNormalFightScenarioFamily ~= "ZOMO_TEST"
+        and activeMapBattleNodeType ~= "boss" and not developerBossTestActive
+        and not boloBossRef and not (wave and wave.bossEncounter)
+        and not levelComplete and not gateAssaultStarted and not stadiumRushStarted
+        and not pendingStageClearData and not stageClearScreen
+end
+local function directorAlive(u)
+    return u and not u.removed and u.isAlive and u:isAlive()
+end
+-- Observe lethal damage at its source, so intervention deaths do not reset
+-- the ordinary-enemy ranger survival timer.
+function ArenaDirector:watchDamage()
+    local cs=combatSystem
+    if not cs or cs._directorObserved or not cs.damage then return end
+    local original=cs.damage
+    cs.damage=function(system,target,info,...)
+        local wasAlive=directorAlive(target)
+        local result=original(system,target,info,...)
+        if wasAlive and not directorAlive(target) and target.team=="hero"
+            and getHeroDevelopmentClass and getHeroDevelopmentClass(target)=="ranged" then
+            local source=type(info)=="table" and info.source
+            if not (source and source._directorUnit) then
+                ArenaDirector.rangerSafe=0
+            end
+        end
+        return result
+    end
+    cs._directorObserved=true
+end
+function ArenaDirector:measure(dt)
+    local n,hp,maxHP,front,ranged,rhp,rmax,damage=0,0,0,0,0,0,0,0
+    local current,rs={},{}
+    for _,h in ipairs(heroes or {}) do
+        if directorAlive(h) and h.unitType~="izzy" then
+            n=n+1;hp=hp+math.max(0,h.hp or 0);maxHP=maxHP+math.max(1,h.maxHP or h.hp or 1)
+            if (h.x or 0)>=GAME_W*2/3 then front=front+1 end
+            if getHeroDevelopmentClass and getHeroDevelopmentClass(h)=="ranged" then
+                ranged=ranged+1;rhp=rhp+(h.hp or 0);rmax=rmax+(h.maxHP or h.hp or 1);rs[#rs+1]=h
+            end
+            if self.heroHP[h] then damage=damage+math.max(0,self.heroHP[h]-(h.hp or 0)) end
+            current[h]=h.hp or 0
+        end
+    end
+    local lost=0
+    for h,oldHP in pairs(self.heroHP) do
+        if not current[h] then damage=damage+math.max(0,oldHP);lost=lost+1 end
+    end
+    if lost>0 then self.replacements[#self.replacements+1]={at=self.clock,n=self.previousCount or n} end
+    self.heroHP=current;self.previousCount=n
+    self.damagePressure=(self.damagePressure or 0)*math.exp(-dt/8)+damage
+    for _,e in ipairs(enemies or {}) do
+        if not e._directorUnit and directorAlive(e) then
+            self.observed[e]=self.observed[e] or {at=self.clock}
+            self.observed[e].x=e.x
+        end
+    end
+    for e,record in pairs(self.observed) do
+        if not directorAlive(e) then
+            self.samples[#self.samples+1]={at=self.clock,x=record.x or 0}
+            self.observed[e]=nil
+        end
+    end
+    local kills,right=0,0
+    for i=#self.samples,1,-1 do
+        local r=self.samples[i]
+        if self.clock-r.at>15 then table.remove(self.samples,i)
+        else kills=kills+1;if r.x>=GAME_W*2/3 then right=right+1 end end
+    end
+    local restored=0
+    for i=#self.replacements,1,-1 do
+        local r=self.replacements[i]
+        if not r.restored and self.clock-r.at<=5 and n>=r.n then r.restored=true end
+        if self.clock-r.at>30 then table.remove(self.replacements,i)
+        elseif r.restored then restored=restored+1 end
+    end
+    local safe=self.damagePressure<math.max(1,maxHP*.08)
+    local rightEnemy=false
+    for _,e in ipairs(enemies or {}) do
+        if directorAlive(e) and not e._directorUnit and (e.x or 0)<GAME_W*2/3 then rightEnemy=true;break end
+    end
+    local locked=front>=4 and not rightEnemy
+    self.rightHeld=locked and self.rightHeld+dt or 0
+    self.rangerSafe=(ranged>=6 and rmax>0 and rhp/rmax>=.8) and self.rangerSafe+dt or 0
+    local clustered=false
+    for _,anchor in ipairs(rs) do
+        local near=0
+        for _,h in ipairs(rs) do
+            if math.abs(h.x-anchor.x)<=GAME_W*.12 and math.abs(h.y-anchor.y)<=GAME_H*.15 then near=near+1 end
+        end
+        if near>=5 then clustered=true;break end
+    end
+    self.clusterHeld=(clustered and rmax>0 and rhp/rmax>=.8 and safe) and self.clusterHeld+dt or 0
+    local triggers={}
+    if self.rangerSafe>=45 then triggers[#triggers+1]={id="safe_rangers",kinds={"rush","barrage"}} end
+    if self.rightHeld>=15 then triggers[#triggers+1]={id="right_third",kinds={"wall"}} end
+    if kills>=10 and right>kills/2 and safe then triggers[#triggers+1]={id="entry_grinder",kinds={"wall","rush"}} end
+    if restored>=3 then triggers[#triggers+1]={id="rapid_replacements",kinds={"bins"}} end
+    if self.clusterHeld>=15 then triggers[#triggers+1]={id="clustered_backline",kinds={"barrage"}} end
+    local izzySafe=not izzy or (directorAlive(izzy) and (izzy.hp or 0)>=.5*(izzy.maxHP or 300))
+    return {strong=n>=20 and maxHP>0 and hp/maxHP>=.72 and safe and izzySafe,triggers=triggers}
+end
+function ArenaDirector:spawnManoeuvre(kind)
+    local units={}
+    if kind=="wall" or kind=="rush" then
+        local count=kind=="wall" and 5 or 12
+        for i=1,count do
+            local u
+            if kind=="wall" then u=spawnTestZomoTarcza(i,"neutral")
+            elseif i<=6 then u=spawnTestEthan(i,"neutral")
+            else u=spawnTestSzczur(i-6,"neutral") end
+            u._directorUnit=true
+            u._directorMarch={kind=kind,left=kind=="wall" and 12 or 5,
+                x=GAME_W*1.015+(kind=="rush" and math.floor((i-1)/6)*GAME_W*.035 or 0)}
+            local slot=kind=="wall" and i or ((i-1)%6+1)
+            local slots=kind=="wall" and 5 or 6
+            u.y=StageLayout.moveMinY+(StageLayout.moveMaxY-StageLayout.moveMinY)*(slot-.5)/slots
+            u._directorMarch.y=u.y
+            u.stageEntryY=u.y
+            units[#units+1]=u
+        end
+        self.active={units=units,kind=kind,left=30}
+    elseif kind=="barrage" then
+        self.active={kind=kind,left=30,shots=20,berthas=2,smallBins=3,timer=0}
+    elseif kind=="bins" then
+        self.active={kind=kind,left=30,bins={},pairsLeft=2,pairTimer=0,
+            damageScale=({1,1.25,1.5})[math.max(1,math.min(3,activeMapBattleTier or 1))]}
+        self:spawnBinPair(self.active)
+    end
+    print("DIRECTOR: "..kind.." wave "..tostring(levelWaveIndex))
+    self:report("DIRECTOR_START",kind,self.lastTrigger or "spawned")
+end
+function ArenaDirector:spawnBinPair(a)
+    for i=1,2 do
+        if spawnBurningBinNow("enemy",a.damageScale) then
+            local b=burningBins[#burningBins]
+            b._directorUnit=true
+            if b.owner then b.owner._directorUnit=true end
+            b.y=StageLayout.moveMinY+(StageLayout.moveMaxY-StageLayout.moveMinY)*((i-1+math.random())/2)
+            a.bins[#a.bins+1]=b
+        end
+    end
+    a.pairsLeft=a.pairsLeft-1;a.pairTimer=2
+end
+function ArenaDirector:updateActive(dt)
+    local a=self.active
+    if not a then return end
+    a.left=a.left-dt
+    if a.kind=="bins" and a.pairsLeft>0 then
+        a.pairTimer=a.pairTimer-dt
+        if a.pairTimer<=0 then self:spawnBinPair(a) end
+    end
+    if a.kind=="barrage" then
+        a.timer=a.timer-dt
+        if a.timer<=0 then
+            -- Full bombardment, independent of the scenario's own salvo:
+            -- 10 bricks + 10 bottles, then 2 Berthas and 3 small bins.
+            local targets={}
+            for _,h in ipairs(heroes or {}) do
+                if directorAlive(h) and getHeroDevelopmentClass
+                    and getHeroDevelopmentClass(h)=="ranged" then targets[#targets+1]=h end
+            end
+            local target=#targets>0 and targets[math.random(#targets)]
+                or getLivingPreWaveHeroTargets(true)
+            if a.shots>0 then
+                if target then
+                    local tier=math.max(1,math.min(3,activeMapBattleTier or 1))
+                    local y=GAME_H*(.64+math.random()*.18)
+                    local owner=makeEnemyBarrageOwner(y)
+                    owner._directorUnit=true
+                    if a.shots%2==0 and Brick then
+                        table.insert(bricks,Brick(owner.x,y,target,owner,({15,25,35})[tier]))
+                    elseif Bottle then table.insert(bottles,Bottle(owner,target,({10,13,15})[tier],{})) end
+                end
+                a.shots=a.shots-1;a.timer=a.shots>0 and 1/3 or .55
+            elseif a.berthas>0 then
+                if target and BigBertha then
+                    local owner=makeEnemyBarrageOwner(GAME_H*(.68+math.random()*.16))
+                    owner._directorUnit=true
+                    local bertha=BigBertha(owner,target.x,(target.y or GAME_H*.28)+GAME_H*.02,{},({16,20,24})[math.max(1,math.min(3,activeMapBattleTier or 1))])
+                    bertha.damageHeroes=true;bertha.reflectedHeroes=heroes
+                    bertha.enemyPreWaveProjectile=true;bertha.rotationSpeed=520
+                    table.insert(bigBerthas,bertha)
+                end
+                a.berthas=a.berthas-1;a.timer=a.berthas>0 and .78 or .75
+            elseif a.smallBins>0 then
+                if target and SmallBinProjectile then
+                    local bin=SmallBinProjectile(target,heroes)
+                    bin.owner._directorUnit=true
+                    local scale=({1,1.25,1.5})[math.max(1,math.min(3,activeMapBattleTier or 1))]
+                    bin.primaryDamage=math.floor(30*scale+.5)
+                    bin.splashDamage=math.floor(20*scale+.5)
+                    table.insert(flyingBins,bin)
+                end
+                a.smallBins=a.smallBins-1;a.timer=a.smallBins>0 and .82 or 1.45
+            else a.left=0 end
+        end
+    end
+    local alive=false
+    for _,u in ipairs(a.units or {}) do if directorAlive(u) then alive=true end end
+    for _,b in ipairs(a.bins or {}) do if not b.removed and not b.dead then alive=true end end
+    if a.left<=0 or (a.units and not alive) or (a.bins and a.pairsLeft==0 and not alive) then
+        self:report("DIRECTOR_END",a.kind,a.left<=0 and "duration_complete" or "cleared")
+        self.active=nil;self.cooldown=20;self.dominance=0
+    end
+end
+function ArenaDirector:update(dt)
+    if self.arena~=enemies then self:reset() end
+    if not self:eligible() then
+        if self.active or self.pending then self:finishReport("arena_ineligible") end
+        self.pending=nil;self.dominance=0
+        return
+    end
+    if dt<=0 or (tacticalGlobalStunTimer or 0)>0 then return end
+    self:watchDamage()
+    self.clock=self.clock+dt
+    if self.wave~=levelWaveIndex then self.wave=levelWaveIndex;self.used={};self.count=0 end
+    self:updateActive(dt)
+    self.cooldown=math.max(0,self.cooldown-dt)
+    local m=self:measure(dt)
+    if self.active then return end
+    if self.pending then
+        if not m.strong then
+            self:report("DIRECTOR_CANCEL",self.pending.kind,"advantage_lost")
+            self.pending=nil;self.dominance=0;return
+        end
+        self.pending.left=self.pending.left-dt
+        if self.pending.left<=0 then
+            local kind=self.pending.kind;self.lastTrigger=self.pending.trigger;self.pending=nil
+            self.used[kind]=true;self.count=self.count+1
+            self:spawnManoeuvre(kind)
+        end
+        return
+    end
+    if self.cooldown>0 or self.count>=2 or not m.strong then return end
+    local choices={}
+    for _,trigger in ipairs(m.triggers) do
+        for _,kind in ipairs(trigger.kinds) do
+            if not self.used[kind] then choices[#choices+1]={kind=kind,trigger=trigger.id} end
+        end
+    end
+    if #choices>0 then
+        local choice=choices[math.random(#choices)]
+        self.pending={kind=choice.kind,left=2,trigger=choice.trigger}
+        self:report("DIRECTOR_WARNING",choice.kind,choice.trigger)
+        if signalEnemyWaveIncoming then signalEnemyWaveIncoming() end
+    end
+end
+-- Called after normal positioning: temporary breakthrough cannot be cancelled
+-- by Sasha's numerical advantage, but neither attack grants invulnerability.
+function ArenaDirector:applyMarch(dt)
+    if not self:eligible() or dt<=0 then return end
+    for _,u in ipairs(enemies or {}) do
+        local m=u._directorMarch
+        if m and directorAlive(u) and not u._carriedByHeroBin
+            and (u.globalStunTimer or 0)<=0 then
+            m.left=m.left-dt
+            local speed=GAME_W*(m.kind=="wall" and .065 or .15)
+            m.x=math.max(GAME_W/3,m.x-speed*dt)
+            u.x=m.x;u.stageEntryComplete=true
+            if m.kind=="wall" then u.y=m.y end
+            if m.kind=="wall" then
+                for _,h in ipairs(heroes or {}) do
+                    if directorAlive(h) and not h._carriedByEnemyBin
+                        and math.abs((h.y or 0)-u.y)<(StageLayout.moveMaxY-StageLayout.moveMinY)/5
+                        and (h.x or 0)>u.x-GAME_W*.035 and (h.x or 0)<u.x+GAME_W*.055 then
+                        h.x=u.x-GAME_W*.035
+                    end
+                end
+            end
+            if m.left<=0 or m.x<=GAME_W/3 then u._directorMarch=nil end
+        end
+    end
+end
