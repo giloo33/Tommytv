@@ -1,4 +1,5 @@
--- TreasureRewardScreen.lua | 2026-09-13 20:18
+-- TreasureRewardScreen.lua | 2026-11-28 17:30
+-- Hooligan Numer Jeden by Tomasz Ortyl
 -- TREASURE V11 | reveal-time shake ramps with fade; no static-to-shake jump
 -- TREASURE V10 | all rewards shake; fade message at design Y1250; GO after reveal
 -- TREASURE V9 | title font 75 px, white
@@ -48,10 +49,11 @@ function TreasureRewardScreen:init(onContinue,rewardMode)
     ------------------------------------------------
     self.headerH = 165
 
+    local titleEN = Localization and Localization.currentLanguage == "EN"
     self.title =
         self.rewardMode == "ELITE_GOLD"
-        and "WYBIERZ ZLOTA NAGRODE ELITE"
-        or "JEDNA Z TYCH TRZECH JEST TWOJA"
+        and (titleEN and "PICK YOUR GOLD ELITE REWARD" or "WYBIERZ ZLOTA NAGRODE ELITE")
+        or (titleEN and "ONE OF THESE THREE IS YOURS" or "JEDNA Z TYCH TRZECH JEST TWOJA")
 
     ------------------------------------------------
     -- CARD SIZE - EXACT USER SIZE
@@ -1488,7 +1490,9 @@ function TreasureRewardScreen:drawRewardMessage()
     -- Codea: 1440 - 1250 = 190.
     ------------------------------------------------
     text(
-        "KARTA DODANA DO TWOJEGO DECKU",
+        (Localization and Localization.currentLanguage == "EN")
+        and "CARD ADDED TO YOUR DECK"
+        or "KARTA DODANA DO TWOJEGO DECKU",
         GAME_W * 0.5,
         190
     )

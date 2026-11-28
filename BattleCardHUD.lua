@@ -1,4 +1,5 @@
--- BattleCardHUD.lua | 2026-09-13 14:40
+-- BattleCardHUD.lua | 2026-11-28 17:30
+-- Hooligan Numer Jeden by Tomasz Ortyl
 -- OVERKILL + IZZY FREE V1 | OVR gold + HP FREE cards
 -- HERO-ONLY RECYCLE V1 | BLUE expires in place; recycle counter is HERO only
 -- TEAM SELECT CAROUSEL V1 | tactical slots come from player selection; old backs removed
@@ -5556,6 +5557,8 @@ function BattleCardHUD:drawBuildCardFace(def,cardId)
     elseif stat=="overkillEnabled" then
         statLabel="RYKOSZET"
     end
+    local buildEN=Localization and Localization.currentLanguage=="EN"
+    if stat=="overkillEnabled" and buildEN then statLabel="OVERKILL" end
 
     local className=def.buildClass or layout.target or ""
     local black=color(0,0,0,255)
@@ -5565,10 +5568,10 @@ function BattleCardHUD:drawBuildCardFace(def,cardId)
     -- dwie duze linie w tych samych wysokosciach zamiast malego napisu przy dole.
     if stat=="overkillEnabled" then
         self:drawCenteredTextFitted(
-            "RYKO-",self.CARD_W*0.5,self.CARD_H*0.405,self.CARD_W*0.90,64,58,25,black
+            buildEN and "OVER-" or "RYKO-",self.CARD_W*0.5,self.CARD_H*0.405,self.CARD_W*0.90,64,58,25,black
         )
         self:drawCenteredTextFitted(
-            "SZET",self.CARD_W*0.5,self.CARD_H*0.255,self.CARD_W*0.90,58,52,23,black
+            buildEN and "KILL" or "SZET",self.CARD_W*0.5,self.CARD_H*0.255,self.CARD_W*0.90,58,52,23,black
         )
     else
         self:drawCenteredTextFitted(
@@ -7837,7 +7840,8 @@ function BattleCardHUD:touched(touch)
                     combatText:add(
                         sourceX,
                         sourceY + GAME_H * 0.04,
-                        "ATAK NA BLEED",
+                        (Localization and Localization.currentLanguage=="EN")
+                            and "BLEED ATTACK!" or "ATAK NA BLEED",
                         "bleed"
                     )
                 end

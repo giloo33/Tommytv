@@ -1,4 +1,5 @@
--- TeamManagerScreen.lua | 2026-09-09 14:15
+-- TeamManagerScreen.lua | 2026-11-28 17:30
+-- Hooligan Numer Jeden by Tomasz Ortyl
 -- TEAM MANAGER V4 | no top BACK; GO same 75px style as RESET
 -- TEAM MANAGER V3 | TEAM MANAGER title; RESET; MAX feedback; branding +30%
 -- TEAM MANAGER V2 | real changes vs initial composition; same HERO restored = no change
@@ -312,16 +313,18 @@ function TeamManagerScreen:drawBackgroundBranding()
     local cy =
         GAME_H * 0.49
 
-    fontSize(GAME_H * 0.242)
-    text("AWAY",cx,cy + GAME_H*0.145)
-    text("DAYS",cx,cy)
-
-    fontSize(GAME_H * 0.107)
-    text(
-        "HOOLIGAN REVENGE",
-        cx,
-        cy - GAME_H*0.145
-    )
+    -- Nazwa gry: HOOLIGAN NUMBER ONE: HOOLIGAN REVENGE
+    -- (PL: HOOLIGAN NUMER JEDEN: ZEMSTA CHULIGANA).
+    local en = Localization and Localization.currentLanguage == "EN"
+    local function fitted(value,size,y)
+        fontSize(size)
+        local width = textSize(value)
+        if width > GAME_W*0.92 then fontSize(size*GAME_W*0.92/width) end
+        text(value,cx,y)
+    end
+    fitted("HOOLIGAN",GAME_H * 0.242,cy + GAME_H*0.145)
+    fitted(en and "NUMBER ONE" or "NUMER JEDEN",GAME_H * 0.242,cy)
+    fitted(en and "HOOLIGAN REVENGE" or "ZEMSTA CHULIGANA",GAME_H * 0.107,cy - GAME_H*0.145)
 
     popStyle()
 end
@@ -800,10 +803,12 @@ function TeamManagerScreen:drawCounter()
         self.maxChanges
         or 0
 
+    local en = Localization and Localization.currentLanguage == "EN"
     local label =
         self.fullExchange
-        and "PELNA WYMIANA TEAMU   "
-        or ("ZMIEN DO "..tostring(limit).." HERO   ")
+        and (en and "FULL TEAM SWAP   " or "PELNA WYMIANA TEAMU   ")
+        or (en and ("SWAP UP TO "..tostring(limit).." HEROES   ")
+            or ("ZMIEN DO "..tostring(limit).." HERO   "))
 
     self:drawOutlinedText(
         label

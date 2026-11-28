@@ -1,4 +1,4 @@
--- Main.lua | 2026-11-28 15:07
+-- Main.lua | 2026-11-28 17:30
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- WORLD MAP TEST V1 | PROBY opens procedural route map
 -- BOLO BOSS TEST V1 | wave 10 prelude + boss + reinforcement waves
@@ -8414,16 +8414,6 @@ TEST_FORCE_S_RUN_WORLD_MAP = false
 -- Temporary balance test: preserve column tier/scenario routing.
 TEST_FORCE_BREAK_T_WORLD_MAP = false
 
-------------------------------------------------
--- TEMP TEST | BALANCE TELEMETRY
--- true = zapis statystyk runu do AWAY_DAYS_BALANCE.csv
--- false = telemetry off
-------------------------------------------------
-BALANCE_TEST_MODE = true
-
--- Obiekt tworzymy dopiero w setup(), kiedy wszystkie zakladki Codea
--- sa juz zaladowane.
-balanceTelemetry = nil
 
 local function copySimpleList(list)
     local out = {}
@@ -8792,22 +8782,6 @@ function startWorldMapBattle(node)
     end
 
     setupBattleHeroButtons()
-
-    if BALANCE_TEST_MODE and balanceTelemetry then
-        local scenarioNumber=1
-        local column=tonumber(node.column) or 1
-        local withinTier=((column-1)%4)+1
-        if withinTier>=3 then scenarioNumber=2 end
-
-        balanceTelemetry:startRun({
-            tier=activeMapBattleTier,
-            scenario=scenarioNumber,
-            family=activeNormalFightScenarioFamily or node.scenarioFamily or node.type,
-            column=column,
-            nodeId=node.id,
-            nodeType=activeMapBattleNodeType
-        })
-    end
 
     gameState = "battle"
 
@@ -10264,10 +10238,7 @@ function startStageClearIfNeeded()
     }
     updateGameMusicForState()
 
-    if BALANCE_TEST_MODE and balanceTelemetry and balanceTelemetry.active then
-        if ArenaDirector then ArenaDirector:finishReport("victory") end
-        balanceTelemetry:endRun("victory")
-    end
+    if ArenaDirector then ArenaDirector:finishReport("victory") end
 
     ------------------------------------------------
     -- KONIEC ARENY = RESET GOLD / BLUE "TA ARENA".
@@ -10485,10 +10456,7 @@ function startIzzyDefeatIfNeeded()
     ------------------------------------------------
 
     if not pendingIzzyDefeatHandExit then
-        if BALANCE_TEST_MODE and balanceTelemetry and balanceTelemetry.active then
-            if ArenaDirector then ArenaDirector:finishReport("defeat") end
-            balanceTelemetry:endRun("defeat")
-        end
+        if ArenaDirector then ArenaDirector:finishReport("defeat") end
 
         if battleCardHUD and battleCardHUD.startStageEndExit then
             battleCardHUD:startStageEndExit()
@@ -10543,31 +10511,12 @@ function setup()
     -- Ekran trwa do konca ladowania, ale co najmniej 1.5 s.
     ------------------------------------------------
     local steps={
-        -- reset rozwoju + telemetria
+        -- reset rozwoju
         function()
             allDamagePermanentMultiplier = 1
             resetPermanentClassUpgrades()
             resetArenaCardUpgrades()
 
-
-            ------------------------------------------------
-            -- BALANCE TELEMETRY
-            -- Tworzymy dopiero tutaj, po zaladowaniu wszystkich tabow.
-            ------------------------------------------------
-            if BALANCE_TEST_MODE then
-                if BalanceTelemetry then
-                    balanceTelemetry = BalanceTelemetry()
-                    print("BALANCE TELEMETRY: READY")
-                    if balanceTelemetry.printExportInfo then
-                        balanceTelemetry:printExportInfo()
-                    end
-                else
-                    balanceTelemetry = nil
-                    print("BALANCE TELEMETRY ERROR: brak zakladki BalanceTelemetry.lua")
-                end
-            else
-                balanceTelemetry = nil
-        end
         end,
         -- zapis + achievementy
         function()
@@ -16669,14 +16618,6 @@ function draw()
         rainLayer:update(dt)
     end
 
-    ------------------------------------------------
-    -- BALANCE TELEMETRY
-    -- Po wszystkich update'ach walki, ale PRZED cleanupRemoved(),
-    -- zeby zobaczyc rowniez jednostki, ktore zginely w tej klatce.
-    ------------------------------------------------
-    if BALANCE_TEST_MODE and balanceTelemetry and gameState=="battle" then
-        balanceTelemetry:update(dt)
-    end
 
     cleanupRemoved()
 
@@ -17530,22 +17471,8 @@ end
 
 -- ADAPTIVE ARENA DIRECTOR (trial). Ordinary arenas only; never edits wave data.
 ArenaDirector = { enabled = true }
--- Keep the existing CSV layout: manoeuvre name in subject, details in note.
+-- Raporty dyrektora trafialy do telemetrii balansu (usunietej); zostaje pusta funkcja.
 function ArenaDirector:report(event,kind,reason)
-    local telemetry=balanceTelemetry
-    if not BALANCE_TEST_MODE or not telemetry or not telemetry.active
-        or not telemetry.record then return end
-    local n,hp,maxHP,ranged=0,0,0,0
-    for _,h in ipairs(heroes or {}) do
-        if h and not h.removed and h.unitType~="izzy" and h.isAlive and h:isAlive() then
-            n=n+1;hp=hp+(h.hp or 0);maxHP=maxHP+(h.maxHP or h.hp or 1)
-            if getHeroDevelopmentClass and getHeroDevelopmentClass(h)=="ranged" then ranged=ranged+1 end
-        end
-    end
-    telemetry:record(event,kind or "",string.format(
-        "reason=%s;director_t=%.2f;heroes_without_izzy=%d;rangers=%d;team_hp_pct=%.1f;dominance=%.2f;cooldown=%.2f;manoeuvres_this_wave=%d",
-        reason or "",self.clock or 0,n,ranged,maxHP>0 and hp/maxHP*100 or 0,
-        self.dominance or 0,self.cooldown or 0,self.count or 0))
 end
 function ArenaDirector:finishReport(reason)
     if self.active then self:report("DIRECTOR_END",self.active.kind,reason) end

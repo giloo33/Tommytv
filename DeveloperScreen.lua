@@ -1,4 +1,4 @@
--- DeveloperScreen.lua | 2026-11-28 17:18
+-- DeveloperScreen.lua | 2026-11-28 17:30
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- Campaign and previews can run before the main menu has defined its logo helper.
 if not GameTitleLogo then
@@ -2036,7 +2036,8 @@ function BlackArenaIntroPreview:draw()
     noSmooth();noStroke();noTint();spriteMode(CENTER)
     if kind=="finaleTitle" then
         font("VCROSDMono");fontSize(100);textMode(CENTER);fill(255)
-        text("HOOLIGAN NUMER JEDEN",self.width*.5,self.height*.55)
+        local en=Localization and Localization.currentLanguage=="EN"
+        text(en and "HOOLIGAN NUMBER ONE" or "HOOLIGAN NUMER JEDEN",self.width*.5,self.height*.55)
     elseif kind=="portrait" then
         local narrator=self.portrait
         local frames=narrator.frames
