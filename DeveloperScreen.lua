@@ -1,4 +1,4 @@
--- DeveloperScreen.lua | 2026-11-28 14:23
+-- DeveloperScreen.lua | 2026-11-28 14:28
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- Campaign and previews can run before the main menu has defined its logo helper.
 if not GameTitleLogo then
@@ -5384,13 +5384,20 @@ local STORY_TEASER_VOICE={
 
 local STORY_TEASER_VOICE_UK={
     name="Intro_Historia_UK",seconds=11.389387755,captions={
-        {0,"SO WHAT'S THIS ALL ABOUT, THEN?"},
-        {2.203,"A WOMAN. LOVE."},
-        {3.921,"HOOLIGANISM."},
-        {5.073,"IT'S ALL ABOUT POWER!"},
-        {7.074,"TAKE CHARGE OF MY CREW"},
-        {8.325,"AND SEE HOW IT ALL PLAYS OUT,"},
-        {9.814,"ONE STAGE AT A TIME!"}
+        -- Krotkie linie jak w PL, rozlozone na cale nagranie (11.39 s).
+        {0,"SO WHAT'S THIS"},
+        {1.031,"ALL ABOUT, THEN?"},
+        {2.164,"A WOMAN."},
+        {2.886,"LOVE."},
+        {3.453,"HOOLIGANISM."},
+        {4.381,"IT'S ALL"},
+        {5.102,"ABOUT POWER!"},
+        {6.030,"TAKE CHARGE"},
+        {6.906,"OF MY CREW"},
+        {7.730,"AND SEE HOW"},
+        {8.606,"IT ALL PLAYS OUT,"},
+        {9.792,"ONE STAGE"},
+        {10.565,"AT A TIME!"}
     }
 }
 
