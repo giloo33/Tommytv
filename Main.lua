@@ -1,4 +1,5 @@
--- Main.lua | 2026-09-14 21:12
+-- Main.lua | 2026-11-28 14:11
+-- Hooligan Numer Jeden by Tomasz Ortyl
 -- WORLD MAP TEST V1 | PROBY opens procedural route map
 -- BOLO BOSS TEST V1 | wave 10 prelude + boss + reinforcement waves
 -- OVERKILL + IZZY FREE V1 | BUILD 50%, ALL 100%, IZZY heals
@@ -16094,9 +16095,8 @@ local function gameAudioDesiredMusic()
     end
     if gameState == "motivation_intro" then return "storytheme_01_06" end
 
-    if gameState == "main_menu" and mainMenu and mainMenu.achievementView then
-        return "cardstheme"
-    end
+    -- ACHIEVEMENTY i KARTY z menu glownego graja dalej muzyke menu
+    -- (tak jak TWORCA i CREDITS).
     if gameState == "developer_menu" and developerScreen then
         local mode = developerScreen.mode
         local preview = developerScreen.storyPreview
@@ -16110,7 +16110,7 @@ local function gameAudioDesiredMusic()
             return "storytheme_01_06"
         end
     end
-    if gameState == "team_select" or gameState == "world_map_test" or gameState == "card_browser" then
+    if gameState == "team_select" or gameState == "world_map_test" then
         return "cardstheme"
     end
     return "menutheme"
