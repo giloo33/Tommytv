@@ -1,4 +1,5 @@
--- CardBrowserScreen.lua | 2026-09-13 00:41
+-- CardBrowserScreen.lua | 2026-11-28 19:52
+-- Hooligan Numer Jeden by Tomasz Ortyl
 -- AWAY DAYS: HOOLIGAN REVENGE
 -- NEW CARD GALLERY
 -- HERO / BUILD / TACTICAL / FREE
@@ -429,7 +430,8 @@ function CardBrowserScreen:drawMenu()
     pushStyle()
     font(self.fontName)
     textMode(CENTER)
-    fontSize(76)
+    -- Tytul 100 px, delikatnie pulsujacy (jak TEAM MANAGER).
+    fontSize(100 * (1 + 0.03 * math.sin((ElapsedTime or 0) * 2.4)))
     fill(255)
     local en = self:getLanguage()=="EN"
     local title = self.runDeckMode and (en and "RUN DECK" or "TALIA RUNU")
