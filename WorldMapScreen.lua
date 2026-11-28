@@ -341,21 +341,17 @@ function WorldMapScreen:init(onBack,onBoss,onRunStateChanged,savedState,onBattle
     -- Tlo wybieramy nizej po ustaleniu wariantu mapy 1/2/3.
     ------------------------------------------------
     self.backgroundImage = nil
+    -- LOGO: PL wmap_logo, EN logo_gry_uk; brak pliku -> logo drugiego jezyka.
+    -- Oba pliki maja ten sam rozmiar i sa rysowane w naturalnej wielkosci.
     self.mapLogoImage=nil
-    local logoOK,logoImage=pcall(function() return readImage(asset.wmap_logo) end)
-    if logoOK and logoImage then self.mapLogoImage=logoImage end
-    -- EN: logo HOOLIGAN ONE (logo_gry_uk) rysowane w miejscu i szerokosci wmap_logo.
+    local logoKeys={"wmap_logo","logo_gry_uk"}
+    if Localization and Localization.currentLanguage=="EN" then logoKeys={"logo_gry_uk","wmap_logo"} end
+    for _,key in ipairs(logoKeys) do
+        local logoOK,logoImage=pcall(function() return readImage(asset[key]) end)
+        if logoOK and logoImage then self.mapLogoImage=logoImage;break end
+    end
     self.mapLogoW=self.mapLogoImage and self.mapLogoImage.width or nil
     self.mapLogoH=self.mapLogoImage and self.mapLogoImage.height or nil
-    if Localization and Localization.currentLanguage=="EN" then
-        local ukOK,ukImage=pcall(function() return readImage(asset.logo_gry_uk) end)
-        if ukOK and ukImage then
-            self.mapLogoImage=ukImage
-            local w=self.mapLogoW or ukImage.width
-            self.mapLogoW=w
-            self.mapLogoH=w*ukImage.height/ukImage.width
-        end
-    end
 
     self.assets = {
         -- Legacy legend zostaje bez zmian do kolejnego etapu.

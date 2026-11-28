@@ -1,18 +1,24 @@
 -- Campaign and previews can run before the main menu has defined its logo helper.
 if not GameTitleLogo then
-    GameTitleLogo = {}
-    function GameTitleLogo.load()
-        local old,new
+    -- Kopia z MainMenu.lua: PL wmap_logo, EN logo_gry_uk, awaryjnie drugi jezyk.
+    GameTitleLogo = {width=1200}
+    function GameTitleLogo.keys()
+        if Localization and Localization.currentLanguage=="EN" then return "logo_gry_uk","wmap_logo" end
+        return "wmap_logo","logo_gry_uk"
+    end
+    function GameTitleLogo.image()
         local function image(key)
             local ok,img=pcall(function() return readImage(asset[key]) end)
             if ok then return img end
         end
-        old=image("logo_1")
-        local en=Localization and Localization.currentLanguage=="EN"
-        new=(en and image("logo_gry_uk")) or image("wmap_logo") or image("new_logo_hn1") or image("new_logo_HN1") or old
-        local w=old and old.width or 1200
-        local h=new and w*new.height/new.width or 400
-        return new,w,h,old and old.height or 340
+        local primary,backup=GameTitleLogo.keys()
+        return image(primary) or image(backup)
+    end
+    function GameTitleLogo.load()
+        local img=GameTitleLogo.image()
+        local w=GameTitleLogo.width or 1200
+        local h=img and w*img.height/img.width or 400
+        return img,w,h,340
     end
     function GameTitleLogo.subtitle(x,y,alpha,size)
         pushStyle();font("VCROSDMono");fontSize(size or 72);textMode(CENTER)
@@ -3013,17 +3019,14 @@ function BoxingLoadingPreview:init(onBack,silent)
     for key,value in pairs(loadBoxingArt()) do self[key]=value end
     self.stanceY=(self.bag and self.bag.height*.5 or 62)-BOXING_STANCE.y
     self.zoom=1.5*(UNIT_VISUAL_SCALE or 2.20)*INTRO_ACTOR_ZOOM
-    if not silent then
-        local en=Localization and Localization.currentLanguage=="EN"
-        self.logo=(en and introImage("logo_gry_uk")) or introImage("wmap_logo") or introImage("new_logo_HN1") or introImage("new_logo_hn1")
-    end
+    if not silent then self.logo=GameTitleLogo.image() end
 
     self:queueSide(1,true)
 
     local missing={}
     if not self.bag then missing[#missing+1]="worek.png" end
     if not self.backFrame then missing[#missing+1]="izzy_back.png" end
-    if not silent and not self.logo then missing[#missing+1]="new_logo_HN1" end
+    if not silent and not self.logo then missing[#missing+1]="wmap_logo / logo_gry_uk" end
     if #self.punch==0 then missing[#missing+1]="izzy_punch_01" end
     if #missing>0 then self.missing=table.concat(missing," / ") end
 end

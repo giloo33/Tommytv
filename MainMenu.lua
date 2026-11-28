@@ -1,19 +1,24 @@
--- Current title asset. The previous logo is read only to preserve its display width.
--- PL: wmap_logo | EN: logo_gry_uk (HOOLIGAN ONE). Oba pliki maja ten sam
--- rozmiar, wiec obie wersje maja identyczny uklad. new_logo_hn1 = zapas.
-GameTitleLogo = {}
-function GameTitleLogo.load()
-    local old,new
+-- LOGO GRY | PL: wmap_logo, EN: logo_gry_uk (HOOLIGAN ONE).
+-- Brak pliku -> awaryjnie logo drugiego jezyka. Oba pliki maja ten sam
+-- rozmiar; w menu i na ekranie koncowym logo ma szerokosc 1200 px.
+GameTitleLogo = {width=1200}
+function GameTitleLogo.keys()
+    if Localization and Localization.currentLanguage=="EN" then return "logo_gry_uk","wmap_logo" end
+    return "wmap_logo","logo_gry_uk"
+end
+function GameTitleLogo.image()
     local function image(key)
         local ok,img=pcall(function() return readImage(asset[key]) end)
         if ok then return img end
     end
-    old=image("logo_1")
-    local en=Localization and Localization.currentLanguage=="EN"
-    new=(en and image("logo_gry_uk")) or image("wmap_logo") or image("new_logo_hn1")
-    local w=old and old.width or 1200
-    local h=new and w*new.height/new.width or 400
-    return new,w,h,old and old.height or 340
+    local primary,backup=GameTitleLogo.keys()
+    return image(primary) or image(backup)
+end
+function GameTitleLogo.load()
+    local img=GameTitleLogo.image()
+    local w=GameTitleLogo.width or 1200
+    local h=img and w*img.height/img.width or 400
+    return img,w,h,340
 end
 function GameTitleLogo.subtitle(x,y,alpha,size)
     pushStyle();font("VCROSDMono");fontSize(size or 72);textMode(CENTER)
