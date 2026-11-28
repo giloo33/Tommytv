@@ -1,6 +1,7 @@
 -- Main.lua | 2026-11-28
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
+-- PACKAGE R LIVE | R recomputed at each package / enemy bin; X2 counts only when played this arena
 -- PACKAGE SYSTEM V1 | adaptive enemy packages for map columns 5-12 (replaces ArenaDirector there)
 -- WORLD MAP TEST V1 | PROBY opens procedural route map
 -- BOLO BOSS TEST V1 | wave 10 prelude + boss + reinforcement waves
@@ -41,7 +42,8 @@ COMBAT_TEXT_VISUAL_SCALE = 1.00 -- legacy; CombatText uses direct px sizes
 -- Kolumny 1-4 zostaja na starym ArenaDirector + kontrze Franco.
 -- Bolo i ZOMO sa wylaczone. Po ostatniej fali / szturmie bramy brak pakietow.
 -- R = rozwoj gracza (BUILD zagrane / BUILD dostepne dla klas druzyny
---     + bonus za kazda kopie ALL DAMAGE X2). Liczone raz na start areny.
+--     + bonus za kazda kopie ALL DAMAGE X2 zagrana na tej arenie).
+--     Liczone na zywo: w chwili wejscia pakietu / spawnu smietnika.
 -- =========================================================
 PACKAGE_SYSTEM_ENABLED = true
 PACKAGE_SETTINGS = {
@@ -53,7 +55,7 @@ PACKAGE_SETTINGS = {
     maxTotal = 5,
     maxPerType = {bombard=2, rush=2, fence=2, pushback=2, franco=3},
     priority = {"franco","pushback","fence","rush","bombard"},
-    x2Bonus = 0.10,         -- +10 pkt R za kazda kopie ALL DAMAGE X2
+    x2Bonus = 0.10,         -- +10 pkt R za kazda kopie ALL DAMAGE X2 zagrana na tej arenie
     sizeMedium = 0.50,      -- R ponizej = S, od 50% = M
     sizeLarge = 0.75,       -- od 75% = L
 
@@ -767,6 +769,8 @@ function applyArenaFreeCard(cardId)
     elseif cardId == "free_arena_damage_x2" then
         multiplyArenaSequentialFlat("damage",nil,2)
         arena.damageMultiplier = (arena.damageMultiplier or 1) * 2
+        -- Licznik dla R systemu pakietow (tylko ta arena).
+        arena.damageX2Played = (arena.damageX2Played or 0) + 1
     elseif cardId == "free_arena_hp_x2" then
         multiplyArenaSequentialFlat("hp",nil,2)
         arena.hpMultiplier = (arena.hpMultiplier or 1) * 2
@@ -17859,17 +17863,8 @@ function PackageDirector:computeR()
         if flag == true and def and def.cardFamily == "BUILD" then played = played+1 end
     end
 
-    local copies = 0
-    local bonus = (worldMapScreen and worldMapScreen.getRunBonusCards and worldMapScreen:getRunBonusCards())
-        or (saveManager and saveManager.getRun and saveManager:getRun() and saveManager:getRun().runBonusCards)
-        or {}
-    for _,id in ipairs(bonus) do
-        if id == "free_arena_damage_x2" then copies = copies+1 end
-    end
-    if achievementManager and achievementManager.isCardUnlocked
-        and achievementManager:isCardUnlocked("free_arena_damage_x2") then
-        copies = copies+1
-    end
+    -- ALL DAMAGE X2: tylko kopie zagrane na biezacej arenie.
+    local copies = arenaCardUpgrades and tonumber(arenaCardUpgrades.damageX2Played) or 0
 
     local r = (available > 0 and played/available or 0)+copies*(cfg.x2Bonus or 0)
     return r,played,available,copies
@@ -17885,25 +17880,27 @@ function PackageDirector:reset()
     for _,name in ipairs(cfg.priority) do self.timers[name] = {value=0,dip=0} end
     self.rangers = {}
     self.r,self.size,self.hpBoost,self.dmgBoost,self.damageScale = 0,1,0,0,1
-    self.rArena = nil
+    self.lastLoggedR = nil
+    self.rLogged = false
 end
 
--- R liczone raz na arene, w pierwszej klatce walki.
+-- R liczone na zywo (BUILD zagrane w trakcie areny i X2 tez sie licza).
 function PackageDirector:ensureR()
     local cfg = PACKAGE_SETTINGS
     if self.arena ~= enemies then self:reset() end
-    if self.rArena == enemies or not self:isPackageArena() then return end
-    self.rArena = enemies
+    if not self:isPackageArena() then return end
     do
         local r,played,available,copies = self:computeR()
+        local changed = self.lastLoggedR == nil or math.abs(r-self.lastLoggedR) > 0.0001
+        self.lastLoggedR = r
         self.r = r
         self.size = r >= cfg.sizeLarge and 3 or (r >= cfg.sizeMedium and 2 or 1)
         local boost = packageLerp(cfg.unitBoost,r)
         self.hpBoost,self.dmgBoost = boost[2],boost[3]
         self.damageScale = packageLerp(cfg.damageScale,r)[2]
-        debugLog(string.format("PACKAGES: R=%.0f%% (BUILD %d/%.1f, X2 %d) size=%s HP+%.0f%% DMG+%.0f%% x%.2f",
+        if changed then debugLog(string.format("PACKAGES: R=%.0f%% (BUILD %d/%.1f, X2 %d) size=%s HP+%.0f%% DMG+%.0f%% x%.2f",
             r*100,played,available,copies,({"S","M","L"})[self.size],
-            self.hpBoost*100,self.dmgBoost*100,self.damageScale))
+            self.hpBoost*100,self.dmgBoost*100,self.damageScale)) end
     end
 end
 
@@ -18013,6 +18010,7 @@ end
 
 function PackageDirector:spawn(kind)
     local cfg = PACKAGE_SETTINGS
+    self:ensureR()
     local size = self.size or 1
     local units = {}
     local function add(u)
@@ -18165,7 +18163,10 @@ end
 
 function PackageDirector:update(dt)
     if self.arena ~= enemies then self:reset() end
-    self:ensureR()
+    if not self.rLogged and self:isPackageArena() then
+        self.rLogged = true
+        self:ensureR()
+    end
     if not self:canSpawn() then
         self.pending = nil
         return
