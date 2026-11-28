@@ -1,4 +1,4 @@
--- DeveloperScreen.lua | 2026-11-28 14:32
+-- DeveloperScreen.lua | 2026-11-28 14:39
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- Campaign and previews can run before the main menu has defined its logo helper.
 if not GameTitleLogo then
@@ -3197,8 +3197,10 @@ end
 function BoxingLoadingPreview:draw()
     background(0)
     local w,h=GAME_W or 2560,GAME_H or 1440
-    local x,y=w*.5,h*.5-50
-    local z=self.zoom
+    -- Ekran LOADING: Izzy + worek 30 px nizej (bylo h*.5-50) i 10% wieksi.
+    -- Animacja w menu glownym i w filmikach ma wlasny uklad - bez zmian.
+    local x,y=w*.5,h*.5-50-30
+    local z=self.zoom*1.10
 
     pushStyle()
     noSmooth()
