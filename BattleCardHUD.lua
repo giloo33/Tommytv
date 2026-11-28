@@ -1,4 +1,4 @@
--- BattleCardHUD.lua | 2026-11-28 19:16
+-- BattleCardHUD.lua | 2026-11-28 19:22
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- OVERKILL + IZZY FREE V1 | OVR gold + HP FREE cards
 -- HERO-ONLY RECYCLE V1 | BLUE expires in place; recycle counter is HERO only
@@ -2823,6 +2823,9 @@ end
 -- wyladowaniu wyraznie sie trzesie (wczesniej drzenie gaslo w locie).
 -- reason == "respect": dodatkowo glos "Za malo respektu!".
 function BattleCardHUD:rejectCard(slotIndex, reason)
+    if reason == "respect" then
+        self:startNotEnoughRespectCaption(self._playedReleaseX, self._playedReleaseY)
+    end
     local returning = false
     if
         slotIndex
@@ -2859,7 +2862,7 @@ end
 -- Glos Izziego przy probie zagrania karty bez wystarczajacego respektu.
 -- PL: za_malo_respektu.wav | EN: not_enough_respect.wav
 -- Nie powtarza sie, dopoki poprzedni sie nie skonczy.
-BattleCardHUD.NOT_ENOUGH_RESPECT_SECONDS = { PL = 2.0, EN = 2.0 }
+BattleCardHUD.NOT_ENOUGH_RESPECT_SECONDS = { PL = 1.802, EN = 1.959 }
 
 function BattleCardHUD:playNotEnoughRespectVoice()
     local now = ElapsedTime or 0
@@ -2880,6 +2883,87 @@ function BattleCardHUD:playNotEnoughRespectVoice()
         local seconds = BattleCardHUD.NOT_ENOUGH_RESPECT_SECONDS[en and "EN" or "PL"] or 2.0
         self.notEnoughRespectVoiceUntil = now + seconds
     end
+end
+
+------------------------------------------------
+-- NAPIS "ZA MALO RESPEKTU!" / "NOT ENOUGH RESPECT!"
+-- Pojawia sie (fade) w miejscu puszczenia karty, wielkosc jak napisy
+-- Bolo (100), w niebieskim kolorze MAX z tarczy respektu. Potem odlatuje
+-- lukiem do licznika respektu, maleje i rozplywa sie - jak +RSP
+-- wpadajacy do puli (RespectHUD:drawFlyingGains).
+------------------------------------------------
+BattleCardHUD.RESPECT_CAPTION = {
+    fadeIn = 0.25, hold = 0.55, travel = 0.60, dissolve = 0.25
+}
+
+function BattleCardHUD:startNotEnoughRespectCaption(x, y)
+    local w,h = GAME_W or 2560, GAME_H or 1440
+    self.notEnoughRespectFx = {
+        startAt = ElapsedTime or 0,
+        x = x or w * .5,
+        y = y or h * .45
+    }
+end
+
+function BattleCardHUD:drawNotEnoughRespectCaption()
+    local fx = self.notEnoughRespectFx
+    if not fx then return end
+    local c = BattleCardHUD.RESPECT_CAPTION
+    local age = (ElapsedTime or 0) - fx.startAt
+    local flyAt = c.fadeIn + c.hold
+    local total = flyAt + c.travel + c.dissolve
+    if age < 0 or age >= total then
+        self.notEnoughRespectFx = nil
+        return
+    end
+
+    local w,h = GAME_W or 2560, GAME_H or 1440
+    local en = Localization and Localization.currentLanguage == "EN"
+    local line = en and "NOT ENOUGH RESPECT!" or "ZA MALO RESPEKTU!"
+
+    pushStyle()
+    font("VCROSDMono"); textMode(CENTER)
+
+    -- Rozmiar startowy jak napisy Bolo; caly napis musi zmiescic sie w ekranie.
+    local startSize = 100
+    fontSize(startSize)
+    local width = textSize(line)
+    if width > w * .9 then startSize = startSize * w * .9 / width; fontSize(startSize); width = textSize(line) end
+    local sx = math.max(width * .5 + 30, math.min(w - width * .5 - 30, fx.x))
+    local sy = math.max(120, math.min(h - 120, fx.y))
+
+    -- Cel: licznik respektu na tarczy. Dlugi napis maleje do malego,
+    -- zeby "wpasc" w tarcze zamiast zaslonic HUD.
+    local tx,ty = w * .5, h * .9
+    local targetSize = 30
+    if self.respectHUD and self.respectHUD.getCurrentNumberPosition then
+        tx,ty = self.respectHUD:getCurrentNumberPosition()
+    end
+
+    local x,y,size,alpha = sx,sy,startSize,255
+    if age < flyAt then
+        alpha = 255 * math.min(1, age / c.fadeIn)
+        size = startSize * (1 + .025 * math.sin(age * 5))
+    elseif age < flyAt + c.travel then
+        local p = (age - flyAt) / c.travel
+        local e = 1 - (1 - p) ^ 3
+        x = sx + (tx - sx) * e
+        y = sy + (ty - sy) * e + math.sin(p * math.pi) * 55
+        size = startSize + (targetSize - startSize) * p
+    else
+        local d = math.min(1, (age - flyAt - c.travel) / c.dissolve)
+        x,y = tx,ty
+        size = targetSize * (1 + .22 * d)
+        alpha = 255 * (1 - d)
+    end
+
+    fontSize(size)
+    local o = math.max(2, 5 * size / 100)
+    fill(0, 0, 0, alpha)
+    for _,off in ipairs({{-o,0},{o,0},{0,-o},{0,o}}) do text(line, x + off[1], y + off[2]) end
+    fill(20, 70, 235, alpha)
+    text(line, x, y)
+    popStyle()
 end
 
 -- Wyladowanie karty po rejectCard: mocniejsze i dluzsze drzenie.

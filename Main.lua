@@ -1,4 +1,4 @@
--- Main.lua | 2026-11-28 19:12
+-- Main.lua | 2026-11-28 19:22
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- WORLD MAP TEST V1 | PROBY opens procedural route map
 -- BOLO BOSS TEST V1 | wave 10 prelude + boss + reinforcement waves
@@ -16714,6 +16714,11 @@ function drawBattleArenaFrame()
     -- "TEJ KARTY NIE ZAGRASZ TERAZ!" nad kartami TACTICAL.
     if battleCardHUD and battleCardHUD.drawTacticalRejectCaption then
         battleCardHUD:drawTacticalRejectCaption()
+    end
+
+    -- "ZA MALO RESPEKTU!" odlatujace do tarczy respektu.
+    if battleCardHUD and battleCardHUD.drawNotEnoughRespectCaption then
+        battleCardHUD:drawNotEnoughRespectCaption()
     end
 
     ------------------------------------------------
