@@ -1,6 +1,7 @@
 -- Main.lua | 2026-11-28
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
+-- PACKAGE R FIX | denominator = all BUILD of tiers 1..current (col 5 full tier1 = ~43% = S)
 -- PACKAGE R LIVE | R recomputed at each package / enemy bin; X2 counts only when played this arena
 -- PACKAGE SYSTEM V1 | adaptive enemy packages for map columns 5-12 (replaces ArenaDirector there)
 -- WORLD MAP TEST V1 | PROBY opens procedural route map
@@ -17838,7 +17839,6 @@ function PackageDirector:computeR()
     end
 
     local tier = math.max(1,math.min(3,tonumber(activeMapBattleTier) or 1))
-    local column = activeMapBattleColumn or 1
     local cards = BlueCardTestData and BlueCardTestData.cards or {}
     local available = 0
     for t = 1,tier do
@@ -17847,12 +17847,9 @@ function PackageDirector:computeR()
             local def = cards[id]
             if def and classes[string.lower(def.buildClass or "")] then n = n+1 end
         end
-        if t < tier then
-            available = available+n
-        else
-            -- Biezacy tier liczy sie proporcjonalnie do aren juz rozegranych w tym tierze.
-            available = available+n*math.max(0,math.min(4,column-(t-1)*4-1))/4
-        end
+        -- Mianownik = wszystkie BUILD tierow 1..biezacy (pelny biezacy tier).
+        -- Start tieru 2 z pelnym tierem 1 to ok. 40% -> S, a nie L.
+        available = available+n
     end
 
     local played = 0
