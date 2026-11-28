@@ -1,7 +1,7 @@
 -- Main.lua | 2026-11-28
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
--- PACKAGE STRICT | all packages except Franco: any break resets instantly, pending cancelled if condition lost
+-- PACKAGE STRICT | rush/pushback/fence strict, bombard reset only by ranger count: any break resets instantly, pending cancelled if condition lost
 -- PACKAGE PACING | 45 s start grace, 2 s tolerance, first package always S without boosts
 -- PACKAGE R FIX | denominator = all BUILD of tiers 1..current (col 5 full tier1 = ~43% = S)
 -- PACKAGE R LIVE | R recomputed at each package / enemy bin; X2 counts only when played this arena
@@ -54,7 +54,9 @@ PACKAGE_SETTINGS = {
     gap = 10,               -- przerwa po zakonczeniu pakietu (s)
     warning = 2,            -- ostrzezenie przed pakietem (s)
     tolerance = 2,          -- spadek warunku krotszy niz 2 s tylko pauzuje licznik
-    strictTimers = {rush=true, pushback=true, fence=true, bombard=true}, -- tu kazde zlamanie warunku od razu zeruje
+    strictTimers = {rush=true, pushback=true, fence=true}, -- tu kazde zlamanie warunku od razu zeruje
+    -- Bombardowanie: zeruje tylko liczba rangerow (smierc / mniej niz 5).
+    -- Spadek HP rangerow pod 80% korzysta z tolerancji 2 s.
     startGrace = 45,        -- pierwsze 45 s areny: liczniki stoja, brak pakietow (poza Franco)
     firstPackageMinimal = true, -- pierwszy pakiet zawsze S i bez bonusu HP/DMG
     packageTimeout = 40,    -- pakiet jednostek konczy sie najpozniej po 40 s
@@ -17954,11 +17956,11 @@ function PackageDirector:measure(dt)
     self.rangers = current
 
     -- BOMBARDOWANIE: >=5 RANGED, zaden nie zginal, HP >=80%.
-    local bombardOk = rangers >= cfg.bombardRangers and rmax > 0 and rhp/rmax >= cfg.bombardRangerHP
-        and not rangerDied
-    self:tick("bombard",bombardOk,dt)
+    local enoughRangers = rangers >= cfg.bombardRangers and not rangerDied
+    self:tick("bombard",enoughRangers and rmax > 0 and rhp/rmax >= cfg.bombardRangerHP,dt)
+    if not enoughRangers then self.timers.bombard.value,self.timers.bombard.dip = 0,0 end
     self.holds = self.holds or {}
-    self.holds.bombard = bombardOk
+    self.holds.bombard = enoughRangers
 
     -- ETHAN: zaden przeciwnik nie dochodzi do polowy planszy.
     local anyEnemy,crossed = false,false
@@ -18204,7 +18206,7 @@ function PackageDirector:update(dt)
     if self.pending then
         -- Jesli warunek zlamal sie w trakcie ostrzezenia, pakiet odpada (Franco zawsze wchodzi).
         local k = self.pending.kind
-        if PACKAGE_SETTINGS.strictTimers[k] and self.holds and self.holds[k] == false then
+        if (PACKAGE_SETTINGS.strictTimers[k] or k == "bombard") and self.holds and self.holds[k] == false then
             self.pending = nil
             return
         end
