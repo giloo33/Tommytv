@@ -1,4 +1,4 @@
--- Bolo.lua | 2026-11-28 16:50
+-- Bolo.lua | 2026-11-28 17:16
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- BOLO SCALE V2 | visual scale 1.70
 -- FINAL BOSS | 50000 HP / local cover / 3 HP phases / shuffled reinforcements
@@ -222,7 +222,7 @@ function Bolo:init()
         "MY NAN HITS HARDER IN HER SLIPPERS!",
         "IS THIS YOUR FIRST SCRAP?",
         "HA HA! YOU LOT ARE A JOKE!",
-        "OH, THE TOFFEES? GIVE US A BREAK!"
+        "OH, THE SCOUSERS? GIVE US A BREAK!"
     })
 
     ------------------------------------------------
