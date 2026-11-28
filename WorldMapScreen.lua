@@ -548,6 +548,8 @@ function WorldMapScreen:init(onBack,onBoss,onRunStateChanged,savedState,onBattle
     -- RUN BONUS CARDS
     ------------------------------------------------
     self.runBonusCards = {}
+    -- RANDOM: zapamietany wynik losowania walki (nodeId -> BULL/ETHAN/PAVEL).
+    self.randomOutcomes = {}
     self.treasureScreen = nil
     self.teamManagerScreen = nil
     self.healScreen = nil
@@ -1384,19 +1386,10 @@ function WorldMapScreen:resolveNodeAfterIntro(selected,effectiveType)
 
     if selected.type=="unknown" and not selected._randomRevealed then
         if not TreasureRewardScreen or not TreasureRewardScreen.createRandomChoice then return false end
-        -- RANDOM CHECKPOINT: zanim padnie wynik losowania, pole RANDOM staje
-        -- sie zaliczonym checkpointem i run jest od razu zapisany. Wyjscie z
-        -- gry na ekranie losowania / skarbu / walki nie pozwala losowac
-        -- ponownie - po CONTINUE Izzy stoi na nieaktywnym RANDOM i wybiera
-        -- kolejna sciezke.
-        self.currentNodeId=selected.id
-        self.arrivedVisualNodeId=nil
-        self:markPendingTravelEdge(selected.id)
-        self.completed[selected.id]=true
-        self:updateReachable()
-        self:notifyRunStateChanged()
         local delivered=false
-        self.nodeIntroScreen=TreasureRewardScreen.createRandomChoice(function(choice)
+        self.randomOutcomes=self.randomOutcomes or {}
+        -- Wczesniej wylosowana (i nie wygrana) walka wraca z tym samym wynikiem.
+        local revealScreen=TreasureRewardScreen.createRandomChoice(function(choice)
             if delivered then return end
             delivered=true
             local resolved={}
@@ -1415,7 +1408,27 @@ function WorldMapScreen:resolveNodeAfterIntro(selected,effectiveType)
                 if started then return end
             end
             continueToResult()
-        end,false)
+        end,false,self.randomOutcomes[selected.id])
+        self.nodeIntroScreen=revealScreen
+
+        -- RANDOM BEZPIECZNIK: wynik jest znany juz przy otwarciu ekranu,
+        -- wiec zapisujemy go ZANIM gracz go zobaczy.
+        --  SKARB -> pole od razu jest zaliczonym checkpointem. Wyjscie z gry
+        --           = Izzy stoi na nieaktywnym RANDOM, skarb przepada.
+        --  WALKA -> jak zwykla walka: checkpoint zostaje na poprzednim polu,
+        --           ale wynik jest zapamietany. Po CONTINUE gracz musi wrocic
+        --           na RANDOM i dostaje te sama walke, bez ponownego losowania.
+        if revealScreen.selectedRewardId=="SKARB" then
+            self.randomOutcomes[selected.id]=nil
+            self.currentNodeId=selected.id
+            self.arrivedVisualNodeId=nil
+            self:markPendingTravelEdge(selected.id)
+            self.completed[selected.id]=true
+            self:updateReachable()
+        else
+            self.randomOutcomes[selected.id]=revealScreen.selectedRewardId
+        end
+        self:notifyRunStateChanged()
         return true
     end
 
@@ -1583,7 +1596,9 @@ function WorldMapScreen:exportRunState()
         completedEdges = completedEdges,
         scrollX = self.scrollX,
         runBonusCards =
-            self:getRunBonusCards()
+            self:getRunBonusCards(),
+        randomOutcomes =
+            self:getRandomOutcomes()
     }
 end
 
@@ -1684,6 +1699,15 @@ function WorldMapScreen:applyRunState(state)
         )
     end
 
+    self.randomOutcomes = {}
+    if type(state.randomOutcomes) == "table" then
+        for id,outcome in pairs(state.randomOutcomes) do
+            if self.nodeById[id] and type(outcome) == "string" then
+                self.randomOutcomes[id] = outcome
+            end
+        end
+    end
+
     self.scrollX =
         tonumber(
             state.scrollX
@@ -1726,6 +1750,15 @@ function WorldMapScreen:notifyRunStateChanged()
             self:exportRunState()
         )
     end
+end
+
+
+function WorldMapScreen:getRandomOutcomes()
+    local copy = {}
+    for id,outcome in pairs(self.randomOutcomes or {}) do
+        copy[id] = outcome
+    end
+    return copy
 end
 
 

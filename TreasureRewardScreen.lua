@@ -1739,7 +1739,7 @@ function RandomEventRevealScreen.getVoice()
     return "izzy_random_trafiles_na",RandomEventRevealScreen.voiceDurationPL
 end
 
-function RandomEventRevealScreen:init(onContinue,previewMode)
+function RandomEventRevealScreen:init(onContinue,previewMode,forcedResult)
     self.onContinue=onContinue
     self.previewMode=previewMode==true
     self.time=0
@@ -1753,7 +1753,10 @@ function RandomEventRevealScreen:init(onContinue,previewMode)
     self.continueDelivered=false
     self.fontName="VCROSDMono"
     -- Exactly 1/3 treasure, 2/3 combat; each combat family is equally likely.
-    if math.random(1,3)==1 then
+    -- forcedResult: zapisany wczesniej wynik (powrot do nierozegranej walki).
+    if forcedResult=="SKARB" or forcedResult=="BULL" or forcedResult=="ETHAN" or forcedResult=="PAVEL" then
+        self.selectedRewardId=forcedResult
+    elseif math.random(1,3)==1 then
         self.selectedRewardId="SKARB"
     else
         local families={"BULL","ETHAN","PAVEL"}
@@ -1854,6 +1857,6 @@ function RandomEventRevealScreen:touched(touch)
     return true
 end
 
-function TreasureRewardScreen.createRandomChoice(onContinue,previewMode)
-    return RandomEventRevealScreen(onContinue,previewMode)
+function TreasureRewardScreen.createRandomChoice(onContinue,previewMode,forcedResult)
+    return RandomEventRevealScreen(onContinue,previewMode,forcedResult)
 end
