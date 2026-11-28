@@ -1,4 +1,4 @@
--- BattleCardHUD.lua | 2026-11-28 19:12
+-- BattleCardHUD.lua | 2026-11-28 19:16
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- OVERKILL + IZZY FREE V1 | OVR gold + HP FREE cards
 -- HERO-ONLY RECYCLE V1 | BLUE expires in place; recycle counter is HERO only
@@ -2813,11 +2813,17 @@ function BattleCardHUD:getCardShakeOffset(slotIndex)
         *
         (self.cardShakeAmplitude or 10)
         *
+        (shake.strong and 1.6 or 1)
+        *
         fade
 end
 
 
-function BattleCardHUD:rejectCard(slotIndex)
+-- Karta nie mogla zostac zagrana: wraca do reki i dopiero PO
+-- wyladowaniu wyraznie sie trzesie (wczesniej drzenie gaslo w locie).
+-- reason == "respect": dodatkowo glos "Za malo respektu!".
+function BattleCardHUD:rejectCard(slotIndex, reason)
+    local returning = false
     if
         slotIndex
         and self._playedReleaseX
@@ -2830,18 +2836,61 @@ function BattleCardHUD:rejectCard(slotIndex)
             timer = 0,
             duration =
                 self.dragReturnDuration
-                or 0.18
+                or 0.18,
+            shakeOnLand = true
         }
+        returning = true
     end
 
     self._playedReleaseX = nil
     self._playedReleaseY = nil
 
-    self:startCardShake(
-        slotIndex
-    )
+    if not returning then
+        self:startCardShake(slotIndex)
+    end
+
+    if reason == "respect" then
+        self:playNotEnoughRespectVoice()
+    end
 
     return true
+end
+
+-- Glos Izziego przy probie zagrania karty bez wystarczajacego respektu.
+-- PL: za_malo_respektu.wav | EN: not_enough_respect.wav
+-- Nie powtarza sie, dopoki poprzedni sie nie skonczy.
+BattleCardHUD.NOT_ENOUGH_RESPECT_SECONDS = { PL = 2.0, EN = 2.0 }
+
+function BattleCardHUD:playNotEnoughRespectVoice()
+    local now = ElapsedTime or 0
+    if now < (self.notEnoughRespectVoiceUntil or 0) then return end
+    if isGameAudioEnabled and not isGameAudioEnabled() then return end
+    local volume = getGameSfxVolume and getGameSfxVolume() or .8
+    if volume <= 0 then return end
+    local en = Localization and Localization.currentLanguage == "EN"
+    local key = en and "not_enough_respect" or "za_malo_respektu"
+    local ok,played = pcall(function()
+        local clip = asset[key]
+        if not clip then return false end
+        if stopIzzyVoice then stopIzzyVoice() end
+        sound(clip,volume,1,0,false)
+        return true
+    end)
+    if ok and played then
+        local seconds = BattleCardHUD.NOT_ENOUGH_RESPECT_SECONDS[en and "EN" or "PL"] or 2.0
+        self.notEnoughRespectVoiceUntil = now + seconds
+    end
+end
+
+-- Wyladowanie karty po rejectCard: mocniejsze i dluzsze drzenie.
+function BattleCardHUD:finishDragReturn()
+    local r = self.dragReturn
+    self.dragReturn = nil
+    if r and r.shakeOnLand and r.slot then
+        self:startCardShake(r.slot)
+        local shake = self.cardShakes and self.cardShakes[r.slot]
+        if shake then shake.duration = 0.45; shake.strong = true end
+    end
 end
 
 
@@ -2895,7 +2944,7 @@ function BattleCardHUD:update(dt)
             >=
             (self.dragReturn.duration or self.dragReturnDuration or 0.18)
         then
-            self.dragReturn = nil
+            self:finishDragReturn()
         end
     end
 
@@ -7660,7 +7709,7 @@ function BattleCardHUD:touched(touch)
 
         if card.kind == "hero" then
             local cost = getHeroRespectCost and getHeroRespectCost(card.id) or 0
-            if (respect or 0) < cost then return self:rejectCard(slot) end
+            if (respect or 0) < cost then return self:rejectCard(slot,"respect") end
             if isHeroReady and not isHeroReady(card.id) then return self:rejectCard(slot) end
 
             ------------------------------------------------
@@ -7780,7 +7829,7 @@ function BattleCardHUD:touched(touch)
                 )
 
             if (respect or 0) < blueRespectCost then
-                return self:rejectCard(slot)
+                return self:rejectCard(slot,"respect")
             end
 
             ------------------------------------------------
