@@ -2947,7 +2947,7 @@ function WorldMapScreen:drawLegend()
                 self.scenarioIcons and self.scenarioIcons.BULL_COVER or nil,
                 self.scenarioIcons and self.scenarioIcons.S_RUN or nil
             },
-            label = en and "- STANDARD ARENA" or "- ZWYKŁA ARENA"
+            label = en and "- STANDARD ARENA" or "- ZWYKLA ARENA"
         },
         {
             icons = { asset and asset.wm_zomo_icon },

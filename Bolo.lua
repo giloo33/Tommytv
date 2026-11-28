@@ -263,7 +263,7 @@ function Bolo:init()
     })
 
     self.rageShoutPool = boloText({
-        "SKOPIĘ WAM DUPSKA!"
+        "SKOPIE WAM DUPSKA!"
     }, {
         "I'LL KICK YOUR ARSES!"
     })
@@ -1112,7 +1112,7 @@ function Bolo:startRage()
         local shout =
             #pool > 0
             and pool[math.random(1,#pool)]
-            or boloText("SKOPIĘ WAM DUPSKA!","I'LL KICK YOUR ARSES!")
+            or boloText("SKOPIE WAM DUPSKA!","I'LL KICK YOUR ARSES!")
 
         combatText:add(
             self.x,
@@ -1578,6 +1578,20 @@ function Bolo:getRangedDamageSource(hitData)
 end
 
 
+-- BEZPIECZNIK NAPISOW "WEZWANIE POMOCY" (obstawa / posilki):
+-- najwyzej jeden taki napis na helpShoutCooldown sekund. Zegar to
+-- _rescueClock, wiec pauza go nie przesuwa.
+Bolo.helpShoutCooldown = 10
+function Bolo:tryHelpShout()
+    local now=self._rescueClock or 0
+    if self._lastHelpShoutAt and now-self._lastHelpShoutAt<(self.helpShoutCooldown or 10) then
+        return false
+    end
+    self._lastHelpShoutAt=now
+    return true
+end
+
+
 -- Sliding damage window: actual HP lost, after ranged reduction/deflection.
 function Bolo:updateEmergencyProtection(dt)
     if self.dead or self.removed then self._rescueBarrage=nil;return end
@@ -1630,11 +1644,14 @@ function Bolo:updateEmergencyProtection(dt)
         {"SHIELDS! ON ME!","WHAT DO I PAY YOU FOR?!",
         "SHIFT IT! I'M IN TROUBLE!","COVER YOUR GYPSY BOSS!","PLAN B! GET THE BINS!"}
     )
-    local index=math.random(#pool)
-    if index==self._lastRescueShout then index=index%#pool+1 end
-    self._lastRescueShout=index
-    if combatText then combatText:add(self.x,self.y+GAME_H*.105,pool[index],'boloCall') end
-    self.tauntLife=self.tauntDuration or 3.2
+    -- Obstawa i tak przybiega; bezpiecznik ogranicza tylko sam napis.
+    if self:tryHelpShout() then
+        local index=math.random(#pool)
+        if index==self._lastRescueShout then index=index%#pool+1 end
+        self._lastRescueShout=index
+        if combatText then combatText:add(self.x,self.y+GAME_H*.105,pool[index],'boloCall') end
+        self.tauntLife=self.tauntDuration or 3.2
+    end
     for i=1,7 do
         local unit=spawnTestZomoTarcza(i,'neutral')
         if unit then
@@ -1745,7 +1762,7 @@ function Bolo:updateHealthOrders()
     if ratio<=.50 and not self._healthRageActive then
         self._healthRageActive=true
         local lines=boloText(
-            {'TERAZ TO JA WAM','POKAŻĘ GDZIE','RAKI ZIMUJĄ!'},
+            {'TERAZ TO JA WAM','POKAZE GDZIE','RAKI ZIMUJA!'},
             {"RIGHT, YOU LOT!","I'LL SHOW YOU","HOW THIS GYPSY FIGHTS!"}
         )
         for _,line in ipairs(lines) do
@@ -1763,7 +1780,13 @@ function Bolo:updateHealthOrders()
     for _,rush in ipairs(rushes) do
         if ratio<=rush.percent/100 and not self._healthThresholds[rush.percent] then
             self._healthThresholds[rush.percent]=true
-            table.insert(self._healthOrders,{text=boloText('ZA CO WAM PŁACĘ?',"WHAT AM I PAYING YOU FOR?"),duration=1.8,rush=rush})
+            -- Napis tylko przy pierwszym progu; kolejne posilki wchodza bez tekstu.
+            local text=nil
+            if not self._healthRushShouted then
+                self._healthRushShouted=true
+                text=boloText('ZA CO WAM PLACE?',"WHAT AM I PAYING YOU FOR?")
+            end
+            table.insert(self._healthOrders,{text=text,duration=text and 1.8 or .8,rush=rush})
         end
     end
 end
@@ -1803,9 +1826,12 @@ function Bolo:updateHealthOrderAnimation(dt)
         order=table.remove(self._healthOrders,1)
         order.timer=0
         self._healthOrder=order
-        self.tauntLife=math.max(self.tauntLife or 0,order.duration)
-        if combatText then
-            combatText:add(self.x,self.y+GAME_H*.105,order.text,'boloCall')
+        if order.text and order.rush and not self:tryHelpShout() then order.text=nil end
+        if order.text then
+            self.tauntLife=math.max(self.tauntLife or 0,order.duration)
+            if combatText then
+                combatText:add(self.x,self.y+GAME_H*.105,order.text,'boloCall')
+            end
         end
     end
     order.timer=order.timer+dt
@@ -2015,7 +2041,8 @@ function Bolo:drawIntroCaption()
     if self.state~="intro" or self.introDone or self.dead then return end
     local line=self.introDialogue[self.introDialogueIndex or 1]
     if not line then return end
-    local x,y=GAME_W*.5,GAME_H*.60
+    -- 50 px nizej niz wczesniej (GAME_H*.60), zeby HUD kart taktyki nie zaslanial.
+    local x,y=GAME_W*.5,GAME_H*.60-50
     local pulse=1+.025*math.sin(self.introTimer*5)
     pushStyle();font("VCROSDMono");fontSize(100*pulse);textMode(CENTER)
     local width=textSize(line)
