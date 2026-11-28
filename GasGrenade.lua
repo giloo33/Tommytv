@@ -1,5 +1,6 @@
--- GasGrenade.lua | 2026-11-28 22:02
+-- GasGrenade.lua | 2026-11-28
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- DEFLECT FIX | nearest Sasha in range deflects; deflected gas stuns everyone inside (HERO + ENEMY)
 -- Granat gazowy Pana Andrzeja.
 -- Osobny obiekt projectile jak Bottle / Brick:
 -- lot po paraboli -> ladowanie -> granat zostaje na ziemi -> 10 s gazu.
@@ -238,6 +239,69 @@ function GasGrenade:isIzzy(hero)
 end
 
 
+function GasGrenade:stunUnit(unit)
+    local duration = self.boloStunDuration or 2.0
+    if statusSystem and statusSystem.applyStun then
+        statusSystem:applyStun(unit,{duration = duration},self.deflectedBy or self.owner)
+    else
+        unit.stunTimer = math.max(unit.stunTimer or 0,duration)
+    end
+    if combatText then
+        combatText:add(unit.x,unit.y + GAME_H * 0.075,"STUN","stun")
+    end
+end
+
+-- Ogluszenie przy ladowaniu. Zwykly granat: tylko HERO w chmurze.
+-- Granat odbity przez Sashe: wszyscy w zasiegu, HERO i ENEMY (bez Izzy).
+function GasGrenade:applyBoloLandingStun()
+
+    if (self.boloStunDuration or 0) <= 0 then
+        return
+    end
+
+    self.boloStunnedHeroes =
+        self.boloStunnedHeroes
+        or {}
+    local stunned = self.boloStunnedHeroes
+
+    for _,hero in ipairs(heroes or {}) do
+        if
+            gasAlive(hero)
+            and not self:isIzzy(hero)
+            and self:isHeroInside(hero)
+            and not stunned[hero]
+        then
+            stunned[hero] = true
+            self:stunUnit(hero)
+        end
+    end
+
+    if self.wasDeflectedBySasha then
+        for _,enemy in ipairs(enemies or {}) do
+            if self:isEnemyInside(enemy) and not stunned[enemy] then
+                stunned[enemy] = true
+                self:stunUnit(enemy)
+            end
+        end
+    end
+end
+
+
+function GasGrenade:respawnParticle(p)
+    local fresh = self:createParticle(false)
+    for k,v in pairs(fresh) do
+        p[k] = v
+    end
+end
+
+function GasGrenade:isIzzy(hero)
+
+    return hero == izzy
+        or hero.unitType == "izzy"
+        or hero.summonType == "izzy"
+end
+
+
 function GasGrenade:applyBoloLandingStun()
 
     if (self.boloStunDuration or 0) <= 0 then
@@ -406,15 +470,24 @@ function GasGrenade:applyEnemyGasTick()
 end
 
 
+-- Najblizsza Sasha w zasiegu kija (przy kilku Saszach kazda moze odbic).
 function GasGrenade:findSashaForDeflect()
+    local hitX = GAME_W * 0.045
+    local hitY = GAME_H * 0.085
+    local best,bestD = nil,nil
     for _,hero in ipairs(heroes or {}) do
         if gasAlive(hero)
         and (hero.unitType == "sasha" or hero.summonType == "sasha")
         then
-            return hero
+            local dx = math.abs((self.x or 0) - (hero.x or 0))
+            local dy = math.abs((self.y or 0) - (hero.y or 0))
+            if dx <= hitX and dy <= hitY then
+                local d = dx*dx + dy*dy
+                if not bestD or d < bestD then best,bestD = hero,d end
+            end
         end
     end
-    return nil
+    return best
 end
 
 
@@ -430,18 +503,9 @@ function GasGrenade:trySashaDeflect()
         return false
     end
 
+    -- Granat musi faktycznie przeleciec blisko ktorejs Saszy.
     local sasha = self:findSashaForDeflect()
     if not sasha then return false end
-
-    -- Granat musi faktycznie przeleciec blisko Saszy.
-    local dx = math.abs((self.x or 0) - (sasha.x or 0))
-    local dy = math.abs((self.y or 0) - (sasha.y or 0))
-    local hitX = GAME_W * 0.045
-    local hitY = GAME_H * 0.085
-
-    if dx > hitX or dy > hitY then
-        return false
-    end
 
     -- Jedno losowanie na ten konkretny granat: 30%.
     self.sashaDeflectChecked = true
