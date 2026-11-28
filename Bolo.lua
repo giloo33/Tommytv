@@ -245,12 +245,12 @@ function Bolo:init()
     -- Pusty tekst = okrzyk bez napisu.
     ------------------------------------------------
     self.voiceCaptions = boloText({
-        "", -- TODO: tekst bolo_walka_01
-        "", -- TODO: tekst bolo_walka_02
-        "", -- TODO: tekst bolo_walka_03
-        "", -- TODO: tekst bolo_walka_04
-        "", -- TODO: tekst bolo_walka_05
-        ""  -- TODO: tekst bolo_walka_06
+        "WALCZYC DURAKI!",
+        "ZA CO WAM PLACE DZIEGI?!",
+        "JAK GRUZINSKI TYGRYS! HAHA!",
+        "HAHA",
+        "A MASZ TY... PATAFIANCU!",
+        "BRAC TYCH MALPICH SYNOW!"
     }, {
         "GET STUCK IN, YOU MUGS!",
         "WHAT AM I PAYING YOU FOR?!",
