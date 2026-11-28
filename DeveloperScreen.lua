@@ -9,7 +9,7 @@ if not GameTitleLogo then
         end
         old=image("logo_1")
         local en=Localization and Localization.currentLanguage=="EN"
-        new=(en and image("logo_gry_uk")) or image("new_logo_hn1") or image("new_logo_HN1") or old
+        new=(en and image("logo_gry_uk")) or image("wmap_logo") or image("new_logo_hn1") or image("new_logo_HN1") or old
         local w=old and old.width or 1200
         local h=new and w*new.height/new.width or 400
         return new,w,h,old and old.height or 340
@@ -3015,7 +3015,7 @@ function BoxingLoadingPreview:init(onBack,silent)
     self.zoom=1.5*(UNIT_VISUAL_SCALE or 2.20)*INTRO_ACTOR_ZOOM
     if not silent then
         local en=Localization and Localization.currentLanguage=="EN"
-        self.logo=(en and introImage("logo_gry_uk")) or introImage("new_logo_HN1") or introImage("new_logo_hn1")
+        self.logo=(en and introImage("logo_gry_uk")) or introImage("wmap_logo") or introImage("new_logo_HN1") or introImage("new_logo_hn1")
     end
 
     self:queueSide(1,true)

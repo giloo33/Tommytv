@@ -1,5 +1,6 @@
 -- Current title asset. The previous logo is read only to preserve its display width.
--- PL: new_logo_hn1 | EN: logo_gry_uk (HOOLIGAN ONE, identyczny rozmiar).
+-- PL: wmap_logo | EN: logo_gry_uk (HOOLIGAN ONE). Oba pliki maja ten sam
+-- rozmiar, wiec obie wersje maja identyczny uklad. new_logo_hn1 = zapas.
 GameTitleLogo = {}
 function GameTitleLogo.load()
     local old,new
@@ -9,7 +10,7 @@ function GameTitleLogo.load()
     end
     old=image("logo_1")
     local en=Localization and Localization.currentLanguage=="EN"
-    new=(en and image("logo_gry_uk")) or image("new_logo_hn1")
+    new=(en and image("logo_gry_uk")) or image("wmap_logo") or image("new_logo_hn1")
     local w=old and old.width or 1200
     local h=new and w*new.height/new.width or 400
     return new,w,h,old and old.height or 340
@@ -136,6 +137,13 @@ function MainMenu:init(onStart,onContinue,onCards,onCreator,hasContinue,onFilm,o
     self.logoY = GAME_H - 70 - self.logoHeight*.5
     self.subtitleSize = 80
     self.subtitleY = self.logoY - self.logoHeight*.5 - 70
+    -- Sam napis 15 px wyzej; subtitleY dalej wyznacza uklad sceny Izziego.
+    self.subtitleTextY = self.subtitleY + 15
+    -- Napis pod logo: puls skali + plynne przejscie bialy <-> czerwony.
+    -- subtitleColorFade = sekundy jednego przejscia (bialy->czerwony),
+    -- pelny cykl bialy->czerwony->bialy trwa 2x tyle.
+    self.subtitleColorFade = 4.0
+    self.subtitleRed = {235,30,40}
 
     -- Reuse the two existing portrait frames, silently.
     self.izzyMenuFrames = {}
@@ -274,15 +282,18 @@ function MainMenu:drawLogoBlock()
         )
     end
 
-    fill(255)
+    local fade = self.subtitleColorFade or 4.0
+    local k = 0.5 - 0.5*math.cos(t*math.pi/fade)
+    local red = self.subtitleRed or {235,30,40}
+    fill(255+(red[1]-255)*k, 255+(red[2]-255)*k, 255+(red[3]-255)*k)
     font(self.fontName)
-    fontSize(self.subtitleSize)
+    fontSize(self.subtitleSize*scalePulse)
     textMode(CENTER)
 
     text(
         Localization.currentLanguage=="EN" and "HOOLIGAN REVENGE" or "ZEMSTA CHULIGANA",
         self.subtitleX + offsetX*0.35,
-        self.subtitleY + offsetY*0.35
+        (self.subtitleTextY or self.subtitleY) + offsetY*0.35
     )
 
     popStyle()
