@@ -1,4 +1,4 @@
--- Main.lua | 2026-11-28 18:30
+-- Main.lua | 2026-11-28 18:56
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- WORLD MAP TEST V1 | PROBY opens procedural route map
 -- BOLO BOSS TEST V1 | wave 10 prelude + boss + reinforcement waves
@@ -10532,6 +10532,9 @@ function setup()
         for _,step in ipairs(steps) do step() end
         openMainMenu()
     end
+
+    -- TYMCZASOWE: lista assetow do schowka (zakladka AssetList). Usun po uzyciu.
+    if exportAssetList then exportAssetList() end
 end
 
 
