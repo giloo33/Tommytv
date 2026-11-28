@@ -1,5 +1,6 @@
 -- Main.lua | 2026-11-28
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
 -- PACKAGE SYSTEM V1 | adaptive enemy packages for map columns 5-12 (replaces ArenaDirector there)
 -- WORLD MAP TEST V1 | PROBY opens procedural route map
 -- BOLO BOSS TEST V1 | wave 10 prelude + boss + reinforcement waves
@@ -4930,7 +4931,7 @@ function buildDeveloperZomoWaterTestWaves()
             mini(2,2,0),
             mini(2,3,1),
             mini(3,3,1),
-            mini(6,0,3),
+            mini(3,2,1), -- bylo 6 tarcz + 3 Andrzejow bez ZOMO1 (za duzy skok)
             mini(4,4,1),
             mini(5,5,1)
         },
