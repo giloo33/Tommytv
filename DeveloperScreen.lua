@@ -1,4 +1,4 @@
--- DeveloperScreen.lua | 2026-11-28 15:20
+-- DeveloperScreen.lua | 2026-11-28 15:51
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- Campaign and previews can run before the main menu has defined its logo helper.
 if not GameTitleLogo then
@@ -2132,43 +2132,67 @@ HeroUnlockFilm.choices={
     {id="alberto",name="ALBERCIK",prefix="alberto",voice="Easy_Voice_12_Albercik",duration=5.328980,
         captions={{0,"ALBERCIK!"},{1.10,"SZYBKI I ZWINNY BOKSER."},
             {3.11,"KOMBINACJA CIOSOW"},{4.19,"I SZYBKOSC!"}},
-        uk={voice="Easy_Alfie_UK",duration=5.407346939,captions={
-            {0.125,"ALFIE! TOON ARMY LAD."},
-            {2.097,"QUICK FEET, QUICKER HANDS."},{3.997,"WATCH THAT ONE-TWO!"}
+        uk={voice="alfie_new_uk",duration=5.721,captions={
+            {0,"ALFIE!"},
+            {0.83,"A PROPER"},
+            {1.382,"GEORDIE LAD."},
+            {2.51,"QUICK FEET,"},
+            {3.25,"QUICKER HANDS."},
+            {4.29,"WATCH THAT"},
+            {4.879,"ONE-TWO!"}
         }}},
     {id="franco",name="FRANCO",prefix="franco",voice="Easy_Voice_13_Franco",duration=7.627755,
         captions={{0,"FRANKO!"},{.90,"RZUCA GRUBYMI BERTAMI!"},
             {2.85,"RANI WSZYSTKICH"},{3.70,"W OKOLICY WYBUCHU"},
             {4.98,"I DO TEGO BRONI SIE"},{6.25,"W WALCE WRECZ!"}},
-        uk={voice="Easy_Franco_UK",duration=6.191020408,captions={
-            {0.068,"FRANCO!"},{0.929,"BLACK CATS THROUGH AND THROUGH."},
-            {2.921,"WHEN HIS FIREWORKS GO OFF,"},{4.412,"THE WHOLE LOT FEEL IT!"}
+        uk={voice="franco_new_uk",duration=6.348,captions={
+            {0,"FRANCO!"},
+            {0.95,"WEARSIDE THROUGH"},
+            {1.921,"AND THROUGH."},
+            {3.03,"WHEN HIS"},
+            {3.459,"FIREWORKS GO OFF,"},
+            {4.57,"THE WHOLE"},
+            {5.213,"LOT FEEL IT!"}
         }}},
     {id="szajba",name="BONIEK",prefix="szajba",voice="Easy_Voice_14_Boniek",duration=9.639184,
         captions={{0,"BONIEK!"},{1.01,"WIELKI I OWLOSIONY"},
             {2.44,"JAK WIELKA STOPA."},{4.12,"TO KOLEJNY TANK,"},
             {5.20,"DOBRY NA PRZEBITKI"},{6.23,"PRZEZ BARYKADY."},
             {7.47,"POTRAFI OBALAC PRZECIWNIKA!"}},
-        uk={voice="Easy_Big_Ben_UK",duration=6.426122449,captions={
-            {0,"BIG BEN!"},{1.178,"GOONER SINCE HE WAS A KID."},
-            {2.961,"HELMET ON, BARRICADES GONE!"},{5.138,"C'MON BENNY!"}
+        uk={voice="bigben_new_uk",duration=6.766,captions={
+            {0,"BIG BEN!"},
+            {1.13,"NORTH LONDON"},
+            {1.842,"SINCE HE WAS"},
+            {2.554,"A KID."},
+            {3.29,"HELMET ON,"},
+            {4.013,"BARRICADES GONE!"},
+            {5.43,"C'MON BENNY!"}
         }}},
     {id="anna",name="ANNA",prefix="anna",voice="Easy_Voice_15_Anna",duration=6.608980,
         captions={{0,"JEST I ANNA!"},{1.35,"NASZ DRUGI SUPPORT!"},
             {2.91,"ROZDAJE ROZNE DODATKI"},{4.12,"W CZASIE GRY,"},
             {4.92,"ROZWINIE NASZA EKIPE!"}},
-        uk={voice="Easy_Anna_UK",duration=6.112653061,captions={
-            {0.058,"HERE'S ANNA!"},{1.130,"AN EAGLES FAN FROM SOUTH LONDON."},
-            {3.421,"HER TONICS KEEP US"},{4.537,"GOING WHEN WE'RE KNACKERED!"}
+        uk={voice="anna_new_uk",duration=6.426,captions={
+            {0,"HERE'S ANNA!"},
+            {1.13,"A PROPER GIRL"},
+            {1.994,"FROM SOUTH LONDON."},
+            {3.63,"HER TONICS"},
+            {4.185,"KEEP US GOING"},
+            {4.905,"WHEN WE'RE KNACKERED!"}
         }}},
     {id="krakowiak",name="MACZETA",prefix="krak",voice="Easy_Voice_16_Maczeta",duration=7.392653,
         captions={{0,"KOLEJNY BLEED W EKIPIE."},{1.92,"MACZETA"},
             {2.42,"TO WLASNIE MACZETA"},{3.55,"W RECE I KRWAWIENIE"},
             {4.96,"PO CIOSIE."},{5.79,"DOBRY NA ETHANA!"}},
-        uk={voice="Easy_Machete_UK",duration=7.079183673,captions={
-            {0.076,"HERE'S MACHETE!"},{1.313,"A RED FOR LIFE."},
-            {2.703,"YOU'LL NEVER WALK ALONE."},{4.478,"HE'S RIGHT BEHIND YOU,"},
-            {5.755,"MACHETE AND ALL!"}
+        uk={voice="machete_new_uk",duration=7.079,captions={
+            {0,"HERE'S MACHETE!"},
+            {1.25,"A SCOUSER"},
+            {1.9,"FOR LIFE."},
+            {2.73,"HE NEVER"},
+            {3.294,"BACKS DOWN."},
+            {4.37,"HE'S RIGHT"},
+            {4.884,"BEHIND YOU,"},
+            {5.59,"MACHETE AND ALL!"}
         }}}
 }
 
