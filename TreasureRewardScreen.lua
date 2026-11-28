@@ -1,4 +1,4 @@
--- TreasureRewardScreen.lua | 2026-11-28 17:30
+-- TreasureRewardScreen.lua | 2026-11-28 17:37
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- TREASURE V11 | reveal-time shake ramps with fade; no static-to-shake jump
 -- TREASURE V10 | all rewards shake; fade message at design Y1250; GO after reveal
@@ -627,8 +627,10 @@ function TreasureRewardScreen:updateLuckyVoice()
             self:playLuckyVoice(en and "Easy_Skarb_Wybierz_UK" or "izzy_skarb_wybierz")
         end
     end
-    -- This state begins only AFTER the chosen card's full reveal.
-    if self.phase=="revealed" and not self.luckyRewardPlayed then
+    -- Glos nagrody startuje razem z napisem "CARD ADDED TO YOUR DECK",
+    -- czyli od poczatku odslaniania karty (wczesniej dopiero po pelnym
+    -- odslonieciu, a szybkie GO go ucinalo).
+    if (self.phase=="revealing" or self.phase=="revealed") and not self.luckyRewardPlayed then
         self.luckyRewardPlayed=true
         local en = Localization and Localization.currentLanguage=="EN"
         self:playLuckyVoice(en and "Easy_Skarb_Nagroda_UK" or "izzy_skarb_nagroda")
