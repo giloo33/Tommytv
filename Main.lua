@@ -1,4 +1,4 @@
--- Main.lua | 2026-11-28 19:35
+-- Main.lua | 2026-11-28 22:02
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- WORLD MAP TEST V1 | PROBY opens procedural route map
 -- BOLO BOSS TEST V1 | wave 10 prelude + boss + reinforcement waves
@@ -15983,13 +15983,17 @@ end
 
 local francoCounter
 
+-- BEZPIECZNIK NA FRANCO: od tylu zywych Franco na arenie wchodzi kontra
+-- (5 Pavel + 2 Pan Andrzej z gazem). Bylo 4.
+FRANCO_COUNTER_THRESHOLD = 3
+
 local function countFrancoForCounter()
     local count = 0
     for _, hero in ipairs(heroes or {}) do
         if (hero.unitType == "franco" or hero.summonType == "franco")
             and strictMiniEnemyIsReallyAlive(hero) then
             count = count + 1
-            if count >= 4 then break end
+            if count >= FRANCO_COUNTER_THRESHOLD then break end
         end
     end
     return count
@@ -16048,7 +16052,7 @@ local function updateFrancoCounter(dt)
     end
 
     if counter.phase == "waiting" then
-        if countFrancoForCounter() < 4 then
+        if countFrancoForCounter() < FRANCO_COUNTER_THRESHOLD then
             counter.delay = nil
             return
         end
@@ -16069,7 +16073,7 @@ local function updateFrancoCounter(dt)
 
     if counter.phase == "cooldown" then
         counter.delay = math.max(0,counter.delay-dt)
-        if counter.delay == 0 and countFrancoForCounter() >= 4 then
+        if counter.delay == 0 and countFrancoForCounter() >= FRANCO_COUNTER_THRESHOLD then
             spawnFrancoCounterReserve(counter)
         end
         return
