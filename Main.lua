@@ -1,4 +1,4 @@
--- Main.lua | 2026-11-28 14:11
+-- Main.lua | 2026-11-28 14:44
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- WORLD MAP TEST V1 | PROBY opens procedural route map
 -- BOLO BOSS TEST V1 | wave 10 prelude + boss + reinforcement waves
@@ -10607,112 +10607,144 @@ end
 ------------------------------------------------
 
 function setup()
-    allDamagePermanentMultiplier = 1
-    resetPermanentClassUpgrades()
-    resetArenaCardUpgrades()
-
     Localization:load()
-
-    ------------------------------------------------
-    -- BALANCE TELEMETRY
-    -- Tworzymy dopiero tutaj, po zaladowaniu wszystkich tabow.
-    ------------------------------------------------
-    if BALANCE_TEST_MODE then
-        if BalanceTelemetry then
-            balanceTelemetry = BalanceTelemetry()
-            print("BALANCE TELEMETRY: READY")
-            if balanceTelemetry.printExportInfo then
-                balanceTelemetry:printExportInfo()
-            end
-        else
-            balanceTelemetry = nil
-            print("BALANCE TELEMETRY ERROR: brak zakladki BalanceTelemetry.lua")
-        end
-    else
-        balanceTelemetry = nil
-    end
-
-    ------------------------------------------------
-    -- SAVE MANAGER
-    ------------------------------------------------
-    saveManager =
-        SaveManager()
-
-    achievementManager =
-        AchievementManager
-        and AchievementManager(saveManager)
-        or nil
-
-    ------------------------------------------------
-    -- TWORCA moze nadpisac blokady do testow.
-    -- Achievementy pozostana osobnym realnym stanem META.
-    ------------------------------------------------
-    applyDeveloperUnlockMode()
-
     updateGameViewport()
-    combatText = CombatText()
-    heroVoiceSystem = HeroVoiceSystem(combatText)
-    statusSystem = StatusSystem(combatText)
-    combatSystem = CombatSystem(combatText)
-    targetingSystem = TargetingSystem()
-    screenBlood = ScreenBlood()
-    groundBlood = GroundBlood()
-    rainLayer = RainLayer and RainLayer() or nil
-    stadiumScene = StadiumScene()
-    stageHUD = StageHUD()
-    gate = Gate()
-    respectHUD = RespectHUD()
+
+    ------------------------------------------------
+    -- EKRAN LADOWANIA PRZY STARCIE
+    -- Najpierw rysujemy ekran z workiem (StartupLoadingScreen), a ciezki
+    -- start gry wykonuje sie w kolejnych klatkach, po jednym kroku.
+    -- Ekran trwa do konca ladowania, ale co najmniej 1.5 s.
+    ------------------------------------------------
+    local steps={
+        -- reset rozwoju + telemetria
+        function()
+            allDamagePermanentMultiplier = 1
+            resetPermanentClassUpgrades()
+            resetArenaCardUpgrades()
 
 
+            ------------------------------------------------
+            -- BALANCE TELEMETRY
+            -- Tworzymy dopiero tutaj, po zaladowaniu wszystkich tabow.
+            ------------------------------------------------
+            if BALANCE_TEST_MODE then
+                if BalanceTelemetry then
+                    balanceTelemetry = BalanceTelemetry()
+                    print("BALANCE TELEMETRY: READY")
+                    if balanceTelemetry.printExportInfo then
+                        balanceTelemetry:printExportInfo()
+                    end
+                else
+                    balanceTelemetry = nil
+                    print("BALANCE TELEMETRY ERROR: brak zakladki BalanceTelemetry.lua")
+                end
+            else
+                balanceTelemetry = nil
+        end
+        end,
+        -- zapis + achievementy
+        function()
+            ------------------------------------------------
+            -- SAVE MANAGER
+            ------------------------------------------------
+            saveManager =
+                SaveManager()
 
-    gateAssaultStarted = false
-    stadiumRushStarted = false
-    defeatScreen = nil
-    stageClearScreen = nil
-    newCardUnlockScreen = nil
-    pendingIzzyDefeatHandExit = nil
-    resetRespectDropCooldown()
-    resetRespectDropOneCooldown()
-    resetCombatCooldownDropCooldown()
+            achievementManager =
+                AchievementManager
+                and AchievementManager(saveManager)
+                or nil
 
-    heroes = {}
-    enemies = {}
-    bricks = {}
-    bottles = {}
-    gasGrenades = {}
-    ZOMO_ANDRZEJ_THROW_STATE = nil -- nowa arena = nowa wspolna sekwencja Andrzejow
-    -- Tokeny strict minifal sa uzywane ponownie miedzy testami/arenami,
-    -- dlatego stan KORYTARZA musi zaczynac sie od zera.
-    zomoCorridorStates = {}
-    medkits = {}
-    for _, oldBin in ipairs(burningBins or {}) do
-        if oldBin.stopRollingSound then oldBin:stopRollingSound() end
-        if oldBin.releaseCarriedSurvivors then oldBin:releaseCarriedSurvivors() end
+            ------------------------------------------------
+            -- TWORCA moze nadpisac blokady do testow.
+            -- Achievementy pozostana osobnym realnym stanem META.
+            ------------------------------------------------
+            applyDeveloperUnlockMode()
+        end,
+        -- systemy walki
+        function()
+            combatText = CombatText()
+            heroVoiceSystem = HeroVoiceSystem(combatText)
+            statusSystem = StatusSystem(combatText)
+            combatSystem = CombatSystem(combatText)
+            targetingSystem = TargetingSystem()
+        end,
+        -- krew + deszcz
+        function()
+            screenBlood = ScreenBlood()
+            groundBlood = GroundBlood()
+            rainLayer = RainLayer and RainLayer() or nil
+        end,
+        -- stadion
+        function()
+            stadiumScene = StadiumScene()
+        end,
+        -- HUD + brama
+        function()
+            stageHUD = StageHUD()
+            gate = Gate()
+            respectHUD = RespectHUD()
+        end,
+        -- stan areny
+        function()
+            gateAssaultStarted = false
+            stadiumRushStarted = false
+            defeatScreen = nil
+            stageClearScreen = nil
+            newCardUnlockScreen = nil
+            pendingIzzyDefeatHandExit = nil
+            resetRespectDropCooldown()
+            resetRespectDropOneCooldown()
+            resetCombatCooldownDropCooldown()
+
+            heroes = {}
+            enemies = {}
+            bricks = {}
+            bottles = {}
+            gasGrenades = {}
+            ZOMO_ANDRZEJ_THROW_STATE = nil -- nowa arena = nowa wspolna sekwencja Andrzejow
+            -- Tokeny strict minifal sa uzywane ponownie miedzy testami/arenami,
+            -- dlatego stan KORYTARZA musi zaczynac sie od zera.
+            zomoCorridorStates = {}
+            medkits = {}
+            for _, oldBin in ipairs(burningBins or {}) do
+                if oldBin.stopRollingSound then oldBin:stopRollingSound() end
+                if oldBin.releaseCarriedSurvivors then oldBin:releaseCarriedSurvivors() end
+        end
+        burningBins = {}
+        burningBinSpawnQueue = {}
+        flyingBins = {}
+        preWaveProjectileAssaultState = nil
+        enemyFenceWaveAssaultState = nil
+        if resetEnemyFenceSystem then resetEnemyFenceSystem() end
+        if resetBullTacticSystem then resetBullTacticSystem() end
+        resetEnemyIzzyRushState()
+        bloodRainState = nil
+        artilleryRainState = nil
+        bigBerthas = {}
+        end,
+        -- Izzy
+        function()
+            izzy = Izzy()
+
+            table.insert(
+                heroes,
+                izzy
+            )
+        end
+    }
+
+    if StartupLoadingScreen then
+        gameState = "startup_loading"
+        startupLoader = StartupLoadingScreen(steps,function()
+            startupLoader = nil
+            openMainMenu()
+        end)
+    else
+        for _,step in ipairs(steps) do step() end
+        openMainMenu()
     end
-    burningBins = {}
-    burningBinSpawnQueue = {}
-    flyingBins = {}
-    preWaveProjectileAssaultState = nil
-    enemyFenceWaveAssaultState = nil
-    if resetEnemyFenceSystem then resetEnemyFenceSystem() end
-    if resetBullTacticSystem then resetBullTacticSystem() end
-    resetEnemyIzzyRushState()
-    bloodRainState = nil
-    artilleryRainState = nil
-    bigBerthas = {}
-
-    izzy = Izzy()
-
-    table.insert(
-        heroes,
-        izzy
-    )
-
-    ------------------------------------------------
-    -- MENU GLOWNE
-    ------------------------------------------------
-
-    openMainMenu()
 end
 
 
@@ -16282,6 +16314,16 @@ function draw()
     background(0, 0, 0, 255)
 
     updateGameViewport()
+
+    -- EKRAN LADOWANIA PRZY STARCIE: do konca ladowania nic innego nie dziala.
+    if startupLoader then
+        beginGameViewport()
+        startupLoader:update(dt or 0)
+        if startupLoader then startupLoader:draw() end
+        endGameViewport()
+        return
+    end
+
     updateScreenPixelTransition(dt)
 
     -- Zmieniamy utwor tylko wtedy, gdy zmienia sie kontekst.
@@ -17090,6 +17132,9 @@ end
 ------------------------------------------------
 
 function touched(touch)
+
+    -- Ekran ladowania przy starcie nie reaguje na dotyk.
+    if startupLoader then return end
 
     -- Podczas globalnego przejscia ekranowego blokujemy wszystkie dotkniecia,
     -- aby pod czarnymi pikselami nie wykonac podwojnego klikniecia.

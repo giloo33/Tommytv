@@ -1,4 +1,4 @@
--- DeveloperScreen.lua | 2026-11-28 14:39
+-- DeveloperScreen.lua | 2026-11-28 14:44
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- Campaign and previews can run before the main menu has defined its logo helper.
 if not GameTitleLogo then
@@ -3224,13 +3224,14 @@ function BoxingLoadingPreview:draw()
     fill(255,180+75*pulse)
     local lowestStepY=y+(self.stanceY+self.lowestStep)*z
     local loadingY=math.min(lowestStepY-60,math.max(lowestStepY*.5,h*.185))
-    text("LOADING...",x,loadingY)
+    text(self.loadingText or "LOADING...",x,loadingY)
     if self.missing then
         fontSize(28)
         fill(255,140,115)
         text("BRAK ASSETOW: "..self.missing,x,h*.08)
     end
     popStyle()
+    if self.hideBackButton then return end
     local en=Localization and Localization.currentLanguage=="EN"
     CutsceneSkip:draw(self.elapsed,en,{x=x,y=76,w=300,h=66},en and "BACK" or "WROC")
 end
@@ -3240,6 +3241,59 @@ function BoxingLoadingPreview:touched(touch)
         if gameAudioMenuClick then gameAudioMenuClick() end
         self.onBack()
     end
+    return true
+end
+
+-- EKRAN LADOWANIA PRZY STARCIE GRY (Main.lua: setup)
+-- Ten sam ekran co TEST LADOWANIA, ale bez przycisku WROC i z napisem PL/EN.
+-- Kroki startu wykonuje po jednym na klatke (pierwsza klatka tylko rysuje),
+-- konczy sie po wszystkich krokach, ale nie wczesniej niz minDuration,
+-- a na koniec plynnie wygasza ekran do czerni.
+StartupLoadingScreen = class(BoxingLoadingPreview)
+function StartupLoadingScreen:init(steps,onDone)
+    BoxingLoadingPreview.init(self,nil,false)
+    self.steps=steps or {}
+    self.stepIndex=0
+    self.onDone=onDone
+    self.minDuration=1.5
+    self.fadeDuration=.35
+    self.fadeTime=nil
+    self.framesDrawn=0
+    self.hideBackButton=true
+    local en=Localization and Localization.currentLanguage=="EN"
+    self.loadingText=en and "LOADING..." or "LADOWANIE..."
+end
+function StartupLoadingScreen:update(dt)
+    -- Ciezkie kroki daja dlugie klatki; animacja dostaje najwyzej 1/20 s.
+    BoxingLoadingPreview.update(self,math.min(dt or 0,.05))
+    if self.framesDrawn<1 then return end
+    if self.stepIndex<#self.steps then
+        self.stepIndex=self.stepIndex+1
+        self.steps[self.stepIndex]()
+        return
+    end
+    if not self.fadeTime then
+        if self.elapsed>=self.minDuration then self.fadeTime=0 end
+        return
+    end
+    self.fadeTime=self.fadeTime+math.min(dt or 0,.05)
+    if self.fadeTime>=self.fadeDuration and self.onDone then
+        local done=self.onDone
+        self.onDone=nil
+        done()
+    end
+end
+function StartupLoadingScreen:draw()
+    BoxingLoadingPreview.draw(self)
+    self.framesDrawn=self.framesDrawn+1
+    if self.fadeTime then
+        pushStyle();noStroke();rectMode(CORNER)
+        fill(0,0,0,255*introClamp(self.fadeTime/self.fadeDuration))
+        rect(0,0,GAME_W or 2560,GAME_H or 1440)
+        popStyle()
+    end
+end
+function StartupLoadingScreen:touched(touch)
     return true
 end
 
