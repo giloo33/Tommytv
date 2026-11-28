@@ -1,4 +1,5 @@
--- Bolo.lua | 2026-09-06 22:31
+-- Bolo.lua | 2026-11-28 16:50
+-- Hooligan Numer Jeden by Tomasz Ortyl
 -- BOLO SCALE V2 | visual scale 1.70
 -- FINAL BOSS | 50000 HP / local cover / 3 HP phases / shuffled reinforcements
 
@@ -218,7 +219,7 @@ function Bolo:init()
         "IS THAT ALL YOU'VE GOT?",
         "WHO TAUGHT YOU LOT TO FIGHT?",
         "COME BACK WHEN YOU'VE GROWN UP!",
-        "MY GYPSY NAN HITS HARDER IN HER SLIPPERS!",
+        "MY NAN HITS HARDER IN HER SLIPPERS!",
         "IS THIS YOUR FIRST SCRAP?",
         "HA HA! YOU LOT ARE A JOKE!",
         "OH, THE TOFFEES? GIVE US A BREAK!"
@@ -1642,7 +1643,7 @@ function Bolo:updateEmergencyProtection(dt)
         {'TARCZE! DO MNIE!','ZA CO JA WAM PLACE?!',
         'RUSZCIE SIE, MAM KLOPOTY!','OSLONIC SZEFA!','PLAN B! DAWAC SMIETNIKI!'},
         {"SHIELDS! ON ME!","WHAT DO I PAY YOU FOR?!",
-        "SHIFT IT! I'M IN TROUBLE!","COVER YOUR GYPSY BOSS!","PLAN B! GET THE BINS!"}
+        "SHIFT IT! I'M IN TROUBLE!","COVER YOUR BALDY BOSS!","PLAN B! GET THE BINS!"}
     )
     -- Obstawa i tak przybiega; bezpiecznik ogranicza tylko sam napis.
     if self:tryHelpShout() then
@@ -1763,7 +1764,7 @@ function Bolo:updateHealthOrders()
         self._healthRageActive=true
         local lines=boloText(
             {'TERAZ TO JA WAM','POKAZE GDZIE','RAKI ZIMUJA!'},
-            {"RIGHT, YOU LOT!","I'LL SHOW YOU","HOW THIS GYPSY FIGHTS!"}
+            {"RIGHT, YOU LOT!","I'LL SHOW YOU","HOW THIS CUE BALL FIGHTS!"}
         )
         for _,line in ipairs(lines) do
             -- boloCall lasts 2.75 s; leave 0.25 s of silence before the next line.

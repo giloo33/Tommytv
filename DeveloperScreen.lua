@@ -1,4 +1,4 @@
--- DeveloperScreen.lua | 2026-11-28 15:51
+-- DeveloperScreen.lua | 2026-11-28 16:50
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- Campaign and previews can run before the main menu has defined its logo helper.
 if not GameTitleLogo then
@@ -3159,11 +3159,13 @@ local FENCE_VOICES_UK = {
         {2.06,"YOU WERE SEEN WITH?"}
     }},
     FENCE_ANGELA_REPLY_UK,
-    {name="03_Izzy_01_UK",seconds=5.067755102,captions={
-        {0,"SWEETHEART, LISTEN..."},
-        {1.998,"WHO'S THAT GYPSY BLOKE"},
-        {3.2,"WHO LOOKS LIKE"},
-        {3.96,"HE'S ON STEROIDS?"}
+    {name="sweetheart_listenyn",seconds=5.642,captions={
+        {0,"SWEETHEART,"},
+        {0.93,"LISTEN..."},
+        {1.99,"WHO'S THAT"},
+        {2.565,"CUE BALL BLOKE"},
+        {3.73,"WHO LOOKS LIKE"},
+        {4.48,"HE'S ON STEROIDS?"}
     }},
     FENCE_ANGELA_REPLY_UK
 }
@@ -3629,11 +3631,14 @@ local AT_MOMS_VOICES_UK = {
         {2.254,"JUST LET ME FLOG"},
         {3.4,"MY GOLD CHAIN FIRST!"}
     }},
-    {name="06_Angela_01_UK",seconds=6.765714286,angela=true,captions={
-        {0,"OOH, YOU LITTLE TIGER!"},
-        {1.234,"MY GYPSY TEDDY BEAR..."},
-        {2.997,"HAVE YOU SEEN?"},
-        {4.401,"THE NEW IPHONE'S OUT!"}
+    {name="och_little_tiger",seconds=7.158,angela=true,captions={
+        {0,"OOH, YOU"},
+        {1.35,"LITTLE TIGER!"},
+        {2.33,"MY CHROME DOME"},
+        {3.346,"TEDDY BEAR..."},
+        {4.77,"HAVE YOU SEEN?"},
+        {5.67,"THE NEW"},
+        {6.19,"IPHONE'S OUT!"}
     }},
     PHONE_RING,
     PHONE_RING,
@@ -4488,18 +4493,23 @@ local FINALE_VOICES_UK = {
         {4.866,"A MUPPET LIKE HIM."},
         {5.932,"COME ON!"}
     }},
-    {name="13_Izzy_02_UK",seconds=11.964081633,captions={
+    {name="get_lost_gold_digger",seconds=12.748,captions={
         {0,"GET LOST,"},
-        {1.123,"YOU GOLD-DIGGER!"},
-        {2.112,"GO FLOG PANTS"},
-        {3.15,"DOWN THE MARKET"},
-        {3.91,"WITH YOUR GYPSY MATE."},
-        {4.88,"I DON'T NEED THAT"},
-        {5.82,"KIND OF LOVE!"},
-        {6.63,"I'M HOOLIGAN NUMBER ONE!"},
-        {8.398,"I RUN THIS TOWN NOW,"},
-        {9.72,"AND I'LL DECIDE"},
-        {10.57,"WHO I KNOCK ABOUT WITH!"}
+        {1.05,"YOU GOLD-DIGGER!"},
+        {2.05,"GO FLOG PANTS"},
+        {2.759,"DOWN THE MARKET"},
+        {3.576,"WITH YOUR"},
+        {4.067,"SLAPHEAD MATE."},
+        {5.39,"I DON'T NEED"},
+        {6.011,"THAT KIND"},
+        {6.476,"OF LOVE!"},
+        {7.15,"I'M HOOLIGAN"},
+        {7.901,"NUMBER ONE!"},
+        {8.99,"I RUN THIS"},
+        {9.643,"TOWN NOW,"},
+        {10.39,"AND I'LL DECIDE"},
+        {11.193,"WHO I KNOCK"},
+        {11.781,"ABOUT WITH!"}
     }},
     {name="13_Bolo_01_UK",seconds=3.239183673,captions={
         {0,"I WANT NOTHING TO DO"},
@@ -4736,18 +4746,29 @@ local RALLY_VOICES = {
 }
 
 local RALLY_VOICES_UK = {
-    {name="08B_Izzy_01_UK",seconds=17.240816327,captions={
-        {0,"THAT GYPSY GANGSTER BOLO"},
-        {1.465,"THINKS HE CAN STRUT ROUND"},
-        {2.685,"OUR PATCH AND TAKE ME FOR A MUG!"},
-        {4.992,"ME TODAY, YOU TOMORROW."},
-        {6.830,"YOU, YOU, AND YOU TOO, GOAT!"},
-        {9.085,"GET THE LADS TOGETHER."},
-        {10.294,"TIME TO GIVE BOLO'S"},
-        {11.652,"LOT A PROPER HIDING!"},
-        {12.923,"FOR OUR PATCH, FOR OUR GIRLS,"},
-        {14.487,"AND FOR OUR BLOODY PRIDE!"},
-        {16.336,"GET AT 'EM!"}
+    {name="that_baldy_gangster",seconds=18.286,captions={
+        {0,"THAT BALDY"},
+        {0.853,"GANGSTER BOLO"},
+        {2.17,"THINKS HE CAN"},
+        {2.83,"STRUT ROUND"},
+        {3.388,"OUR PATCH AND"},
+        {4.047,"TAKE ME FOR"},
+        {4.606,"A MUG!"},
+        {5.37,"ME TODAY,"},
+        {6.19,"YOU TOMORROW."},
+        {7.31,"YOU, YOU,"},
+        {7.79,"AND YOU TOO,"},
+        {8.877,"GOAT!"},
+        {9.81,"GET THE LADS"},
+        {10.336,"TOGETHER."},
+        {11.07,"TIME TO GIVE"},
+        {11.758,"BOLO'S LOT"},
+        {12.332,"A PROPER HIDING!"},
+        {13.69,"FOR OUR PATCH,"},
+        {14.63,"FOR OUR GIRLS,"},
+        {15.53,"AND FOR OUR"},
+        {16.19,"BLOODY PRIDE!"},
+        {17.35,"GET AT 'EM!"}
     }}
 }
 
