@@ -1,3 +1,5 @@
+-- DeveloperScreen.lua | 2026-11-28 14:15
+-- Hooligan Numer Jeden by Tomasz Ortyl
 -- Campaign and previews can run before the main menu has defined its logo helper.
 if not GameTitleLogo then
     -- Kopia z MainMenu.lua: PL wmap_logo, EN logo_gry_uk, awaryjnie drugi jezyk.
@@ -5255,11 +5257,15 @@ function FinalePreview:draw()
             sprite(self.logo,self.width*.5,self.height*.68,self.logo.width*zoom,self.logo.height*zoom)
             noTint()
         end
+        -- Styl napisu pod logo z MAIN MENU: puls razem z logo + plynne
+        -- przejscie bialy <-> czerwony (4 s na przejscie). 15 px wyzej.
+        local pulse=1+.035*math.sin(t*4.5)
+        local k=.5-.5*math.cos(t*math.pi/4.0)
         font("VCROSDMono")
         textMode(CENTER)
-        fontSize(76)
-        fill(255,255,255,alpha)
-        text(self.english and "THANKS FOR PLAYING" or "DZIEKI ZA GRE",self.width*.5,self.height*.47)
+        fontSize(76*pulse)
+        fill(255+(235-255)*k,255+(30-255)*k,255+(40-255)*k,alpha)
+        text(self.english and "THANKS FOR PLAYING" or "DZIEKI ZA GRE",self.width*.5,self.height*.47+15)
     elseif self.shot=="dialogue" or (self.shot=="exiting" and self.angelaChaseAt) then
         self:drawCaption()
     end
