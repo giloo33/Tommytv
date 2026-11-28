@@ -1,4 +1,4 @@
--- DeveloperScreen.lua | 2026-11-28 15:07
+-- DeveloperScreen.lua | 2026-11-28 15:20
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- Campaign and previews can run before the main menu has defined its logo helper.
 if not GameTitleLogo then
@@ -1094,115 +1094,9 @@ function IzzyTalkPreview:init(onBack,chapter,options)
         if ok and img then self.frames[i]=img else self.missing[#self.missing+1]=name end
     end
     local en=Localization and Localization.currentLanguage=="EN"
-    self.pages={"OKEJ.","W SKROCIE...","JESTEM ROMAN,",
-        "EEEE... TO ZNACZY IZI,","A MOJA HISTORIA\nZACZELA SIE TAK!"}
+    -- Uzywane tylko jako portret Izziego (rozdzial 1) i CREDITS (rozdzial 5).
+    self.pages={""}
     self.chapter=chapter or 1
-    if self.chapter==2 then
-        self.pages=en and {
-            "WELL.",
-            "IT HAPPENS TO THE BEST OF US.",
-            "BESIDES, THERE WERE SEVERAL OF THEM.",
-            "AND I HAPPENED TO HAVE SORE MUSCLES.",
-            "ANYWAY, I CANNOT HANDLE THIS ALONE.",
-            "SO I GATHERED A CREW FROM ALL OVER POLAND.",
-            "LEGIA WARSZAWA.",
-            "SLASK WROCLAW.",
-            "WISLA KRAKOW.",
-            "RUCH CHORZOW.",
-            "WIDZEW LODZ.",
-            "JAGIELLONIA BIALYSTOK.",
-            "SANDECJA.",
-            "POLONIA WARSZAWA.",
-            "LECH POZNAN.",
-            "CRACOVIA.",
-            "LECHIA GDANSK.",
-            "YES. YOU HEARD ME. ALL OF THEM TOGETHER.",
-            "THE FIRST THREE DAYS THEY ARGUED ONLINE.",
-            "ON DAY FOUR WE AGREED",
-            "NOT TO TALK ABOUT FOOTBALL FOR NOW,",
-            "BECAUSE IF WE WANTED TO BE FOOTBALLERS,",
-            "WE WOULD BE PLAYING FOOTBALL.",
-            "WE HAD A COMMON CAUSE:",
-            "SORT OUT BOLO AND HIS GANG,",
-            "BECAUSE POLISH FAN CULTURE SHOULD BE POLISH.",
-            "WAIT!",
-            "LET ME JUST TALK TO THE LADS!",
-            "THEN THE CREW IS YOURS.",
-        } or {
-            "NO.",
-            "ZDARZA SIE NAJLEPSZYM.",
-            "POZA TYM BYLO ICH KILKU.",
-            "A JA AKURAT MIALEM ZAKWASY.",
-            "W KAZDYM RAZIE SAM TEGO NIE OGARNE.",
-            "ZEBRALEM WIEC EKIPE Z CALEJ POLSKI.",
-            "LEGIA WARSZAWA.",
-            "SLASK WROCLAW.",
-            "WISLA KRAKOW.",
-            "RUCH CHORZOW.",
-            "WIDZEW LODZ.",
-            "JAGIELLONIA BIALYSTOK.",
-            "SANDECJA.",
-            "POLONIA WARSZAWA.",
-            "LECH POZNAN.",
-            "CRACOVIA.",
-            "LECHIA GDANSK.",
-            "TAK. DOBRZE SLYSZYCIE. WSZYSTKICH RAZEM.",
-            "PIERWSZE TRZY DNI KLOCILI SIE W INTERNECIE.",
-            "CZWARTEGO USTALILISMY,",
-            "ZE NA RAZIE NIE ROZMAWIAMY O PILCE,",
-            "BO GDYBYSMY CHCIELI BYC PILKARZAMI,",
-            "TO GRALIBYSMY W PILKE.",
-            "MIELISMY WSPOLNA SPRAWE:",
-            "ZROBIC PORZADEK Z BOLO I JEGO BANDA,",
-            "BO POLSKA KIBICOWSKA MA BYC POLSKA.",
-            "CZEKAJ!",
-            "TYLKO POGADAM Z CHLOPAKAMI!",
-            "I ODDAJE CI EKIPE.",
-        }
-    end
-    if self.chapter==3 then
-        self.pages=en and {
-            "ALL RIGHT. THE CREW IS HERE.",
-            "NOW IT IS YOUR JOB TO LEAD THEM.",
-            "UPGRADE US. PICK YOUR SQUAD. SEND US INTO BATTLE.",
-            "JUST USE YOUR HEAD.",
-            "TOGETHER WE WILL GET ANDZ... BACK.",
-            "OH, SORRY.",
-            "I GOT DISTRACTED AGAIN.",
-            "WE WILL BEAT BOLO,",
-            "TAKE BACK OUR STREETS",
-            "AND SHOW THEM WHO IS IN CHARGE!",
-            "YOU COMMAND. WE DO THE WORK.",
-            "LET'S GO!"
-        } or {
-            "DOBRA. EKIPA JEST.",
-            "TERAZ TWOIM ZADANIEM JEST NIA POKIEROWAC.",
-            "ROZWIJAJ NAS. DOBIERAJ SKLAD. WYSYLAJ DO WALKI.",
-            "TYLKO Z GLOWA.",
-            "ODBIJEMY RAZEM ANDZ...",
-            "O, SORKI.",
-            "ZNOWU SIE ZAMYSLILEM.",
-            "POKONAMY BOLO,",
-            "ODZYSKAMY NASZE ULICE",
-            "I POKAZEMY, KTO TU RZADZI!",
-            "TY DOWODZISZ. MY ROBIMY ROBOTE.",
-            "NO TO JEDZIEMY!"
-        }
-    end
-    -- Campaign placement: after Tier II, before Tier III.
-    if self.chapter==4 then
-        self.pages=en and {
-            "WE ARE DOING WELL.",
-            "WE ARE REALLY GIVING THEM A BEATING,",
-            "BUT THE BASTARDS BRIBED THE POLICE.",
-            "SO, WATCH OUT FOR ZOMO!"
-        } or {
-            "DOBRZE NAM IDZIE.",
-            "LEJEMY ICH KONKRETNIE,",
-            "ALE GNOJKI PRZEKUPILI POLICJE.",
-            "TAKZE, UWAGA NA ZOMOWCOW!"
-        }
-    end
     if self.chapter==5 then
         self.pages={
             "NO I\nKONIEC.",
@@ -1213,32 +1107,6 @@ function IzzyTalkPreview:init(onBack,chapter,options)
             "GLOWA DO GORY,\nZACISNIJ PIESCI\nI BEDZIE DOBRZE.",
             "DZIEKI ZA GRE."
         }
-    end
-    self.clubStyles={
-        ["LEGIA WARSZAWA."]={rgb={35,210,80}},
-        ["WISLA KRAKOW."]={rgb={245,45,45}},
-        ["RUCH CHORZOW."]={rgb={40,125,255}},
-        ["WIDZEW LODZ."]={rgb={245,45,45}},
-        ["JAGIELLONIA BIALYSTOK."]={rgb={255,190,35}},
-        ["SANDECJA."]={rgb={175,175,175}},
-        ["POLONIA WARSZAWA."]={rgb={0,0,0},outline=true},
-        ["LECH POZNAN."]={rgb={40,125,255}},
-        ["SLASK WROCLAW."]={rgb={40,190,80}},
-        ["CRACOVIA."]={stripes=true},
-        ["LECHIA GDANSK."]={rgb={35,210,80}}
-    }
-    if self.chapter==1 then
-        self.voiceDuration=7.471020
-        self.voiceCues={0,.65,1.45,2.65,4.4}
-        self.voiceMouth={0,1,1,1,1,1,1,1,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0}
-    end
-    if self.chapter==6 then
-        self.pages={"DOBRA ROBOTA ZIOMAL!","DZIEKI ZA GRE","I ZAWSZE:",
-            "GLOWA PROSTO,","BARKI DO GORY,","KLATA WYPIETA!",
-            "JESTES HULIGAN\nNUMER JEDEN!"}
-        self.voiceDuration=9.795918367346939
-        self.voiceCues={0,1.65,2.8,3.4,4.8,6.05,7.25}
-        self.voiceMouth={0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0}
     end
     self.en=en;self.back={x=200,y=80,w=320,h=90}
     self:restart()
@@ -1272,37 +1140,6 @@ function IzzyTalkPreview:update(dt)
     if self.creditsActive then self.creditsTime=(self.creditsTime or 0)+dt;return end
     self.totalTime=(self.totalTime or 0)+dt
     if self.finished then self.frame=2;return end
-    if (self.chapter==1 or self.chapter==6) and self.voiceDuration then
-        if not self.voiceStarted then
-            self.voiceStarted=true
-            local volume=GameAudio and GameAudio.sfxVolume or .8
-            if GameAudio and GameAudio.enabled==false then volume=0 end
-            -- Static ASCII asset key, matching Codea's imported asset name.
-            local ok,source=pcall(function()
-                if self.chapter==6 then return sound(asset.scenka_final_03,volume,1,0,false) end
-                return sound(asset.wstep_03_newintro,volume,1,0,false)
-            end)
-            if ok and source then
-                self.voiceSource=source
-            else
-                self.voiceError=self.chapter==6 and "BRAK GLOSU: DODAJ scenka_final_03.wav" or "BRAK GLOSU: DODAJ wstep_03_newintro.wav"
-                print("INTRO VOICE: "..tostring(source))
-            end
-        end
-        self.voiceTime=self.voiceTime+dt
-        for i=#self.voiceCues,1,-1 do
-            if self.voiceTime>=self.voiceCues[i] then self.page=i;break end
-        end
-        -- Full subtitle at its cue; automatic pages follow the recorded voice.
-        self.elapsed=#self.pages[self.page]/self.charsPerSecond+1
-        local speaking=self.voiceMouth[math.floor(self.voiceTime/.08)+1]==1
-        self.frame=speaking and self.sequence[math.floor(self.voiceTime/self.frameTime)%#self.sequence+1] or 2
-        if self.voiceTime>=self.voiceDuration+.3 then
-            self:stopNarration();self.finished=true;self.frame=2
-            if self.isGameCutscene then self:finishScene() end
-        end
-        return
-    end
     local textValue=self.pages[self.page]
     self.elapsed=self.elapsed+dt
     local n=self:visibleCount()
@@ -1443,29 +1280,12 @@ function IzzyTalkPreview:draw()
     for _,line in ipairs(layout) do
         local shown=line.value:sub(1,math.max(0,count-line.start+1))
         if shown~="" then
-            local style=self.chapter==2 and self.clubStyles[self.pages[self.page]]
-            if style and style.stripes then
-                local pos=1
-                while pos<=#shown do
-                    local charEnd=self:characterEnd(shown,pos)
-                    if pos%2==1 then fill(255) else fill(245,45,45) end
-                    text(shown:sub(pos,charEnd),line.x+textSize(line.value:sub(1,pos-1)),line.y)
-                    pos=charEnd+1
-                end
-            else
-                if style and style.outline then
-                    fill(255)
-                    for dx=-3,3 do for dy=-3,3 do
-                        if dx~=0 or dy~=0 then text(shown,line.x+dx,line.y+dy) end
-                    end end
-                end
-                if style then fill(style.rgb[1],style.rgb[2],style.rgb[3]) else fill(255) end
-                text(shown,line.x,line.y)
-            end
+            fill(255)
+            text(shown,line.x,line.y)
         end
     end
     fontSize(28);fill(170);textMode(CENTER)
-    text((self.chapter==1 or self.chapter==6) and "" or (self.en and "TAP: REVEAL / NEXT" or "DOTKNIJ: ODSLON / DALEJ"),1900,100)
+    text(self.en and "TAP: REVEAL / NEXT" or "DOTKNIJ: ODSLON / DALEJ",1900,100)
     text(self.finished and (self.en and "END - TAP TO REPLAY" or "KONIEC - DOTKNIJ, ABY POWTORZYC") or (tostring(self.page).." / "..#self.pages),1900,55)
     if self.isGameCutscene then
         if self.onPlay then
@@ -1522,12 +1342,6 @@ function IzzyTalkPreview:touched(t)
         end
         return true
     end
-    if (self.chapter==1 or self.chapter==6) and self.voiceDuration then
-        local b=self.back
-        if math.abs(t.x-b.x)<=b.w/2 and math.abs(t.y-b.y)<=b.h/2 then self:finishScene()
-        elseif self.finished then self:restart() end
-        return true
-    end
     local b=self.back
     if math.abs(t.x-b.x)<=b.w/2 and math.abs(t.y-b.y)<=b.h/2 then
         if self.onBack then self.onBack() end
@@ -1539,102 +1353,6 @@ function IzzyTalkPreview:touched(t)
 end
 
 -- Read-only cinema player: no run, map, unlock or combat state is modified.
-FullStoryPreview=class()
-function FullStoryPreview:init(onBack,_,firstScene)
-    self.onBack=onBack;self.index=firstScene or 1;self.elapsed=0;self.finished=false
-    self.names={"INTRO","PO TIERZE I","PO TIERZE II",
-        "TIER III","FINAL Z BOLO","PODZIEKOWANIE","LOGO","TWORCY"}
-    self:createCurrent()
-end
-function FullStoryPreview:createCurrent()
-    self.elapsed=0
-    local index=self.index
-    local function done()
-        if not self.finished and self.index==index then self:advance() end
-    end
-    local options={isGameCutscene=true}
-    if index==1 then self.current=BlackArenaIntroPreview(done)
-    elseif index>=2 and index<=5 then
-        self.current=BlackArenaIntroPreview(done,index-1,nil,{campaign=true})
-    elseif index==6 then self.current=IzzyTalkPreview(done,6,options)
-    elseif index==7 then self.current=CampaignEndingLogo(done)
-    elseif index==8 then
-        self.current=IzzyTalkPreview(nil,5)
-        self.current.creditsActive=true;self.current.creditsTime=0
-        self.current.hideCreditsButton=true
-    end
-end
-function FullStoryPreview:stopCurrent()
-    local c=self.current
-    if not c then return end
-    if c.stopNarration then c:stopNarration()
-    elseif c.voiceSource then pcall(function()c.voiceSource:stop()end);c.voiceSource=nil end
-end
-function FullStoryPreview:advance()
-    if self.transitioning or self.finished then return end
-    self:stopCurrent()
-    self.transitioning=true
-    local function nextScene()
-        if self.finished then return end
-        self.index=self.index+1
-        if self.index>#self.names then
-            self.finished=true;self.transitioning=false;self.current=nil
-            if self.onBack then self.onBack() end
-        else
-            self:createCurrent();self.transitioning=false
-        end
-    end
-    if startScreenPixelTransition and startScreenPixelTransition(nextScene) then return end
-    nextScene()
-end
-function FullStoryPreview:close()
-    if self.transitioning or self.finished then return end
-    self:stopCurrent();self.transitioning=true
-    local function leave()
-        if self.finished then return end
-        self.finished=true;self.current=nil;self.transitioning=false
-        if self.onBack then self.onBack() end
-    end
-    if startScreenPixelTransition and startScreenPixelTransition(leave) then return end
-    leave()
-end
-function FullStoryPreview:update(dt)
-    if self.finished or self.transitioning then return end
-    if isScreenPixelTransitionActive and isScreenPixelTransitionActive() then return end
-    dt=math.max(0,dt or .016)
-    self.elapsed=self.elapsed+dt
-    local c=self.current
-    if c and c.update then c:update(dt) end
-    if not self.transitioning and ((self.index==7 and self.elapsed>=6)
-        or (self.index==8 and self.elapsed>=12)) then self:advance() end
-end
-function FullStoryPreview:draw()
-    if self.current and self.current.draw then
-        CutsceneSkip.suppressed=true
-        local ok,err=pcall(function()self.current:draw()end)
-        CutsceneSkip.suppressed=false
-        if not ok then error(err) end
-    else background(0) end
-    if self.finished then return end
-    local finaleReady=self.index==5 and self.current and self.current.index==3
-    CutsceneSkip:draw(self.elapsed,Localization and Localization.currentLanguage=="EN",nil,
-        finaleReady and "DALEJ" or nil)
-    pushStyle();rectMode(CENTER);noStroke();fill(0,0,0,180)
-    rect(180,(GAME_H or 1440)-70,300,80)
-    fill(255);font("VCROSDMono");fontSize(34);textMode(CENTER)
-    text("ZAMKNIJ",180,(GAME_H or 1440)-70);popStyle()
-end
-function FullStoryPreview:touched(t)
-    if not t or t.state~=BEGAN or self.finished or self.transitioning then return true end
-    if isScreenPixelTransitionActive and isScreenPixelTransitionActive() then return true end
-    if math.abs(t.x-180)<=150 and math.abs(t.y-((GAME_H or 1440)-70))<=40 then
-        self:close()
-    elseif CutsceneSkip:hit(t,self.elapsed) then
-        if gameAudioMenuClick then gameAudioMenuClick() end
-        self:advance()
-    end
-    return true
-end
 
 -- Shared read-only achievement browser: three entries per page.
 -- These three display labels also apply when older project tabs supply the rows.
@@ -2407,34 +2125,6 @@ function BlackArenaIntroPreview:touched(t)
 end
 
 
--- Reuse the original animated logo and KONIEC button after Izzy's farewell.
-CampaignEndingLogo=class()
-function CampaignEndingLogo:init(onFinished)
-    self.onFinished=onFinished
-    self.scene=5
-    self.dialogs={{"END"}}
-    self.step=1
-    self.stepT=0
-    self.fontName="VCROSDMono"
-    self.logoImage,self.logoWidth,self.logoHeight=GameTitleLogo.load()
-end
-function CampaignEndingLogo:update(dt)
-    self.stepT=self.stepT+math.max(0,dt or 0)
-end
-function CampaignEndingLogo:draw()
-    background(0)
-    StoryChapterPreview.drawEnd(self)
-end
-function CampaignEndingLogo:touched(t)
-    local w,h=GAME_W or 2560,GAME_H or 1440
-    if self.onFinished and t and t.state==BEGAN and self.stepT>=2
-        and math.abs(t.x-w*.5)<=300 and math.abs(t.y-(h*.29-150))<=85 then
-        local done=self.onFinished
-        self.onFinished=nil
-        done()
-    end
-    return true
-end
 
 
 HeroUnlockFilm=class()
