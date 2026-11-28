@@ -1,4 +1,4 @@
--- BattleCardHUD.lua | 2026-11-28 19:22
+-- BattleCardHUD.lua | 2026-11-28 20:05
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- OVERKILL + IZZY FREE V1 | OVR gold + HP FREE cards
 -- HERO-ONLY RECYCLE V1 | BLUE expires in place; recycle counter is HERO only
@@ -5927,7 +5927,8 @@ function BattleCardHUD:drawLockedCardBack(showLogo)
     if showLogo then
         font(self.fontName or "VCROSDMono")
         textMode(CENTER)
-        local titleLines={"HOOLIGAN","NUMER","JEDEN"}
+        local en=Localization and Localization.currentLanguage=="EN"
+        local titleLines=en and {"HOOLIGAN","NUMBER","ONE"} or {"HOOLIGAN","NUMER","JEDEN"}
         local maxWidth=w*.76
         local lineStep=h*.145
         for i,label in ipairs(titleLines) do
