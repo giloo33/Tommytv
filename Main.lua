@@ -1,7 +1,7 @@
 -- Main.lua | 2026-11-28
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
--- PACKAGE STRICT | Ethan rush + ZOMO pushback: any break resets instantly, pending cancelled if condition lost
+-- PACKAGE STRICT | all packages except Franco: any break resets instantly, pending cancelled if condition lost
 -- PACKAGE PACING | 45 s start grace, 2 s tolerance, first package always S without boosts
 -- PACKAGE R FIX | denominator = all BUILD of tiers 1..current (col 5 full tier1 = ~43% = S)
 -- PACKAGE R LIVE | R recomputed at each package / enemy bin; X2 counts only when played this arena
@@ -54,7 +54,7 @@ PACKAGE_SETTINGS = {
     gap = 10,               -- przerwa po zakonczeniu pakietu (s)
     warning = 2,            -- ostrzezenie przed pakietem (s)
     tolerance = 2,          -- spadek warunku krotszy niz 2 s tylko pauzuje licznik
-    strictTimers = {rush=true, pushback=true}, -- tu kazde zlamanie warunku od razu zeruje
+    strictTimers = {rush=true, pushback=true, fence=true, bombard=true}, -- tu kazde zlamanie warunku od razu zeruje
     startGrace = 45,        -- pierwsze 45 s areny: liczniki stoja, brak pakietow (poza Franco)
     firstPackageMinimal = true, -- pierwszy pakiet zawsze S i bez bonusu HP/DMG
     packageTimeout = 40,    -- pakiet jednostek konczy sie najpozniej po 40 s
@@ -17954,8 +17954,11 @@ function PackageDirector:measure(dt)
     self.rangers = current
 
     -- BOMBARDOWANIE: >=5 RANGED, zaden nie zginal, HP >=80%.
-    self:tick("bombard",rangers >= cfg.bombardRangers and rmax > 0 and rhp/rmax >= cfg.bombardRangerHP,dt)
-    if rangerDied then self.timers.bombard.value = 0 end
+    local bombardOk = rangers >= cfg.bombardRangers and rmax > 0 and rhp/rmax >= cfg.bombardRangerHP
+        and not rangerDied
+    self:tick("bombard",bombardOk,dt)
+    self.holds = self.holds or {}
+    self.holds.bombard = bombardOk
 
     -- ETHAN: zaden przeciwnik nie dochodzi do polowy planszy.
     local anyEnemy,crossed = false,false
@@ -17966,12 +17969,13 @@ function PackageDirector:measure(dt)
         end
     end
     if anyEnemy then self:tick("rush",not crossed,dt) end
-    self.rushHolds = not crossed
+    self.holds.rush = not crossed
 
     -- PLOT + BYKI / ODEPCHNIECIE: HERO w trzeciej tercji przeciwnika.
     self:tick("fence",front >= cfg.fenceHeroes,dt)
+    self.holds.fence = front >= cfg.fenceHeroes
     self:tick("pushback",front >= cfg.pushbackHeroes and (self.used.fence or 0) > 0,dt)
-    self.pushbackHolds = front >= cfg.pushbackHeroes
+    self.holds.pushback = front >= cfg.pushbackHeroes
 
     self.timers.franco.value = francos >= cfg.francoCount and 1 or 0
 
@@ -18198,9 +18202,9 @@ function PackageDirector:update(dt)
     if self.active then return end
 
     if self.pending then
-        -- Ethan / tarcze: jesli warunek zlamal sie w trakcie ostrzezenia, pakiet odpada.
+        -- Jesli warunek zlamal sie w trakcie ostrzezenia, pakiet odpada (Franco zawsze wchodzi).
         local k = self.pending.kind
-        if (k == "rush" and not self.rushHolds) or (k == "pushback" and not self.pushbackHolds) then
+        if PACKAGE_SETTINGS.strictTimers[k] and self.holds and self.holds[k] == false then
             self.pending = nil
             return
         end
