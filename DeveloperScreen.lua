@@ -1,4 +1,4 @@
--- DeveloperScreen.lua | 2026-11-28 14:28
+-- DeveloperScreen.lua | 2026-11-28 14:32
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- Campaign and previews can run before the main menu has defined its logo helper.
 if not GameTitleLogo then
@@ -2671,28 +2671,16 @@ function BlackArenaIntroPreview:drawFinale(kind)
     end
 end
 
-local function drawStoryAtmosphere(scene,withRain)
-    if MainMenu and MainMenu.drawBackgroundPixels then
-        if not scene.backgroundPixels then
-            scene.backgroundPixels={}
-            for i=1,44 do
-                local angle=i*2.39996
-                local speed=7+(i*13)%17
-                scene.backgroundPixels[i]={
-                    x=scene.width*((i*89)%223)/223,
-                    y=scene.height*((i*83)%251)/251,
-                    size=3+(i*7)%9,
-                    vx=math.cos(angle)*speed,
-                    vy=math.sin(angle)*speed,
-                    shade=255,
-                    alpha=19+(i*11)%33,
-                    phase=angle
-                }
-            end
-        end
-        MainMenu.drawBackgroundPixels(scene)
-    end
+-- TLO FILMIKOW = tlo MAIN MENU (czern + ruchome ciemne piksele).
+-- Rysowane zaraz po background(0), czyli POD wszystkimi grafikami sceny.
+local function drawStoryBackground(scene)
+    if not MainMenu or not MainMenu.createBackgroundPixels or not MainMenu.drawBackgroundPixels then return end
+    if not scene.backgroundPixels then scene.backgroundPixels=MainMenu.createBackgroundPixels() end
+    MainMenu.drawBackgroundPixels(scene)
+end
 
+-- Atmosfera nad scena: juz tylko deszcz (piksele sa w drawStoryBackground).
+local function drawStoryAtmosphere(scene,withRain)
     if withRain and RainLayer then
         if not scene.storyRain then scene.storyRain=RainLayer() end
         local time=ElapsedTime or scene.elapsed
@@ -2722,8 +2710,8 @@ function BlackArenaIntroPreview:draw()
         local p=narrator.portrait
         if picture then sprite(picture,p.x,self.height-p.y,p.w,p.h) end
     else
+        if self.storyPixels then drawStoryBackground(self) end
         self:drawFence()
-        if self.storyPixels then drawStoryAtmosphere(self) end
         if self.rain then
             pushStyle();self.rain:draw();popStyle()
         end
@@ -3453,6 +3441,7 @@ end
 
 function FirstMeetingPreview:draw()
     background(0)
+    drawStoryBackground(self)
     pushStyle()
     noSmooth()
     noTint()
@@ -3616,6 +3605,7 @@ end
 
 function ShoeShopPreview:draw()
     background(0)
+    drawStoryBackground(self)
     pushStyle()
     noSmooth()
     noTint()
@@ -3817,6 +3807,7 @@ end
 
 function FenceConversationPreview:draw()
     background(0)
+    drawStoryBackground(self)
     pushStyle()
     noSmooth()
     noTint()
@@ -3984,6 +3975,7 @@ end
 
 function PhoneCallPreview:draw()
     background(0)
+    drawStoryBackground(self)
     pushStyle()
     noSmooth()
     noTint()
@@ -4142,6 +4134,7 @@ end
 
 function DinnerPreview:draw()
     background(0)
+    drawStoryBackground(self)
     pushStyle()
     noSmooth()
     noTint()
@@ -4328,6 +4321,7 @@ end
 
 function AtMomsPreview:draw()
     background(0)
+    drawStoryBackground(self)
     pushStyle()
     noSmooth()
     noTint()
@@ -4481,6 +4475,7 @@ end
 
 function GrandmaBoxingPreview:draw()
     background(0)
+    drawStoryBackground(self)
     pushStyle()
     noSmooth()
     noTint()
@@ -4812,6 +4807,7 @@ end
 
 function EstateRunPreview:draw()
     background(0)
+    drawStoryBackground(self)
     pushStyle()
     noSmooth()
     noTint()
@@ -4963,6 +4959,7 @@ end
 
 function FinalBriefingPreview:draw()
     background(0)
+    drawStoryBackground(self)
     pushStyle()
     noSmooth()
     noTint()
@@ -5180,6 +5177,7 @@ end
 
 function FinalePreview:draw()
     background(0)
+    drawStoryBackground(self)
     pushStyle()
     noSmooth()
     noTint()
