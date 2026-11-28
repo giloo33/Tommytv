@@ -15290,8 +15290,7 @@ function updateBoloBattleVoice(dt)
         v.remaining=10+math.random()*4
         -- Napis do wlasnie odtworzonego okrzyku (ten sam numer co plik wave).
         if boss.showVoiceCaption then
-            boss:showVoiceCaption(GameIzzyVoice.lastIndex.bolo,
-                (GameIzzyVoice.untilTime or 0)-gameAudioNow())
+            boss:showVoiceCaption(GameIzzyVoice.lastIndex.bolo)
         end
     end
 end
@@ -15380,19 +15379,18 @@ local battleVoiceUK = {
         {"Easy_Zagranie_Boh_04_UK",1.149387755},
         {"Easy_Zagranie_Boh_05_UK",1.645714286},
     },
-    -- BOLO (walka 13 / boss). Dlugosci = tymczasowo z wersji PL.
-    -- TODO: wpisz dokladne dlugosci nagran UK.
+    -- BOLO (walka 13 / boss).
     -- Dlugosc intro musi byc taka sama jak Bolo.introDuration (EN) w Bolo.lua.
     bolo_intro = {
-        {"Bolo_Intro_UK",6.112653061},
+        {"Bolo_Intro_UK",6.0},
     },
     bolo = {
-        {"Bolo_Walka_01_UK",1.724081633},
-        {"Bolo_Walka_02_UK",1.959183673},
-        {"Bolo_Walka_03_UK",3.082448980},
-        {"Bolo_Walka_04_UK",0.914285714},
-        {"Bolo_Walka_05_UK",2.194285714},
-        {"Bolo_Walka_06_UK",2.194285714},
+        {"Bolo_Walka_01_UK",2.03},
+        {"Bolo_Walka_02_UK",2.03},
+        {"Bolo_Walka_03_UK",2.03},
+        {"Bolo_Walka_04_UK",2.03},
+        {"Bolo_Walka_05_UK",2.03},
+        {"Bolo_Walka_06_UK",2.03},
     },
 }
 

@@ -103,8 +103,8 @@ function Bolo:init()
     self.introTimer = 0
     -- Glos intro: PL bolo_intro.wav / EN Bolo_Intro_UK.wav (Main.lua, battleVoiceUK).
     -- introDuration = dlugosc nagrania, introCues = sekundy, w ktorych
-    -- pojawia sie kolejne 3 napisy. TODO: dopasuj wartosci EN do nagrania UK.
-    self.introDuration = boloText(6.112653061224489, 6.112653061224489)
+    -- pojawia sie kolejne 3 napisy. EN: 6 s, zdania co 2 s.
+    self.introDuration = boloText(6.112653061224489, 6.0)
     self.introDialogueIndex = 0
     self.introDialogue = boloText({
         "WYNOCHA Z MOJEGO ARENU!",
@@ -115,7 +115,7 @@ function Bolo:init()
         "KNUCKLES WILL SORT YOU LOT OUT!",
         "I'LL MAKE MINCEMEAT OF YOU!"
     })
-    self.introCues=boloText({0,1.75,4.83},{0,1.75,4.83})
+    self.introCues=boloText({0,1.75,4.83},{0,2,4})
     self.introFrameTimer = 0
     self.introFrameTime = 0.30
     self.introTalkOn = false
@@ -243,7 +243,9 @@ function Bolo:init()
     -- NAPISY DO NAGRAN WALKI
     -- Indeks = numer pliku: bolo_walka_0X.wav (PL) / Bolo_Walka_0X_UK.wav (EN).
     -- Pusty tekst = okrzyk bez napisu.
+    -- voiceCaptionTime = ile sekund napis jest na ekranie (PL i EN).
     ------------------------------------------------
+    self.voiceCaptionTime = 2.03
     self.voiceCaptions = boloText({
         "WALCZYC DURAKI!",
         "ZA CO WAM PLACE DZIEGI?!",
@@ -623,13 +625,15 @@ end
 
 
 -- Wywolywane z Main.lua (updateBoloBattleVoice) po starcie okrzyku walki.
--- Napis ma styl boloCall jak drwiny i trzyma sie co najmniej tyle co glos;
--- w tym czasie losowe drwiny nie startuja.
-function Bolo:showVoiceCaption(index,duration)
+-- Napis ma styl boloCall jak drwiny, wchodzi od razu razem z glosem
+-- (zastepuje biezacy napis zamiast czekac w kolejce) i jest na ekranie
+-- voiceCaptionTime sekund; w tym czasie losowe drwiny nie startuja.
+function Bolo:showVoiceCaption(index)
     local line=self.voiceCaptions and self.voiceCaptions[index]
     if not line or line=="" or not combatText then return false end
-    combatText:add(self.x,self.y+GAME_H*.105,line,"boloCall")
-    self.tauntLife=math.max(self.tauntLife or 0,self.tauntDuration or 3.2,duration or 0)
+    local time=self.voiceCaptionTime or 2.03
+    combatText:add(self.x,self.y+GAME_H*.105,line,"boloCall",{totalDuration=time,interrupt=true})
+    self.tauntLife=math.max(self.tauntLife or 0,time)
     return true
 end
 
