@@ -1,4 +1,4 @@
--- DeveloperScreen.lua | 2026-11-28 14:15
+-- DeveloperScreen.lua | 2026-11-28 14:23
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- Campaign and previews can run before the main menu has defined its logo helper.
 if not GameTitleLogo then
@@ -2752,10 +2752,10 @@ function BlackArenaIntroPreview:draw()
         continue and (en and "CONTINUE" or "DALEJ") or (en and "BACK" or "WROC"))
 end
 
+-- Przycisk zawsze na srodku, jak w pozostalych filmikach
+-- (wczesniej scena bojki z Bolo miala go po lewej stronie).
 function BlackArenaIntroPreview:backBounds()
-    local bounds=CutsceneSkip:bounds()
-    if not self.tier and self.index>=2 and self.index<=4 then bounds.x=self.width*.17 end
-    return bounds
+    return CutsceneSkip:bounds()
 end
 
 function BlackArenaIntroPreview:touched(t)
