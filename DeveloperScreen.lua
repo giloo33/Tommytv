@@ -1,4 +1,4 @@
--- DeveloperScreen.lua | 2026-11-28 19:35
+-- DeveloperScreen.lua | 2026-11-28 19:55
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- Campaign and previews can run before the main menu has defined its logo helper.
 if not GameTitleLogo then
@@ -2530,13 +2530,32 @@ function BoxingLoadingPreview:fitTitleScene(x,bottom,top,right)
     return bottom+(top-bottom+(lower-upper)*zoom)*.5,zoom
 end
 
+-- Zoom Izziego z workiem DOKLADNIE jak w menu glownym (MainMenu:drawIzzyPortrait):
+-- ten sam obszar pod logo -> fitTitleScene -> x2. Uklad liczony jak w MainMenu:init
+-- (logoX, logo 1200 px, napis pod logo 80 px). Liczone raz i zapamietane.
+function BoxingLoadingPreview:menuSceneZoom()
+    if self._menuSceneZoom then return self._menuSceneZoom end
+    local zoom=self.zoom*1.10
+    if GameTitleLogo and GameTitleLogo.load then
+        local w,h=GAME_W or 2560,GAME_H or 1440
+        local _,_,logoH=GameTitleLogo.load()
+        local logoX=w*0.25+100
+        local logoY=h-70-logoH*.5
+        local subtitleY=logoY-logoH*.5-70
+        local top=math.max(155,subtitleY-80*.5-30)
+        local ok,_,fit=pcall(function() return self:fitTitleScene(logoX,35,top,w*.5-35) end)
+        if ok and fit then zoom=fit*2 end
+    end
+    self._menuSceneZoom=zoom
+    return zoom
+end
+
 function BoxingLoadingPreview:draw()
     background(0)
     local w,h=GAME_W or 2560,GAME_H or 1440
-    -- Ekran LOADING: Izzy + worek 30 px nizej (bylo h*.5-50) i 10% wieksi.
-    -- Animacja w menu glownym i w filmikach ma wlasny uklad - bez zmian.
+    -- Ekran LOADING: Izzy + worek 30 px nizej (bylo h*.5-50), w rozmiarze z menu glownego.
     local x,y=w*.5,h*.5-50-30
-    local z=self.zoom*1.10
+    local z=self:menuSceneZoom()
 
     pushStyle()
     noSmooth()
