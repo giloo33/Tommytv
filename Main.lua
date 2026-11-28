@@ -1,6 +1,7 @@
 -- Main.lua | 2026-11-28
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
+-- PACKAGE SPACING | all timers reset on spawn, frozen during a package, its warning and the 10 s gap (Franco excluded)
 -- PACKAGE FINALE | last wave after mini-wave 7: +2 bonus slots (ignore total and per-type caps)
 -- PACKAGE STRICT | rush/pushback/fence strict, bombard reset only by ranger count: any break resets instantly, pending cancelled if condition lost
 -- PACKAGE PACING | 45 s start grace, 2 s tolerance, first package always S without boosts
@@ -17929,6 +17930,8 @@ end
 
 function PackageDirector:tick(name,condition,dt)
     local t = self.timers[name]
+    -- W trakcie pakietu, ostrzezenia i przerwy po nim liczniki stoja.
+    if self.frozen then return end
     if condition then
         t.value = t.value+dt
         t.dip = 0
@@ -17942,6 +17945,7 @@ end
 
 function PackageDirector:measure(dt)
     local cfg = PACKAGE_SETTINGS
+    self.frozen = self.active ~= nil or self.pending ~= nil or (self.gapLeft or 0) > 0
     local front,rangers,rhp,rmax,francos = 0,0,0,0,0
     local current = {}
     local rangerDied = false
@@ -18134,7 +18138,10 @@ function PackageDirector:spawn(kind)
     else
         self.total = self.total+1
     end
-    if self.timers[kind] then self.timers[kind].value,self.timers[kind].dip = 0,0 end
+    -- Kazdy kolejny pakiet musi od nowa wypracowac swoj czas.
+    for name,t in pairs(self.timers) do
+        if name ~= "franco" then t.value,t.dip = 0,0 end
+    end
     debugLog("PACKAGE: "..kind.." size "..({"S","M","L"})[size]..(firstMinimal and " (first)" or "")
         .." t="..string.format("%.0f",self.clock or 0).."s wave "..tostring(levelWaveIndex))
 end
