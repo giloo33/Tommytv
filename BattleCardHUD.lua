@@ -1,4 +1,4 @@
--- BattleCardHUD.lua | 2026-11-28 17:30
+-- BattleCardHUD.lua | 2026-11-28 19:12
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- OVERKILL + IZZY FREE V1 | OVR gold + HP FREE cards
 -- HERO-ONLY RECYCLE V1 | BLUE expires in place; recycle counter is HERO only
@@ -1355,6 +1355,16 @@ function BattleCardHUD:getTacticalVisualTransform(
         *
         4.5
 
+    -- Lekkie potrzasniecie karty, ktorej nie mozna teraz zagrac.
+    if slot.rejectShakeAt then
+        local age = (ElapsedTime or 0) - slot.rejectShakeAt
+        if age >= 0 and age < 0.40 then
+            x = x + math.sin(age * 60) * 10 * (1 - age / 0.40)
+        else
+            slot.rejectShakeAt = nil
+        end
+    end
+
     local y =
         self:getTacticalSlotY(slot)
         +
@@ -1423,6 +1433,62 @@ function BattleCardHUD:getTacticalSlotAtTouch(px,py)
     return nil,nil
 end
 
+------------------------------------------------
+-- KARTA TACTICAL, KTOREJ NIE MOZNA TERAZ ZAGRAC
+-- Potrzasniecie karty + glos Izziego + duzy napis (styl napisow Bolo
+-- z intro walki finalowej, 40 px nizej): blekit z czerwona obwodka,
+-- fade in / fade out, razem 2 s.
+------------------------------------------------
+BattleCardHUD.REJECT_CAPTION_SECONDS = 2.0
+
+function BattleCardHUD:rejectTacticalCard(slot)
+    local now = ElapsedTime or 0
+    if slot then slot.rejectShakeAt = now end
+    self.tacticalRejectCaptionAt = now
+
+    -- Glos: nie powtarzamy, dopoki poprzedni sie nie skonczyl.
+    if now < (self.tacticalRejectVoiceUntil or 0) then return end
+    local en = Localization and Localization.currentLanguage == "EN"
+    local key = en and "you_cant_play_card" or "tej_karty_nie_zagrasz"
+    local duration = en and 2.351 or 2.194
+    if isGameAudioEnabled and not isGameAudioEnabled() then return end
+    local volume = getGameSfxVolume and getGameSfxVolume() or .8
+    if volume <= 0 then return end
+    local ok = pcall(function()
+        local clip = asset[key]
+        if not clip then return end
+        if stopIzzyVoice then stopIzzyVoice() end
+        sound(clip,volume,1,0,false)
+    end)
+    if ok then self.tacticalRejectVoiceUntil = now + duration end
+end
+
+function BattleCardHUD:drawTacticalRejectCaption()
+    local start = self.tacticalRejectCaptionAt
+    if not start then return end
+    local total = BattleCardHUD.REJECT_CAPTION_SECONDS
+    local age = (ElapsedTime or 0) - start
+    if age < 0 or age >= total then
+        self.tacticalRejectCaptionAt = nil
+        return
+    end
+    local alpha = math.min(1, age / 0.25, (total - age) / 0.35)
+    local en = Localization and Localization.currentLanguage == "EN"
+    local line = en and "YOU CAN'T PLAY THAT CARD NOW!" or "TEJ KARTY NIE ZAGRASZ TERAZ!"
+    local w,h = GAME_W or 2560, GAME_H or 1440
+    local x,y = w * .5, h * .60 - 50 - 40
+    local pulse = 1 + .025 * math.sin(age * 5)
+    pushStyle()
+    font("VCROSDMono"); fontSize(100 * pulse); textMode(CENTER)
+    local width = textSize(line)
+    if width > w * .9 then fontSize(100 * pulse * w * .9 / width) end
+    fill(220, 30, 40, 255 * alpha)
+    for _,o in ipairs({{-5,0},{5,0},{0,-5},{0,5}}) do text(line, x + o[1], y + o[2]) end
+    fill(120, 210, 255, 255 * alpha)
+    text(line, x, y)
+    popStyle()
+end
+
 function BattleCardHUD:activateTacticalSlot(index)
     local slot = self.tacticalSlots and self.tacticalSlots[index] or nil
     if not slot or slot.used or not slot.id then return false end
@@ -1432,12 +1498,19 @@ function BattleCardHUD:activateTacticalSlot(index)
 
     -- Czasowa TACTICAL musi miec miejsce w PENDING zanim zostanie odpalona.
     if pendingDuration and not self:canAddPendingCard() then
+        self:rejectTacticalCard(slot)
         return false
     end
 
     local ok = true
     if self.onTeamActivate then
         ok = self.onTeamActivate(slot.id,false) == true
+    end
+
+    -- Np. SPARTAN w trakcie MURU (i odwrotnie): karta zostaje w slocie.
+    if not ok then
+        self:rejectTacticalCard(slot)
+        return false
     end
 
     if ok then
