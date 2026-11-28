@@ -344,6 +344,18 @@ function WorldMapScreen:init(onBack,onBoss,onRunStateChanged,savedState,onBattle
     self.mapLogoImage=nil
     local logoOK,logoImage=pcall(function() return readImage(asset.wmap_logo) end)
     if logoOK and logoImage then self.mapLogoImage=logoImage end
+    -- EN: logo HOOLIGAN ONE (logo_gry_uk) rysowane w miejscu i szerokosci wmap_logo.
+    self.mapLogoW=self.mapLogoImage and self.mapLogoImage.width or nil
+    self.mapLogoH=self.mapLogoImage and self.mapLogoImage.height or nil
+    if Localization and Localization.currentLanguage=="EN" then
+        local ukOK,ukImage=pcall(function() return readImage(asset.logo_gry_uk) end)
+        if ukOK and ukImage then
+            self.mapLogoImage=ukImage
+            local w=self.mapLogoW or ukImage.width
+            self.mapLogoW=w
+            self.mapLogoH=w*ukImage.height/ukImage.width
+        end
+    end
 
     self.assets = {
         -- Legacy legend zostaje bez zmian do kolejnego etapu.
@@ -2036,7 +2048,7 @@ function WorldMapScreen:drawMapLogo()
     local pulse=1+math.sin((self.time or 0)*1.25)*.03
     pushStyle();spriteMode(CENTER);noTint()
     sprite(img,420.3-(self.scrollX or 0),self.worldH-391.2,
-        img.width*pulse,img.height*pulse)
+        (self.mapLogoW or img.width)*pulse,(self.mapLogoH or img.height)*pulse)
     popStyle()
 end
 

@@ -1,0 +1,693 @@
+-- Current title asset. The previous logo is read only to preserve its display width.
+-- PL: new_logo_hn1 | EN: logo_gry_uk (HOOLIGAN ONE, identyczny rozmiar).
+GameTitleLogo = {}
+function GameTitleLogo.load()
+    local old,new
+    local function image(key)
+        local ok,img=pcall(function() return readImage(asset[key]) end)
+        if ok then return img end
+    end
+    old=image("logo_1")
+    local en=Localization and Localization.currentLanguage=="EN"
+    new=(en and image("logo_gry_uk")) or image("new_logo_hn1")
+    local w=old and old.width or 1200
+    local h=new and w*new.height/new.width or 400
+    return new,w,h,old and old.height or 340
+end
+function GameTitleLogo.subtitle(x,y,alpha,size)
+    pushStyle();font("VCROSDMono");fontSize(size or 72);textMode(CENTER)
+    local en=Localization and Localization.currentLanguage=="EN"
+    fill(255,255,255,alpha or 255);text(en and "HOOLIGAN REVENGE" or "ZEMSTA CHULIGANA",x,y);popStyle()
+end
+
+-- MainMenu.lua | 2026-09-16 00:00
+-- START / CONTINUE / KARTY / TWORCA / OPCJE
+
+MainMenu = class()
+
+function MainMenu:init(onStart,onContinue,onCards,onCreator,hasContinue,onFilm,onCredits)
+
+    self.onStart = onStart
+    self.onContinue = onContinue
+    self.onCards = onCards
+    self.onCreator = onCreator
+    self.onFilm = onFilm
+    self.onCredits = onCredits
+
+    self.hasContinue =
+        hasContinue == true
+
+    self.screen = "main"
+    self.fontName = "VCROSDMono"
+
+    ------------------------------------------------
+    -- UKLAD 2 KOLUMN:
+    -- LEWA = logo + podtytul
+    -- PRAWA = menu
+    -- Oba bloki sa celowo zblizone do osi srodka o 100 px.
+    ------------------------------------------------
+    self.menuX = GAME_W * 0.75 - 100
+
+    local x =
+        self.menuX
+
+    local w =
+        720
+
+    local h =
+        100
+
+    -- Prawy blok menu jest wycentrowany w prawej polowie ekranu.
+    local menuCenterY = GAME_H * 0.50
+    local menuStep = 145
+
+    self.startButton = {
+        x=x,y=menuCenterY + menuStep*2,w=w,h=h
+    }
+
+    self.continueButton = {
+        x=x,y=menuCenterY + menuStep,w=w,h=h
+    }
+
+    self.cardsButton = {
+        x=x,y=menuCenterY,w=w,h=h
+    }
+
+    self.creatorButton = {
+        x=x,y=menuCenterY - menuStep,w=w,h=h
+    }
+
+    self.optionsButton = {
+        x=x,y=menuCenterY - menuStep*2,w=w,h=h
+    }
+
+    self.achievementsButton={x=self.menuX,y=menuCenterY-menuStep*3,w=w,h=h,floatPhase=2.6}
+
+    self.creditsButton={x=x,y=0,w=w,h=h,floatPhase=2.7}
+    self.filmsButton={x=x,y=0,w=w,h=h,floatPhase=1.8}
+    for i,button in ipairs({self.startButton,self.continueButton,self.cardsButton,self.filmsButton,
+        self.creatorButton,self.optionsButton,self.achievementsButton,self.creditsButton}) do
+        button.y=menuCenterY+(4.5-i)*125
+    end
+
+    self.filmButtons={}
+    for column=1,AchievementData.storyFilmCount do
+        local side=column<=6 and -1 or 1
+        self.filmButtons[column]={
+            x=GAME_W*.5+side*390,y=GAME_H*.75-((column-1)%6)*140,w=610,h=96
+        }
+    end
+
+    self.polishButton = {
+        x=GAME_W*0.50,y=GAME_H*0.66,w=720,h=100
+    }
+
+    self.englishButton = {
+        x=GAME_W*0.50,y=GAME_H*0.55,w=720,h=100
+    }
+
+    self.soundButton = {
+        x=GAME_W*0.50,y=GAME_H*0.40,w=720,h=100
+    }
+
+    self.musicVolumeSlider = {
+        x=GAME_W*0.50,y=GAME_H*0.31,w=720,h=42
+    }
+    self.sfxVolumeSlider = {
+        x=GAME_W*0.50,y=GAME_H*0.20,w=720,h=42
+    }
+    self.draggingSlider = nil
+
+    self.backButton = {
+        x=GAME_W*0.50,y=GAME_H*0.08,w=520,h=100
+    }
+
+    ------------------------------------------------
+    -- LEWA KOLUMNA
+    ------------------------------------------------
+    -- Logo + ZEMSTA CHULIGANA traktujemy jako jeden wspolny blok.
+    -- W poziomie calosc jest wycentrowana w lewej polowie ekranu.
+    self.logoX = GAME_W * 0.25 + 100
+    self.subtitleX = self.logoX
+
+    self.logoImage,self.logoWidth,self.logoHeight,self.legacyLogoHeight = GameTitleLogo.load()
+    self.logoLanguage = Localization and Localization.currentLanguage or "PL"
+    -- Top-left title block; preserve the logo width and aspect ratio.
+    self.logoY = GAME_H - 70 - self.logoHeight*.5
+    self.subtitleSize = 80
+    self.subtitleY = self.logoY - self.logoHeight*.5 - 70
+
+    -- Reuse the two existing portrait frames, silently.
+    self.izzyMenuFrames = {}
+    for _,i in ipairs({2,3}) do
+        local ok,img=pcall(function()
+            return readImage(asset[string.format("izzy_talk_%02d",i)])
+        end)
+        if ok and img then self.izzyMenuFrames[i]=img end
+    end
+    self.izzyMenuFrame=2
+    self.izzyMenuTimer=0
+    self.izzyMenuDuration=4+math.random()
+    local size=math.min(1254,math.max(400,self.subtitleY-15))
+    self.izzyMenuPortrait={x=self.logoX,y=size*.5-70,w=size,h=size}
+
+    ------------------------------------------------
+    -- ZYWE TLO: bardzo ciemne, wolno dryfujace piksele/kwadraty.
+    -- Gestosc x2, rozmiar do ok. 78 px (+30%).
+    ------------------------------------------------
+    self.backgroundPixels = {}
+    for i=1,250 do
+        local size = math.random(10,78)
+        local speed = math.random(6,24)
+        local angle = math.random() * math.pi * 2
+        local shade = math.random(8,28)
+        table.insert(self.backgroundPixels,{
+            x = math.random() * GAME_W,
+            y = math.random() * GAME_H,
+            size = size,
+            vx = math.cos(angle) * speed,
+            vy = math.sin(angle) * speed,
+            shade = shade,
+            alpha = math.random(80,180),
+            phase = math.random() * math.pi * 2
+        })
+    end
+
+    ------------------------------------------------
+    -- Delikatny ruch logo
+    ------------------------------------------------
+    self.logoFloatAmplitude = 3
+    self.logoFloatSpeed = 0.90
+    self.logoPulseSpeed = 1.25
+    self.logoPulseAmount = 0.03
+
+    ------------------------------------------------
+    -- Delikatne plywanie przyciskow (tylko wizualne).
+    -- Hitboxy pozostaja na bazowych pozycjach.
+    ------------------------------------------------
+    self.floatAmplitude = 5
+    self.floatSpeed = 1.10
+
+    self.startButton.floatPhase = 0.00
+    self.continueButton.floatPhase = 0.75
+    self.cardsButton.floatPhase = 1.50
+    self.creatorButton.floatPhase = 2.25
+    self.optionsButton.floatPhase = 3.00
+
+    self.polishButton.floatPhase = 0.40
+    self.englishButton.floatPhase = 1.35
+    self.soundButton.floatPhase = 1.85
+    self.backButton.floatPhase = 2.30
+end
+
+
+function MainMenu:isInside(touch,button)
+
+    return
+        touch.x >= button.x-button.w*0.5
+        and
+        touch.x <= button.x+button.w*0.5
+        and
+        touch.y >= button.y-button.h*0.5
+        and
+        touch.y <= button.y+button.h*0.5
+end
+
+
+function MainMenu:drawButton(button,label,active)
+
+    pushStyle()
+
+    local t = ElapsedTime or 0
+    local phase = button.floatPhase or 0
+    local drawY = button.y + math.sin(t*self.floatSpeed + phase)*self.floatAmplitude
+
+    rectMode(CENTER)
+    noStroke()
+
+    if active == false then
+        fill(85,85,85,255)
+    else
+        fill(255,255,255,255)
+    end
+
+    rect(
+        button.x,
+        drawY,
+        button.w,
+        button.h
+    )
+
+    if active == false then
+        fill(25,25,25,255)
+    else
+        fill(0,0,0,255)
+    end
+
+    font(self.fontName)
+    fontSize(66)
+    textMode(CENTER)
+
+    text(
+        label,
+        button.x,
+        drawY
+    )
+
+    popStyle()
+end
+
+
+function MainMenu:drawLogoBlock()
+    -- Zmiana jezyka w OPCJACH od razu podmienia logo (PL / EN).
+    local language = Localization and Localization.currentLanguage or "PL"
+    if self.logoLanguage ~= language then
+        self.logoLanguage = language
+        self.logoImage,self.logoWidth,self.logoHeight,self.legacyLogoHeight = GameTitleLogo.load()
+    end
+
+    pushStyle()
+
+    local t = ElapsedTime or 0
+
+    local offsetX =
+        math.sin(t*self.logoFloatSpeed) * self.logoFloatAmplitude
+
+    local offsetY =
+        math.cos(t*self.logoFloatSpeed) * self.logoFloatAmplitude
+
+    local scalePulse =
+        1.0 + math.sin(t*self.logoPulseSpeed) * self.logoPulseAmount
+
+    if self.logoImage then
+        spriteMode(CENTER)
+        sprite(
+            self.logoImage,
+            self.logoX + offsetX,
+            self.logoY + offsetY,
+            self.logoWidth * scalePulse,
+            self.logoHeight * scalePulse
+        )
+    end
+
+    fill(255)
+    font(self.fontName)
+    fontSize(self.subtitleSize)
+    textMode(CENTER)
+
+    text(
+        Localization.currentLanguage=="EN" and "HOOLIGAN REVENGE" or "ZEMSTA CHULIGANA",
+        self.subtitleX + offsetX*0.35,
+        self.subtitleY + offsetY*0.35
+    )
+
+    popStyle()
+end
+
+
+function MainMenu:drawBackgroundPixels()
+
+    pushStyle()
+    rectMode(CENTER)
+    noStroke()
+
+    local t = ElapsedTime or 0
+
+    for _,p in ipairs(self.backgroundPixels or {}) do
+        local margin = (p.size or 20) * 1.5
+        local spanX = GAME_W + margin * 2
+        local spanY = GAME_H + margin * 2
+
+        local x = ((p.x + (p.vx or 0) * t + margin) % spanX) - margin
+        local y = ((p.y + (p.vy or 0) * t + margin) % spanY) - margin
+
+        -- Minimalny puls jasnosci, nadal w zakresie czern / bardzo ciemna szarosc.
+        local pulse = 0.82 + 0.18 * math.sin(t * 0.45 + (p.phase or 0))
+        local shade = math.floor((p.shade or 16) * pulse + 0.5)
+
+        fill(shade,shade,shade,p.alpha or 120)
+        rect(x,y,p.size,p.size)
+    end
+
+    popStyle()
+end
+
+
+function MainMenu:updateIzzyPortrait(dt)
+    self.izzyMenuTimer=self.izzyMenuTimer+math.max(0,dt or 0)
+    while self.izzyMenuTimer>=self.izzyMenuDuration do
+        self.izzyMenuTimer=self.izzyMenuTimer-self.izzyMenuDuration
+        self.izzyMenuFrame=self.izzyMenuFrame==2 and 3 or 2
+        self.izzyMenuDuration=self.izzyMenuFrame==3 and 2 or (4+math.random())
+    end
+end
+
+function MainMenu:drawIzzyPortrait()
+    if self.izzyTraining==nil and BoxingLoadingPreview and BoxingLoadingPreview.fitTitleScene then
+        local ok,training=pcall(BoxingLoadingPreview,nil)
+        self.izzyTraining=false
+        if ok and training.bag and #training.punch>0 then
+            self.trainingY,self.trainingZoom=training:fitTitleScene(
+                self.logoX,35,math.max(155,self.subtitleY-self.subtitleSize*.5-30),GAME_W*.5-35)
+            self.izzyTraining=training
+        end
+    end
+    if self.izzyTraining then
+        self.izzyTraining:update(DeltaTime or 0)
+        self.izzyTraining:drawScene(self.logoX,self.trainingY-75,self.trainingZoom*2)
+        return
+    end
+
+    local img=self.izzyMenuFrames[self.izzyMenuFrame] or self.izzyMenuFrames[2] or self.izzyMenuFrames[3]
+    if not img then return end
+    local p=self.izzyMenuPortrait
+    pushStyle();spriteMode(CENTER);noTint()
+    sprite(img,p.x,p.y,p.w,p.h)
+    popStyle()
+end
+
+function MainMenu:drawMain()
+    if self.achievementView then self.achievementView:draw();return end
+    self:drawButton(self.achievementsButton,Localization.currentLanguage=="EN" and "ACHIEVEMENTS" or "ACHIEVEMENTY",true)
+
+    self:drawButton(self.creditsButton,Localization.currentLanguage=="EN" and "CREDITS" or "TWORCA GRY",true)
+    self:drawButton(self.filmsButton,Localization.currentLanguage=="EN" and "CUTSCENES" or "FILMIKI",true)
+
+    self:updateIzzyPortrait(DeltaTime or 0)
+    self:drawIzzyPortrait()
+    self:drawLogoBlock()
+
+    self:drawButton(
+        self.startButton,
+        L("start"),
+        true
+    )
+
+    self:drawButton(
+        self.continueButton,
+        Localization.currentLanguage == "PL"
+        and "KONTYNUUJ"
+        or "CONTINUE",
+        self.hasContinue
+    )
+
+    self:drawButton(
+        self.cardsButton,
+        Localization.currentLanguage == "PL"
+        and "KARTY"
+        or "CARDS",
+        true
+    )
+
+    self:drawButton(
+        self.creatorButton,
+        Localization.currentLanguage == "PL"
+        and "TWORCA"
+        or "DEVELOPER",
+        true
+    )
+
+    self:drawButton(
+        self.optionsButton,
+        L("options"),
+        true
+    )
+end
+
+
+function MainMenu:drawAudioSlider(slider,volume,labelPL,labelEN)
+    pushStyle()
+    local left = slider.x-slider.w*0.5
+    local knobX = left+slider.w*volume
+
+    font(self.fontName)
+    fontSize(44)
+    textMode(CENTER)
+    fill(255)
+    local prefix = Localization.currentLanguage == "PL" and labelPL or labelEN
+    text(prefix.."  "..tostring(math.floor(volume*100+0.5)).."%",slider.x,slider.y+62)
+
+    rectMode(CENTER)
+    noStroke()
+    fill(95,95,95,255)
+    rect(slider.x,slider.y,slider.w,14)
+    fill(255)
+    rect((left+knobX)*0.5,slider.y,math.max(4,knobX-left),14)
+    fill(230,35,40,255)
+    rect(knobX,slider.y,34,52)
+    popStyle()
+end
+
+function MainMenu:setAudioSliderFromTouch(sliderName,touch)
+    local slider = sliderName == "music" and self.musicVolumeSlider or self.sfxVolumeSlider
+    local left = slider.x-slider.w*0.5
+    local value = math.max(0,math.min(1,(touch.x-left)/slider.w))
+    if sliderName == "music" then
+        if setGameMusicVolume then setGameMusicVolume(value) end
+    else
+        if setGameSfxVolume then setGameSfxVolume(value) end
+    end
+    return true
+end
+
+function MainMenu:drawOptions()
+
+    pushStyle()
+
+    fill(255)
+    font(self.fontName)
+    fontSize(84)
+    textMode(CENTER)
+
+    text(
+        L("language"),
+        GAME_W*0.50,
+        GAME_H*0.80
+    )
+
+    popStyle()
+
+    local plLabel =
+        Localization.currentLanguage == "PL"
+        and ("> "..L("polish").." <")
+        or L("polish")
+
+    local enLabel =
+        Localization.currentLanguage == "EN"
+        and ("> "..L("english").." <")
+        or L("english")
+
+    self:drawButton(
+        self.polishButton,
+        plLabel,
+        true
+    )
+
+    self:drawButton(self.englishButton,enLabel,true)
+
+    local soundLabel
+    if Localization.currentLanguage == "PL" then
+        soundLabel = (isGameAudioEnabled and isGameAudioEnabled()) and "DZWIEK: WL." or "DZWIEK: WYL."
+    else
+        soundLabel = (isGameAudioEnabled and isGameAudioEnabled()) and "SOUND ON" or "SOUND OFF"
+    end
+    self:drawButton(self.soundButton,soundLabel,true)
+
+    local musicVolume = getGameMusicVolume and getGameMusicVolume() or 0.55
+    local sfxVolume = getGameSfxVolume and getGameSfxVolume() or 0.80
+    self:drawAudioSlider(self.musicVolumeSlider,musicVolume,"MUZYKA","MUSIC")
+    self:drawAudioSlider(self.sfxVolumeSlider,sfxVolume,"EFEKTY","SFX")
+
+    self:drawButton(self.backButton,L("back"),true)
+end
+
+
+function MainMenu:drawFilms()
+    local en=Localization.currentLanguage=="EN"
+    pushStyle()
+    font(self.fontName)
+    textMode(CENTER)
+    rectMode(CENTER)
+    noStroke()
+    fontSize(76)
+    fill(255)
+    text(en and "CUTSCENES" or "FILMIKI",GAME_W*.5,GAME_H*.87)
+    for column,button in ipairs(self.filmButtons) do
+        local unlocked=achievementManager and achievementManager:isStoryFilmUnlocked(column)
+        fill(0,0,0,225)
+        rect(button.x,button.y,button.w,button.h)
+        if unlocked then fill(97,225,151) else fill(245,95,95) end
+        fontSize(64)
+        text((en and "SCENE " or "FILMIK ")..column,button.x,button.y)
+    end
+    popStyle()
+    self:drawButton(self.backButton,L("back"),true)
+end
+
+function MainMenu:draw()
+
+    background(0)
+    self:drawBackgroundPixels()
+
+    if self.screen == "options" then
+        self:drawOptions()
+    elseif self.screen == "films" then
+        self:drawFilms()
+    else
+        self:drawMain()
+    end
+end
+
+
+function MainMenu:touched(touch)
+    if not touch then return false end
+    if self.screen=="films" then
+        if touch.state~=BEGAN then return true end
+        if self:isInside(touch,self.backButton) then
+            if gameAudioMenuClick then gameAudioMenuClick() end
+            self.screen="main"
+            return true
+        end
+        for column,button in ipairs(self.filmButtons) do
+            if self:isInside(touch,button) and achievementManager
+                and achievementManager:isStoryFilmUnlocked(column) then
+                if self.onFilm then self.onFilm(column) end
+                break
+            end
+        end
+        return true
+    end
+    if self.achievementView then return self.achievementView:touched(touch) end
+    if self.screen=="main" and touch.state==BEGAN and self:isInside(touch,self.achievementsButton) then
+        if gameAudioMenuClick then gameAudioMenuClick() end
+        self.achievementView=AchievementStatusView(function()self.achievementView=nil end)
+        return true
+    end
+
+    if self.screen == "options" then
+        local function insideSlider(slider)
+            return touch.x >= slider.x-slider.w*0.5-24
+                and touch.x <= slider.x+slider.w*0.5+24
+                and touch.y >= slider.y-44 and touch.y <= slider.y+44
+        end
+
+        if touch.state == BEGAN then
+            if insideSlider(self.musicVolumeSlider) then
+                self.draggingSlider = "music"
+                self:setAudioSliderFromTouch("music",touch)
+                return true
+            elseif insideSlider(self.sfxVolumeSlider) then
+                self.draggingSlider = "sfx"
+                self:setAudioSliderFromTouch("sfx",touch)
+                if gameAudioMenuClick then gameAudioMenuClick() end
+                return true
+            end
+        elseif touch.state == MOVING and self.draggingSlider then
+            self:setAudioSliderFromTouch(self.draggingSlider,touch)
+            return true
+        elseif (touch.state == ENDED or touch.state == CANCELLED) and self.draggingSlider then
+            self:setAudioSliderFromTouch(self.draggingSlider,touch)
+            self.draggingSlider = nil
+            return true
+        end
+
+        if touch.state ~= BEGAN then return false end
+
+        if self:isInside(touch,self.polishButton) then
+            if gameAudioMenuClick then gameAudioMenuClick() end
+            SetLanguage("PL")
+            return true
+        end
+        if self:isInside(touch,self.englishButton) then
+            if gameAudioMenuClick then gameAudioMenuClick() end
+            SetLanguage("EN")
+            return true
+        end
+        if self:isInside(touch,self.soundButton) then
+            local wasEnabled = isGameAudioEnabled and isGameAudioEnabled()
+            if wasEnabled and gameAudioMenuClick then gameAudioMenuClick() end
+            if setGameAudioEnabled then setGameAudioEnabled(not wasEnabled) end
+            if (not wasEnabled) and gameAudioMenuClick then gameAudioMenuClick() end
+            return true
+        end
+        if self:isInside(touch,self.backButton) then
+            if gameAudioMenuClick then gameAudioMenuClick() end
+            self.screen = "main"
+            return true
+        end
+        return false
+    end
+
+    if touch.state ~= BEGAN then return false end
+
+    if self:isInside(touch,self.filmsButton) then
+        if gameAudioMenuClick then gameAudioMenuClick() end
+        self.screen="films"
+        if self.onFilm then self.onFilm("bonus") end
+        return true
+    end
+
+    if self:isInside(touch,self.startButton) then
+        if gameAudioMenuClick then gameAudioMenuClick() end
+
+        if self.onStart then
+            self.onStart()
+        end
+
+        return true
+    end
+
+    if
+        self.hasContinue
+        and
+        self:isInside(
+            touch,
+            self.continueButton
+        )
+    then
+        if gameAudioMenuClick then gameAudioMenuClick() end
+
+        if self.onContinue then
+            self.onContinue()
+        end
+
+        return true
+    end
+
+    if self:isInside(touch,self.cardsButton) then
+        if gameAudioMenuClick then gameAudioMenuClick() end
+
+        if self.onCards then
+            self.onCards()
+        end
+
+        return true
+    end
+
+    if self:isInside(touch,self.creatorButton) then
+        if gameAudioMenuClick then gameAudioMenuClick() end
+
+        if self.onCreator then
+            self.onCreator()
+        end
+
+        return true
+    end
+
+    if self:isInside(touch,self.creditsButton) then
+        if gameAudioMenuClick then gameAudioMenuClick() end
+        if self.onCredits then self.onCredits() end
+        return true
+    end
+
+    if self:isInside(touch,self.optionsButton) then
+        if gameAudioMenuClick then gameAudioMenuClick() end
+
+        self.screen =
+            "options"
+
+        return true
+    end
+
+    return false
+end

@@ -8,14 +8,16 @@ if not GameTitleLogo then
             if ok then return img end
         end
         old=image("logo_1")
-        new=image("new_logo_hn1") or image("new_logo_HN1") or old
+        local en=Localization and Localization.currentLanguage=="EN"
+        new=(en and image("logo_gry_uk")) or image("new_logo_hn1") or image("new_logo_HN1") or old
         local w=old and old.width or 1200
         local h=new and w*new.height/new.width or 400
         return new,w,h,old and old.height or 340
     end
     function GameTitleLogo.subtitle(x,y,alpha,size)
         pushStyle();font("VCROSDMono");fontSize(size or 72);textMode(CENTER)
-        fill(255,255,255,alpha or 255);text("ZEMSTA CHULIGANA",x,y);popStyle()
+        local en=Localization and Localization.currentLanguage=="EN"
+        fill(255,255,255,alpha or 255);text(en and "HOOLIGAN REVENGE" or "ZEMSTA CHULIGANA",x,y);popStyle()
     end
 end
 
@@ -3001,7 +3003,10 @@ function BoxingLoadingPreview:init(onBack,silent)
     for key,value in pairs(loadBoxingArt()) do self[key]=value end
     self.stanceY=(self.bag and self.bag.height*.5 or 62)-BOXING_STANCE.y
     self.zoom=1.5*(UNIT_VISUAL_SCALE or 2.20)*INTRO_ACTOR_ZOOM
-    if not silent then self.logo=introImage("new_logo_HN1") or introImage("new_logo_hn1") end
+    if not silent then
+        local en=Localization and Localization.currentLanguage=="EN"
+        self.logo=(en and introImage("logo_gry_uk")) or introImage("new_logo_HN1") or introImage("new_logo_hn1")
+    end
 
     self:queueSide(1,true)
 
