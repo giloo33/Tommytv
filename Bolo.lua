@@ -1,4 +1,4 @@
--- Bolo.lua | 2026-11-28 17:16
+-- Bolo.lua | 2026-11-28 18:06
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- BOLO SCALE V2 | visual scale 1.70
 -- FINAL BOSS | 50000 HP / local cover / 3 HP phases / shuffled reinforcements
@@ -205,7 +205,7 @@ function Bolo:init()
         "WALCZYCIE JAK BABY!",
         "POPIERDOLKA, A NIE CHULIGAN!",
         "JAKIE SLABIAKI!",
-        "WALCZYCIE JAK BABY!",
+        "NAWET NIE CZUJE!",
         "CO TO, KTO WAS UCZYL WALCZYC!",
         "SLABIAKI! JAK DZIECI!",
         "MOJA BABCIA LEPIEJ BILA KLAPKIEM!",
@@ -216,7 +216,7 @@ function Bolo:init()
         "IS THAT ALL YOU'VE GOT?",
         "CALL YOURSELF A HOOLIGAN? PATHETIC!",
         "YOU LOT ARE PATHETIC!",
-        "IS THAT ALL YOU'VE GOT?",
+        "DIDN'T EVEN FEEL THAT!",
         "WHO TAUGHT YOU LOT TO FIGHT?",
         "COME BACK WHEN YOU'VE GROWN UP!",
         "MY NAN HITS HARDER IN HER SLIPPERS!",

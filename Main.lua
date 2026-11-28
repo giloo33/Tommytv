@@ -1,4 +1,4 @@
--- Main.lua | 2026-11-28 17:42
+-- Main.lua | 2026-11-28 18:06
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- WORLD MAP TEST V1 | PROBY opens procedural route map
 -- BOLO BOSS TEST V1 | wave 10 prelude + boss + reinforcement waves
@@ -132,7 +132,17 @@ end
 bloodRainState = nil
 artilleryRainState = nil
 
-TEST_MODE = true
+-- INTERFEJS BOHATEROW W WALCE (przyciski HERO, karty). NIE WYLACZAC -
+-- bez tego walka nie ma interfejsu. (Dawniej mylaco nazwane TEST_MODE.)
+SHOW_BATTLE_HERO_UI = true
+
+-- LOGI DIAGNOSTYCZNE do konsoli Codea. false = cisza w grze dla graczy,
+-- true = komunikaty ARENA START / MIX PLAN / BOLO MINI itd. do testow.
+-- Bledy (brak danych fali, nieudany zapis) sa wypisywane zawsze.
+DEBUG_LOG = false
+function debugLog(...)
+    if DEBUG_LOG then print(...) end
+end
 
 -- ACTION TIER III: globalny permanentny mnoznik obrazen.
 -- Resetowany przy setup() nowej planszy.
@@ -5773,7 +5783,7 @@ local function resetArenaPressure()
     arenaPressure.izzyHPAtStart = (izzy and tonumber(izzy.hp)) or 0
     arenaPressure.miniStartHeroFrontX = getArenaHeroFrontX()
 
-    print(
+    debugLog(
         "PRESSURE RESET: "
         .. tostring(arenaPressure.level)
         .. "/5 | min=" .. tostring(minLevel)
@@ -5853,7 +5863,7 @@ local function pressureEvaluateMini(group)
         arenaPressure.badStreak = math.max(0,(arenaPressure.badStreak or 0)-1)
     end
 
-    print(
+    debugLog(
         "PRESSURE MINI: W" .. tostring(levelWaveIndex or 0)
         .. " M" .. tostring(levelWaveStrictMiniIndex or 0)
         .. " | " .. result
@@ -6102,7 +6112,7 @@ local function startStrictMiniGroup(wave)
 
     pressureOnMiniStart(group)
 
-    print(
+    debugLog(
         "MINI START: W" .. tostring(levelWaveIndex or 0)
         .. " M" .. tostring(levelWaveStrictMiniIndex or 0)
         .. " | ENEMY " .. tostring(#(group.kinds or {}))
@@ -6207,7 +6217,7 @@ local function updateStrictMiniWaveScheduler(dt,wave)
 
                     pressureEvaluateMini(group)
 
-                    print(
+                    debugLog(
                         "MINI CLEAR: W" .. tostring(levelWaveIndex or 0)
                         .. " M" .. tostring(levelWaveStrictMiniIndex or 0)
                         .. " | living=" .. tostring(livingNow)
@@ -6245,7 +6255,7 @@ local function updateStrictMiniWaveScheduler(dt,wave)
             spawnLevelEnemy(kind,idx,wave.entryBias)
 
             if string.sub(tostring(kind),1,5) == "bull_" then
-                print(
+                debugLog(
                     "BULL SPAWN: W" .. tostring(levelWaveIndex or 0)
                     .. " M" .. tostring(levelWaveStrictMiniIndex or 0)
                     .. " | " .. tostring(kind)
@@ -7506,7 +7516,7 @@ function queueBoloReinforcementWave(phase,force)
     end
     boloReinforcementTimer=0
     if signalEnemyWaveIncoming then signalEnemyWaveIncoming() end
-    print('BOLO MINI: phase '..phase..' tactic '..tactic..' count '..boloActiveReinforcementTotal)
+    debugLog('BOLO MINI: phase '..phase..' tactic '..tactic..' count '..boloActiveReinforcementTotal)
     return true
 end
 
@@ -8396,22 +8406,6 @@ activeMapBattleTier = 1
 activeNormalFightScenarioFamily = nil
 lastNormalFightScenarioFamily = nil
 
-------------------------------------------------
--- TEMP TEST | BULL_COVER WORLD MAP
--- 2026-10-05
---
--- TYLKO DO TESTOW BALANSU FAL.
--- true  = kolumny 1-12 sa zawsze FIGHT / BULL_COVER,
---         bez ZOMO patrolu i bez specjalnych node'ow.
--- false = normalna mapa gry.
---
--- PO TESTACH WROCIC DO false / USUNAC TEN BLOK.
-------------------------------------------------
-TEST_FORCE_BULL_COVER_WORLD_MAP = false
--- Temporary S_RUN test. Counts are still the old scenarios, pending redesign.
-TEST_FORCE_S_RUN_WORLD_MAP = false
--- Temporary balance test: preserve column tier/scenario routing.
-TEST_FORCE_BREAK_T_WORLD_MAP = false
 
 
 local function copySimpleList(list)
@@ -8646,7 +8640,7 @@ local function printArenaScenarioInfo(node, family)
     local familyName = tostring(family or (node and node.scenarioFamily) or (node and node.type) or 'UNKNOWN')
     local waveCount = (type(LEVEL_1_WAVES) == 'table') and #LEVEL_1_WAVES or 0
 
-    print('ARENA START: T' .. tostring(tier)
+    debugLog('ARENA START: T' .. tostring(tier)
         .. ' | ' .. familyName
         .. ' | S' .. tostring(scenario)
         .. ' | COL ' .. tostring(column)
@@ -8706,9 +8700,9 @@ function startWorldMapBattle(node)
             eliteWaves, elitePlan = buildEliteScenario(activeMapBattleTier, node.column)
         end
         LEVEL_1_WAVES = eliteWaves or TEST_ELITE_WAVES
-        print("ELITE SCENARIO: T" .. tostring(activeMapBattleTier))
+        debugLog("ELITE SCENARIO: T" .. tostring(activeMapBattleTier))
         if elitePlan then
-            print("ELITE MIX PLAN: F1=" .. tostring(elitePlan[1])
+            debugLog("ELITE MIX PLAN: F1=" .. tostring(elitePlan[1])
                 .. " F2=" .. tostring(elitePlan[2])
                 .. " F3=" .. tostring(elitePlan[3])
                 .. " F4=" .. tostring(elitePlan[4])
@@ -8718,14 +8712,6 @@ function startWorldMapBattle(node)
         -- Zwykly FIGHT: rodzina jest wylosowana juz podczas generowania
         -- WORLD MAP. Ikona na mapie odpowiada wiec realnej planszy.
         local family = node.scenarioFamily
-
-        if TEST_FORCE_BREAK_T_WORLD_MAP then
-            family = "BREAK_T"
-        elseif TEST_FORCE_BULL_COVER_WORLD_MAP then
-            family = "BULL_COVER"
-        elseif TEST_FORCE_S_RUN_WORLD_MAP then
-            family = 'S_RUN'
-        end
 
         if not family then
             local families = getNormalFightScenarioFamilies and getNormalFightScenarioFamilies() or {"MIX"}
@@ -8748,7 +8734,7 @@ function startWorldMapBattle(node)
             LEVEL_1_WAVES = mixedWaves or TEST_FIGHT_WAVES
             activeNormalFightMixPlan = mixPlan
             if mixPlan then
-                print("MIX PLAN: F1=" .. tostring(mixPlan[1])
+                debugLog("MIX PLAN: F1=" .. tostring(mixPlan[1])
                     .. " F2=" .. tostring(mixPlan[2])
                     .. " F3=" .. tostring(mixPlan[3])
                     .. " F4=" .. tostring(mixPlan[4]))
@@ -8763,7 +8749,7 @@ function startWorldMapBattle(node)
             levelWaveWaitTimer = 0.50
         end
 
-        print("NORMAL FIGHT SCENARIO: T" .. tostring(activeMapBattleTier) .. " " .. tostring(family))
+        debugLog("NORMAL FIGHT SCENARIO: T" .. tostring(activeMapBattleTier) .. " " .. tostring(family))
     end
 
     -- Czytelna diagnostyka kazdej planszy: Tier + rodzina + scenariusz + kolumna + liczba fal.
@@ -9266,7 +9252,7 @@ function startDeveloperZomoTest()
 
     levelWaveWaitTimer = 8.0 -- Same opening grace in the ZOMO preview.
     gameState = "battle"
-    print("DEV ZOMO: 4 WAVES x 10 MINI | FULL HERO 24 | MAX BUILD = "
+    debugLog("DEV ZOMO: 4 WAVES x 10 MINI | FULL HERO 24 | MAX BUILD = "
         .. tostring(appliedBuildCount) .. " | POLICE TRUCK")
     return true
 end
@@ -9389,7 +9375,7 @@ function startDeveloperBoloTest()
     levelWaveWaitTimer = 0.30
     gameState = "battle"
 
-    print(
+    debugLog(
         "DEV BOLO TEST: FULL ROSTER 24 | MAX BUILD = "
         .. tostring(appliedBuildCount)
         .. " | BOLO: 3 HP PHASES / 4 SHUFFLED TACTICS / 85% CLEAR"
@@ -9524,54 +9510,6 @@ function continueSavedRun()
 end
 
 
-function applyTemporaryBullCoverWorldMapTest()
-    if not (TEST_FORCE_BREAK_T_WORLD_MAP or TEST_FORCE_BULL_COVER_WORLD_MAP or TEST_FORCE_S_RUN_WORLD_MAP) or not worldMapScreen then
-        return
-    end
-
-    ------------------------------------------------
-    -- TEST BALANSU:
-    -- wszystkie glowne pola 1-12 = zwykly FIGHT BULL_COVER.
-    --
-    -- Tier nadal wynika z kolumny:
-    --   1-4   = Tier I
-    --   5-8   = Tier II
-    --   9-12  = Tier III
-    --
-    -- Scenariusz nadal wynika z pozycji w Tierze:
-    --   kolumny 1-2 w Tierze = scenariusz 1
-    --   kolumny 3-4 w Tierze = scenariusz 2
-    ------------------------------------------------
-    for _,node in ipairs(worldMapScreen.nodes or {}) do
-        local column=tonumber(node.column) or 0
-
-        if column>=1 and column<=12 then
-            node.type="fight"
-            node.scenarioFamily=TEST_FORCE_BREAK_T_WORLD_MAP and 'BREAK_T' or (TEST_FORCE_S_RUN_WORLD_MAP and 'S_RUN' or 'BULL_COVER')
-            node.arenaKind=nil
-            node.zomoIntercept=nil
-        end
-    end
-
-    ------------------------------------------------
-    -- Na czas testow BULL nie pozwalamy ZOMO przerwac trasy.
-    ------------------------------------------------
-    if worldMapScreen.zomoPatrol then
-        worldMapScreen.zomoPatrol.defeated=true
-    end
-
-    worldMapScreen.zomoTravel=nil
-    worldMapScreen.zomoPendingNodeId=nil
-    worldMapScreen.zomoAwaitingReward=false
-
-    if worldMapScreen.updateReachable then
-        worldMapScreen:updateReachable()
-    end
-
-    print('TEMP TEST: WORLD MAP = '..(TEST_FORCE_BREAK_T_WORLD_MAP and 'BREAK_T' or (TEST_FORCE_S_RUN_WORLD_MAP and 'S_RUN' or 'BULL_COVER'))..' (COLUMNS 1-12)')
-end
-
-
 function openWorldMapTestFromMenu(runState)
 
     gameState =
@@ -9610,13 +9548,6 @@ function openWorldMapTestFromMenu(runState)
                 openRunPauseMenu()
             end
         )
-
-    ------------------------------------------------
-    -- TYMCZASOWY TEST FAL BULL_COVER.
-    -- Nakladamy go PO restore savedState, zeby nawet CONTINUE
-    -- nie przywrocilo zwyklej mieszanej mapy.
-    ------------------------------------------------
-    applyTemporaryBullCoverWorldMapTest()
 
     ------------------------------------------------
     -- Pierwszy stabilny zapis nowo wygenerowanej mapy.
@@ -14955,7 +14886,7 @@ function isTouchInsideWaveButton(
 end
 
 
-function drawTestUI()
+function drawBattleUI()
 
     if USE_NEW_HERO_UI then
         drawBattleHeroUI()
@@ -16751,9 +16682,8 @@ function drawBattleArenaFrame()
         drawTacticalGlobalStunOverlay()
     end
 
-    if TEST_MODE then
-
-        drawTestUI()
+    if SHOW_BATTLE_HERO_UI then
+        drawBattleUI()
     end
 
     ------------------------------------------------
@@ -17557,7 +17487,7 @@ function ArenaDirector:spawnManoeuvre(kind)
             damageScale=({1,1.25,1.5})[math.max(1,math.min(3,activeMapBattleTier or 1))]}
         self:spawnBinPair(self.active)
     end
-    print("DIRECTOR: "..kind.." wave "..tostring(levelWaveIndex))
+    debugLog("DIRECTOR: "..kind.." wave "..tostring(levelWaveIndex))
     self:report("DIRECTOR_START",kind,self.lastTrigger or "spawned")
 end
 function ArenaDirector:spawnBinPair(a)
