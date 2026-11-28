@@ -1,6 +1,7 @@
 -- Main.lua | 2026-11-28
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
+-- PACKAGE PACING | 45 s start grace, 2 s tolerance, first package always S without boosts
 -- PACKAGE R FIX | denominator = all BUILD of tiers 1..current (col 5 full tier1 = ~43% = S)
 -- PACKAGE R LIVE | R recomputed at each package / enemy bin; X2 counts only when played this arena
 -- PACKAGE SYSTEM V1 | adaptive enemy packages for map columns 5-12 (replaces ArenaDirector there)
@@ -51,7 +52,9 @@ PACKAGE_SETTINGS = {
     firstColumn = 5,
     gap = 10,               -- przerwa po zakonczeniu pakietu (s)
     warning = 2,            -- ostrzezenie przed pakietem (s)
-    tolerance = 3,          -- spadek warunku krotszy niz 3 s tylko pauzuje licznik
+    tolerance = 2,          -- spadek warunku krotszy niz 2 s tylko pauzuje licznik
+    startGrace = 45,        -- pierwsze 45 s areny: liczniki stoja, brak pakietow (poza Franco)
+    firstPackageMinimal = true, -- pierwszy pakiet zawsze S i bez bonusu HP/DMG
     packageTimeout = 40,    -- pakiet jednostek konczy sie najpozniej po 40 s
     maxTotal = 5,
     maxPerType = {bombard=2, rush=2, fence=2, pushback=2, franco=3},
@@ -17879,6 +17882,7 @@ function PackageDirector:reset()
     self.r,self.size,self.hpBoost,self.dmgBoost,self.damageScale = 0,1,0,0,1
     self.lastLoggedR = nil
     self.rLogged = false
+    self.clock = 0
 end
 
 -- R liczone na zywo (BUILD zagrane w trakcie areny i X2 tez sie licza).
@@ -17967,8 +17971,12 @@ function PackageDirector:measure(dt)
 
     local need = {bombard=cfg.bombardTime,rush=cfg.rushTime,fence=cfg.fenceTime,
         pushback=cfg.pushbackTime,franco=1}
+    local grace = (self.clock or 0) < (cfg.startGrace or 0)
     for _,name in ipairs(cfg.priority) do
-        if self.timers[name].value >= need[name]
+        if grace and name ~= "franco" then
+            -- Okres ochronny: liczniki nie nabijaja czasu.
+            self.timers[name].value,self.timers[name].dip = 0,0
+        elseif self.timers[name].value >= need[name]
             and (self.used[name] or 0) < (cfg.maxPerType[name] or 2) then
             return name
         end
@@ -18009,6 +18017,12 @@ function PackageDirector:spawn(kind)
     local cfg = PACKAGE_SETTINGS
     self:ensureR()
     local size = self.size or 1
+    -- Pierwszy pakiet na arenie: zawsze S, bez bonusu HP/DMG i mnoznika obrazen.
+    local firstMinimal = cfg.firstPackageMinimal and (self.total or 0) == 0
+    if firstMinimal then
+        size = 1
+        self.hpBoost,self.dmgBoost,self.damageScale = 0,0,1
+    end
     local units = {}
     local function add(u)
         if u then units[#units+1] = self:boost(u) end
@@ -18017,7 +18031,8 @@ function PackageDirector:spawn(kind)
 
     if kind == "bombard" then
         local s = cfg.bombard[size]
-        self.active = {kind=kind,shots=s.shots,berthas=s.berthas,smallBins=s.smallBins,timer=0,left=60}
+        self.active = {kind=kind,shots=s.shots,berthas=s.berthas,smallBins=s.smallBins,timer=0,left=60,
+            scale=self.damageScale or 1}
     elseif kind == "rush" then
         local s = cfg.rush[size]
         local count = s.ethan+s.szczur
@@ -18075,7 +18090,8 @@ function PackageDirector:spawn(kind)
     self.used[kind] = (self.used[kind] or 0)+1
     self.total = self.total+1
     if self.timers[kind] then self.timers[kind].value,self.timers[kind].dip = 0,0 end
-    debugLog("PACKAGE: "..kind.." size "..({"S","M","L"})[size].." wave "..tostring(levelWaveIndex))
+    debugLog("PACKAGE: "..kind.." size "..({"S","M","L"})[size]..(firstMinimal and " (first)" or "")
+        .." t="..string.format("%.0f",self.clock or 0).."s wave "..tostring(levelWaveIndex))
 end
 
 function PackageDirector:updateBombard(a,dt)
@@ -18083,7 +18099,7 @@ function PackageDirector:updateBombard(a,dt)
     a.timer = a.timer-dt
     if a.timer > 0 then return end
     local tier = math.max(1,math.min(3,tonumber(activeMapBattleTier) or 1))
-    local scale = self.damageScale or 1
+    local scale = a.scale or 1
     local function dmg(v) return math.max(1,math.floor(v*scale+0.5)) end
 
     local targets = {}
@@ -18170,6 +18186,7 @@ function PackageDirector:update(dt)
     end
     if dt <= 0 or (tacticalGlobalStunTimer or 0) > 0 then return end
 
+    self.clock = (self.clock or 0)+dt
     self:updateActive(dt)
     local ready = self:measure(dt)
     if self.active then return end
