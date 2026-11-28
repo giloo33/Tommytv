@@ -1731,7 +1731,7 @@ RandomEventRevealScreen = class()
 -- Glos "TRAFILES NA..." | PL: izzy_random_trafiles_na, EN: Easy_Random_Trafiles_Na_UK
 -- Zwraca klucz assetu i czas, po ktorym glos jest ucinany (nil = gra do konca).
 RandomEventRevealScreen.voiceDurationPL=2.11
-RandomEventRevealScreen.voiceDurationEN=nil -- TODO: wpisz dlugosc Easy_Random_Trafiles_Na_UK.wav
+RandomEventRevealScreen.voiceDurationEN=3.0
 function RandomEventRevealScreen.getVoice()
     if Localization and Localization.currentLanguage=="EN" then
         return "Easy_Random_Trafiles_Na_UK",RandomEventRevealScreen.voiceDurationEN
@@ -1812,7 +1812,7 @@ function RandomEventRevealScreen:draw()
         end
         fontSize(122*pulse)
         fill(255,255,255,255*math.max(0,alpha))
-        text(self.english and "YOU LANDED ON..." or "TRAFILES NA...",GAME_W*.5,GAME_H*.5)
+        text(self.english and "YOU'VE COPPED..." or "TRAFILES NA...",GAME_W*.5,GAME_H*.5)
     else
         local alpha=math.min(1,(self.time-resultStart)/self.resultFadeDuration)
         local treasure=self.selectedRewardId=="SKARB"
@@ -1820,9 +1820,9 @@ function RandomEventRevealScreen:draw()
         if treasure then fill(255,215,60,255*alpha) else fill(255,255,255,255*alpha) end
         local label
         if treasure then
-            label=self.english and "TREASURE" or "SKARB"
+            label=self.english and "SWAG!" or "SKARB"
         else
-            label=(self.english and "FIGHT: " or "WALKA: ")..self.selectedRewardId
+            label=(self.english and "RUCK: " or "WALKA: ")..self.selectedRewardId
         end
         text(label,GAME_W*.5,GAME_H*.5)
         if self:isReady() then
@@ -1832,7 +1832,7 @@ function RandomEventRevealScreen:draw()
             rect(b.x,b.y,b.w,b.h)
             fill(0,0,0,255)
             fontSize(64)
-            text(self.english and "NEXT" or "DALEJ",b.x,b.y)
+            text(self.english and "CONTINUE" or "DALEJ",b.x,b.y)
         end
     end
     popStyle()
