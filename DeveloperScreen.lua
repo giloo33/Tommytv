@@ -1,4 +1,4 @@
--- DeveloperScreen.lua | 2026-11-28 19:55
+-- DeveloperScreen.lua | 2026-11-28 20:00
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- Campaign and previews can run before the main menu has defined its logo helper.
 if not GameTitleLogo then
@@ -2553,8 +2553,10 @@ end
 function BoxingLoadingPreview:draw()
     background(0)
     local w,h=GAME_W or 2560,GAME_H or 1440
-    -- Ekran LOADING: Izzy + worek 30 px nizej (bylo h*.5-50), w rozmiarze z menu glownego.
-    local x,y=w*.5,h*.5-50-30
+    -- Ekran LOADING: Izzy + worek w rozmiarze z menu glownego, nisko na ekranie,
+    -- zeby worek nie wchodzil na logo (bylo h*.5-80, teraz o 50 px nizej).
+    -- Bez napisu LOADING.
+    local x,y=w*.5,h*.5-80-50
     local z=self:menuSceneZoom()
 
     pushStyle()
@@ -2572,14 +2574,8 @@ function BoxingLoadingPreview:draw()
     self:drawScene(x,y,z)
 
     pushStyle()
-    local pulse=(1+math.sin(self.elapsed*4))/2
     font("VCROSDMono")
-    fontSize(90+9.6*(pulse-.5))
     textMode(CENTER)
-    fill(255,180+75*pulse)
-    local lowestStepY=y+(self.stanceY+self.lowestStep)*z
-    local loadingY=math.min(lowestStepY-60,math.max(lowestStepY*.5,h*.185))
-    text(self.loadingText or "LOADING...",x,loadingY)
     if self.missing then
         fontSize(28)
         fill(255,140,115)
@@ -2615,8 +2611,6 @@ function StartupLoadingScreen:init(steps,onDone)
     self.fadeTime=nil
     self.framesDrawn=0
     self.hideBackButton=true
-    local en=Localization and Localization.currentLanguage=="EN"
-    self.loadingText=en and "LOADING..." or "LADOWANIE..."
 end
 function StartupLoadingScreen:update(dt)
     -- Ciezkie kroki daja dlugie klatki; animacja dostaje najwyzej 1/20 s.
