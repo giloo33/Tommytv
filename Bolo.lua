@@ -239,6 +239,27 @@ function Bolo:init()
     self.rageSlamCooldown = 4.0
     self.rageFxTimer = 0
 
+    ------------------------------------------------
+    -- NAPISY DO NAGRAN WALKI
+    -- Indeks = numer pliku: bolo_walka_0X.wav (PL) / Bolo_Walka_0X_UK.wav (EN).
+    -- Pusty tekst = okrzyk bez napisu.
+    ------------------------------------------------
+    self.voiceCaptions = boloText({
+        "", -- TODO: tekst bolo_walka_01
+        "", -- TODO: tekst bolo_walka_02
+        "", -- TODO: tekst bolo_walka_03
+        "", -- TODO: tekst bolo_walka_04
+        "", -- TODO: tekst bolo_walka_05
+        ""  -- TODO: tekst bolo_walka_06
+    }, {
+        "GET STUCK IN, YOU MUGS!",
+        "WHAT AM I PAYING YOU FOR?!",
+        "SORT 'EM OUT, NOW!",
+        "OI! STOP FAFFING ABOUT!",
+        "DO 'EM, LADS!",
+        "MOVE IT, YOU MUPPETS!"
+    })
+
     self.rageShoutPool = boloText({
         "SKOPIĘ WAM DUPSKA!"
     }, {
@@ -600,6 +621,17 @@ function Bolo:updateIdleAnimation(dt)
     end
 end
 
+
+-- Wywolywane z Main.lua (updateBoloBattleVoice) po starcie okrzyku walki.
+-- Napis ma styl boloCall jak drwiny i trzyma sie co najmniej tyle co glos;
+-- w tym czasie losowe drwiny nie startuja.
+function Bolo:showVoiceCaption(index,duration)
+    local line=self.voiceCaptions and self.voiceCaptions[index]
+    if not line or line=="" or not combatText then return false end
+    combatText:add(self.x,self.y+GAME_H*.105,line,"boloCall")
+    self.tauntLife=math.max(self.tauntLife or 0,self.tauntDuration or 3.2,duration or 0)
+    return true
+end
 
 function Bolo:startIntro()
     if self.introStarted then return end

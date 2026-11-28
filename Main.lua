@@ -15288,6 +15288,11 @@ function updateBoloBattleVoice(dt)
     v.remaining=math.max(0,v.remaining-math.max(0,dt or 0))
     if v.remaining<=0 and playIzzyVoice("bolo",false) then
         v.remaining=10+math.random()*4
+        -- Napis do wlasnie odtworzonego okrzyku (ten sam numer co plik wave).
+        if boss.showVoiceCaption then
+            boss:showVoiceCaption(GameIzzyVoice.lastIndex.bolo,
+                (GameIzzyVoice.untilTime or 0)-gameAudioNow())
+        end
     end
 end
 
