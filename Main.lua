@@ -1,4 +1,4 @@
--- Main.lua | 2026-11-28 14:44
+-- Main.lua | 2026-11-28 15:07
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- WORLD MAP TEST V1 | PROBY opens procedural route map
 -- BOLO BOSS TEST V1 | wave 10 prelude + boss + reinforcement waves
@@ -8965,7 +8965,6 @@ function saveCurrentRunFromMap(mapState,achievementRun)
     -- GOLD / BLUE "TA ARENA" nigdy nie sa czescia save'a.
     ------------------------------------------------
     if type(mapState) == "table" then
-        mapState.clubFlags=copyClubFlags(runClubFlags)
         mapState.runDevelopment =
             exportRunDevelopmentState
             and exportRunDevelopmentState()
@@ -9619,7 +9618,6 @@ end
 
 
 function openWorldMapTestFromMenu(runState)
-    runClubFlags=copyClubFlags(runState and runState.mapState and runState.mapState.clubFlags)
 
     gameState =
         "world_map_test"
@@ -9962,70 +9960,6 @@ function openArenaUnlockReveals(onFinished)
     advance()
 end
 
--- Club flags belong to the current run and share its map checkpoint.
-runClubFlags={}
-clubFlagImageCache={}
-function copyClubFlags(source)
-    local result={}
-    local seen={}
-    for _,record in ipairs(type(source)=="table" and source or {}) do
-        local heroIndex=tonumber(record.heroIndex)
-        if heroIndex and heroIndex==math.floor(heroIndex) and heroIndex>=1
-            and heroIndex<=12 and not seen[heroIndex] then
-            seen[heroIndex]=true
-            result[#result+1]={heroIndex=heroIndex,angle=math.max(-2,math.min(2,tonumber(record.angle) or 0))}
-        end
-    end
-    return result
-end
-function drawRunClubFlags()
-    pushStyle();spriteMode(CENTER);noSmooth();noTint()
-    for slot,record in ipairs(runClubFlags or {}) do
-        local hero=ClubFlagHeroes and ClubFlagHeroes[record.heroIndex]
-        if hero then
-            local img=clubFlagImageCache[hero.flag]
-            if img==nil then
-                local ok,loaded=pcall(function()return readImage(asset[hero.flag])end)
-                img=ok and loaded or false
-                clubFlagImageCache[hero.flag]=img
-            end
-            if img then
-                pushMatrix()
-                translate(167.2+(slot-1)*163.4,707.3)
-                rotate(record.angle or 0)
-                sprite(img,0,0,135,202.5)
-                popMatrix()
-            end
-        end
-    end
-    popStyle()
-end
-function openArenaFlagResult(data)
-    -- Re-entry from rewards must never award or replay a flag twice.
-    if data.clubFlagHandled then openArenaVictoryResult(data,true);return end
-    data.clubFlagHandled=true
-    local isDeveloperTest=activeMapBattleNodeType=="developer_bolo_test"
-        or activeMapBattleNodeType=="developer_zomo_test"
-    if isDeveloperTest or not activeMapBattleNodeId or not ClubFlagHeroes then
-        openArenaVictoryResult(data,true);return
-    end
-    local owned={}
-    for _,record in ipairs(runClubFlags or {}) do owned[record.heroIndex]=true end
-    local candidates={}
-    for i=1,#ClubFlagHeroes do if not owned[i] then candidates[#candidates+1]=i end end
-    if #candidates==0 then openArenaVictoryResult(data,true);return end
-    local selected=candidates[math.random(#candidates)]
-    local hero=ClubFlagHeroes[selected]
-    local assets={flag=hero.flag,back=hero.back,idle=hero.prefix.."_idle_01",walk={}}
-    for i=1,4 do assets.walk[i]=string.format("%s_walk_%02d",hero.prefix,i) end
-    pendingStageClearData=nil
-    stageClearScreen=HanysFlagPreview(function()
-        runClubFlags[#runClubFlags+1]={heroIndex=selected,angle=math.random()*4-2}
-        startScreenPixelTransition(function()openArenaVictoryResult(data,true)end,
-            {holdDuration=.18,revealDuration=.68})
-    end,assets)
-end
-
 -- Use the original map node. RANDOM can create a fight, but it stays RANDOM
 -- for story progress. A patrol interception also leaves its map node unresolved.
 local function openArenaStoryResult(data)
@@ -10053,7 +9987,7 @@ local function openArenaStoryResult(data)
 end
 
 -- Shared live victory presentation. The arena result is frozen at STAGE CLEAR.
-function openArenaVictoryResult(data,showKozak)
+function openArenaVictoryResult(data)
     pendingStageClearData = nil
     -- ZOMO/ELITE award GOLD before opening the results.
     if not data.finalBoss and not data.goldRewardHandled
@@ -10071,7 +10005,7 @@ function openArenaVictoryResult(data,showKozak)
             -- existing finishWorldMapBattleAndReturn after all result screens.
             arenaGoldRewardGranted=true
             startScreenPixelTransition(function()
-                openArenaVictoryResult(data,showKozak)
+                openArenaVictoryResult(data)
             end,{holdDuration=.18,revealDuration=.68})
         end,"ELITE_GOLD")
         return
@@ -10089,16 +10023,8 @@ function openArenaVictoryResult(data,showKozak)
             stageClearScreen:beginPostParade()
         end
     end
-    if not showKozak then
-        stageClearScreen = nil
-        openArenaInfoResult(data,openExistingResult,true)
-        return
-    end
-    stageClearScreen = KozakKolejkiScreen(data.heroSummary,function()
-        startScreenPixelTransition(openExistingResult,
-            {holdDuration=.18,revealDuration=.68})
-    end,nil,false)
-    stageClearScreen.liveArenaResult = true
+    stageClearScreen = nil
+    openArenaInfoResult(data,openExistingResult,true)
 end
 
 function openCardsAfterStageClear()
@@ -16133,8 +16059,8 @@ local function gameAudioDesiredMusic()
         local mode = developerScreen.mode
         local preview = developerScreen.storyPreview
         if mode == "DEFEAT_TEST" then return "deadtheme" end
-        if mode == "STATUS" or mode == "KOZAK_TEST" or mode == "STAGE_TEST"
-            or mode == "REWARD_TEST" or mode == "FLAG_TEST"
+        if mode == "STATUS" or mode == "STAGE_TEST"
+            or mode == "REWARD_TEST"
             or (mode == "STORY_TEST" and preview and preview.isHeroUnlockFilm) then
             return "cardstheme"
         end
@@ -16768,7 +16694,6 @@ function drawBattleArenaFrame()
     if stadiumScene then
         stadiumScene:drawBackground()
     end
-    drawRunClubFlags()
 
     ------------------------------------------------
     -- PIXEL RAIN

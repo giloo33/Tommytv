@@ -1,4 +1,4 @@
--- DeveloperScreen.lua | 2026-11-28 14:44
+-- DeveloperScreen.lua | 2026-11-28 15:07
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- Campaign and previews can run before the main menu has defined its logo helper.
 if not GameTitleLogo then
@@ -118,8 +118,6 @@ function DeveloperScreen:init(saveManager,onBack,onZomoTest,onBoloTest,onCampaig
     self.defeatTestButton = {x=GAME_W*.82,y=GAME_H*.72,w=620,h=80}
     self.randomTestButton = {x=GAME_W*.82,y=GAME_H*.80,w=620,h=80}
     self.testDefeatScreen = nil
-    self.flagTestButton = {x=GAME_W*.82,y=GAME_H*.40,w=620,h=80}
-    self.kozakButton = {x=GAME_W*.82,y=GAME_H*.48,w=620,h=80}
     self.arenaInfoButton = {x=GAME_W*.82,y=GAME_H*.56,w=620,h=80}
     self.teamDevelopmentButton = {x=GAME_W*.82,y=GAME_H*.64,w=620,h=80}
     self.arenaInfoBackButton = {x=GAME_W*.5,y=GAME_H*.09,w=560,h=98}
@@ -586,16 +584,6 @@ function DeveloperScreen:draw()
         self:drawArenaInfo()
         return
     end
-    if self.mode=="FLAG_TEST" and self.flagPreview then
-        self.flagPreview:update(DeltaTime or 0.016)
-        self.flagPreview:draw()
-        return
-    end
-    if self.mode=="KOZAK_TEST" and self.kozakPreview then
-        self.kozakPreview:update(DeltaTime or .016)
-        self.kozakPreview:draw()
-        return
-    end
     if self.mode == "DEFEAT_TEST" and self.testDefeatScreen then
         background(0)
         if not (isScreenPixelTransitionActive and isScreenPixelTransitionActive()) then
@@ -649,8 +637,6 @@ function DeveloperScreen:draw()
 
     background(0)
     self:drawStoryMenuButton(self.heroFilmsButton,"NOWY HERO")
-    self:drawStoryMenuButton(self.flagTestButton,"TEST FLAG - 12 HERO")
-    self:drawStoryMenuButton(self.kozakButton,"KOZAK ARENY")
     local en = Localization and Localization.currentLanguage == "EN"
     self:drawStoryMenuButton(self.arenaInfoButton,en and "ARENA SUMMARY" or "INFO ARENY")
     self:drawStoryMenuButton(self.teamDevelopmentButton,en and "TEAM PROGRESS" or "ROZWOJ DRUZYNY")
@@ -829,24 +815,6 @@ function DeveloperScreen:touched(touch)
     if self.mode=="MENU" and touch.state==BEGAN and self:isInside(touch,self.heroFilmsButton) then
         if gameAudioMenuClick then gameAudioMenuClick() end
         self.mode="HERO_FILM_MENU"
-        return true
-    end
-    if self.mode=="FLAG_TEST" and self.flagPreview then
-        return self.flagPreview:touched(touch)
-    end
-    if self.mode=="MENU" and touch.state==BEGAN and self:isInside(touch,self.flagTestButton) then
-        self.flagPreview=AllHeroFlagsPreview(function()
-            self.flagPreview=nil
-            self.mode="MENU"
-        end)
-        self.mode="FLAG_TEST"
-        return true
-    end
-    if self.mode=="KOZAK_TEST" and self.kozakPreview then
-        return self.kozakPreview:touched(touch)
-    end
-    if self.mode=="MENU" and touch.state==BEGAN and self:isInside(touch,self.kozakButton) then
-        self:openKozakPreview()
         return true
     end
     if self.mode == "DEFEAT_TEST" and self.testDefeatScreen then
@@ -1572,8 +1540,7 @@ end
 
 -- Read-only cinema player: no run, map, unlock or combat state is modified.
 FullStoryPreview=class()
-function FullStoryPreview:init(onBack,savedFlags,firstScene)
-    self.savedFlags=savedFlags
+function FullStoryPreview:init(onBack,_,firstScene)
     self.onBack=onBack;self.index=firstScene or 1;self.elapsed=0;self.finished=false
     self.names={"INTRO","PO TIERZE I","PO TIERZE II",
         "TIER III","FINAL Z BOLO","PODZIEKOWANIE","LOGO","TWORCY"}
@@ -1588,7 +1555,7 @@ function FullStoryPreview:createCurrent()
     local options={isGameCutscene=true}
     if index==1 then self.current=BlackArenaIntroPreview(done)
     elseif index>=2 and index<=5 then
-        self.current=BlackArenaIntroPreview(done,index-1,self.savedFlags,{campaign=true})
+        self.current=BlackArenaIntroPreview(done,index-1,nil,{campaign=true})
     elseif index==6 then self.current=IzzyTalkPreview(done,6,options)
     elseif index==7 then self.current=CampaignEndingLogo(done)
     elseif index==8 then
@@ -1797,318 +1764,21 @@ function AchievementStatusView:touched(t)
 end
 
 
--- Trial presentation only; the real arena counter lives in AchievementManager.
-function DeveloperScreen:openKozakPreview()
-    local result=achievementManager and achievementManager.getBattleHeroSummary
-        and achievementManager:getBattleHeroSummary() or nil
-    local sample=not (result and result.winner)
-    if sample then result={winner={heroId="sebix",plays=54,damage=18420,kills=137}} end
-    local function back()self.kozakPreview=nil;self.mode="MENU"end
-    self.kozakPreview=KozakKolejkiScreen(result,function()
-        local function summary()
-            self.kozakPreview=nil
-            self.mode="STAGE_TEST"
-            self.testStageClearScreen=StageClearScreen({},nil,function()
-                self.testStageClearScreen=nil;self.mode="MENU"
-            end,{}, {developerPreview=true,tier=1,nodeType="fight"})
-            if self.testStageClearScreen.beginPostParade then
-                self.testStageClearScreen:beginPostParade()
-            end
-        end
-        if startScreenPixelTransition and startScreenPixelTransition(summary) then return end
-        summary()
-    end,back,sample)
-    self.mode="KOZAK_TEST"
-end
-
-KozakKolejkiScreen=class()
-function KozakKolejkiScreen:init(result,onContinue,onBack,sample)
-    self.winner=result and result.winner
-    self.onContinue=onContinue;self.onBack=onBack;self.sample=sample
-    self.timer=0;self.leaving=false;self.voiceStarted=false
-    self.phase="announcement";self.phaseTime=0;self.revealed=false
-    self.introDuration=2.768980;self.pauseDuration=.4;self.flipDuration=.72
-    self.cardY=850;self.cardCenters={GAME_W*.5,GAME_W*.5,GAME_W*.5}
-    self.goldBurstParticles={}
-    self.renderer=BattleCardHUD and BattleCardHUD(nil,nil,nil,nil,nil) or nil
-    self.button={x=GAME_W*.5,y=140,w=470,h=130}
-end
-function KozakKolejkiScreen:playVoice(key)
-    local volume=GameAudio and GameAudio.sfxVolume or .8
-    if GameAudio and GameAudio.enabled==false then volume=0 end
-    local ok,source=pcall(function()return sound(asset[key],volume,1,0,false)end)
-    if ok then self.voiceSource=source end
-end
-function KozakKolejkiScreen:startAnnouncement()
-    if self.voiceStarted or self.leaving then return end
-    if isScreenPixelTransitionActive and isScreenPixelTransitionActive() then return end
-    self.voiceStarted=true
-    self:playVoice("kozak_areny_intro")
-end
-function KozakKolejkiScreen:stopAnnouncement()
-    if self.voiceSource and self.voiceSource.stop then
-        pcall(function()self.voiceSource:stop()end)
-    end
-    self.voiceSource=nil
-end
-function KozakKolejkiScreen:spawnRevealSparks()
-    if TreasureRewardScreen and TreasureRewardScreen.spawnGoldBurst then
-        TreasureRewardScreen.spawnGoldBurst(self)
-    end
-end
-function KozakKolejkiScreen:revealWinner()
-    if self.revealed then return end
-    self.revealed=true
-    self:spawnRevealSparks()
-    self:stopAnnouncement()
-    if self.winner then self:playVoice("kozak_areny_zwyciezca") end
-end
-function KozakKolejkiScreen:update(dt)
-    if self.leaving then return end
-    self:startAnnouncement()
-    if not self.voiceStarted then return end
-    if isScreenPixelTransitionActive and isScreenPixelTransitionActive() then return end
-    dt=math.max(0,dt or 0)
-    self.timer=self.timer+dt
-    self.phaseTime=self.phaseTime+dt
-    if TreasureRewardScreen and TreasureRewardScreen.updateGoldBurst then
-        TreasureRewardScreen.updateGoldBurst(self,dt)
-    end
-    if self.phase=="announcement" and self.phaseTime>=self.introDuration then
-        self.phaseTime=self.phaseTime-self.introDuration;self.phase="pause"
-    end
-    if self.phase=="pause" and self.phaseTime>=self.pauseDuration then
-        self.phaseTime=self.phaseTime-self.pauseDuration;self.phase="flip"
-        self:spawnRevealSparks()
-    end
-    if self.phase=="flip" then
-        if self.phaseTime>=self.flipDuration*.5 then self:revealWinner()end
-        if self.phaseTime>=self.flipDuration then self.phase="shown";self.phaseTime=0 end
-    end
-end
-function KozakKolejkiScreen:formatNumber(n)
-    local s=tostring(math.floor((tonumber(n) or 0)+.5));local out=""
-    while #s>3 do out=" "..s:sub(-3)..out;s=s:sub(1,-4)end
-    return s..out
-end
-function KozakKolejkiScreen:draw()
-    background(0)
-    pushStyle();font("VCROSDMono");textMode(CENTER);fill(255)
-    local titlePulse=1+.035*math.sin(self.timer*4.5)
-    fontSize(120*titlePulse);text("KOZAK ARENY",GAME_W*.5,GAME_H-150)
-    local w=self.winner
-    if w then
-        if self.renderer then
-            local r=self.renderer
-            local zoom=1.4*1.15*(1+.035*math.sin(self.timer*3.2))
-            local angle=4*math.sin(self.timer*2.8)
-            local flipScale=1
-            if self.phase=="flip" then
-                flipScale=math.max(.015,math.abs(math.cos(math.pi*math.min(1,self.phaseTime/self.flipDuration))))
-            end
-            pushMatrix();translate(GAME_W*.5,self.cardY);rotate(angle);scale(zoom*flipScale,zoom)
-            translate(-r.CARD_W*.5,-r.CARD_H*.5)
-            if self.revealed then r:drawHeroCardFace(w.heroId,nil)
-            else r:drawLockedCardBack(true)end
-            popMatrix()
-        end
-        if self.revealed then
-            fill(255);fontSize(52)
-            text("ZAGRANIA KARTY: "..self:formatNumber(w.plays),GAME_W*.5,475)
-            fill(255,75,65)
-            text("ZADANE OBRAZENIA: "..self:formatNumber(w.damage),GAME_W*.5,395)
-            fill(255)
-            text("POKONANI PRZECIWNICY: "..self:formatNumber(w.kills),GAME_W*.5,315)
-        end
-    elseif self.revealed then
-        fontSize(58);text("BRAK ZADANYCH OBRAZEN",GAME_W*.5,760)
-    end
-    if TreasureRewardScreen and TreasureRewardScreen.drawGoldBurst then
-        TreasureRewardScreen.drawGoldBurst(self)
-    end
-    fontSize(26);fill(150)
-    if not self.liveArenaResult then
-        text(self.sample and "PODGLAD - DANE PRZYKLADOWE" or "PODGLAD - DANE Z OSTATNIEJ / AKTUALNEJ WALKI",GAME_W*.5,45)
-    end
-    if self.revealed then
-        local b=self.button
-        rectMode(CENTER);noStroke();fill(255);rect(b.x,b.y,b.w,b.h)
-        fill(0);fontSize(64);text("DALEJ",b.x,b.y)
-    end
-    if self.onBack then fill(180);fontSize(30);text("POWROT",150,GAME_H-65)end
-    popStyle()
-end
-function KozakKolejkiScreen:touched(t)
-    if not t or t.state~=BEGAN or self.leaving then return true end
-    if self.onBack and math.abs(t.x-150)<=120 and math.abs(t.y-(GAME_H-65))<=40 then
-        self.leaving=true;self:stopAnnouncement();self.onBack();return true
-    end
-    local b=self.button
-    if self.revealed and math.abs(t.x-b.x)<=b.w*.5 and math.abs(t.y-b.y)<=b.h*.5 then
-        self.leaving=true;self:stopAnnouncement()
-        if gameAudioMenuClick then gameAudioMenuClick() end
-        if self.onContinue then self.onContinue()end
-    end
-    return true
-end
-
-
--- Standalone developer preview: does not grant flags or alter the run.
-HanysFlagPreview=class()
-function HanysFlagPreview:init(onBack,heroAssets)
-    self.onBack=onBack
-    -- Shared layout, text and voice; future heroes only provide their assets.
-    self.heroAssets=heroAssets or {
-        flag="ruch_flaga",back="ruch_hanys",idle="sebix_idle_01",
-        walk={"sebix_walk_01","sebix_walk_02","sebix_walk_03","sebix_walk_04"}
+-- Ekipa w filmikach: imie (uklad w scenach) + prefiks grafik postaci.
+StoryCrewHeroes={
+        {name="KOZIOL",prefix="sasha"},
+        {name="BONIEK",prefix="szajba"},
+        {name="FRANCO",prefix="franco"},
+        {name="CWANIAK",prefix="wariat"},
+        {name="BIMBER",prefix="ojciec"},
+        {name="CHUDY",prefix="chudy"},
+        {name="HANYS",prefix="sebix"},
+        {name="MARIA",prefix="maria"},
+        {name="ALBERCIK",prefix="alberto"},
+        {name="ANNA",prefix="anna"},
+        {name="MACZETA",prefix="krak"},
+        {name="LACHU",prefix="citizen"}
     }
-    self.voiceStarted=false
-    self.timer=0
-    self.size=574
-    self.speed=GAME_W*0.08125*2 -- Double gameplay movement speed
-    self.startX=-self.size/2
-    self.arrival=(1280-self.startX)/self.speed
-    self.turnAt=self.arrival+0.5
-    self.voiceAt=self.turnAt-0.5
-    self.fadeStart=self.turnAt+2+1
-    self.fadeEnd=self.fadeStart+1
-    self.departure=self.fadeEnd+1
-    self.doneAt=self.departure+(GAME_W+self.size/2-1280)/self.speed
-    self.button={x=1280,y=130,w=540,h=100}
-    self.images={}
-    self.missing={}
-    local names={"siatka_podklad",self.heroAssets.flag,self.heroAssets.back,self.heroAssets.idle}
-    for _,name in ipairs(self.heroAssets.walk) do names[#names+1]=name end
-    for _,name in ipairs(names) do
-        local ok,img=pcall(function()return readImage(asset[name])end)
-        if ok and img then self.images[name]=img
-        else self.missing[#self.missing+1]=name end
-    end
-end
-function HanysFlagPreview:update(dt)
-    self.timer=self.timer+math.max(0,dt or 0)
-    if not self.voiceStarted and self.timer>=self.voiceAt then
-        self.voiceStarted=true
-        local volume=GameAudio and GameAudio.sfxVolume or .8
-        if GameAudio and GameAudio.enabled==false then volume=0 end
-        local ok,source=pcall(function()return sound(asset.flaga_barwy,volume,1,0,false)end)
-        if ok then self.voiceSource=source end
-    end
-end
-function HanysFlagPreview:stopVoice()
-    if self.voiceSource and self.voiceSource.stop then
-        pcall(function()self.voiceSource:stop()end)
-    end
-    self.voiceSource=nil
-end
-function HanysFlagPreview:draw()
-    background(0)
-    pushStyle()
-    noSmooth();noTint();spriteMode(CENTER)
-    local h=GAME_H or 1440
-    local function image(name,x,top,w,hh)
-        local img=self.images[name]
-        if img then sprite(img,x,h-top,w,hh) end
-    end
-    -- Asset sizes are preserved: both PNGs are 300 x 450.
-    image("siatka_podklad",1280,616.3,300,450)
-    local alpha=math.max(0,math.min(1,(self.timer-self.fadeStart)))
-    if alpha>0 then
-        tint(255,255*alpha)
-        image(self.heroAssets.flag,1280,616.3,300,450)
-        noTint()
-    end
-    local t=self.timer
-    local moving=t<self.arrival or t>=self.departure
-    local back=t>=self.turnAt and t<self.departure
-    local x=1280
-    if t<self.arrival then x=self.startX+self.speed*t
-    elseif t>=self.departure then x=1280+self.speed*(t-self.departure) end
-    if t<self.doneAt then
-        local name=self.heroAssets.idle
-        if back then name=self.heroAssets.back
-        elseif moving then name=self.heroAssets.walk[math.floor(t/0.12)%#self.heroAssets.walk+1] end
-        image(name,x,790,574,574)
-    end
-    local titlePulse=1+.035*math.sin(self.timer*4.5)
-    font("VCROSDMono");fontSize(120*titlePulse);textMode(CENTER);fill(255)
-    text("DUMNIE REPREZENTUJ",1280,h-242)
-    text("SWOJE BARWY!",1280,h-1078)
-    if t>=self.doneAt and not self.hideContinue then
-        rectMode(CENTER);noStroke();fill(255)
-        local b=self.button
-        rect(b.x,b.y,b.w,b.h)
-        fill(0);fontSize(56);text("DALEJ",b.x,b.y)
-    end
-    if #self.missing>0 then
-        fill(255,100,100);fontSize(24)
-        text("BRAK PNG: "..table.concat(self.missing,", "),1280,45)
-    end
-    popStyle()
-end
-function HanysFlagPreview:touched(t)
-    if self.leaving or t.state~=BEGAN or self.timer<self.doneAt then return true end
-    local b=self.button
-    if math.abs(t.x-b.x)<=b.w/2 and math.abs(t.y-b.y)<=b.h/2 then
-        self.leaving=true
-        if gameAudioMenuClick then gameAudioMenuClick() end
-        self:stopVoice()
-        if self.onBack then self.onBack() end
-    end
-    return true
-end
-
-
--- Same shared scene for all heroes; names match the supplied asset screenshots.
-ClubFlagHeroes={
-        {name="KOZIOL",back="lech_koziol",flag="lech_flaga",prefix="sasha"},
-        {name="BONIEK",back="widzew_boniek",flag="widzew_flaga",prefix="szajba"},
-        {name="FRANCO",back="polonia_franco",flag="polonia_flaga",prefix="franco"},
-        {name="CWANIAK",back="slask_cwaniak",flag="slask_flaga",prefix="wariat"},
-        {name="BIMBER",back="jaga_bimber",flag="jaga_flaga",prefix="ojciec"},
-        {name="CHUDY",back="wisla_chudy",flag="wisla1_flaga",prefix="chudy"},
-        {name="HANYS",back="ruch_hanys",flag="ruch_flaga",prefix="sebix"},
-        {name="MARIA",back="lechia_maria",flag="lechia_flaga",prefix="maria"},
-        {name="ALBERCIK",back="legia_albercik",flag="legia_flaga",prefix="alberto"},
-        {name="ANNA",back="cracovia_anna",flag="cracovia_flaga",prefix="anna"},
-        {name="MACZETA",back="wisla_maczeta",flag="wisla2_flaga",prefix="krak"},
-        {name="LACHU",back="sandecja_lachu",flag="sandecja_flaga",prefix="citizen"}
-    }
-
-AllHeroFlagsPreview=class()
-function AllHeroFlagsPreview:init(onBack)
-    self.onBack=onBack
-    self.index=1
-    self.entries=ClubFlagHeroes
-    self:openCurrent()
-end
-function AllHeroFlagsPreview:openCurrent()
-    local entry=self.entries[self.index]
-    local assets={flag=entry.flag,back=entry.back,idle=entry.prefix.."_idle_01",walk={}}
-    for i=1,4 do assets.walk[i]=string.format("%s_walk_%02d",entry.prefix,i) end
-    self.current=HanysFlagPreview(function()
-        if self.onBack then self.onBack() end
-    end,assets)
-    self.current.hideContinue=self.index<#self.entries
-end
-function AllHeroFlagsPreview:update(dt)
-    self.current:update(dt)
-    if self.index<#self.entries and self.current.timer>=self.current.doneAt+1 then
-        self.current:stopVoice()
-        self.index=self.index+1
-        self:openCurrent()
-    end
-end
-function AllHeroFlagsPreview:draw()
-    self.current:draw()
-    pushStyle();font("VCROSDMono");fontSize(30);textMode(CENTER);fill(255)
-    text(tostring(self.index).." / "..tostring(#self.entries).."   "..self.entries[self.index].name,1280,(GAME_H or 1440)-70)
-    popStyle()
-end
-function AllHeroFlagsPreview:touched(t)
-    if self.index==#self.entries then return self.current:touched(t) end
-    return true
-end
 
 -- Developer-only intro. The production story continues to use its original entry point.
 BlackArenaIntroPreview = class()
@@ -2180,7 +1850,7 @@ local function introWalk(frames,t)
     if #frames>0 then return frames[math.floor(t/.11)%#frames+1] end
 end
 
-function BlackArenaIntroPreview:init(onBack,tier,savedFlags,options)
+function BlackArenaIntroPreview:init(onBack,tier,_,options)
     self.onBack=onBack
     if options and options.openingOnly then
         self.campaign=true
@@ -2203,25 +1873,6 @@ function BlackArenaIntroPreview:init(onBack,tier,savedFlags,options)
     self.height=GAME_H or 1440
     self.fence=introImage("siatka_podklad")
     if not tier or (tier==4 and not welcomeHero) then self.smallBloodStain=introImage("blood_stain_01") end
-    if tier and tier>=2 and not welcomeHero then
-        local flagLimit=tier==2 and 3 or 6
-        local records=runClubFlags and #runClubFlags>0 and runClubFlags or savedFlags
-        self.flags={}
-        local seen={}
-        local candidates={}
-        for _,record in ipairs(records or {}) do
-            local hero=ClubFlagHeroes[tonumber(record.heroIndex)]
-            if hero and not seen[hero.flag] then
-                seen[hero.flag]=true
-                candidates[#candidates+1]=hero.flag
-            end
-        end
-        while #self.flags<flagLimit and #candidates>0 do
-            local name=table.remove(candidates,math.random(#candidates))
-            local image=introImage(name)
-            if image then self.flags[#self.flags+1]=image end
-        end
-    end
     self.rain=RainLayer and RainLayer() or nil
     self.portrait=IzzyTalkPreview(nil,1)
     self.crewY=INTRO_CREW_Y
@@ -2255,7 +1906,7 @@ function BlackArenaIntroPreview:init(onBack,tier,savedFlags,options)
     self.crew={}
     self.byName={}
     local entries={}
-    for order,hero in ipairs(ClubFlagHeroes) do
+    for order,hero in ipairs(StoryCrewHeroes) do
         local position=INTRO_STARTER_POSITIONS[hero.name]
         if tier then
             local id=({citizen="jobless",krak="krakowiak"})[hero.prefix] or hero.prefix
@@ -2472,10 +2123,6 @@ function BlackArenaIntroPreview:drawFence()
     local y=self.height-INTRO_FENCE_TOP
     for left=0,self.width-1,300 do
         sprite(self.fence,left+150,y,300,450)
-    end
-    for slot,flag in ipairs(self.flags or {}) do
-        local x=self.width*.5+(slot-(#self.flags+1)*.5)*(300+50)
-        sprite(flag,x,y,300,450)
     end
 end
 
@@ -4613,7 +4260,7 @@ function CrewTrainingPreview:init(onBack,excludedHero)
     self.idleX=self.phases[2].x
 
     local unlocked,other={},{}
-    for _,hero in ipairs(ClubFlagHeroes) do
+    for _,hero in ipairs(StoryCrewHeroes) do
         local id=({citizen="jobless",krak="krakowiak"})[hero.prefix] or hero.prefix
         local group=achievementManager and achievementManager.isHeroUnlocked
             and achievementManager:isHeroUnlocked(id) and unlocked or other
@@ -4811,7 +4458,7 @@ function EstateRunPreview:init(onBack)
     self.runners={{frames=art.walk,idle=art.stand,x=self.width*.5,y=INTRO_CREW_Y+2,phase=0}}
     local choices={}
     local pacePhase,paceRate
-    for _,hero in ipairs(ClubFlagHeroes) do choices[#choices+1]=hero end
+    for _,hero in ipairs(StoryCrewHeroes) do choices[#choices+1]=hero end
     for index=1,math.min(6,#choices) do
         local hero=table.remove(choices,math.random(#choices))
         local row=(index-1)%2
@@ -4967,7 +4614,7 @@ function FinalBriefingPreview:init(onBack,roster)
     self.crew={}
     local choices={}
     local framesByHero={}
-    for _,hero in ipairs(roster or ClubFlagHeroes) do
+    for _,hero in ipairs(roster or StoryCrewHeroes) do
         choices[#choices+1]=hero
         if not roster then choices[#choices+1]=hero end
     end
@@ -5392,7 +5039,7 @@ local RALLY_VOICES_UK = {
 
 function RallyPreview:init(onBack)
     local starters={}
-    for _,hero in ipairs(ClubFlagHeroes) do
+    for _,hero in ipairs(StoryCrewHeroes) do
         if INTRO_STARTER_POSITIONS[hero.name] then starters[#starters+1]=hero end
     end
     FinalBriefingPreview.init(self,onBack,starters)
