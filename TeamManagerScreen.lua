@@ -1,4 +1,4 @@
--- TeamManagerScreen.lua | 2026-11-28 19:35
+-- TeamManagerScreen.lua | 2026-11-28 19:50
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- TEAM MANAGER V4 | no top BACK; GO same 75px style as RESET
 -- TEAM MANAGER V3 | TEAM MANAGER title; RESET; MAX feedback; branding +30%
@@ -179,7 +179,9 @@ function TeamManagerScreen:init(heroDeck,onConfirm,onCancel,options)
     self.time = 0
     self.cardTapPulse = {}
 
-    self.titleY = GAME_H - 100
+    -- Tytul w dwoch liniach (TEAM / MANAGER), 120 px.
+    self.titleY = GAME_H - 115
+    self.titleLineStep = 130
 
     self.leftArrow = {x=280,y=self.heroCarouselY,w=92,h=110}
     self.rightArrow = {x=2280,y=self.heroCarouselY,w=92,h=110}
@@ -297,16 +299,22 @@ function TeamManagerScreen:drawOutlinedText(value,x,y,size,mainColor)
 end
 
 
--- Duzy, pulsujacy tytul na srodku u gory.
+-- Duzy tytul w dwoch liniach na srodku u gory.
+-- Zwykly manager: bialy, delikatny puls.
+-- Finalowy (pelna wymiana przed Bolo): czerwony, mocniejszy puls.
 function TeamManagerScreen:drawTitle()
-    local pulse = 1 + 0.03 * math.sin((self.time or 0) * 2.4)
-    self:drawOutlinedText(
-        "TEAM MANAGER",
-        GAME_W * 0.5,
-        self.titleY,
-        100 * pulse,
-        color(255)
-    )
+    local t = self.time or 0
+    local final = self.fullExchange
+    local pulse = final
+        and (1 + 0.07 * math.sin(t * 4.2))
+        or (1 + 0.03 * math.sin(t * 2.4))
+    local size = 120 * pulse
+    local mainColor = final
+        and color(235, 30, 40, 200 + 55 * (0.5 + 0.5 * math.sin(t * 4.2)))
+        or color(255)
+    local step = self.titleLineStep or 130
+    self:drawOutlinedText("TEAM", GAME_W * 0.5, self.titleY, size, mainColor)
+    self:drawOutlinedText("MANAGER", GAME_W * 0.5, self.titleY - step, size, mainColor)
 end
 
 
@@ -946,17 +954,30 @@ TeamManagerScreen.INTRO_VOICE = {
     PL = {key = "wymienmax", seconds = 2.691},
     EN = {key = "swapami", seconds = 2.194}
 }
+-- Finalowy manager (pelna wymiana przed Bolo):
+-- "Ostatnia szansa! Zmien kogo chcesz!" / "Last chance! Swap anyone you want!"
+TeamManagerScreen.FINAL_VOICE = {
+    PL = {key = "ostatnia_szansa_zmien", seconds = 3.004},
+    EN = {key = "last_chance_swap", seconds = 2.926}
+}
 
 function TeamManagerScreen:updateIntroVoice()
     if self.introVoiceStarted then return end
     if isScreenPixelTransitionActive and isScreenPixelTransitionActive() then return end
     self.introVoiceStarted = true
-    if self.fullExchange or self.maxChanges ~= 6 then return end
+    local voices
+    if self.fullExchange then
+        voices = TeamManagerScreen.FINAL_VOICE
+    elseif self.maxChanges == 6 then
+        voices = TeamManagerScreen.INTRO_VOICE
+    else
+        return
+    end
     if isGameAudioEnabled and not isGameAudioEnabled() then return end
     local volume = getGameSfxVolume and getGameSfxVolume() or .8
     if volume <= 0 then return end
     local en = Localization and Localization.currentLanguage == "EN"
-    local voice = TeamManagerScreen.INTRO_VOICE[en and "EN" or "PL"]
+    local voice = voices[en and "EN" or "PL"]
     local ok,source = pcall(function()
         local clip = asset[voice.key]
         if not clip then return nil end
