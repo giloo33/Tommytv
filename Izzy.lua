@@ -1,4 +1,4 @@
--- Izzy.lua | 2026-11-28 17:18
+-- Izzy.lua | 2026-11-28 17:42
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- HERO SOFT STATE LOCK V1 | soft states use Unit:setState()
 -- IZZY LAST STAND ANCHOR X
@@ -1323,25 +1323,6 @@ local IZZY_AMBIENT = {
         "THEY'LL BE CRYIN'!",
         "THEY'RE SOFT!",
         "THEIR ASSES WILL BE BLACK AND BLUE!"
-    }
-}
-
-
-local IZZY_CULT_AMBIENT = {
-    PL = {
-        "LEJ GO, JAK GOLOTA!",
-        "DALEJ DZIEWUCHY!",
-        "SLABI SA, JAK NAJMAN!",
-        "WSTAWAJ, MASZERUJ, WALCZ!",
-        "NIE BADZ CIENKI BOLEK!"
-    },
-
-    EN = {
-        "HIT 'EM LIKE TYSON!",
-        "COME ON, GIRLS!",
-        "THEY'RE WEAK, LIKE NAJMAN!",
-        "UP! MOVE! FIGHT!",
-        "DON'T GO SOFT ON ME!"
     }
 }
 

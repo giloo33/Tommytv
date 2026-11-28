@@ -1,4 +1,4 @@
--- Main.lua | 2026-11-28 17:30
+-- Main.lua | 2026-11-28 17:42
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- WORLD MAP TEST V1 | PROBY opens procedural route map
 -- BOLO BOSS TEST V1 | wave 10 prelude + boss + reinforcement waves
@@ -83,7 +83,6 @@ selectedBattleBlueDeck = {}
 -- MENU / EKRAN WYBORU TEAMU
 gameState = "main_menu"
 mainMenu = nil
-motivationIntroScreen = nil
 storyIntroScreen = nil
 teamSelectScreen = nil
 cardBrowserScreen = nil
@@ -9154,24 +9153,6 @@ local function openMenuFilm(id)
 end
 
 
-function openMotivationIntro()
-
-    gameState = "motivation_intro"
-
-    motivationIntroScreen =
-        MotivationIntroScreen(
-            function()
-                startScreenPixelTransition(
-                    function()
-                        motivationIntroScreen = nil
-                        openTeamSelectFromMenu()
-                    end
-                )
-            end
-        )
-end
-
-
 local function openGameCredits(onFinished)
     local credits=IzzyTalkPreview(function()
         izzyTalkScreen=nil
@@ -16000,7 +15981,6 @@ local function gameAudioDesiredMusic()
         if izzyTalkScreen and izzyTalkScreen.creditsActive then return "menutheme" end
         return "storytheme_01_06"
     end
-    if gameState == "motivation_intro" then return "storytheme_01_06" end
 
     -- ACHIEVEMENTY i KARTY z menu glownego graja dalej muzyke menu
     -- (tak jak TWORCA i CREDITS).
@@ -16249,10 +16229,6 @@ function draw()
     end
 
 
-    ------------------------------------------------
-    -- MOTIVATION INTRO
-    ------------------------------------------------
-
     if gameState == "izzy_talk" then
         beginGameViewport()
         local talk=izzyTalkScreen
@@ -16277,20 +16253,6 @@ function draw()
         return
     end
 
-    if gameState == "motivation_intro" then
-
-        beginGameViewport()
-
-        if motivationIntroScreen then
-            motivationIntroScreen:update(dt)
-            motivationIntroScreen:draw()
-        end
-
-        drawScreenPixelTransition()
-        endGameViewport()
-
-        return
-    end
 
 
     ------------------------------------------------
@@ -17046,10 +17008,6 @@ function touched(touch)
         return
     end
 
-    ------------------------------------------------
-    -- MOTIVATION INTRO
-    ------------------------------------------------
-
     if gameState == "izzy_talk" then
         if touch.state==BEGAN and not isInsideGameViewportScreen(touch.x,touch.y) then return end
         touch=gameTouch(touch)
@@ -17066,27 +17024,6 @@ function touched(touch)
         return
     end
 
-    if gameState == "motivation_intro" then
-
-        if
-            touch.state == BEGAN
-            and
-            not isInsideGameViewportScreen(
-                touch.x,
-                touch.y
-            )
-        then
-            return
-        end
-
-        touch = gameTouch(touch)
-
-        if motivationIntroScreen then
-            motivationIntroScreen:touched(touch)
-        end
-
-        return
-    end
 
 
     ------------------------------------------------
