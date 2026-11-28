@@ -6,7 +6,7 @@
 -- TREASURE V7 | gold reward yellow pixel fireworks
 -- TREASURE V6 | padded reveal buffer prevents card clipping
 -- TREASURE V5 | buffered true crossfade 0-100% for revealed card
--- TREASURE V4 | bg_new_card_gallery_03; no extra black header bar
+-- TREASURE V4 | no extra black header bar
 -- TREASURE V3 | smooth simultaneous crossfade; no reveal flash
 -- TREASURE V2 | 1 GOLD + 2 FREE; rejected fly; selected moves to center before reveal
 -- TREASURE REWARD V1 | 3 face-down cards -> choose 1 -> reveal -> GO
@@ -24,11 +24,6 @@ function TreasureRewardScreen:init(onContinue,rewardMode)
     self.luckyRewardPlayed = false
 
     self.fontName = "VCROSDMono"
-
-    self.backgroundImage =
-        asset
-        and asset.bg_new_card_gallery_03
-        or nil
 
     -- Rewers TREASURE korzysta z tego samego proceduralnego wzoru
     -- co zablokowane karty w Card Browserze (AWAY DAYS).
@@ -742,9 +737,7 @@ end
 function TreasureRewardScreen:drawHeader()
 
     ------------------------------------------------
-    -- bg_new_card_gallery_03 ma juz gotowy pasek/UI w tle.
-    -- Nie rysujemy dodatkowego czarnego prostokata.
-    -- Zostaje tylko napis.
+    -- Bez dodatkowego czarnego prostokata - tylko napis.
     ------------------------------------------------
     pushStyle()
 
@@ -1518,14 +1511,8 @@ function TreasureRewardScreen:drawGoButton()
     rectMode(CENTER)
     noStroke()
 
-    fill(
-        0,
-        0,
-        0,
-        active
-        and 245
-        or 135
-    )
+    -- Styl MAIN MENU: bialy przycisk + czarny napis (nieaktywny: szary).
+    if active then fill(255,255,255,255) else fill(85,85,85,255) end
 
     rect(
         self.goButton.x,
@@ -1541,11 +1528,7 @@ function TreasureRewardScreen:drawGoButton()
     fontSize(58)
     textMode(CENTER)
 
-    fill(
-        active
-        and 255
-        or 95
-    )
+    if active then fill(0,0,0,255) else fill(25,25,25,255) end
 
     text(
         "GO",

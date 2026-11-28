@@ -155,23 +155,7 @@ function MainMenu:init(onStart,onContinue,onCards,onCreator,hasContinue,onFilm,o
     -- ZYWE TLO: bardzo ciemne, wolno dryfujace piksele/kwadraty.
     -- Gestosc x2, rozmiar do ok. 78 px (+30%).
     ------------------------------------------------
-    self.backgroundPixels = {}
-    for i=1,250 do
-        local size = math.random(10,78)
-        local speed = math.random(6,24)
-        local angle = math.random() * math.pi * 2
-        local shade = math.random(8,28)
-        table.insert(self.backgroundPixels,{
-            x = math.random() * GAME_W,
-            y = math.random() * GAME_H,
-            size = size,
-            vx = math.cos(angle) * speed,
-            vy = math.sin(angle) * speed,
-            shade = shade,
-            alpha = math.random(80,180),
-            phase = math.random() * math.pi * 2
-        })
-    end
+    self.backgroundPixels = MainMenu.createBackgroundPixels()
 
     ------------------------------------------------
     -- Delikatny ruch logo
@@ -304,6 +288,31 @@ function MainMenu:drawLogoBlock()
     popStyle()
 end
 
+
+-- WSPOLNE TLO MAIN MENU: czern + wolno dryfujace ciemne piksele.
+-- Uzywane tez przez TEAM MANAGER i podglad kart / talii runu:
+--   self.backgroundPixels = MainMenu.createBackgroundPixels()
+--   background(0); MainMenu.drawBackgroundPixels(self)
+function MainMenu.createBackgroundPixels()
+    local pixels = {}
+    for i=1,250 do
+        local size = math.random(10,78)
+        local speed = math.random(6,24)
+        local angle = math.random() * math.pi * 2
+        local shade = math.random(8,28)
+        table.insert(pixels,{
+            x = math.random() * GAME_W,
+            y = math.random() * GAME_H,
+            size = size,
+            vx = math.cos(angle) * speed,
+            vy = math.sin(angle) * speed,
+            shade = shade,
+            alpha = math.random(80,180),
+            phase = math.random() * math.pi * 2
+        })
+    end
+    return pixels
+end
 
 function MainMenu:drawBackgroundPixels()
 
