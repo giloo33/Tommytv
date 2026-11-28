@@ -1,6 +1,7 @@
 -- Main.lua | 2026-11-28
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
+-- PACKAGE FINALE | last wave after mini-wave 7: +2 bonus slots (ignore total and per-type caps)
 -- PACKAGE STRICT | rush/pushback/fence strict, bombard reset only by ranger count: any break resets instantly, pending cancelled if condition lost
 -- PACKAGE PACING | 45 s start grace, 2 s tolerance, first package always S without boosts
 -- PACKAGE R FIX | denominator = all BUILD of tiers 1..current (col 5 full tier1 = ~43% = S)
@@ -61,6 +62,11 @@ PACKAGE_SETTINGS = {
     firstPackageMinimal = true, -- pierwszy pakiet zawsze S i bez bonusu HP/DMG
     packageTimeout = 40,    -- pakiet jednostek konczy sie najpozniej po 40 s
     maxTotal = 5,
+    -- FINAL: w ostatniej fali areny (normalnie fala 4), po 7. minifali,
+    -- dochodza 2 dodatkowe sloty dla pierwszych pakietow, ktore sie odpala.
+    -- Ignoruja limit 5 i limit na typ (Franco nadal max 3).
+    finaleBonusSlots = 2,
+    finaleBonusAfterMini = 7,
     maxPerType = {bombard=2, rush=2, fence=2, pushback=2, franco=3},
     priority = {"franco","pushback","fence","rush","bombard"},
     x2Bonus = 0.10,         -- +10 pkt R za kazda kopie ALL DAMAGE X2 zagrana na tej arenie
@@ -17880,6 +17886,7 @@ function PackageDirector:reset()
     self.active,self.pending = nil,nil
     self.gapLeft = 0
     self.used,self.total = {},0
+    self.bonusLeft,self.bonusGranted = 0,false
     self.timers = {}
     for _,name in ipairs(cfg.priority) do self.timers[name] = {value=0,dip=0} end
     self.rangers = {}
@@ -17988,12 +17995,33 @@ function PackageDirector:measure(dt)
         if grace and name ~= "franco" then
             -- Okres ochronny: liczniki nie nabijaja czasu.
             self.timers[name].value,self.timers[name].dip = 0,0
-        elseif self.timers[name].value >= need[name]
-            and (self.used[name] or 0) < (cfg.maxPerType[name] or 2) then
+        elseif self.timers[name].value >= need[name] and self:slotFor(name) then
             return name
         end
     end
     return nil
+end
+
+-- "normal" = zwykly slot (limit 5 + limit na typ), "bonus" = slot finalowy.
+function PackageDirector:slotFor(name)
+    local cfg = PACKAGE_SETTINGS
+    if (self.used[name] or 0) < (cfg.maxPerType[name] or 2)
+        and (self.total or 0) < (cfg.maxTotal or 5) then
+        return "normal"
+    end
+    if (self.bonusLeft or 0) > 0 and name ~= "franco" then return "bonus" end
+    return nil
+end
+
+function PackageDirector:updateFinaleBonus()
+    if self.bonusGranted then return end
+    local waves = type(LEVEL_1_WAVES) == "table" and #LEVEL_1_WAVES or 0
+    if waves > 0 and levelWaveIndex == waves
+        and (levelWaveStrictMiniIndex or 0) > (PACKAGE_SETTINGS.finaleBonusAfterMini or 7) then
+        self.bonusGranted = true
+        self.bonusLeft = PACKAGE_SETTINGS.finaleBonusSlots or 2
+        debugLog("PACKAGES: finale bonus +"..tostring(self.bonusLeft).." slots")
+    end
 end
 
 function PackageDirector:boost(u)
@@ -18099,8 +18127,13 @@ function PackageDirector:spawn(kind)
     if kind ~= "bombard" then
         self.active = {kind=kind,units=units,left=PACKAGE_SETTINGS.packageTimeout or 40}
     end
+    local slot = self:slotFor(kind) or "normal"
     self.used[kind] = (self.used[kind] or 0)+1
-    self.total = self.total+1
+    if slot == "bonus" then
+        self.bonusLeft = self.bonusLeft-1
+    else
+        self.total = self.total+1
+    end
     if self.timers[kind] then self.timers[kind].value,self.timers[kind].dip = 0,0 end
     debugLog("PACKAGE: "..kind.." size "..({"S","M","L"})[size]..(firstMinimal and " (first)" or "")
         .." t="..string.format("%.0f",self.clock or 0).."s wave "..tostring(levelWaveIndex))
@@ -18199,6 +18232,7 @@ function PackageDirector:update(dt)
     if dt <= 0 or (tacticalGlobalStunTimer or 0) > 0 then return end
 
     self.clock = (self.clock or 0)+dt
+    self:updateFinaleBonus()
     self:updateActive(dt)
     local ready = self:measure(dt)
     if self.active then return end
@@ -18220,7 +18254,7 @@ function PackageDirector:update(dt)
     end
 
     self.gapLeft = math.max(0,(self.gapLeft or 0)-dt)
-    if self.gapLeft > 0 or self.total >= (PACKAGE_SETTINGS.maxTotal or 5) or not ready then return end
+    if self.gapLeft > 0 or not ready then return end
     self.pending = {kind=ready,left=PACKAGE_SETTINGS.warning or 2}
     if signalEnemyWaveIncoming then signalEnemyWaveIncoming() end
 end
