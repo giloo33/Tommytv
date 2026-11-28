@@ -1411,6 +1411,7 @@ function IzzyTalkPreview:textLayout()
 end
 function IzzyTalkPreview:drawCredits()
     background(0)
+    drawMainMenuPixelBackground(self)
     pushStyle()
     font(self.fontName);textMode(CENTER)
     local cx=(GAME_W or 2560)*.5
@@ -1672,6 +1673,14 @@ local achievementStatusLabels={
         EN="CARD - 2 BINS NOW + 3 BIN X2 CARDS TO THE DRAW POOL"},
 }
 
+-- Tlo MAIN MENU (ruchome ciemne piksele) dla ACHIEVEMENTOW i CREDITS.
+-- Piksele tworzone leniwie przy pierwszym rysowaniu ekranu.
+function drawMainMenuPixelBackground(owner)
+    if not MainMenu or not MainMenu.createBackgroundPixels or not MainMenu.drawBackgroundPixels then return end
+    if not owner.backgroundPixels then owner.backgroundPixels=MainMenu.createBackgroundPixels() end
+    MainMenu.drawBackgroundPixels(owner)
+end
+
 AchievementStatusView=class()
 function AchievementStatusView:init(onBack)
     self.onBack=onBack;self.page=1;self.perPage=3
@@ -1719,6 +1728,7 @@ end
 function AchievementStatusView:draw()
     local w,h=GAME_W or 2560,GAME_H or 1440
     background(0)
+    drawMainMenuPixelBackground(self)
     pushStyle()
     font(self.fontName);fontSize(66);fill(255);textMode(CENTER)
     local en=self.lang=="EN"
