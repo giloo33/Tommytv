@@ -1,5 +1,6 @@
--- Bolo.lua | 2026-11-28 18:06
+-- Bolo.lua | 2026-11-30
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- RUSH SIZE V1 | HP-threshold rushes sized by living heroes (small -> large, biggest at 10-5%), 15 s between rushes
 -- BOLO SCALE V2 | visual scale 1.70
 -- FINAL BOSS | 50000 HP / local cover / 3 HP phases / shuffled reinforcements
 
@@ -1792,6 +1793,39 @@ function Bolo:updateHealthOrders()
     end
 end
 
+-- WIELKOSC SZTURMU: liczba zywych HERO (bez Izzy) x mnoznik progu HP.
+-- Od malego do duzego: 50% -> x0.5 ... 10% -> x1.2, 5% -> x1.5.
+-- Min. BOLO_RUSH_MIN jednostek, nigdy wiecej niz oryginalny sklad progu.
+-- Sklad mieszany (5%) rozkladany proporcjonalnie.
+function Bolo:getRushCounts(rush)
+    local living=0
+    for _,h in ipairs(heroes or {}) do
+        if h and not h.removed and h.isAlive and h:isAlive() and h.unitType~='izzy' then
+            living=living+1
+        end
+    end
+    local factors=BOLO_RUSH_FACTORS or {}
+    local factor=factors[rush.percent] or 1
+    local original=(rush.zomo or 0)+(rush.ethan or 0)+(rush.london or 0)
+    local total=math.floor(living*factor+.5)
+    total=math.max(math.min(BOLO_RUSH_MIN or 4,original),math.min(original,total))
+    local counts,given={},0
+    for _,kind in ipairs({'zomo','ethan','london'}) do
+        local c=math.floor(total*(rush[kind] or 0)/math.max(1,original))
+        counts[kind]=c
+        given=given+c
+    end
+    for _,kind in ipairs({'zomo','ethan','london'}) do
+        if given>=total then break end
+        if (rush[kind] or 0)>0 then counts[kind]=counts[kind]+1;given=given+1 end
+    end
+    if packageLog then
+        packageLog(string.format("PKG BOLO SZTURM prog %d%%: hero %d x%.1f -> %d (oryginal %d)",
+            rush.percent,living,factor,total,original))
+    end
+    return counts
+end
+
 -- A separate stream: it never consumes the tactic bag or waits for its clear quota.
 function Bolo:updateHealthZomoRush(dt)
     if self.dead or self.removed or not self:isAlive() then
@@ -1836,11 +1870,19 @@ function Bolo:updateHealthOrderAnimation(dt)
         end
     end
     order.timer=order.timer+dt
+    -- Odstep miedzy szturmami: kolejny prog czeka, az minie BOLO_RUSH_SPACING s.
+    self._rushClock=(self._rushClock or 0)+dt
+    if order.rush and not order.fired and self._lastRushAt
+        and self._rushClock-self._lastRushAt < (BOLO_RUSH_SPACING or 15) then
+        order.timer=math.min(order.timer,.59)
+    end
     if order.rush and not order.fired and order.timer>=.60 then
         order.fired=true
+        self._lastRushAt=self._rushClock
         local batch={}
+        local counts=self:getRushCounts(order.rush)
         for _,kind in ipairs({'zomo','ethan','london'}) do
-            for i=1,(order.rush[kind] or 0) do batch[#batch+1]=kind end
+            for i=1,(counts[kind] or 0) do batch[#batch+1]=kind end
         end
         for i=#batch,2,-1 do
             local j=math.random(1,i);batch[i],batch[j]=batch[j],batch[i]

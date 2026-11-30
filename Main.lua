@@ -1,6 +1,7 @@
 -- Main.lua | 2026-11-30
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
+-- BOLO RUSH | threshold rushes sized by living heroes, escalating to 10-5%, 15 s spacing
 -- BOLO ZOMO | ZOMO corridor not before 5th Bolo reinforcement wave
 -- REPORT DAMAGE | battle report lists damage to heroes / Izzy and hero kills by source type
 -- BOLO V3 | Bolo reinforcement waves 1-2 unscaled, 3-6 at 25%, then scaling by Bolo HP phase
@@ -75,6 +76,11 @@ BOLO_POWER_SCALING = true
 BOLO_PHASE_RAMP = {0.50, 0.75, 1.00}
 -- Pierwsze fale posilkow Bolo bez skalowania (czas na rozwiniecie druzyny).
 BOLO_UNSCALED_WAVES = 2
+-- SZTURMY PRZY PROGACH HP BOLO: wielkosc = zywi HERO x mnoznik progu
+-- (od malego do duzego), min. BOLO_RUSH_MIN, max. oryginalny sklad; 15 s odstepu.
+BOLO_RUSH_FACTORS = {[50]=0.5,[45]=0.3,[40]=0.6,[30]=0.7,[25]=0.8,[20]=0.9,[15]=1.0,[10]=1.2,[5]=1.5}
+BOLO_RUSH_MIN = 4
+BOLO_RUSH_SPACING = 15
 -- Kolejne fale posilkow z lagodnym skalowaniem (fale 3-6: 25%), dalej wg fazy HP.
 BOLO_SOFT_WAVES = 4
 BOLO_SOFT_RAMP = 0.25
