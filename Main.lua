@@ -1,6 +1,7 @@
 -- Main.lua | 2026-11-30
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
+-- BACKLINE BOMBARD | trigger: 5+ ranged/support and no enemy on our half for 25 s, death -10 s, not frozen by other packages, priority 2
 -- PACKAGE RAMP | wave power scaling ramps 25/50/75/100% over waves 1-4, team power frozen per arena
 -- PACKAGE BALANCE V3 | waves scaled by real team power (DPS^0.75 / HP^0.5), packages x2.5 HP x1.3 DMG, fence 5 heroes 20 s, trial +25/50% enemies cols 9-12
 -- IZZY ARENA START | 8 s start shield, max HP x SUPPORT HP build; Izzy hits use MELEE/RANGED build
@@ -93,13 +94,16 @@ PACKAGE_SETTINGS = {
     lateWaveMaxGrowth = 2,
     finaleBonusAfterMini = 7,
     maxPerType = {bombard=2, rush=2, fence=2, pushback=2, franco=3},
-    priority = {"franco","pushback","fence","rush","bombard"},
+    priority = {"franco","bombard","pushback","fence","rush"},
     x2Bonus = 0.10,         -- +10 pkt R za kazda kopie ALL DAMAGE X2 zagrana na tej arenie
     sizeMedium = 0.50,      -- R ponizej = S, od 50% = M
     sizeLarge = 0.75,       -- od 75% = L
 
     -- Wyzwalacze
-    bombardRangers = 5, bombardRangerHP = 0.80, bombardTime = 40,
+    -- BOMBARDOWANIE ZAPLECZA: >=5 RANGED+SUPPORT zywych i zaden wrog na naszej polowie
+    -- przez 25 s. Smierc jednostki zaplecza odejmuje 10 s. Licznik nie stoi
+    -- w czasie innych pakietow (tylko w czasie wlasnego i przerwy po nim).
+    bombardBackline = 5, bombardTime = 25, bombardDeathPenalty = 10,
     rushTime = 30,
     fenceHeroes = 5, fenceTime = 20,
     pushbackHeroes = 7, pushbackTime = 20,
@@ -18142,7 +18146,14 @@ end
 function PackageDirector:tick(name,condition,dt)
     local t = self.timers[name]
     -- W trakcie pakietu, ostrzezenia i przerwy po nim liczniki stoja.
-    if self.frozen then return end
+    -- Bombardowanie stoi tylko w czasie WLASNEGO pakietu / ostrzezenia / przerwy.
+    if self.frozen then
+        if name ~= "bombard" then return end
+        local own = (self.active and self.active.kind == "bombard")
+            or (self.pending and self.pending.kind == "bombard")
+            or ((self.gapLeft or 0) > 0 and self.lastKind == "bombard")
+        if own then return end
+    end
     if condition then
         t.value = t.value+dt
         t.dip = 0
@@ -18157,32 +18168,40 @@ end
 function PackageDirector:measure(dt)
     local cfg = PACKAGE_SETTINGS
     self.frozen = self.active ~= nil or self.pending ~= nil or (self.gapLeft or 0) > 0
-    local front,rangers,rhp,rmax,francos = 0,0,0,0,0
+    local front,backline,francos = 0,0,0
     local current = {}
-    local rangerDied = false
+    local deaths = 0
     for _,h in ipairs(heroes or {}) do
         if self:alive(h) and h.unitType ~= "izzy" then
             if (h.x or 0) >= GAME_W*2/3 then front = front+1 end
-            if getHeroDevelopmentClass and getHeroDevelopmentClass(h) == "ranged" then
-                rangers = rangers+1
-                rhp = rhp+math.max(0,h.hp or 0)
-                rmax = rmax+math.max(1,h.maxHP or h.hp or 1)
+            local c = getHeroDevelopmentClass and getHeroDevelopmentClass(h)
+            if c == "ranged" or c == "support" then
+                backline = backline+1
                 current[h] = true
             end
             if h.unitType == "franco" or h.summonType == "franco" then francos = francos+1 end
         end
     end
     for h in pairs(self.rangers) do
-        if not current[h] and not self:alive(h) then rangerDied = true end
+        if not current[h] and not self:alive(h) then deaths = deaths+1 end
     end
     self.rangers = current
 
-    -- BOMBARDOWANIE: >=5 RANGED, zaden nie zginal, HP >=80%.
-    local enoughRangers = rangers >= cfg.bombardRangers and not rangerDied
-    self:tick("bombard",enoughRangers and rmax > 0 and rhp/rmax >= cfg.bombardRangerHP,dt)
-    if not enoughRangers then self.timers.bombard.value,self.timers.bombard.dip = 0,0 end
+    -- Czy jakikolwiek wrog stoi na naszej polowie (zaplecze zagrozone).
+    local enemyOnOurHalf = false
+    for _,e in ipairs(enemies or {}) do
+        if self:alive(e) and (e.x or GAME_W) < GAME_W*0.5 then enemyOnOurHalf = true;break end
+    end
+
+    -- BOMBARDOWANIE ZAPLECZA.
     self.holds = self.holds or {}
-    self.holds.bombard = enoughRangers
+    local backlineSafe = backline >= cfg.bombardBackline and not enemyOnOurHalf
+    self:tick("bombard",backlineSafe,dt)
+    if deaths > 0 then
+        local t = self.timers.bombard
+        t.value = math.max(0,t.value-(cfg.bombardDeathPenalty or 10)*deaths)
+    end
+    self.holds.bombard = backlineSafe
 
     -- ETHAN: zaden przeciwnik nie dochodzi do polowy planszy.
     local anyEnemy,crossed = false,false
@@ -18380,6 +18399,7 @@ function PackageDirector:spawn(kind)
     if kind ~= "bombard" then
         self.active = {kind=kind,units=units,left=PACKAGE_SETTINGS.packageTimeout or 40}
     end
+    self.lastKind = kind
     local slot = self:slotFor(kind) or "normal"
     self.used[kind] = (self.used[kind] or 0)+1
     if slot == "bonus" then
@@ -18406,6 +18426,13 @@ function PackageDirector:updateBombard(a,dt)
     for _,h in ipairs(heroes or {}) do
         if self:alive(h) and getHeroDevelopmentClass and getHeroDevelopmentClass(h) == "ranged" then
             targets[#targets+1] = h
+        end
+    end
+    if #targets == 0 then
+        for _,h in ipairs(heroes or {}) do
+            if self:alive(h) and getHeroDevelopmentClass and getHeroDevelopmentClass(h) == "support" then
+                targets[#targets+1] = h
+            end
         end
     end
     if #targets == 0 then
