@@ -1,6 +1,7 @@
 -- Main.lua | 2026-11-30
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
+-- WAVE BOMBARD PARALLEL | package-style wave bombardments run alongside the wave (no spawn pause)
 -- ETHAN TRACE | battle report logs paths of the first 2 Ethan-assault groups
 -- PACKAGE LANES | rush Ethans skip gate entry and keep their lane; package fences enter to their own lane
 -- PACKAGE PACING V2 | 30 s between any bombardments, wave bombard one size smaller, no package at 20+ enemies, trial B +25%
@@ -5699,7 +5700,9 @@ function startPreWaveProjectileAssault(config)
     config = type(config)=="table" and config or {}
     -- Bombardowanie z fal w wersji pakietowej (rozmiar S/M/L wg R, obrazenia pakietu).
     if config.packageStyle and PackageDirector and PackageDirector.makeWaveBombard then
-        preWaveProjectileAssaultState = {packageBombard = PackageDirector:makeWaveBombard(config.label)}
+        -- Leci ROWNOLEGLE: nie blokuje wypuszczania kolejnych minifal.
+        PackageDirector.waveBombards = PackageDirector.waveBombards or {}
+        table.insert(PackageDirector.waveBombards,PackageDirector:makeWaveBombard(config.label))
         return
     end
     preWaveProjectileAssaultState = {
@@ -18153,6 +18156,7 @@ function PackageDirector:reset()
     self.lastLoggedR = nil
     self.rLogged = false
     self.lastBombardAt,self.waveBombardActive = nil,false
+    self.waveBombards = {}
     self.clock = 0
 end
 
@@ -18513,6 +18517,22 @@ function PackageDirector:makeWaveBombard(label)
         timer=wait,left=60,scale=self.damageScale or 1,wave=true}
 end
 
+-- Rownolegle bombardowania z fal (nie blokuja harmonogramu fal).
+function PackageDirector:updateWaveBombards(dt)
+    local list = self.waveBombards
+    if not list or #list == 0 or dt <= 0 then return end
+    if (tacticalGlobalStunTimer or 0) > 0 then return end
+    for i = #list,1,-1 do
+        local a = list[i]
+        self:updateBombard(a,dt)
+        if (a.left or 0) <= 0 then
+            table.remove(list,i)
+            self.lastBombardAt = self.clock or 0
+        end
+    end
+    self.waveBombardActive = #list > 0
+end
+
 function PackageDirector:updateBombard(a,dt)
     local cfg = PACKAGE_SETTINGS
     a.timer = a.timer-dt
@@ -18605,6 +18625,7 @@ end
 
 function PackageDirector:update(dt)
     if self.arena ~= enemies then self:reset() end
+    self:updateWaveBombards(dt or 0)
     if not self.rLogged and gameState == "battle" and not self:isPackageArena() then
         self.rLogged = true
         packageLog("PKG OFF col "..tostring(activeMapBattleColumn).." node "..tostring(activeMapBattleNodeType)
