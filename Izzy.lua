@@ -1,5 +1,6 @@
--- Izzy.lua | 2026-11-28 17:42
+-- Izzy.lua | 2026-11-30
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- IZZY START SHIELD | no damage during startShieldTimer (set by IzzyArenaStart in Main)
 -- HERO SOFT STATE LOCK V1 | soft states use Unit:setState()
 -- IZZY LAST STAND ANCHOR X
 Izzy = class(Unit)
@@ -497,6 +498,11 @@ function Izzy:takeDamage(
 )
 
     if self.dead or self.removed then
+        return
+    end
+
+    -- TARCZA STARTOWA: pierwsze sekundy areny na rozstawienie HERO.
+    if (self.startShieldTimer or 0) > 0 then
         return
     end
 

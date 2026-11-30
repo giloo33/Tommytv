@@ -1,6 +1,7 @@
 -- Main.lua | 2026-11-30
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
+-- IZZY ARENA START | 8 s start shield, max HP x SUPPORT HP build; Izzy hits use MELEE/RANGED build
 -- ENTRY FAN | Ethan rows remember slot for the shared fan lane
 -- WAVE PACING | W1 mini 1 max 2 enemies everywhere; W3-W4 minis 1-3 min 75% of mini 4 (x2 cap) in cols 5-12
 -- PACKAGE BALANCE V2 | waves scaled by R (cols 5-12), stronger packages, only spawned timer resets, 30 s grace
@@ -56,6 +57,9 @@ COMBAT_TEXT_VISUAL_SCALE = 1.00 -- legacy; CombatText uses direct px sizes
 --     Liczone na zywo: w chwili wejscia pakietu / spawnu smietnika.
 -- =========================================================
 PACKAGE_SYSTEM_ENABLED = true
+-- IZZY: tarcza na start kazdej areny (s) i max HP rosnace z BUILD SUPPORT.
+IZZY_START_SHIELD = 8
+IZZY_BASE_MAX_HP = 300
 -- Log pakietow na zywo w konsoli (domyslnie wylaczony: zdarzenia i tak
 -- trafiaja do raportu walki wypisywanego w konsoli na koniec areny).
 PACKAGE_LOG = false
@@ -16561,6 +16565,7 @@ function draw()
     if ArenaDirector then ArenaDirector:update(dt) end
     -- Raport najpierw: zaklada nowy raport, zanim PackageDirector cos do niego dopisze.
     if BattleReport then BattleReport:update(dt) end
+    if IzzyArenaStart then IzzyArenaStart:update(dt) end
     if PackageDirector then PackageDirector:update(dt) end
     updateTestWaves(dt)
 
@@ -18675,3 +18680,35 @@ function BattleReport:finish(reason)
     end
     print("RAPORT GOTOWY: skopiuj wszystkie bloki RAPORT 1-"..total.." (jest tez w schowku)")
 end
+
+-- =========================================================
+-- IZZY NA START ARENY
+-- * max HP = 300 x mnoznik HP klasy SUPPORT (BUILD + karty areny), pelne HP
+-- * tarcza: przez IZZY_START_SHIELD s Izzy nie traci HP (czas na rozstawienie)
+-- Cios/kopniak = BUILD MELEE, cegla/butelka = BUILD RANGED (CombatSystem),
+-- apteczka = BUILD SUPPORT (Izzy:getMedkitHealPerSecond).
+-- =========================================================
+IzzyArenaStart = {}
+
+function IzzyArenaStart:update(dt)
+    if gameState ~= "battle" or not izzy then return end
+    if self.arena ~= enemies or self.izzy ~= izzy then
+        self.arena,self.izzy = enemies,izzy
+        local up = getPermanentClassUpgrade and getPermanentClassUpgrade("support")
+        local mult = up and tonumber(up.hpMultiplier) or 1
+        izzy.maxHP = math.max(1,math.floor((IZZY_BASE_MAX_HP or 300)*mult+0.5))
+        izzy.hp = izzy.maxHP
+        izzy.startShieldTimer = IZZY_START_SHIELD or 8
+        if combatText and izzy.x then
+            combatText:add(izzy.x,(izzy.y or 0)+GAME_H*0.09,"SHIELD","stun")
+        end
+        if BattleReport and BattleReport.add then
+            BattleReport:add(string.format("IZZY max HP %d (support HP x%.2f), tarcza %ds",
+                izzy.maxHP,mult,IZZY_START_SHIELD or 8))
+        end
+    end
+    if (izzy.startShieldTimer or 0) > 0 and (dt or 0) > 0 then
+        izzy.startShieldTimer = math.max(0,izzy.startShieldTimer-dt)
+    end
+end
+
