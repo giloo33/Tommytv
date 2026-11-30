@@ -1,6 +1,7 @@
 -- Main.lua | 2026-11-30
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
+-- PACKAGE BALANCE V3 | waves scaled by real team power (DPS^0.75 / HP^0.5), packages x2.5 HP x1.3 DMG, fence 5 heroes 20 s, trial +25/50% enemies cols 9-12
 -- IZZY ARENA START | 8 s start shield, max HP x SUPPORT HP build; Izzy hits use MELEE/RANGED build
 -- ENTRY FAN | Ethan rows remember slot for the shared fan lane
 -- WAVE PACING | W1 mini 1 max 2 enemies everywhere; W3-W4 minis 1-3 min 75% of mini 4 (x2 cap) in cols 5-12
@@ -99,7 +100,7 @@ PACKAGE_SETTINGS = {
     -- Wyzwalacze
     bombardRangers = 5, bombardRangerHP = 0.80, bombardTime = 40,
     rushTime = 30,
-    fenceHeroes = 6, fenceTime = 25,
+    fenceHeroes = 5, fenceTime = 20,
     pushbackHeroes = 7, pushbackTime = 20,
     francoCount = 3,
 
@@ -115,9 +116,18 @@ PACKAGE_SETTINGS = {
     franco = {{pavel=3,andrzej=1},{pavel=5,andrzej=2},{pavel=6,andrzej=3}},
 
     -- Zwykle fale (kolumny 5-12, bez Bolo/ZOMO) wg R: {R, +HP, +DMG}
-    waveBoost = {{0.30,0,0},{0.50,0.40,0.10},{0.70,0.80,0.20},{1.00,1.30,0.30}},
-    -- Jednostki pakietu wg R: {R, +HP, +DMG} - dodatkowo NA WIERZCH waveBoost
-    unitBoost = {{0.30,0,0},{0.50,0.60,0.10},{0.70,1.20,0.20},{1.00,2.00,0.35}},
+    -- SKALOWANIE WG REALNEJ SILY DRUZYNY (kolumny 5-12, bez Bolo/ZOMO):
+    -- HP wrogow  x (srednie DPS klas druzyny) ^ powerHpExp
+    -- DMG wrogow x (srednie HP klas druzyny) ^ powerDmgExp
+    -- DPS klasy = mnoznik obrazen x szybkosc ataku x ALL DAMAGE (BUILD + karty areny).
+    powerHpExp = 0.75,
+    powerDmgExp = 0.5,
+    -- Jednostki pakietu: NA WIERZCH skalowania fal (pierwszy pakiet bez tego).
+    packageHpMult = 2.5,
+    packageDmgMult = 1.3,
+    -- PROBA: dodatkowi wrogowie w kolumnach 9-12 (fale 2-4): {R od, +%}
+    extraEnemies = {{0.75,0.50},{0.50,0.25}},
+    extraEnemiesFromColumn = 9,
     -- Mnoznik obrazen bombardowania / smietnikow wg R: {R, mnoznik}
     damageScale = {{0.30,1.00},{0.50,1.15},{0.70,1.30},{1.00,1.50}},
 
@@ -17907,6 +17917,27 @@ function adjustArenaWavePacing(waves)
 
     local normal = activeArenaKind ~= "ZOMO" and activeMapBattleNodeType ~= "boss"
         and activeMapBattleNodeType ~= "zomo" and activeMapBattleNodeType ~= "zomo_intercept"
+    -- PROBA B: wiecej wrogow w kolumnach 9-12 (fale 2-4) wg R.
+    if normal and (activeMapBattleColumn or 1) >= (cfg.extraEnemiesFromColumn or 9)
+        and PACKAGE_SYSTEM_ENABLED and PackageDirector and PackageDirector.computeR then
+        local r = PackageDirector:computeR()
+        local extra = 0
+        for _,row in ipairs(cfg.extraEnemies or {}) do
+            if r >= row[1] then extra = row[2];break end
+        end
+        if extra > 0 then
+            for wi = 2,#waves do
+                for _,g in ipairs(waves[wi].groups or {}) do
+                    if type(g) == "table" then
+                        local n = countWaveGroup(g)
+                        local add = math.ceil(n*extra)
+                        if n > 0 and add > 0 then growWaveGroup(g,add) end
+                    end
+                end
+            end
+        end
+    end
+
     if normal and (activeMapBattleColumn or 1) >= (cfg.firstColumn or 5) then
         for _,wi in ipairs({3,4}) do
             local groups = waves[wi] and waves[wi].groups
@@ -18011,6 +18042,30 @@ function PackageDirector:computeR()
     return r,played,available,copies
 end
 
+-- Srednie mnozniki klas obecnych w druzynie (BUILD x karty tej areny).
+function PackageDirector:computeTeamPower()
+    local classes = {}
+    for _,id in ipairs(selectedBattleHeroDeck or {}) do
+        local c = getHeroDevelopmentClass and getHeroDevelopmentClass(id)
+        if c then classes[c] = true end
+    end
+    local dpsSum,dpsN,hpSum,hpN = 0,0,0,0
+    for c in pairs(classes) do
+        local up = getPermanentClassUpgrade and getPermanentClassUpgrade(c) or {}
+        local hpM = tonumber(up.hpMultiplier) or 1
+        hpSum,hpN = hpSum+hpM,hpN+1
+        if c ~= "support" then
+            local dmg = tonumber(up.damageMultiplier) or 1
+            local spd = tonumber(up.attackSpeedMultiplier) or 1
+            dpsSum,dpsN = dpsSum+dmg*spd,dpsN+1
+        end
+    end
+    local dps = dpsN > 0 and dpsSum/dpsN or 1
+    dps = dps*(allDamagePermanentMultiplier or 1)
+    local hp = hpN > 0 and hpSum/hpN or 1
+    return dps,hp
+end
+
 function PackageDirector:reset()
     local cfg = PACKAGE_SETTINGS
     self.arena = enemies
@@ -18039,15 +18094,17 @@ function PackageDirector:ensureR()
         self.lastLoggedR = r
         self.r = r
         self.size = r >= cfg.sizeLarge and 3 or (r >= cfg.sizeMedium and 2 or 1)
-        local boost = packageLerp(cfg.unitBoost,r)
-        self.hpBoost,self.dmgBoost = boost[2],boost[3]
-        local wave = packageLerp(cfg.waveBoost,r)
-        self.waveHpBoost,self.waveDmgBoost = wave[2],wave[3]
+        self.hpBoost,self.dmgBoost = (cfg.packageHpMult or 1)-1,(cfg.packageDmgMult or 1)-1
+        local dps,hp = self:computeTeamPower()
+        local waveHp = math.max(1,dps^(cfg.powerHpExp or 0.75))
+        local waveDmg = math.max(1,hp^(cfg.powerDmgExp or 0.5))
+        self.waveHpBoost,self.waveDmgBoost = waveHp-1,waveDmg-1
         self.damageScale = packageLerp(cfg.damageScale,r)[2]
-        if changed then packageLog(string.format("PKG R=%.0f%% (BUILD %d/%d, X2 %d) size=%s fale HP+%.0f%% DMG+%.0f%% | pakiet HP+%.0f%% DMG+%.0f%% | bomb x%.2f",
-            r*100,played,available,copies,({"S","M","L"})[self.size],
-            self.waveHpBoost*100,self.waveDmgBoost*100,
-            self.hpBoost*100,self.dmgBoost*100,self.damageScale)) end
+        local key = string.format("%.3f|%.3f|%.3f",r,waveHp,waveDmg)
+        if changed or key ~= self.lastPowerKey then packageLog(string.format("PKG R=%.0f%% (BUILD %d/%d, X2 %d) size=%s | sila druzyny DPS x%.2f HP x%.2f -> fale HP x%.2f DMG x%.2f | pakiet dodatkowo HP x%.2f DMG x%.2f | bomb x%.2f",
+            r*100,played,available,copies,({"S","M","L"})[self.size],dps,hp,waveHp,waveDmg,
+            cfg.packageHpMult or 1,cfg.packageDmgMult or 1,self.damageScale)) end
+        self.lastPowerKey = key
     end
 end
 
