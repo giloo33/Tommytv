@@ -1,6 +1,7 @@
 -- Main.lua | 2026-11-30
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
+-- REPORT DAMAGE | battle report lists damage to heroes / Izzy and hero kills by source type
 -- BOLO V3 | Bolo reinforcement waves 1-2 unscaled, 3-6 at 25%, then scaling by Bolo HP phase
 -- BOLO V2 | minions/rushes scaled by team power ramped by Bolo phase (50/75/100%); Bolo bombardment package-style
 -- WAVE BOMBARD PARALLEL | package-style wave bombardments run alongside the wave (no spawn pause)
@@ -18837,6 +18838,7 @@ function BattleReport:start()
     self.done = false
     self.traceGroups = {}
     self.traceCount = 0
+    self.dmgBy,self.izzyDmgBy,self.killsBy = {},{},{}
 
     local date = os and os.date and os.date("%Y-%m-%d %H:%M") or "?"
     self:add("=== HOOLIGAN BATTLE REPORT "..date.." ===")
@@ -18935,6 +18937,7 @@ function BattleReport:update(dt)
     end
 
     self:traceAssault(dt)
+    self:watchDamage()
 
     self.snapTimer = self.snapTimer+dt
     if self.snapTimer >= 10 then
@@ -18975,6 +18978,17 @@ function BattleReport:finish(reason)
     self:add("WYSTAWIENI "..table.concat(dep,", "))
     self:add("STRACENI "..table.concat(lost,", "))
     self:add(string.format("szczyt wrogow naraz %d | wejscia wroga na nasza polowe %d",self.peakEnemies,self.crossings))
+    local function top(t,label)
+        local list = {}
+        for k,v in pairs(t or {}) do list[#list+1] = {k=k,v=v} end
+        table.sort(list,function(a,b) return a.v > b.v end)
+        local parts = {}
+        for i = 1,math.min(8,#list) do parts[#parts+1] = list[i].k.." "..math.floor(list[i].v+0.5) end
+        self:add(label..table.concat(parts,", "))
+    end
+    top(self.dmgBy,"OBRAZENIA W HERO wg zrodla: ")
+    top(self.izzyDmgBy,"OBRAZENIA W IZZY wg zrodla: ")
+    top(self.killsBy,"ZABOJSTWA HERO wg zrodla: ")
 
     -- Wypis w konsoli: bloki po 30 linii (przytrzymaj wpis w konsoli -> Kopiuj).
     local text = table.concat(self.lines,"\n")
@@ -19081,5 +19095,46 @@ function BattleReport:traceAssault(dt)
             end
         end
     end
+end
+
+-- Kto zadaje obrazenia HERO / Izzy i kto zabija HERO (diagnostyka raportu).
+local function reportSourceType(hitData)
+    local src = type(hitData) == "table" and hitData.source or nil
+    for _=1,4 do
+        if not src then break end
+        local id = src.unitType or src.summonType
+        if id and id ~= "prewave_barrage" then
+            return tostring(id)..((type(hitData) == "table" and hitData.type == "gas") and "(gaz)" or "")
+        end
+        if id == "prewave_barrage" then return "bombardowanie" end
+        src = src.owner
+    end
+    local t = type(hitData) == "table" and hitData.type or nil
+    return t and ("?"..tostring(t)) or "?"
+end
+
+function BattleReport:watchDamage()
+    local cs = combatSystem
+    if not cs or cs._reportWatched or not cs.damage then return end
+    local original = cs.damage
+    cs.damage = function(system,target,hitData,...)
+        local before = target and target.hp or 0
+        local wasAlive = target and not target.dead and (target.hp or 0) > 0
+        local result = original(system,target,hitData,...)
+        if BATTLE_REPORT and target and target.team == "hero" and BattleReport.dmgBy then
+            local lost = math.max(0,before-(target.hp or 0))
+            if lost > 0 then
+                local key = reportSourceType(hitData)
+                local isIzzy = target == izzy or target.unitType == "izzy"
+                local bucket = isIzzy and BattleReport.izzyDmgBy or BattleReport.dmgBy
+                bucket[key] = (bucket[key] or 0)+lost
+                if wasAlive and not isIzzy and ((target.hp or 0) <= 0 or target.dead) then
+                    BattleReport.killsBy[key] = (BattleReport.killsBy[key] or 0)+1
+                end
+            end
+        end
+        return result
+    end
+    cs._reportWatched = true
 end
 
