@@ -1,5 +1,7 @@
 -- BurningBin.lua | 2026-11-28
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- BONK STOP | enemy ram bin explodes on contact with Szajba (Boniek), carries nobody further
+-- GOAT DEFLECT V2 | Sasha deflects enemy bins 75% (Wall 100%), every Sasha rolls, deflected bin hits like a hero bin
 -- EXPLOSION POOL | hit for the primary/carried, pool split equally in 1.5x radius
 BurningBin = class()
 
@@ -387,6 +389,14 @@ function BurningBin:collectAlongPath(oldX, newX)
         if self.isEnemyRamBin and self:trySashaDeflect(enemy) then
             return
         end
+        -- BONIEK (Szajba) jest dla smietnika jak koniec areny: kosz wybucha
+        -- od razu na nim, z normalnymi obrazeniami, i nie zabiera nikogo dalej.
+        if self.isEnemyRamBin
+            and (enemy.unitType == "szajba" or enemy.summonType == "szajba") then
+            self._bonkStop = enemy
+            self:explodeHeroRam()
+            return
+        end
         self:captureEnemy(enemy)
     end
 end
@@ -511,6 +521,14 @@ function BurningBin:explodeHeroRam()
         carried[enemy] = true
         if self:isLivingEnemy(enemy) then
             self:damageEnemy(enemy, self.carryDamage, "bin_ram")
+        end
+    end
+    -- Boniek, na ktorym kosz sie zatrzymal, dostaje pelne trafienie.
+    local bonk = self._bonkStop
+    if bonk and not carried[bonk] then
+        carried[bonk] = true
+        if self:isLivingEnemy(bonk) then
+            self:damageEnemy(bonk, self.carryDamage, "bin_ram")
         end
     end
     self:splitExplosionPool(carried)
@@ -648,21 +666,25 @@ function BurningBin:trySashaDeflect(target)
     -- Tylko enemy BIN jadacy w lewo moze byc odbity przez Sashe.
     if self.direction >= 0
     or self.targetTeam ~= "hero"
-    or self.sashaDeflectChecked
     or not target
     or target.unitType ~= "sasha" then
         return false
     end
 
-    -- Jedno losowanie na ten konkretny kosz.
-    self.sashaDeflectChecked = true
+    -- Kazdy Koziol na drodze kosza losuje osobno (raz na pare kosz-Koziol).
+    self.sashaChecked = self.sashaChecked or {}
+    if self.sashaChecked[target] then return false end
+    self.sashaChecked[target] = true
 
     if target.canDeflectBurningBin
     and not target:canDeflectBurningBin() then
         return false
     end
 
-    if math.random() >= 0.50 then
+    -- Szansa 75%, z aktywna karta MUR 100%.
+    local chance = 0.75
+    if target.isWallDeflectActive and target:isWallDeflectActive() then chance = 1.0 end
+    if math.random() >= chance then
         return false
     end
 
@@ -683,6 +705,11 @@ function BurningBin:trySashaDeflect(target)
         self.isEnemyRamBin = false
         self.isRamBin = true
     end
+
+    -- NAGRODA: odbity kosz bije jak smietnik HERO (kopia Berthy Franco, pula x2).
+    self.copyFrancoBertha = true
+    self.minHit = PACKAGE_SETTINGS and PACKAGE_SETTINGS.heroBinMinHit or 40
+    self.poolRadiusScale = PACKAGE_SETTINGS and PACKAGE_SETTINGS.binRadiusScale or 1.5
 
     self.team = "hero_effect"
     self.targetTeam = "enemy"
