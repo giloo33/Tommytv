@@ -1,6 +1,7 @@
 -- Main.lua | 2026-11-30
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
+-- PACKAGE RAMP | wave power scaling ramps 25/50/75/100% over waves 1-4, team power frozen per arena
 -- PACKAGE BALANCE V3 | waves scaled by real team power (DPS^0.75 / HP^0.5), packages x2.5 HP x1.3 DMG, fence 5 heroes 20 s, trial +25/50% enemies cols 9-12
 -- IZZY ARENA START | 8 s start shield, max HP x SUPPORT HP build; Izzy hits use MELEE/RANGED build
 -- ENTRY FAN | Ethan rows remember slot for the shared fan lane
@@ -122,6 +123,9 @@ PACKAGE_SETTINGS = {
     -- DPS klasy = mnoznik obrazen x szybkosc ataku x ALL DAMAGE (BUILD + karty areny).
     powerHpExp = 0.75,
     powerDmgExp = 0.5,
+    -- Narastanie w trakcie areny: udzial pelnego skalowania w fali 1/2/3/4 (dalej 100%).
+    -- Sila druzyny liczona RAZ na start areny (karty zagrane w trakcie nie podbijaja wrogow).
+    waveRamp = {0.25, 0.50, 0.75, 1.00},
     -- Jednostki pakietu: NA WIERZCH skalowania fal (pierwszy pakiet bez tego).
     packageHpMult = 2.5,
     packageDmgMult = 1.3,
@@ -18077,7 +18081,8 @@ function PackageDirector:reset()
     for _,name in ipairs(cfg.priority) do self.timers[name] = {value=0,dip=0} end
     self.rangers = {}
     self.r,self.size,self.hpBoost,self.dmgBoost,self.damageScale = 0,1,0,0,1
-    self.waveHpBoost,self.waveDmgBoost = 0,0
+    self.fullWaveHp,self.fullWaveDmg = 1,1
+    self.lastRampWave = nil
     self.lastLoggedR = nil
     self.rLogged = false
     self.clock = 0
@@ -18095,13 +18100,18 @@ function PackageDirector:ensureR()
         self.r = r
         self.size = r >= cfg.sizeLarge and 3 or (r >= cfg.sizeMedium and 2 or 1)
         self.hpBoost,self.dmgBoost = (cfg.packageHpMult or 1)-1,(cfg.packageDmgMult or 1)-1
-        local dps,hp = self:computeTeamPower()
+        -- Sila druzyny: raz na arene (pierwsze wywolanie w tej arenie).
+        if self.powerArena ~= enemies then
+            self.powerArena = enemies
+            self.teamDps,self.teamHp = self:computeTeamPower()
+        end
+        local dps,hp = self.teamDps or 1,self.teamHp or 1
         local waveHp = math.max(1,dps^(cfg.powerHpExp or 0.75))
         local waveDmg = math.max(1,hp^(cfg.powerDmgExp or 0.5))
-        self.waveHpBoost,self.waveDmgBoost = waveHp-1,waveDmg-1
+        self.fullWaveHp,self.fullWaveDmg = waveHp,waveDmg
         self.damageScale = packageLerp(cfg.damageScale,r)[2]
         local key = string.format("%.3f|%.3f|%.3f",r,waveHp,waveDmg)
-        if changed or key ~= self.lastPowerKey then packageLog(string.format("PKG R=%.0f%% (BUILD %d/%d, X2 %d) size=%s | sila druzyny DPS x%.2f HP x%.2f -> fale HP x%.2f DMG x%.2f | pakiet dodatkowo HP x%.2f DMG x%.2f | bomb x%.2f",
+        if changed or key ~= self.lastPowerKey then packageLog(string.format("PKG R=%.0f%% (BUILD %d/%d, X2 %d) size=%s | sila druzyny DPS x%.2f HP x%.2f -> fale (pelne, fala 4) HP x%.2f DMG x%.2f | pakiet dodatkowo HP x%.2f DMG x%.2f | bomb x%.2f",
             r*100,played,available,copies,({"S","M","L"})[self.size],dps,hp,waveHp,waveDmg,
             cfg.packageHpMult or 1,cfg.packageDmgMult or 1,self.damageScale)) end
         self.lastPowerKey = key
@@ -18250,11 +18260,26 @@ function PackageDirector:scaleUnit(u,hpB,dmgB)
     end
 end
 
+-- Bonus fal dla biezacej fali: 1 + (pelny-1) x waveRamp[fala].
+function PackageDirector:currentWaveBoost()
+    local ramp = PACKAGE_SETTINGS.waveRamp or {}
+    local w = ramp[math.max(1,tonumber(levelWaveIndex) or 1)] or 1
+    local hpB = ((self.fullWaveHp or 1)-1)*w
+    local dmgB = ((self.fullWaveDmg or 1)-1)*w
+    if self.lastRampWave ~= levelWaveIndex then
+        self.lastRampWave = levelWaveIndex
+        packageLog(string.format("PKG fala %s: wrogowie HP x%.2f DMG x%.2f (%.0f%% pelnego)",
+            tostring(levelWaveIndex),1+hpB,1+dmgB,w*100))
+    end
+    return hpB,dmgB
+end
+
 -- Zwykle fale: wywolywane z applyEnemyTierScaling (kolumny 5-12).
 function PackageDirector:applyWaveBoost(u)
     if not u or u.isBoss == true or not self:isPackageArena() then return end
     self:ensureR()
-    self:scaleUnit(u,self.waveHpBoost or 0,self.waveDmgBoost or 0)
+    local hpB,dmgB = self:currentWaveBoost()
+    self:scaleUnit(u,hpB,dmgB)
     u._waveRScaled = true
 end
 
@@ -18265,7 +18290,8 @@ function PackageDirector:boost(u)
     -- Tarcze ZOMO / Andrzej nie przechodza przez skalowanie tieru:
     -- dostaja tu takze bonus zwyklych fal.
     if not u._waveRScaled then
-        self:scaleUnit(u,self.waveHpBoost or 0,self.waveDmgBoost or 0)
+        local hpB,dmgB = self:currentWaveBoost()
+        self:scaleUnit(u,hpB,dmgB)
         u._waveRScaled = true
     end
     self:scaleUnit(u,self.spawnHp or self.hpBoost or 0,self.spawnDmg or self.dmgBoost or 0)
