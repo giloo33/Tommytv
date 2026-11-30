@@ -1,6 +1,7 @@
 -- Main.lua | 2026-11-30
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
+-- PACKAGE BALANCE V2 | waves scaled by R (cols 5-12), stronger packages, only spawned timer resets, 30 s grace
 -- BATTLE REPORT | full battle report printed in console blocks at the end (+ clipboard)
 -- PACKAGE LOG | PACKAGE_LOG prints arena, R, timers every 10 s, warn/start/end/cancel, summary
 -- PACKAGE SPACING | all timers reset on spawn, frozen during a package, its warning and the 10 s gap (Franco excluded)
@@ -68,7 +69,7 @@ PACKAGE_SETTINGS = {
     strictTimers = {rush=true, pushback=true, fence=true}, -- tu kazde zlamanie warunku od razu zeruje
     -- Bombardowanie: zeruje tylko liczba rangerow (smierc / mniej niz 5).
     -- Spadek HP rangerow pod 80% korzysta z tolerancji 2 s.
-    startGrace = 45,        -- pierwsze 45 s areny: liczniki stoja, brak pakietow (poza Franco)
+    startGrace = 30,        -- pierwsze 30 s areny: liczniki stoja, brak pakietow (poza Franco)
     firstPackageMinimal = true, -- pierwszy pakiet zawsze S i bez bonusu HP/DMG
     packageTimeout = 40,    -- pakiet jednostek konczy sie najpozniej po 40 s
     maxTotal = 5,
@@ -101,8 +102,10 @@ PACKAGE_SETTINGS = {
     pushback = {6,8,10},
     franco = {{pavel=3,andrzej=1},{pavel=5,andrzej=2},{pavel=6,andrzej=3}},
 
-    -- Wzmocnienie jednostek pakietu wg R: {R, +HP, +DMG}
-    unitBoost = {{0.30,0,0},{0.50,0.10,0.03},{0.70,0.20,0.06},{1.00,0.35,0.10}},
+    -- Zwykle fale (kolumny 5-12, bez Bolo/ZOMO) wg R: {R, +HP, +DMG}
+    waveBoost = {{0.30,0,0},{0.50,0.40,0.10},{0.70,0.80,0.20},{1.00,1.30,0.30}},
+    -- Jednostki pakietu wg R: {R, +HP, +DMG} - dodatkowo NA WIERZCH waveBoost
+    unitBoost = {{0.30,0,0},{0.50,0.60,0.10},{0.70,1.20,0.20},{1.00,2.00,0.35}},
     -- Mnoznik obrazen bombardowania / smietnikow wg R: {R, mnoznik}
     damageScale = {{0.30,1.00},{0.50,1.15},{0.70,1.30},{1.00,1.50}},
 
@@ -7304,6 +7307,12 @@ function applyEnemyTierScaling(enemy)
     enemy._tierScalingApplied = true
     enemy._tierScalingTier = tier
     enemy._tierHpMultiplier = hpMult
+
+    -- SYSTEM PAKIETOW: kolumny 5-12 skaluja zwykle fale wg rozwoju gracza R.
+    enemy._waveRScaled = nil
+    if PackageDirector and PackageDirector.applyWaveBoost then
+        PackageDirector:applyWaveBoost(enemy)
+    end
 
     return enemy
 end
@@ -17905,6 +17914,7 @@ function PackageDirector:reset()
     for _,name in ipairs(cfg.priority) do self.timers[name] = {value=0,dip=0} end
     self.rangers = {}
     self.r,self.size,self.hpBoost,self.dmgBoost,self.damageScale = 0,1,0,0,1
+    self.waveHpBoost,self.waveDmgBoost = 0,0
     self.lastLoggedR = nil
     self.rLogged = false
     self.clock = 0
@@ -17923,9 +17933,12 @@ function PackageDirector:ensureR()
         self.size = r >= cfg.sizeLarge and 3 or (r >= cfg.sizeMedium and 2 or 1)
         local boost = packageLerp(cfg.unitBoost,r)
         self.hpBoost,self.dmgBoost = boost[2],boost[3]
+        local wave = packageLerp(cfg.waveBoost,r)
+        self.waveHpBoost,self.waveDmgBoost = wave[2],wave[3]
         self.damageScale = packageLerp(cfg.damageScale,r)[2]
-        if changed then packageLog(string.format("PKG R=%.0f%% (BUILD %d/%.1f, X2 %d) size=%s HP+%.0f%% DMG+%.0f%% x%.2f",
+        if changed then packageLog(string.format("PKG R=%.0f%% (BUILD %d/%d, X2 %d) size=%s fale HP+%.0f%% DMG+%.0f%% | pakiet HP+%.0f%% DMG+%.0f%% | bomb x%.2f",
             r*100,played,available,copies,({"S","M","L"})[self.size],
+            self.waveHpBoost*100,self.waveDmgBoost*100,
             self.hpBoost*100,self.dmgBoost*100,self.damageScale)) end
     end
 end
@@ -18051,11 +18064,8 @@ function PackageDirector:updateFinaleBonus()
     end
 end
 
-function PackageDirector:boost(u)
-    if not u then return u end
-    u._packageUnit = true
-    u._directorUnit = true
-    local hpB,dmgB = self.hpBoost or 0,self.dmgBoost or 0
+-- Mnozy HP i pola obrazen jednostki (pola z ENEMY_TIER_DAMAGE + typowe).
+function PackageDirector:scaleUnit(u,hpB,dmgB)
     if hpB > 0 and u.maxHP then
         u.maxHP = math.max(1,math.floor(u.maxHP*(1+hpB)+0.5))
         u.hp = u.maxHP
@@ -18073,6 +18083,27 @@ function PackageDirector:boost(u)
             end
         end
     end
+end
+
+-- Zwykle fale: wywolywane z applyEnemyTierScaling (kolumny 5-12).
+function PackageDirector:applyWaveBoost(u)
+    if not u or u.isBoss == true or not self:isPackageArena() then return end
+    self:ensureR()
+    self:scaleUnit(u,self.waveHpBoost or 0,self.waveDmgBoost or 0)
+    u._waveRScaled = true
+end
+
+function PackageDirector:boost(u)
+    if not u then return u end
+    u._packageUnit = true
+    u._directorUnit = true
+    -- Tarcze ZOMO / Andrzej nie przechodza przez skalowanie tieru:
+    -- dostaja tu takze bonus zwyklych fal.
+    if not u._waveRScaled then
+        self:scaleUnit(u,self.waveHpBoost or 0,self.waveDmgBoost or 0)
+        u._waveRScaled = true
+    end
+    self:scaleUnit(u,self.spawnHp or self.hpBoost or 0,self.spawnDmg or self.dmgBoost or 0)
     return u
 end
 
@@ -18086,9 +18117,13 @@ function PackageDirector:spawn(kind)
     local size = self.size or 1
     -- Pierwszy pakiet na arenie: zawsze S, bez bonusu HP/DMG i mnoznika obrazen.
     local firstMinimal = cfg.firstPackageMinimal and (self.total or 0) == 0
+    -- Bonus pakietu zamrozony na czas spawnu (R moze sie przeliczyc
+    -- przy kazdym spawnie jednostki przez applyWaveBoost).
+    self.spawnHp,self.spawnDmg = self.hpBoost or 0,self.dmgBoost or 0
+    local bombScale = self.damageScale or 1
     if firstMinimal then
         size = 1
-        self.hpBoost,self.dmgBoost,self.damageScale = 0,0,1
+        self.spawnHp,self.spawnDmg,bombScale = 0,0,1
     end
     local units = {}
     local function add(u)
@@ -18099,7 +18134,7 @@ function PackageDirector:spawn(kind)
     if kind == "bombard" then
         local s = cfg.bombard[size]
         self.active = {kind=kind,shots=s.shots,berthas=s.berthas,smallBins=s.smallBins,timer=0,left=60,
-            scale=self.damageScale or 1}
+            scale=bombScale}
     elseif kind == "rush" then
         local s = cfg.rush[size]
         local count = s.ethan+s.szczur
@@ -18161,10 +18196,9 @@ function PackageDirector:spawn(kind)
     else
         self.total = self.total+1
     end
-    -- Kazdy kolejny pakiet musi od nowa wypracowac swoj czas.
-    for name,t in pairs(self.timers) do
-        if name ~= "franco" then t.value,t.dip = 0,0 end
-    end
+    -- Zeruje sie tylko licznik pakietu, ktory wszedl. Pozostale stoja
+    -- w trakcie pakietu i przerwy, ale nie traca postepu.
+    if self.timers[kind] then self.timers[kind].value,self.timers[kind].dip = 0,0 end
     packageLog("PKG START "..kind.." size "..({"S","M","L"})[size]..(firstMinimal and " (first)" or "")
         .." t="..string.format("%.0f",self.clock or 0).."s wave "..tostring(levelWaveIndex))
 end
