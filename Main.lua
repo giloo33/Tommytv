@@ -1,6 +1,7 @@
 -- Main.lua | 2026-11-30
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
+-- BOLO V3 | first 2 Bolo reinforcement waves unscaled, from wave 3 scaling by Bolo HP phase
 -- BOLO V2 | minions/rushes scaled by team power ramped by Bolo phase (50/75/100%); Bolo bombardment package-style
 -- WAVE BOMBARD PARALLEL | package-style wave bombardments run alongside the wave (no spawn pause)
 -- ETHAN TRACE | battle report logs paths of the first 2 Ethan-assault groups
@@ -70,6 +71,8 @@ PACKAGE_SYSTEM_ENABLED = true
 -- PLANSZA BOLO: skalowanie sily druzyny dla posilkow i szturmow wg fazy Bolo.
 BOLO_POWER_SCALING = true
 BOLO_PHASE_RAMP = {0.50, 0.75, 1.00}
+-- Pierwsze fale posilkow Bolo bez skalowania (czas na rozwiniecie druzyny).
+BOLO_UNSCALED_WAVES = 2
 -- IZZY: tarcza na start kazdej areny (s) i max HP rosnace z BUILD SUPPORT.
 IZZY_START_SHIELD = 8
 IZZY_BASE_MAX_HP = 300
@@ -18550,8 +18553,14 @@ function PackageDirector:updateBoloBoost()
     local dmgB = (self.boloFullDmg-1)*ramp
     for _,u in ipairs(enemies or {}) do
         if not u._waveRScaled and u ~= boss and not u.isBoss and self:alive(u) then
-            self:scaleUnit(u,hpB,dmgB)
-            u._waveRScaled = true
+            -- Fale posilkow 1-2: oryginalne statystyki (tylko tier).
+            local id = tonumber(u._boloReinforcementId)
+            if id and id <= (BOLO_UNSCALED_WAVES or 0) then
+                u._waveRScaled = true
+            else
+                self:scaleUnit(u,hpB,dmgB)
+                u._waveRScaled = true
+            end
         end
     end
 end
