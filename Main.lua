@@ -1,6 +1,7 @@
 -- Main.lua | 2026-11-30
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
+-- WAVE BOMBARD | scenario 4+4 bombardments replaced by package bombardment; tier 3 extra at F4/m10 half
 -- BACKLINE BOMBARD | trigger: 5+ ranged/support and no enemy on our half for 25 s, death -10 s, not frozen by other packages, priority 2
 -- PACKAGE RAMP | wave power scaling ramps 25/50/75/100% over waves 1-4, team power frozen per arena
 -- PACKAGE BALANCE V3 | waves scaled by real team power (DPS^0.75 / HP^0.5), packages x2.5 HP x1.3 DMG, fence 5 heroes 20 s, trial +25/50% enemies cols 9-12
@@ -5686,6 +5687,11 @@ end
 
 function startPreWaveProjectileAssault(config)
     config = type(config)=="table" and config or {}
+    -- Bombardowanie z fal w wersji pakietowej (rozmiar S/M/L wg R, obrazenia pakietu).
+    if config.packageStyle and PackageDirector and PackageDirector.makeWaveBombard then
+        preWaveProjectileAssaultState = {packageBombard = PackageDirector:makeWaveBombard(config.label)}
+        return
+    end
     preWaveProjectileAssaultState = {
         phase = "mixed",
         timer = 0.10,
@@ -5705,6 +5711,16 @@ end
 function updatePreWaveProjectileAssault(dt)
     local state = preWaveProjectileAssaultState
     if not state then return false end
+
+    if state.packageBombard then
+        local a = state.packageBombard
+        PackageDirector:updateBombard(a,dt)
+        if (a.left or 0) <= 0 then
+            preWaveProjectileAssaultState = nil
+            return false
+        end
+        return true
+    end
 
     state.timer = (state.timer or 0) - dt
     if state.timer > 0 then return true end
@@ -6193,6 +6209,13 @@ local function buildStrictMiniWaveGroups(wave)
 
             afterBombardmentTriggered = false,
 
+            -- Bombardowanie w srodku minifali (po wybiciu polowy jej skladu).
+            midBombardment =
+                type(group._midBombardment) == "table"
+                and group._midBombardment
+                or nil,
+            midBombardmentTriggered = false,
+
             zomoCorridor =
                 group._zomoCorridor == true,
 
@@ -6376,6 +6399,16 @@ local function updateStrictMiniWaveScheduler(dt,wave)
         local isLast = levelWaveStrictMiniIndex >= #groups
         local livingNow
         local threshold
+
+        local midGroup = groups[levelWaveStrictMiniIndex]
+        if midGroup and midGroup.midBombardment and not midGroup.midBombardmentTriggered then
+            local size = #(midGroup.kinds or {})
+            if countLivingEnemiesInWaveGroup(levelWaveStrictMiniToken) <= math.floor(size*0.5) then
+                midGroup.midBombardmentTriggered = true
+                startPreWaveProjectileAssault(midGroup.midBombardment)
+                return true
+            end
+        end
 
         if isLast then
             -- Koniec pelnej fali: wszystko, co wyszlo w tej fali, musi zginac.
@@ -17923,6 +17956,17 @@ function adjustArenaWavePacing(waves)
     local first = waves[1] and waves[1].groups and waves[1].groups[1]
     if type(first) == "table" then capWaveGroup(first,cfg.firstMiniMax or 2) end
 
+    -- Male bombardowania z fal (4 cegly + 4 butelki) -> bombardowanie pakietowe
+    -- w tym samym miejscu. Duze bombardowania elity zostaja bez zmian.
+    for wi,w in ipairs(waves) do
+        for mi,g in ipairs(w.groups or {}) do
+            local b = type(g) == "table" and g._afterBombardment
+            if type(b) == "table" and (tonumber(b.bricks) or 0)+(tonumber(b.bottles) or 0) <= 8 then
+                g._afterBombardment = {packageStyle=true,label="F"..wi.."/m"..mi}
+            end
+        end
+    end
+
     local normal = activeArenaKind ~= "ZOMO" and activeMapBattleNodeType ~= "boss"
         and activeMapBattleNodeType ~= "zomo" and activeMapBattleNodeType ~= "zomo_intercept"
     -- PROBA B: wiecej wrogow w kolumnach 9-12 (fale 2-4) wg R.
@@ -17944,6 +17988,12 @@ function adjustArenaWavePacing(waves)
                 end
             end
         end
+    end
+
+    -- TIER 3: dodatkowe bombardowanie pakietowe w srodku F4 / m10.
+    if normal and (tonumber(activeMapBattleTier) or 1) >= 3 then
+        local g = waves[4] and waves[4].groups and waves[4].groups[10]
+        if type(g) == "table" then g._midBombardment = {packageStyle=true,label="F4/m10 srodek"} end
     end
 
     if normal and (activeMapBattleColumn or 1) >= (cfg.firstColumn or 5) then
@@ -18412,6 +18462,18 @@ function PackageDirector:spawn(kind)
     if self.timers[kind] then self.timers[kind].value,self.timers[kind].dip = 0,0 end
     packageLog("PKG START "..kind.." size "..({"S","M","L"})[size]..(firstMinimal and " (first)" or "")
         .." t="..string.format("%.0f",self.clock or 0).."s wave "..tostring(levelWaveIndex))
+end
+
+-- Bombardowanie z fal: ten sam sklad i obrazenia co pakiet (rozmiar wg R).
+-- Nie liczy sie do limitow pakietow i nie blokuje ich kolejki.
+function PackageDirector:makeWaveBombard(label)
+    self:ensureR()
+    local size = self.size or 1
+    local s = PACKAGE_SETTINGS.bombard[size]
+    packageLog("PKG t="..string.format("%.0f",self.clock or 0).."s FALA bombardowanie "
+        ..tostring(label or "").." size "..({"S","M","L"})[size])
+    return {kind="bombard",shots=s.shots,berthas=s.berthas,smallBins=s.smallBins,
+        timer=0,left=60,scale=self.damageScale or 1}
 end
 
 function PackageDirector:updateBombard(a,dt)
