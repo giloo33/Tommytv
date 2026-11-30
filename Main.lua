@@ -1,6 +1,7 @@
 -- Main.lua | 2026-11-30
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
+-- ETHAN TRACE | battle report logs paths of the first 2 Ethan-assault groups
 -- PACKAGE LANES | rush Ethans skip gate entry and keep their lane; package fences enter to their own lane
 -- PACKAGE PACING V2 | 30 s between any bombardments, wave bombard one size smaller, no package at 20+ enemies, trial B +25%
 -- PACKAGE CANCEL FIX | cancelled package resets its timer (no WARN/CANCEL loop)
@@ -18727,6 +18728,8 @@ end
 -- Przed publikacja ustawic BATTLE_REPORT = false.
 -- =========================================================
 BATTLE_REPORT = true
+-- Slad szturmu Ethanow za plotami w raporcie (diagnostyka). Przed publikacja false.
+BATTLE_TRACE = true
 BattleReport = {}
 
 function BattleReport:add(line)
@@ -18753,6 +18756,8 @@ function BattleReport:start()
     self.wasCrossed = false
     self.peakEnemies = 0
     self.done = false
+    self.traceGroups = {}
+    self.traceCount = 0
 
     local date = os and os.date and os.date("%Y-%m-%d %H:%M") or "?"
     self:add("=== HOOLIGAN BATTLE REPORT "..date.." ===")
@@ -18850,6 +18855,8 @@ function BattleReport:update(dt)
         end
     end
 
+    self:traceAssault(dt)
+
     self.snapTimer = self.snapTimer+dt
     if self.snapTimer >= 10 then
         self.snapTimer = 0
@@ -18930,6 +18937,70 @@ function IzzyArenaStart:update(dt)
     end
     if (izzy.startShieldTimer or 0) > 0 and (dt or 0) > 0 then
         izzy.startShieldTimer = math.max(0,izzy.startShieldTimer-dt)
+    end
+end
+
+-- =========================================================
+-- SLAD SZTURMU ETHANOW ZA PLOTAMI (diagnostyka do raportu walki)
+-- Pierwsze 2 grupy szturmu na arenie, max 6 biegaczy + ich plot(y),
+-- probka co 0.3 s przez 16 s od pojawienia sie grupy.
+-- Format: t | E1 x,y STAN[aN] ... | F1 x,y ...
+-- STAN: W=wejscie przez brame, H=trzymany za plotem (aN = plot nr N),
+-- R=zwolniony (AI), D=martwy. Plot: W=wejscie, A=na arenie, B=rozbity.
+-- =========================================================
+function BattleReport:traceAssault(dt)
+    if not BATTLE_TRACE then return end
+    for _,e in ipairs(enemies or {}) do
+        local g = e._ethanAssaultGroup
+        if g and not self.traceGroups[g] and self.traceCount < 2 then
+            self.traceCount = self.traceCount+1
+            self.traceGroups[g] = {id=self.traceCount,start=self.clock,timer=0,runners={},fences={},released=false}
+            self:add(string.format("TRACE G%d start t=%.1fs fala %s/%s tarcz %s",
+                self.traceCount,self.clock,tostring(levelWaveIndex),tostring(levelWaveStrictMiniIndex),
+                tostring(g.ethanAssaultExpectedFences)))
+        end
+    end
+    for g,tr in pairs(self.traceGroups) do
+        if self.clock-tr.start <= 16 then
+            for _,u in ipairs(g.ethanAssaultRunners or {}) do
+                if #tr.runners < 6 and not tr.runners[u] then
+                    tr.runners[#tr.runners+1] = u
+                    tr.runners[u] = #tr.runners
+                end
+            end
+            for _,f in ipairs(g.ethanAssaultFences or {}) do
+                if not tr.fences[f] then
+                    tr.fences[#tr.fences+1] = f
+                    tr.fences[f] = #tr.fences
+                end
+            end
+            if g.ethanAssaultReleased and not tr.released then
+                tr.released = true
+                self:add(string.format("TRACE G%d ZWOLNIONY t=%.1fs powod %s",tr.id,self.clock,
+                    tostring(g.ethanAssaultReleaseReason)))
+            end
+            tr.timer = tr.timer+dt
+            if tr.timer >= 0.3 then
+                tr.timer = 0
+                local parts = {string.format("G%d %.1f",tr.id,self.clock-tr.start)}
+                for i,u in ipairs(tr.runners) do
+                    local st
+                    if not self:isAlive(u) then st = "D"
+                    elseif u.stageEntryComplete == false and not (EnemyFence.isEthanAssaultHeld and EnemyFence.isEthanAssaultHeld(u)) then st = "W"
+                    elseif EnemyFence.isEthanAssaultHeld and EnemyFence.isEthanAssaultHeld(u) then
+                        st = "H"..(u._ethanAssaultAnchor and tr.fences[u._ethanAssaultAnchor] and ("a"..tr.fences[u._ethanAssaultAnchor]) or "a-")
+                    else st = "R" end
+                    parts[#parts+1] = string.format("E%d %.0f,%.0f %s",i,u.x or 0,u.y or 0,st)
+                end
+                for i,f in ipairs(tr.fences) do
+                    local st = not self:isAlive(f) and "D"
+                        or (not (EnemyFence.isActive and EnemyFence.isActive(f)) and "B")
+                        or (f.stageEntryComplete == false and "W" or "A")
+                    parts[#parts+1] = string.format("F%d %.0f,%.0f %s",i,f.x or 0,f.y or 0,st)
+                end
+                self:add(table.concat(parts," | "))
+            end
+        end
     end
 end
 
