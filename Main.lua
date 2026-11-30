@@ -1,7 +1,7 @@
 -- Main.lua | 2026-11-30
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
--- BATTLE REPORT | full battle report copied to clipboard + Documents/battle_report.txt at the end
+-- BATTLE REPORT | full battle report printed in console blocks at the end (+ clipboard)
 -- PACKAGE LOG | PACKAGE_LOG prints arena, R, timers every 10 s, warn/start/end/cancel, summary
 -- PACKAGE SPACING | all timers reset on spawn, frozen during a package, its warning and the 10 s gap (Franco excluded)
 -- PACKAGE FINALE | last wave after mini-wave 7: +2 bonus slots (ignore total and per-type caps)
@@ -53,9 +53,9 @@ COMBAT_TEXT_VISUAL_SCALE = 1.00 -- legacy; CombatText uses direct px sizes
 --     Liczone na zywo: w chwili wejscia pakietu / spawnu smietnika.
 -- =========================================================
 PACKAGE_SYSTEM_ENABLED = true
--- Log systemu pakietow w konsoli Codea (niezalezny od DEBUG_LOG).
--- Przed publikacja ustawic na false.
-PACKAGE_LOG = true
+-- Log pakietow na zywo w konsoli (domyslnie wylaczony: zdarzenia i tak
+-- trafiaja do raportu walki wypisywanego w konsoli na koniec areny).
+PACKAGE_LOG = false
 function packageLog(text)
     if PACKAGE_LOG then print(text) end
     if BattleReport and BattleReport.add then BattleReport:add(text) end
@@ -18276,12 +18276,12 @@ function PackageDirector:update(dt)
     if self.logTimer >= 10 and self.timers then
         self.logTimer = 0
         local t = self.timers
-        packageLog(string.format("PKG t=%.0fs W%s/%s bomb %.0f/%d rush %.0f/%d fence %.0f/%d push %.0f/%d | uzyte %d+%d%s",
+        if PACKAGE_LOG then print(string.format("PKG t=%.0fs W%s/%s bomb %.0f/%d rush %.0f/%d fence %.0f/%d push %.0f/%d | uzyte %d+%d%s",
             self.clock,tostring(levelWaveIndex),tostring(levelWaveStrictMiniIndex or "-"),
             t.bombard.value,PACKAGE_SETTINGS.bombardTime,t.rush.value,PACKAGE_SETTINGS.rushTime,
             t.fence.value,PACKAGE_SETTINGS.fenceTime,t.pushback.value,PACKAGE_SETTINGS.pushbackTime,
             self.total or 0,self.bonusGranted and ((PACKAGE_SETTINGS.finaleBonusSlots or 2)-(self.bonusLeft or 0)) or 0,
-            self.active and (" | aktywny "..self.active.kind) or ((self.gapLeft or 0) > 0 and " | przerwa" or "")))
+            self.active and (" | aktywny "..self.active.kind) or ((self.gapLeft or 0) > 0 and " | przerwa" or ""))) end
     end
     self:updateFinaleBonus()
     self:updateActive(dt)
@@ -18359,8 +18359,8 @@ end
 
 -- =========================================================
 -- RAPORT WALKI (BATTLE_REPORT) - tylko do testow balansu.
--- Zbiera przebieg walki; na koniec (wygrana / porazka) kopiuje
--- raport do schowka i zapisuje Documents/battle_report.txt.
+-- Zbiera przebieg walki; na koniec (wygrana / porazka) wypisuje
+-- raport w konsoli w blokach po 30 linii i kopiuje go do schowka.
 -- Przed publikacja ustawic BATTLE_REPORT = false.
 -- =========================================================
 BATTLE_REPORT = true
@@ -18415,7 +18415,7 @@ function BattleReport:start()
             self:add("CLASS "..c.." "..table.concat(parts," "))
         end
     end
-    self:add("legenda SNAP: t | fala/minifala | hero zywi (w tercji wroga) | rangerzy (HP%) | HP druzyny% | Izzy HP | wrogowie zywi (na naszej polowie)")
+    self:add("SNAP = czas | fala/minifala | hero zywi(w tercji wroga) | rangerzy(HP%) | HP druzyny | Izzy | wrogowie(na naszej polowie) | liczniki pakietow b/r/f/p")
 end
 
 function BattleReport:isAlive(u)
@@ -18491,10 +18491,18 @@ function BattleReport:update(dt)
     if self.snapTimer >= 10 then
         self.snapTimer = 0
         local izzyHP = izzy and izzy.hp and string.format("%.0f",izzy.hp) or "-"
-        self:add(string.format("SNAP t=%.0fs W%s/%s hero %d (%d) rang %d (%.0f%%) hp %.0f%% izzy %s wrog %d (%d)",
+        local pkg = ""
+        local pd = PackageDirector
+        if pd and pd.timers and pd.isPackageArena and pd:isPackageArena() then
+            local t = pd.timers
+            pkg = string.format(" | pkg b%.0f r%.0f f%.0f p%.0f",
+                t.bombard.value,t.rush.value,t.fence.value,t.pushback.value)
+                ..(pd.active and (" A:"..pd.active.kind) or ((pd.gapLeft or 0) > 0 and " gap" or ""))
+        end
+        self:add(string.format("SNAP %.0fs W%s/%s hero %d(%d) rang %d(%.0f%%) hp %.0f%% izzy %s wrog %d(%d)%s",
             self.clock,tostring(levelWaveIndex),tostring(levelWaveStrictMiniIndex or "-"),
             hAlive,front,rangers,rmax > 0 and rhp/rmax*100 or 0,maxHP > 0 and hp/maxHP*100 or 0,
-            izzyHP,alive,onOurHalf))
+            izzyHP,alive,onOurHalf,pkg))
     end
 end
 
@@ -18519,16 +18527,14 @@ function BattleReport:finish(reason)
     self:add("STRACENI "..table.concat(lost,", "))
     self:add(string.format("szczyt wrogow naraz %d | wejscia wroga na nasza polowe %d",self.peakEnemies,self.crossings))
 
+    -- Wypis w konsoli: bloki po 30 linii (przytrzymaj wpis w konsoli -> Kopiuj).
     local text = table.concat(self.lines,"\n")
     if pasteboard and pasteboard.copy then pcall(pasteboard.copy,text) end
-    local saved = false
-    if saveText then
-        local ok = asset and asset.documents and pcall(function()
-            saveText(asset.documents .. "battle_report.txt",text)
-        end)
-        if not ok then ok = pcall(saveText,"Documents:battle_report.txt",text) end
-        saved = ok == true
+    local total = math.ceil(#self.lines/30)
+    for part = 1,total do
+        local chunk = {}
+        for i = (part-1)*30+1,math.min(#self.lines,part*30) do chunk[#chunk+1] = self.lines[i] end
+        print("RAPORT "..part.."/"..total.."\n"..table.concat(chunk,"\n"))
     end
-    print(text)
-    print("RAPORT SKOPIOWANY DO SCHOWKA"..(saved and " + Documents/battle_report.txt" or ""))
+    print("RAPORT GOTOWY: skopiuj wszystkie bloki RAPORT 1-"..total.." (jest tez w schowku)")
 end
