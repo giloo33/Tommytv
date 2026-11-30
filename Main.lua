@@ -1,6 +1,7 @@
 -- Main.lua | 2026-11-30
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
+-- BATTLE REPORT | full battle report copied to clipboard + Documents/battle_report.txt at the end
 -- PACKAGE LOG | PACKAGE_LOG prints arena, R, timers every 10 s, warn/start/end/cancel, summary
 -- PACKAGE SPACING | all timers reset on spawn, frozen during a package, its warning and the 10 s gap (Franco excluded)
 -- PACKAGE FINALE | last wave after mini-wave 7: +2 bonus slots (ignore total and per-type caps)
@@ -57,6 +58,7 @@ PACKAGE_SYSTEM_ENABLED = true
 PACKAGE_LOG = true
 function packageLog(text)
     if PACKAGE_LOG then print(text) end
+    if BattleReport and BattleReport.add then BattleReport:add(text) end
 end
 PACKAGE_SETTINGS = {
     firstColumn = 5,
@@ -10309,6 +10311,7 @@ function startStageClearIfNeeded()
 
     if ArenaDirector then ArenaDirector:finishReport("victory") end
     if PackageDirector then PackageDirector:finish() end
+    if BattleReport then BattleReport:finish("WYGRANA") end
 
     ------------------------------------------------
     -- KONIEC ARENY = RESET GOLD / BLUE "TA ARENA".
@@ -10530,6 +10533,7 @@ function startIzzyDefeatIfNeeded()
     if not pendingIzzyDefeatHandExit then
         if ArenaDirector then ArenaDirector:finishReport("defeat") end
         if PackageDirector then PackageDirector:finish() end
+        if BattleReport then BattleReport:finish("PORAZKA") end
 
         if battleCardHUD and battleCardHUD.startStageEndExit then
             battleCardHUD:startStageEndExit()
@@ -16535,6 +16539,8 @@ function draw()
 
     updateFrancoCounter(dt or 0)
     if ArenaDirector then ArenaDirector:update(dt) end
+    -- Raport najpierw: zaklada nowy raport, zanim PackageDirector cos do niego dopisze.
+    if BattleReport then BattleReport:update(dt) end
     if PackageDirector then PackageDirector:update(dt) end
     updateTestWaves(dt)
 
@@ -18349,4 +18355,180 @@ function PackageDirector:applyMarch(dt)
             end
         end
     end
+end
+
+-- =========================================================
+-- RAPORT WALKI (BATTLE_REPORT) - tylko do testow balansu.
+-- Zbiera przebieg walki; na koniec (wygrana / porazka) kopiuje
+-- raport do schowka i zapisuje Documents/battle_report.txt.
+-- Przed publikacja ustawic BATTLE_REPORT = false.
+-- =========================================================
+BATTLE_REPORT = true
+BattleReport = {}
+
+function BattleReport:add(line)
+    if not BATTLE_REPORT or not self.lines then return end
+    self.lines[#self.lines+1] = line
+end
+
+function BattleReport:fmt(v)
+    return string.format("%.2f",tonumber(v) or 0)
+end
+
+function BattleReport:start()
+    self.arena = enemies
+    self.lines = {}
+    self.clock = 0
+    self.snapTimer = 0
+    self.seenEnemies = setmetatable({},{__mode="k"})
+    self.seenHeroes = setmetatable({},{__mode="k"})
+    self.deployed = {}
+    self.lostByType = {}
+    self.wave = nil
+    self.waveStats = {}
+    self.crossings = 0
+    self.wasCrossed = false
+    self.peakEnemies = 0
+    self.done = false
+
+    local date = os and os.date and os.date("%Y-%m-%d %H:%M") or "?"
+    self:add("=== HOOLIGAN BATTLE REPORT "..date.." ===")
+    self:add(string.format("ARENA col %s tier %s node %s kind %s family %s waves %d",
+        tostring(activeMapBattleColumn),tostring(activeMapBattleTier),tostring(activeMapBattleNodeType),
+        tostring(activeArenaKind),tostring(activeNormalFightScenarioFamily),
+        type(LEVEL_1_WAVES)=="table" and #LEVEL_1_WAVES or 0))
+    self:add("TEAM "..table.concat(selectedBattleHeroDeck or {},","))
+
+    if PackageDirector and PackageDirector.computeR then
+        local r,played,available,copies = PackageDirector:computeR()
+        self:add(string.format("R %.0f%% (BUILD %d/%d, X2 zagrane %d) packages %s",
+            r*100,played,available,copies,PackageDirector:isPackageArena() and "ON" or "OFF"))
+    end
+    for _,c in ipairs({"melee","bleed","ranged","tank","support"}) do
+        local up = permanentClassUpgrades and permanentClassUpgrades[c]
+        if up then
+            local parts = {}
+            for k,v in pairs(up) do
+                if type(v) == "number" then parts[#parts+1] = k.."="..self:fmt(v) end
+            end
+            table.sort(parts)
+            self:add("CLASS "..c.." "..table.concat(parts," "))
+        end
+    end
+    self:add("legenda SNAP: t | fala/minifala | hero zywi (w tercji wroga) | rangerzy (HP%) | HP druzyny% | Izzy HP | wrogowie zywi (na naszej polowie)")
+end
+
+function BattleReport:isAlive(u)
+    return u and not u.removed and u.isAlive and u:isAlive()
+end
+
+function BattleReport:update(dt)
+    if not BATTLE_REPORT or gameState ~= "battle" then return end
+    if self.arena ~= enemies then self:start() end
+    if self.done or (dt or 0) <= 0 then return end
+    self.clock = self.clock+dt
+
+    -- Fale.
+    if self.wave ~= levelWaveIndex then
+        self.wave = levelWaveIndex
+        self.waveStats[self.wave] = self.waveStats[self.wave] or {start=self.clock,spawned=0,killed=0,heroLost=0}
+        self:add(string.format("t=%.0fs FALA %s START",self.clock,tostring(self.wave)))
+    end
+    local ws = self.waveStats[self.wave]
+
+    -- Wrogowie: nowo widziani i polegli.
+    local alive,onOurHalf = 0,0
+    for _,e in ipairs(enemies or {}) do
+        local rec = self.seenEnemies[e]
+        if not rec then
+            rec = {alive=true,package=e._packageUnit == true}
+            self.seenEnemies[e] = rec
+            if ws then ws.spawned = ws.spawned+1 end
+        end
+        if self:isAlive(e) then
+            alive = alive+1
+            if (e.x or GAME_W) < GAME_W*0.5 then onOurHalf = onOurHalf+1 end
+        elseif rec.alive then
+            rec.alive = false
+            if ws then ws.killed = ws.killed+1 end
+        end
+    end
+    self.peakEnemies = math.max(self.peakEnemies,alive)
+    local crossed = onOurHalf > 0
+    if crossed and not self.wasCrossed then self.crossings = self.crossings+1 end
+    self.wasCrossed = crossed
+
+    -- Hero: wystawieni i polegli wg typu.
+    local hAlive,front,rangers,rhp,rmax,hp,maxHP = 0,0,0,0,0,0,0
+    for _,h in ipairs(heroes or {}) do
+        local id = tostring(h.summonType or h.unitType or "?")
+        if id ~= "izzy" then
+            local rec = self.seenHeroes[h]
+            if not rec then
+                rec = {alive=true,id=id}
+                self.seenHeroes[h] = rec
+                self.deployed[id] = (self.deployed[id] or 0)+1
+            end
+            if self:isAlive(h) then
+                hAlive = hAlive+1
+                hp = hp+math.max(0,h.hp or 0)
+                maxHP = maxHP+math.max(1,h.maxHP or 1)
+                if (h.x or 0) >= GAME_W*2/3 then front = front+1 end
+                if getHeroDevelopmentClass and getHeroDevelopmentClass(h) == "ranged" then
+                    rangers = rangers+1
+                    rhp = rhp+math.max(0,h.hp or 0)
+                    rmax = rmax+math.max(1,h.maxHP or 1)
+                end
+            elseif rec.alive then
+                rec.alive = false
+                self.lostByType[id] = (self.lostByType[id] or 0)+1
+                if ws then ws.heroLost = ws.heroLost+1 end
+            end
+        end
+    end
+
+    self.snapTimer = self.snapTimer+dt
+    if self.snapTimer >= 10 then
+        self.snapTimer = 0
+        local izzyHP = izzy and izzy.hp and string.format("%.0f",izzy.hp) or "-"
+        self:add(string.format("SNAP t=%.0fs W%s/%s hero %d (%d) rang %d (%.0f%%) hp %.0f%% izzy %s wrog %d (%d)",
+            self.clock,tostring(levelWaveIndex),tostring(levelWaveStrictMiniIndex or "-"),
+            hAlive,front,rangers,rmax > 0 and rhp/rmax*100 or 0,maxHP > 0 and hp/maxHP*100 or 0,
+            izzyHP,alive,onOurHalf))
+    end
+end
+
+function BattleReport:finish(reason)
+    if not BATTLE_REPORT or not self.lines or self.done then return end
+    self.done = true
+    self:add(string.format("=== KONIEC %s t=%.0fs ===",tostring(reason),self.clock or 0))
+    local waves = {}
+    for w in pairs(self.waveStats) do waves[#waves+1] = w end
+    table.sort(waves)
+    for i,w in ipairs(waves) do
+        local s = self.waveStats[w]
+        local nextStart = waves[i+1] and self.waveStats[waves[i+1]].start or self.clock
+        self:add(string.format("FALA %s czas %.0fs wrogow %d zabitych %d hero stracono %d",
+            tostring(w),nextStart-s.start,s.spawned,s.killed,s.heroLost))
+    end
+    local dep,lost = {},{}
+    for id,n in pairs(self.deployed) do dep[#dep+1] = id.." "..n end
+    for id,n in pairs(self.lostByType) do lost[#lost+1] = id.." "..n end
+    table.sort(dep);table.sort(lost)
+    self:add("WYSTAWIENI "..table.concat(dep,", "))
+    self:add("STRACENI "..table.concat(lost,", "))
+    self:add(string.format("szczyt wrogow naraz %d | wejscia wroga na nasza polowe %d",self.peakEnemies,self.crossings))
+
+    local text = table.concat(self.lines,"\n")
+    if pasteboard and pasteboard.copy then pcall(pasteboard.copy,text) end
+    local saved = false
+    if saveText then
+        local ok = asset and asset.documents and pcall(function()
+            saveText(asset.documents .. "battle_report.txt",text)
+        end)
+        if not ok then ok = pcall(saveText,"Documents:battle_report.txt",text) end
+        saved = ok == true
+    end
+    print(text)
+    print("RAPORT SKOPIOWANY DO SCHOWKA"..(saved and " + Documents/battle_report.txt" or ""))
 end
