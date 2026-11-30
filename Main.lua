@@ -1,6 +1,7 @@
 -- Main.lua | 2026-11-30
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
+-- BOLO ZOMO | ZOMO corridor not before 5th Bolo reinforcement wave
 -- REPORT DAMAGE | battle report lists damage to heroes / Izzy and hero kills by source type
 -- BOLO V3 | Bolo reinforcement waves 1-2 unscaled, 3-6 at 25%, then scaling by Bolo HP phase
 -- BOLO V2 | minions/rushes scaled by team power ramped by Bolo phase (50/75/100%); Bolo bombardment package-style
@@ -7710,6 +7711,17 @@ local function nextBoloTactic(boss,phase)
         bag[1],bag[2]=bag[2],bag[1]
     end
     local tactic=table.remove(bag,1)
+    -- Korytarz ZOMO (4) najwczesniej jako 5. fala posilkow.
+    local nextMini=(boloBossReinforcementSerial or 0)+1
+    if tactic==4 and nextMini<=4 then
+        table.insert(bag,4)
+        local options={}
+        for _,t in ipairs({1,2,3}) do
+            if t~=boss._lastReinforcementTactic then options[#options+1]=t end
+        end
+        tactic=options[math.random(#options)]
+        for i=#bag,1,-1 do if bag[i]==tactic then table.remove(bag,i);break end end
+    end
     boss._lastReinforcementTactic=tactic
     return tactic
 end
