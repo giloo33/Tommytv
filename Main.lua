@@ -1,6 +1,7 @@
 -- Main.lua | 2026-11-30
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
+-- PACKAGE CANCEL FIX | cancelled package resets its timer (no WARN/CANCEL loop)
 -- WAVE BOMBARD | scenario 4+4 bombardments replaced by package bombardment; tier 3 extra at F4/m10 half
 -- BACKLINE BOMBARD | trigger: 5+ ranged/support and no enemy on our half for 25 s, death -10 s, not frozen by other packages, priority 2
 -- PACKAGE RAMP | wave power scaling ramps 25/50/75/100% over waves 1-4, team power frozen per arena
@@ -18607,6 +18608,9 @@ function PackageDirector:update(dt)
         local k = self.pending.kind
         if (PACKAGE_SETTINGS.strictTimers[k] or k == "bombard") and self.holds and self.holds[k] == false then
             packageLog("PKG t="..string.format("%.0f",self.clock or 0).."s CANCEL "..k.." (warunek zlamany w ostrzezeniu)")
+            -- Odwolany pakiet musi od nowa wypracowac czas (inaczej WARN/CANCEL
+            -- powtarzal sie co klatke i za kazdym razem szarpal reakcja HERO).
+            if self.timers[k] then self.timers[k].value,self.timers[k].dip = 0,0 end
             self.pending = nil
             return
         end
