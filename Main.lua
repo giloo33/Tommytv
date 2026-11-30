@@ -1,6 +1,7 @@
 -- Main.lua | 2026-11-30
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
+-- WAVE PACING | W1 mini 1 max 2 enemies everywhere; W3-W4 minis 1-3 min 75% of mini 4 (x2 cap) in cols 5-12
 -- PACKAGE BALANCE V2 | waves scaled by R (cols 5-12), stronger packages, only spawned timer resets, 30 s grace
 -- BATTLE REPORT | full battle report printed in console blocks at the end (+ clipboard)
 -- PACKAGE LOG | PACKAGE_LOG prints arena, R, timers every 10 s, warn/start/end/cancel, summary
@@ -77,6 +78,12 @@ PACKAGE_SETTINGS = {
     -- dochodza 2 dodatkowe sloty dla pierwszych pakietow, ktore sie odpala.
     -- Ignoruja limit 5 i limit na typ (Franco nadal max 3).
     finaleBonusSlots = 2,
+    -- TEMPO FAL:
+    -- fala 1, minifala 1: max 2 wrogow na kazdej planszy mapy (wszystkie kolumny),
+    -- fale 3-4, minifale 1-3 (kolumny 5-12): min 75% minifali 4, max x2 oryginalu.
+    firstMiniMax = 2,
+    lateWaveMinRatio = 0.75,
+    lateWaveMaxGrowth = 2,
     finaleBonusAfterMini = 7,
     maxPerType = {bombard=2, rush=2, fence=2, pushback=2, franco=3},
     priority = {"franco","pushback","fence","rush","bombard"},
@@ -8933,6 +8940,8 @@ function startWorldMapBattle(node)
             .. " | COL " .. tostring(node.column))
         return false
     end
+
+    LEVEL_1_WAVES = adjustArenaWavePacing(LEVEL_1_WAVES)
 
     setupBattleHeroButtons()
 
@@ -17817,6 +17826,98 @@ function ArenaDirector:applyMarch(dt)
             if m.left<=0 or m.x<=GAME_W/3 then u._directorMarch=nil end
         end
     end
+end
+
+-- =========================================================
+-- TEMPO FAL (dane fal planszy z mapy, kopia - oryginalne tabele bez zmian)
+-- =========================================================
+local function copyWaveTable(t)
+    if type(t) ~= "table" then return t end
+    local out = {}
+    for k,v in pairs(t) do out[k] = copyWaveTable(v) end
+    return out
+end
+
+-- Zwykli wrogowie liczeni w minifali (klucze formacji / struktury pomijamy).
+local WAVE_COUNT_KEYS = {"pala","szczur","ethan","london","pavel","byk","fence","fencePavel",
+    "bullFence","bullByk","bullEthan","bullLondon","bullPavel","bullSzczur","bullPala","_random"}
+local WAVE_ESCORT_KEYS = {"london","ethan","szczur","pavel","pala",
+    "bullLondon","bullEthan","bullSzczur","bullPavel","bullPala"}
+
+local function countWaveGroup(g)
+    local n = 0
+    for _,k in ipairs(WAVE_COUNT_KEYS) do n = n+(tonumber(g[k]) or 0) end
+    for _,extra in ipairs(g._afterEnemyGroups or {}) do n = n+countWaveGroup(extra) end
+    return n
+end
+
+-- Dokladamy wrogow proporcjonalnie do typow eskorty juz obecnych w minifali.
+local function growWaveGroup(g,extra)
+    local keys,total = {},0
+    for _,k in ipairs(WAVE_ESCORT_KEYS) do
+        local v = tonumber(g[k]) or 0
+        if v > 0 then keys[#keys+1] = k;total = total+v end
+    end
+    if #keys == 0 then
+        g._random = (tonumber(g._random) or 0)+extra
+        return
+    end
+    local added = 0
+    for _,k in ipairs(keys) do
+        local share = math.floor(extra*(tonumber(g[k]) or 0)/total)
+        g[k] = g[k]+share
+        added = added+share
+    end
+    local i = 1
+    while added < extra do
+        g[keys[i]] = g[keys[i]]+1
+        added = added+1
+        i = i % #keys+1
+    end
+end
+
+-- Fala 1 / minifala 1: zostawiamy max N losowo wybranych wrogow.
+local function capWaveGroup(g,maxN)
+    local pool = {}
+    for _,k in ipairs(WAVE_COUNT_KEYS) do
+        for _=1,math.floor(tonumber(g[k]) or 0) do pool[#pool+1] = k end
+    end
+    if #pool <= maxN then return end
+    for _,k in ipairs(WAVE_COUNT_KEYS) do if g[k] then g[k] = 0 end end
+    for _=1,maxN do
+        local k = table.remove(pool,math.random(#pool))
+        g[k] = (g[k] or 0)+1
+    end
+end
+
+function adjustArenaWavePacing(waves)
+    if type(waves) ~= "table" then return waves end
+    local cfg = PACKAGE_SETTINGS
+    waves = copyWaveTable(waves)
+
+    local first = waves[1] and waves[1].groups and waves[1].groups[1]
+    if type(first) == "table" then capWaveGroup(first,cfg.firstMiniMax or 2) end
+
+    local normal = activeArenaKind ~= "ZOMO" and activeMapBattleNodeType ~= "boss"
+        and activeMapBattleNodeType ~= "zomo" and activeMapBattleNodeType ~= "zomo_intercept"
+    if normal and (activeMapBattleColumn or 1) >= (cfg.firstColumn or 5) then
+        for _,wi in ipairs({3,4}) do
+            local groups = waves[wi] and waves[wi].groups
+            local ref = groups and groups[4]
+            if type(ref) == "table" then
+                local minimum = math.ceil(countWaveGroup(ref)*(cfg.lateWaveMinRatio or 0.75))
+                for mi = 1,3 do
+                    local g = groups[mi]
+                    if type(g) == "table" then
+                        local n = countWaveGroup(g)
+                        local target = math.min(minimum,n*(cfg.lateWaveMaxGrowth or 2))
+                        if target > n then growWaveGroup(g,target-n) end
+                    end
+                end
+            end
+        end
+    end
+    return waves
 end
 
 -- =========================================================
