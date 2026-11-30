@@ -1,6 +1,7 @@
 -- Main.lua | 2026-11-30
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
+-- ENTRY FAN | Ethan rows remember slot for the shared fan lane
 -- WAVE PACING | W1 mini 1 max 2 enemies everywhere; W3-W4 minis 1-3 min 75% of mini 4 (x2 cap) in cols 5-12
 -- PACKAGE BALANCE V2 | waves scaled by R (cols 5-12), stronger packages, only spawned timer resets, 30 s grace
 -- BATTLE REPORT | full battle report printed in console blocks at the end (+ clipboard)
@@ -6331,6 +6332,7 @@ end
 local function positionEthanEntryRowMember(enemy,slot,count,spacing,spawnX)
     local offset = (slot - (count + 1) * 0.5) * spacing
     enemy._ethanEntryOffsetY = offset
+    enemy._ethanRowSlot = slot -- 1. w rzedzie losuje pas wachlarza (StageLayout)
     enemy.stageEntryY = StageLayout.clampMoveY(StageLayout.enemyExitCenterY + offset)
     enemy.y = enemy.stageEntryY
     enemy.x = spawnX + (slot - 1) * GAME_W * 0.003
