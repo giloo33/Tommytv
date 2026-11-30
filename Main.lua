@@ -1,6 +1,8 @@
 -- Main.lua | 2026-11-30
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
+-- PACKAGE LANES | rush Ethans skip gate entry and keep their lane; package fences enter to their own lane
+-- PACKAGE PACING V2 | 30 s between any bombardments, wave bombard one size smaller, no package at 20+ enemies, trial B +25%
 -- PACKAGE CANCEL FIX | cancelled package resets its timer (no WARN/CANCEL loop)
 -- WAVE BOMBARD | scenario 4+4 bombardments replaced by package bombardment; tier 3 extra at F4/m10 half
 -- BACKLINE BOMBARD | trigger: 5+ ranged/support and no enemy on our half for 25 s, death -10 s, not frozen by other packages, priority 2
@@ -136,7 +138,13 @@ PACKAGE_SETTINGS = {
     packageHpMult = 2.5,
     packageDmgMult = 1.3,
     -- PROBA: dodatkowi wrogowie w kolumnach 9-12 (fale 2-4): {R od, +%}
-    extraEnemies = {{0.75,0.50},{0.50,0.25}},
+    extraEnemies = {{0.50,0.25}},
+    -- Odstep miedzy DOWOLNYMI bombardowaniami (fale + pakiet), sekundy.
+    bombardSpacing = 30,
+    -- Bombardowanie z fal o jeden rozmiar mniejsze niz pakiet (L->M, M->S).
+    waveBombardSizeDown = 1,
+    -- Nowy pakiet (poza Franco) nie wchodzi, gdy na planszy jest tylu wrogow lub wiecej.
+    maxLivingEnemiesForPackage = 20,
     extraEnemiesFromColumn = 9,
     -- Mnoznik obrazen bombardowania / smietnikow wg R: {R, mnoznik}
     damageScale = {{0.30,1.00},{0.50,1.15},{0.70,1.30},{1.00,1.50}},
@@ -5717,6 +5725,8 @@ function updatePreWaveProjectileAssault(dt)
         local a = state.packageBombard
         PackageDirector:updateBombard(a,dt)
         if (a.left or 0) <= 0 then
+            PackageDirector.waveBombardActive = false
+            PackageDirector.lastBombardAt = PackageDirector.clock or 0
             preWaveProjectileAssaultState = nil
             return false
         end
@@ -17731,6 +17741,7 @@ function ArenaDirector:spawnManoeuvre(kind)
             u.y=StageLayout.moveMinY+(StageLayout.moveMaxY-StageLayout.moveMinY)*(slot-.5)/slots
             u._directorMarch.y=u.y
             u.stageEntryY=u.y
+            u.stageEntryComplete=true -- bez skoku na Y bramy w pierwszej klatce
             units[#units+1]=u
         end
         self.active={units=units,kind=kind,left=30}
@@ -17872,7 +17883,7 @@ function ArenaDirector:applyMarch(dt)
             local speed=GAME_W*(m.kind=="wall" and .065 or .15)
             m.x=math.max(GAME_W/3,m.x-speed*dt)
             u.x=m.x;u.stageEntryComplete=true
-            if m.kind=="wall" then u.y=m.y end
+            u.y=m.y -- rush tez trzyma swoj pas (bylo tylko dla muru)
             if m.kind=="wall" then
                 for _,h in ipairs(heroes or {}) do
                     if directorAlive(h) and not h._carriedByEnemyBin
@@ -18140,6 +18151,7 @@ function PackageDirector:reset()
     self.lastRampWave = nil
     self.lastLoggedR = nil
     self.rLogged = false
+    self.lastBombardAt,self.waveBombardActive = nil,false
     self.clock = 0
 end
 
@@ -18280,11 +18292,19 @@ function PackageDirector:measure(dt)
         if grace and name ~= "franco" then
             -- Okres ochronny: liczniki nie nabijaja czasu.
             self.timers[name].value,self.timers[name].dip = 0,0
-        elseif self.timers[name].value >= need[name] and self:slotFor(name) then
+        elseif self.timers[name].value >= need[name] and self:slotFor(name)
+            and (name ~= "bombard" or self:bombardSpacingOk()) then
             return name
         end
     end
     return nil
+end
+
+-- Bombardowanie pakietu: nie w trakcie bombardowania z fal i min. odstep od ostatniego.
+function PackageDirector:bombardSpacingOk()
+    if self.waveBombardActive then return false end
+    if not self.lastBombardAt then return true end
+    return (self.clock or 0)-self.lastBombardAt >= (PACKAGE_SETTINGS.bombardSpacing or 30)
 end
 
 -- "normal" = zwykly slot (limit 5 + limit na typ), "bonus" = slot finalowy.
@@ -18405,6 +18425,10 @@ function PackageDirector:spawn(kind)
                 local slot = (i-1)%6+1
                 u.y = self:laneY(slot,6)
                 u.stageEntryY = u.y
+                -- Marsz omija wejscie przez brame: bez tego pierwsza klatka wejscia
+                -- ustawiala wszystkim Y bramy i biegli jedna linia.
+                u.stageEntryComplete = true
+                u._fanLaneY = u.y
                 u._packageMarch = {kind="rush",left=5,y=u.y,
                     x=GAME_W*1.015+math.floor((i-1)/6)*GAME_W*0.035}
             end
@@ -18417,6 +18441,7 @@ function PackageDirector:spawn(kind)
             if u then
                 u.y = self:laneY(i,carriers)
                 u.stageEntryY = u.y
+                u._packageLaneY = u.y
                 if attachEnemyFence then attachEnemyFence(u,i,carriers) end
             end
         end
@@ -18469,12 +18494,22 @@ end
 -- Nie liczy sie do limitow pakietow i nie blokuje ich kolejki.
 function PackageDirector:makeWaveBombard(label)
     self:ensureR()
-    local size = self.size or 1
-    local s = PACKAGE_SETTINGS.bombard[size]
+    local cfg = PACKAGE_SETTINGS
+    local size = math.max(1,(self.size or 1)-(cfg.waveBombardSizeDown or 0))
+    local s = cfg.bombard[size]
+    -- Odstep od poprzedniego bombardowania (max 15 s czekania, w tym czasie fala stoi).
+    local wait = 0
+    if self.active and self.active.kind == "bombard" then
+        wait = 15
+    elseif self.lastBombardAt then
+        wait = math.max(0,math.min(15,(cfg.bombardSpacing or 30)-((self.clock or 0)-self.lastBombardAt)))
+    end
+    self.waveBombardActive = true
     packageLog("PKG t="..string.format("%.0f",self.clock or 0).."s FALA bombardowanie "
-        ..tostring(label or "").." size "..({"S","M","L"})[size])
+        ..tostring(label or "").." size "..({"S","M","L"})[size]
+        ..(wait > 0 and string.format(" (czeka %.0fs na odstep)",wait) or ""))
     return {kind="bombard",shots=s.shots,berthas=s.berthas,smallBins=s.smallBins,
-        timer=0,left=60,scale=self.damageScale or 1}
+        timer=wait,left=60,scale=self.damageScale or 1,wave=true}
 end
 
 function PackageDirector:updateBombard(a,dt)
@@ -18559,6 +18594,7 @@ function PackageDirector:updateActive(dt)
     end
     if a.left <= 0 or not alive then
         for _,u in ipairs(a.units or {}) do u._packageMarch = nil end
+        if a.kind == "bombard" then self.lastBombardAt = self.clock or 0 end
         packageLog("PKG t="..string.format("%.0f",self.clock or 0).."s END "..a.kind
             ..(a.left <= 0 and " (koniec czasu)" or " (wybity)"))
         self.active = nil
@@ -18625,6 +18661,14 @@ function PackageDirector:update(dt)
 
     self.gapLeft = math.max(0,(self.gapLeft or 0)-dt)
     if self.gapLeft > 0 or not ready then return end
+    -- Gesta minifala: pakiet (poza Franco) czeka, az sie przerzedzi.
+    if ready ~= "franco" then
+        local living = 0
+        for _,e in ipairs(enemies or {}) do
+            if self:alive(e) then living = living+1 end
+        end
+        if living >= (PACKAGE_SETTINGS.maxLivingEnemiesForPackage or 20) then return end
+    end
     self.pending = {kind=ready,left=PACKAGE_SETTINGS.warning or 2}
     packageLog("PKG t="..string.format("%.0f",self.clock).."s WARN "..ready)
     if signalEnemyWaveIncoming then signalEnemyWaveIncoming() end
@@ -18643,6 +18687,7 @@ function PackageDirector:applyMarch(dt)
             if m.kind == "rush" then
                 m.x = math.max(GAME_W/3,m.x-GAME_W*0.15*dt)
                 u.x = m.x
+                u.y = m.y
                 if m.left <= 0 or m.x <= GAME_W/3 then u._packageMarch = nil end
             else
                 local pusher = nil

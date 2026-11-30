@@ -1,5 +1,6 @@
 -- StageLayout.lua | 2026-11-30
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ENTRY FAN V3 | package units with _packageLaneY enter to their lane
 -- ENTRY FAN V2 | assault / Pavel-cover shields enter straight to their own lane
 -- ENTRY FAN V1 | single enemies fan out over the lane band after the gate (no more snake line)
 -- COMBAT ENTRY GRACE V1 | 0.25 s before HERO can acquire newly active ENEMY
@@ -156,6 +157,9 @@ function StageLayout.updateEnemyEntry(enemy, dt)
             -- Zachowaj odstepy rzedu do wejscia na pas walki, takze przy jego krawedzi.
             combatY = math.max(StageLayout.moveMinY + 48, math.min(StageLayout.moveMaxY - 48, combatY))
             combatY = combatY + offset * 1.4
+        elseif enemy._packageLaneY then
+            -- Jednostka pakietu (plot) wchodzi na swoj pas.
+            combatY = enemy._packageLaneY
         elseif (enemy._ethanAssaultFence or enemy._pavelCoverFence) and enemy._fenceLineY then
             -- Tarcza szturmu / oslony Pavela wchodzi od razu na SWOJ pas.
             -- Wczesniej wszystkie tarcze celowaly w Y najblizszego HERO, wiec
