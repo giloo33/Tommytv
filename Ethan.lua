@@ -1,5 +1,6 @@
 -- Ethan.lua | 2026-11-30
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- TARGET CAPS V1 | breakers reserve Maria 3 / Anna 3 / Franco 2 / rangers 2, then nearest (cap 3); BLEED intercept only within 400 px, max 3
 -- FAN APPROACH V1 | far from the target Ethan keeps his entry lane, converges only near it (no snake)
 -- WAVE ENTRY BIAS V1 | Ethan special AI keeps TOP/BOTTOM on first approach
 -- Ethan.lua | 2026-09-03 21:19
@@ -285,7 +286,78 @@ function Ethan:chooseClosestY(candidates)
 end
 
 
--- BREAKER: living BLEED anywhere on the arena has first priority.
+------------------------------------------------
+-- PRZYDZIAL CELOW (limity na jeden cel)
+------------------------------------------------
+ETHAN_TARGETING = {
+    caps = {maria = 3, anna = 3, franco = 2, ranged = 2},
+    nearestCap = 3,          -- zwykly wybor / przepelnienie: max Ethanow na hero
+    bleedRadius = 400,       -- BLEED przechwytuje tylko Ethana w tym promieniu
+    bleedCap = 3,            -- max Ethanow na jednym hero BLEED
+    breakthroughToggle = 0   -- bez rangerow/supportu: co drugi na Izzy
+}
+
+local function ethanHeroAlive(hero)
+    return hero and not hero.removed and not hero._carriedByHeroBin and not hero.isDragged
+        and hero.isAlive and hero:isAlive()
+end
+
+local function ethanHeroId(hero)
+    return hero and (hero.summonType or hero.unitType) or nil
+end
+
+-- Ilu INNYCH zywych Ethanow ma ten cel (pole: target / bleedInterceptTarget).
+function Ethan:countEthansOn(hero, field)
+    local n = 0
+    for _, e in ipairs(enemies or {}) do
+        if e ~= self and e.unitType == "ethan" and not e.removed
+            and e.isAlive and e:isAlive() and e[field or "target"] == hero then
+            n = n + 1
+        end
+    end
+    return n
+end
+
+function Ethan:nearestWithCap(list, cap)
+    local best, bestD
+    for _, hero in ipairs(list) do
+        if not cap or self:countEthansOn(hero) < cap then
+            local dx, dy = (hero.x or 0) - self.x, (hero.y or 0) - self.y
+            local d = dx * dx + dy * dy
+            if not best or d < bestD then best, bestD = hero, d end
+        end
+    end
+    return best
+end
+
+-- Przepelnienie: hero z najmniejsza liczba Ethanow (remis = najblizszy).
+function Ethan:leastTargeted(list)
+    local best, bestN, bestD
+    for _, hero in ipairs(list) do
+        local n = self:countEthansOn(hero)
+        local dx, dy = (hero.x or 0) - self.x, (hero.y or 0) - self.y
+        local d = dx * dx + dy * dy
+        if not best or n < bestN or (n == bestN and d < bestD) then
+            best, bestN, bestD = hero, n, d
+        end
+    end
+    return best
+end
+
+function Ethan:livingHeroList(heroTargets)
+    local list, seen = {}, {}
+    local function add(hero)
+        if hero and not seen[hero] and ethanHeroAlive(hero) then
+            seen[hero] = true
+            list[#list+1] = hero
+        end
+    end
+    for _, hero in ipairs(heroes or {}) do add(hero) end
+    for _, hero in ipairs(heroTargets or {}) do add(hero) end
+    return list
+end
+
+-- BREAKER: hero BLEED na drodze (promien) przechwytuje Ethana, max N na jednego.
 -- Keep the selected interceptor until death or temporary unavailability.
 function Ethan:isBleedInterceptor(hero)
     if not hero or hero.removed or hero._carriedByHeroBin or hero.isDragged or not hero.isAlive or not hero:isAlive() then
@@ -314,7 +386,9 @@ function Ethan:findNearbyBleedInterceptor(heroTargets)
             local dx = (hero.x or 0) - (self.x or 0)
             local dy = (hero.y or 0) - (self.y or 0)
             local distance = dx * dx + dy * dy
-            if distance < bestDistance then
+            local r = ETHAN_TARGETING.bleedRadius
+            if distance < bestDistance and distance <= r * r
+                and self:countEthansOn(hero) < ETHAN_TARGETING.bleedCap then
                 best, bestDistance = hero, distance
             end
         end
@@ -329,32 +403,53 @@ end
 function Ethan:chooseBreakerTarget(heroTargets)
     local interceptor=self:findNearbyBleedInterceptor(heroTargets)
     if interceptor then return interceptor,true end
-    local best,bestRank,bestDistance
-    local otherHeroAlive=false
-    local seen={}
-    local function consider(hero)
-        if not hero or seen[hero] or hero.removed
-            or not hero.isAlive or not hero:isAlive() then return end
-        seen[hero]=true
-        local kind=hero.summonType or hero.unitType
-        if hero~=izzy and kind~='izzy' then otherHeroAlive=true end
-        if hero._carriedByHeroBin or hero.isDragged then return end
-        local rank=3
-        if hero==izzy or kind=='izzy' then rank=4
-        elseif kind=='maria' or kind=='anna' then rank=1
-        elseif self:isRangedHero(hero) then rank=2 end
-        local dx,dy=(hero.x or 0)-self.x,(hero.y or 0)-self.y
-        local d=dx*dx+dy*dy
-        if not best or rank<bestRank or (rank==bestRank and d<bestDistance) then
-            best,bestRank,bestDistance=hero,rank,d
+
+    -- Raz zarezerwowany cel trzymamy do jego smierci / niedostepnosci.
+    if self._reservedTarget and ethanHeroAlive(self._reservedTarget) then
+        return self._reservedTarget,false
+    end
+    self._reservedTarget = nil
+
+    local cfg = ETHAN_TARGETING
+    local all = self:livingHeroList(heroTargets)
+    local others, maria, anna, franco, ranged = {}, {}, {}, {}, {}
+    local izzyUnit = nil
+    for _, hero in ipairs(all) do
+        local id = ethanHeroId(hero)
+        if hero == izzy or id == "izzy" then
+            izzyUnit = hero
+        else
+            others[#others+1] = hero
+            if id == "maria" then maria[#maria+1] = hero
+            elseif id == "anna" then anna[#anna+1] = hero
+            elseif id == "franco" then franco[#franco+1] = hero
+            elseif self:isRangedHero(hero) then ranged[#ranged+1] = hero end
         end
     end
-    -- Global heroes matter: getEnemyHeroTargets() may omit Izzy or other heroes.
-    for _,hero in ipairs(heroes or {}) do consider(hero) end
-    for _,hero in ipairs(heroTargets or {}) do consider(hero) end
-    consider(izzy)
-    if bestRank==4 and otherHeroAlive then return nil,false end
-    return best,false
+
+    local chosen =
+        self:nearestWithCap(maria, cfg.caps.maria)
+        or self:nearestWithCap(anna, cfg.caps.anna)
+        or self:nearestWithCap(franco, cfg.caps.franco)
+        or self:nearestWithCap(ranged, cfg.caps.ranged)
+
+    if not chosen then
+        local backline = #maria + #anna + #franco + #ranged
+        if backline == 0 and izzyUnit then
+            -- Brak zaplecza: co drugi lamacz przebija sie do Izzy.
+            cfg.breakthroughToggle = (cfg.breakthroughToggle + 1) % 2
+            if cfg.breakthroughToggle == 1 or #others == 0 then chosen = izzyUnit end
+        elseif #others == 0 then
+            chosen = izzyUnit
+        end
+    end
+    chosen = chosen
+        or self:nearestWithCap(others, cfg.nearestCap)
+        or self:leastTargeted(others)
+        or izzyUnit
+
+    self._reservedTarget = chosen
+    return chosen,false
 end
 
 function Ethan:findTarget(heroTargets)
@@ -467,6 +562,12 @@ function Ethan:findTarget(heroTargets)
     local chosenLine = lines[lineIndex] or lines[1]
     local best = self:chooseClosestY(chosenLine.heroes)
 
+    -- Limit: na jednego hero najwyzej ETHAN_TARGETING.nearestCap Ethanow.
+    if best and self:countEthansOn(best) >= ETHAN_TARGETING.nearestCap then
+        best = self:nearestWithCap(candidates, ETHAN_TARGETING.nearestCap)
+            or self:leastTargeted(candidates) or best
+    end
+
     self.target = best
     self:assignFlankRole()
 end
@@ -522,6 +623,12 @@ function Ethan:getMovementTargetPoint()
         return self.x, self.y
     end
 
+    -- Daleko od celu (rowniez we flankowaniu) Ethan trzyma pas wachlarza.
+    local laneY = self._fanLaneY
+    if laneY and self.target.x and math.abs(self.x - self.target.x) > GAME_W * 0.40 then
+        return self.target.x, laneY
+    end
+
     if self.flankMode and not self.flankReached then
         local flankX = (self.target.x or self.x) - self.flankOffsetX
         local flankY =
@@ -532,6 +639,13 @@ function Ethan:getMovementTargetPoint()
                     (self.target.y or self.y) + self.flankSide * self.flankOffsetY
                 )
             )
+        -- Plynne zbieganie z pasa wachlarza do punktu flankowania.
+        if laneY then
+            local dx = math.abs(self.x - flankX)
+            local near, far = GAME_W * 0.12, GAME_W * 0.40
+            local t = math.max(0, math.min(1, (far - dx) / (far - near)))
+            flankY = laneY + (flankY - laneY) * t
+        end
 
         local dx = flankX - self.x
         local dy = flankY - self.y
