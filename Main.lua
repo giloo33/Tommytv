@@ -18956,6 +18956,13 @@ function BattleReport:update(dt)
         self.snapTimer = 0
         local izzyHP = izzy and izzy.hp and string.format("%.0f",izzy.hp) or "-"
         local pkg = ""
+        if boloBossRef and not boloBossDefeated and boloBossRef.maxHP then
+            local b = boloBossRef
+            local rushLeft = b._healthRushQueue and #b._healthRushQueue or 0
+            pkg = string.format(" | BOLO %.0f%% faza %s fala %s%s",(b.hp or 0)/math.max(1,b.maxHP)*100,
+                tostring(b.bossPhase or 1),tostring(boloBossReinforcementSerial or 0),
+                rushLeft > 0 and (" szturm w kolejce "..rushLeft) or "")
+        end
         local pd = PackageDirector
         if pd and pd.timers and pd.isPackageArena and pd:isPackageArena() then
             local t = pd.timers
