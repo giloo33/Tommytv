@@ -1,6 +1,7 @@
--- Main.lua | 2026-11-28
+-- Main.lua | 2026-11-30
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
+-- PACKAGE LOG | PACKAGE_LOG prints arena, R, timers every 10 s, warn/start/end/cancel, summary
 -- PACKAGE SPACING | all timers reset on spawn, frozen during a package, its warning and the 10 s gap (Franco excluded)
 -- PACKAGE FINALE | last wave after mini-wave 7: +2 bonus slots (ignore total and per-type caps)
 -- PACKAGE STRICT | rush/pushback/fence strict, bombard reset only by ranger count: any break resets instantly, pending cancelled if condition lost
@@ -51,6 +52,12 @@ COMBAT_TEXT_VISUAL_SCALE = 1.00 -- legacy; CombatText uses direct px sizes
 --     Liczone na zywo: w chwili wejscia pakietu / spawnu smietnika.
 -- =========================================================
 PACKAGE_SYSTEM_ENABLED = true
+-- Log systemu pakietow w konsoli Codea (niezalezny od DEBUG_LOG).
+-- Przed publikacja ustawic na false.
+PACKAGE_LOG = true
+function packageLog(text)
+    if PACKAGE_LOG then print(text) end
+end
 PACKAGE_SETTINGS = {
     firstColumn = 5,
     gap = 10,               -- przerwa po zakonczeniu pakietu (s)
@@ -17911,7 +17918,7 @@ function PackageDirector:ensureR()
         local boost = packageLerp(cfg.unitBoost,r)
         self.hpBoost,self.dmgBoost = boost[2],boost[3]
         self.damageScale = packageLerp(cfg.damageScale,r)[2]
-        if changed then debugLog(string.format("PACKAGES: R=%.0f%% (BUILD %d/%.1f, X2 %d) size=%s HP+%.0f%% DMG+%.0f%% x%.2f",
+        if changed then packageLog(string.format("PKG R=%.0f%% (BUILD %d/%.1f, X2 %d) size=%s HP+%.0f%% DMG+%.0f%% x%.2f",
             r*100,played,available,copies,({"S","M","L"})[self.size],
             self.hpBoost*100,self.dmgBoost*100,self.damageScale)) end
     end
@@ -17925,6 +17932,16 @@ function PackageDirector:getDamageScale()
 end
 
 function PackageDirector:finish()
+    if self.timers and self:isPackageArena() then
+        local parts = {}
+        for _,name in ipairs(PACKAGE_SETTINGS.priority) do
+            parts[#parts+1] = name.." "..tostring(self.used[name] or 0)
+        end
+        packageLog(string.format("PKG KONIEC t=%.0fs pakiety %d (+%d final): %s",
+            self.clock or 0,self.total or 0,
+            self.bonusGranted and ((PACKAGE_SETTINGS.finaleBonusSlots or 2)-(self.bonusLeft or 0)) or 0,
+            table.concat(parts,", ")))
+    end
     self.active,self.pending = nil,nil
 end
 
@@ -18024,7 +18041,7 @@ function PackageDirector:updateFinaleBonus()
         and (levelWaveStrictMiniIndex or 0) > (PACKAGE_SETTINGS.finaleBonusAfterMini or 7) then
         self.bonusGranted = true
         self.bonusLeft = PACKAGE_SETTINGS.finaleBonusSlots or 2
-        debugLog("PACKAGES: finale bonus +"..tostring(self.bonusLeft).." slots")
+        packageLog("PKG t="..string.format("%.0f",self.clock or 0).."s FINAL +"..tostring(self.bonusLeft).." slots")
     end
 end
 
@@ -18142,7 +18159,7 @@ function PackageDirector:spawn(kind)
     for name,t in pairs(self.timers) do
         if name ~= "franco" then t.value,t.dip = 0,0 end
     end
-    debugLog("PACKAGE: "..kind.." size "..({"S","M","L"})[size]..(firstMinimal and " (first)" or "")
+    packageLog("PKG START "..kind.." size "..({"S","M","L"})[size]..(firstMinimal and " (first)" or "")
         .." t="..string.format("%.0f",self.clock or 0).."s wave "..tostring(levelWaveIndex))
 end
 
@@ -18221,6 +18238,8 @@ function PackageDirector:updateActive(dt)
     end
     if a.left <= 0 or not alive then
         for _,u in ipairs(a.units or {}) do u._packageMarch = nil end
+        packageLog("PKG t="..string.format("%.0f",self.clock or 0).."s END "..a.kind
+            ..(a.left <= 0 and " (koniec czasu)" or " (wybity)"))
         self.active = nil
         self.gapLeft = PACKAGE_SETTINGS.gap or 10
     end
@@ -18228,8 +18247,15 @@ end
 
 function PackageDirector:update(dt)
     if self.arena ~= enemies then self:reset() end
+    if not self.rLogged and gameState == "battle" and not self:isPackageArena() then
+        self.rLogged = true
+        packageLog("PKG OFF col "..tostring(activeMapBattleColumn).." node "..tostring(activeMapBattleNodeType)
+            .." kind "..tostring(activeArenaKind))
+    end
     if not self.rLogged and self:isPackageArena() then
         self.rLogged = true
+        packageLog("PKG ARENA col "..tostring(activeMapBattleColumn).." tier "..tostring(activeMapBattleTier)
+            .." waves "..tostring(type(LEVEL_1_WAVES)=="table" and #LEVEL_1_WAVES or 0))
         self:ensureR()
     end
     if not self:canSpawn() then
@@ -18239,6 +18265,18 @@ function PackageDirector:update(dt)
     if dt <= 0 or (tacticalGlobalStunTimer or 0) > 0 then return end
 
     self.clock = (self.clock or 0)+dt
+    -- Co 10 s stan licznikow: ile sekund maja nabite wyzwalacze.
+    self.logTimer = (self.logTimer or 0)+dt
+    if self.logTimer >= 10 and self.timers then
+        self.logTimer = 0
+        local t = self.timers
+        packageLog(string.format("PKG t=%.0fs W%s/%s bomb %.0f/%d rush %.0f/%d fence %.0f/%d push %.0f/%d | uzyte %d+%d%s",
+            self.clock,tostring(levelWaveIndex),tostring(levelWaveStrictMiniIndex or "-"),
+            t.bombard.value,PACKAGE_SETTINGS.bombardTime,t.rush.value,PACKAGE_SETTINGS.rushTime,
+            t.fence.value,PACKAGE_SETTINGS.fenceTime,t.pushback.value,PACKAGE_SETTINGS.pushbackTime,
+            self.total or 0,self.bonusGranted and ((PACKAGE_SETTINGS.finaleBonusSlots or 2)-(self.bonusLeft or 0)) or 0,
+            self.active and (" | aktywny "..self.active.kind) or ((self.gapLeft or 0) > 0 and " | przerwa" or "")))
+    end
     self:updateFinaleBonus()
     self:updateActive(dt)
     local ready = self:measure(dt)
@@ -18248,6 +18286,7 @@ function PackageDirector:update(dt)
         -- Jesli warunek zlamal sie w trakcie ostrzezenia, pakiet odpada (Franco zawsze wchodzi).
         local k = self.pending.kind
         if (PACKAGE_SETTINGS.strictTimers[k] or k == "bombard") and self.holds and self.holds[k] == false then
+            packageLog("PKG t="..string.format("%.0f",self.clock or 0).."s CANCEL "..k.." (warunek zlamany w ostrzezeniu)")
             self.pending = nil
             return
         end
@@ -18263,6 +18302,7 @@ function PackageDirector:update(dt)
     self.gapLeft = math.max(0,(self.gapLeft or 0)-dt)
     if self.gapLeft > 0 or not ready then return end
     self.pending = {kind=ready,left=PACKAGE_SETTINGS.warning or 2}
+    packageLog("PKG t="..string.format("%.0f",self.clock).."s WARN "..ready)
     if signalEnemyWaveIncoming then signalEnemyWaveIncoming() end
 end
 
