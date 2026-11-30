@@ -1,6 +1,7 @@
 -- Main.lua | 2026-11-30
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
+-- BOLO V2 | minions/rushes scaled by team power ramped by Bolo phase (50/75/100%); Bolo bombardment package-style
 -- WAVE BOMBARD PARALLEL | package-style wave bombardments run alongside the wave (no spawn pause)
 -- ETHAN TRACE | battle report logs paths of the first 2 Ethan-assault groups
 -- PACKAGE LANES | rush Ethans skip gate entry and keep their lane; package fences enter to their own lane
@@ -66,6 +67,9 @@ COMBAT_TEXT_VISUAL_SCALE = 1.00 -- legacy; CombatText uses direct px sizes
 --     Liczone na zywo: w chwili wejscia pakietu / spawnu smietnika.
 -- =========================================================
 PACKAGE_SYSTEM_ENABLED = true
+-- PLANSZA BOLO: skalowanie sily druzyny dla posilkow i szturmow wg fazy Bolo.
+BOLO_POWER_SCALING = true
+BOLO_PHASE_RAMP = {0.50, 0.75, 1.00}
 -- IZZY: tarcza na start kazdej areny (s) i max HP rosnace z BUILD SUPPORT.
 IZZY_START_SHIELD = 8
 IZZY_BASE_MAX_HP = 300
@@ -7617,6 +7621,7 @@ function onBoloDefeated(boss)
         boloReinforcementQueue = {}
         boloEmergencyQueue = {}
         preWaveProjectileAssaultState=nil
+        if PackageDirector then PackageDirector.waveBombards={} PackageDirector.waveBombardActive=false end
         boss._bombardmentOrder=nil
         for i=#(burningBinSpawnQueue or {}),1,-1 do
             if burningBinSpawnQueue[i]._boloSupport then table.remove(burningBinSpawnQueue,i) end
@@ -7705,9 +7710,8 @@ end
 function startBoloSupportBombardment(boss)
     if not boss or boss~=boloBossRef or boloBossDefeated or not boss:isAlive()
         or preWaveProjectileAssaultState then return false end
-    startPreWaveProjectileAssault({
-        bricks=math.random(6,10),bottles=math.random(5,9),berthas=math.random(1,2),bins=0,rate=3
-    })
+    -- Bombardowanie Bolo w wersji pakietowej (rozmiar wg R o 1 mniejszy, obrazenia pakietu).
+    startPreWaveProjectileAssault({packageStyle=true,label="BOLO"})
     -- Reuse the normal enemy burning bins: two, 2 s after the pair, two more.
     local before=#burningBinSpawnQueue
     queueBurningBinBursts({
@@ -18500,11 +18504,21 @@ end
 function PackageDirector:makeWaveBombard(label)
     self:ensureR()
     local cfg = PACKAGE_SETTINGS
-    local size = math.max(1,(self.size or 1)-(cfg.waveBombardSizeDown or 0))
+    local baseSize,scale = self.size or 1,self.damageScale or 1
+    local packageArena = self:isPackageArena()
+    if not packageArena then
+        -- Plansza Bolo: rozmiar i mnoznik obrazen wg R liczone tutaj.
+        local r = self:computeR()
+        baseSize = r >= cfg.sizeLarge and 3 or (r >= cfg.sizeMedium and 2 or 1)
+        scale = packageLerp(cfg.damageScale,r)[2]
+    end
+    local size = math.max(1,baseSize-(cfg.waveBombardSizeDown or 0))
     local s = cfg.bombard[size]
-    -- Odstep od poprzedniego bombardowania (max 15 s czekania, w tym czasie fala stoi).
+    -- Odstep od poprzedniego bombardowania (tylko w systemie pakietow).
     local wait = 0
-    if self.active and self.active.kind == "bombard" then
+    if not packageArena then
+        wait = 0
+    elseif self.active and self.active.kind == "bombard" then
         wait = 15
     elseif self.lastBombardAt then
         wait = math.max(0,math.min(15,(cfg.bombardSpacing or 30)-((self.clock or 0)-self.lastBombardAt)))
@@ -18514,7 +18528,32 @@ function PackageDirector:makeWaveBombard(label)
         ..tostring(label or "").." size "..({"S","M","L"})[size]
         ..(wait > 0 and string.format(" (czeka %.0fs na odstep)",wait) or ""))
     return {kind="bombard",shots=s.shots,berthas=s.berthas,smallBins=s.smallBins,
-        timer=wait,left=60,scale=self.damageScale or 1,wave=true}
+        timer=wait,left=60,scale=scale,wave=true}
+end
+
+-- PLANSZA BOLO: posilki i szturmy dostaja skalowanie sily druzyny,
+-- narastajace z faza Bolo (1: 50%, 2: 75%, 3: 100%). Sam Bolo bez zmian.
+function PackageDirector:updateBoloBoost()
+    local boss = boloBossRef
+    if not BOLO_POWER_SCALING or gameState ~= "battle" or not boss or boloBossDefeated then return end
+    if self.boloPowerArena ~= enemies then
+        self.boloPowerArena = enemies
+        local dps,hp = self:computeTeamPower()
+        local cfg = PACKAGE_SETTINGS
+        self.boloFullHp = math.max(1,dps^(cfg.powerHpExp or 0.75))
+        self.boloFullDmg = math.max(1,hp^(cfg.powerDmgExp or 0.5))
+        packageLog(string.format("PKG BOLO: sila druzyny DPS x%.2f HP x%.2f -> posilki (faza 3) HP x%.2f DMG x%.2f",
+            dps,hp,self.boloFullHp,self.boloFullDmg))
+    end
+    local ramp = BOLO_PHASE_RAMP[boss.bossPhase or 1] or 1
+    local hpB = (self.boloFullHp-1)*ramp
+    local dmgB = (self.boloFullDmg-1)*ramp
+    for _,u in ipairs(enemies or {}) do
+        if not u._waveRScaled and u ~= boss and not u.isBoss and self:alive(u) then
+            self:scaleUnit(u,hpB,dmgB)
+            u._waveRScaled = true
+        end
+    end
 end
 
 -- Rownolegle bombardowania z fal (nie blokuja harmonogramu fal).
@@ -18626,6 +18665,7 @@ end
 function PackageDirector:update(dt)
     if self.arena ~= enemies then self:reset() end
     self:updateWaveBombards(dt or 0)
+    self:updateBoloBoost()
     if not self.rLogged and gameState == "battle" and not self:isPackageArena() then
         self.rLogged = true
         packageLog("PKG OFF col "..tostring(activeMapBattleColumn).." node "..tostring(activeMapBattleNodeType)
