@@ -1,5 +1,6 @@
 -- StageLayout.lua | 2026-11-30
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ENTRY FAN V4 | released assault runners keep their own height through the gate (no snap to gate Y)
 -- ENTRY FAN V3 | package units with _packageLaneY enter to their lane
 -- ENTRY FAN V2 | assault / Pavel-cover shields enter straight to their own lane
 -- ENTRY FAN V1 | single enemies fan out over the lane band after the gate (no more snake line)
@@ -139,6 +140,31 @@ function StageLayout.updateEnemyEntry(enemy, dt)
     end
     if enemy.stageEntryComplete == nil then enemy.stageEntryComplete = false end
     if enemy.stageEntryComplete then return false end
+
+    ------------------------------------------------
+    -- BIEGACZ SZTURMU ZA PLOTAMI zwolniony jeszcze w bramie:
+    -- zachowuje SWOJA wysokosc (pas za tarcza) i tylko dobiega do linii
+    -- aktywacji. Wczesniej zwykle wejscie ustawialo mu Y bramy (455),
+    -- co dawalo nagly "waz" tuz po zwolnieniu szturmu.
+    ------------------------------------------------
+    if enemy._ethanAssaultGroup and not enemy._ethanAssaultFence then
+        local speed = enemy.moveSpeed or GAME_W * 0.08
+        enemy.x = enemy.x - speed * dt
+        enemy.y = StageLayout.clampMoveY(enemy.y or StageLayout.enemyExitCenterY)
+        enemy.facing = enemy.entryFacing or 1
+        enemy.isMoving = true
+        if enemy.state ~= "dead" then enemy.state = "walk" end
+        if enemy.updateWalkAnimation then enemy:updateWalkAnimation(dt) end
+        if enemy.x <= StageLayout.combatRightX then
+            enemy.x = StageLayout.combatRightX
+            enemy.stageEntryComplete = true
+            enemy.combatEntryGrace = 0.25
+            enemy._fanLaneY = enemy._fanLaneY or enemy.y
+            enemy.isMoving = false
+            return false
+        end
+        return true
+    end
 
     local offset = enemy._ethanEntryOffsetY
     local exitY = StageLayout.clampMoveY(StageLayout.enemyExitCenterY + (offset or 0))
