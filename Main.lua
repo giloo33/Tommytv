@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-01
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- TEAM DEV | pause menu ROZWOJ EKIPY screen; resume trims card log of an abandoned arena
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
 -- BOSS ZOMO V1 | finale ZOMO: shields form a cordon in front of Bolo, batons sweep as a skirmish line, Izzy last target, pull heroes off Bolo
 -- BOLO PACING | Bolo bombardment S/M/L by phase (phase 1 no R scale, 2 bins), ZOMO corridor first at wave 6-8, never right after a bombardment
@@ -8708,6 +8709,16 @@ function ensureRunPauseMenu()
     return runPauseMenu
 end
 
+-- ROZWOJ EKIPY (menu pauzy): ekran jak po zaliczeniu areny.
+-- W walce pokazuje tez BUILD zagrane na tej arenie (jako nowe).
+function buildTeamDevelopmentScreen(onClose)
+    if not StageClearScreen then return nil end
+    local ids = (gameState == "battle") and getCurrentArenaBuildSummaryIds() or {}
+    local screen = StageClearScreen(heroes,izzy,onClose,ids,{teamDevelopment=true})
+    if screen.beginPostParade then screen:beginPostParade() end
+    return screen
+end
+
 function openRunPauseMenu()
     if not saveManager or not saveManager:hasActiveRun() then return false end
     ensureRunPauseMenu():open()
@@ -9251,6 +9262,16 @@ function saveCurrentRunFromMap(mapState,achievementRun)
             exportRunDevelopmentState
             and exportRunDevelopmentState()
             or nil
+        -- Log kart z checkpointu: przy wznowieniu odcinamy karty
+        -- z przerwanej areny (rozwoj wraca do stanu sprzed areny).
+        local run = saveManager:getRun()
+        local log = run and run.cardLog or nil
+        if log then
+            mapState.cardLogCheckpoint = {
+                entries = #(log.entries or {}),
+                arenaIndex = tonumber(log.arenaIndex) or 0
+            }
+        end
     end
 
     return
@@ -9813,6 +9834,15 @@ function continueSavedRun()
         run.mapState
         and run.mapState.runDevelopment
         or nil
+
+    local logCheckpoint = run.mapState and run.mapState.cardLogCheckpoint or nil
+    if type(logCheckpoint) == "table" and run.cardLog and run.cardLog.entries then
+        local keep = math.max(0,math.floor(tonumber(logCheckpoint.entries) or 0))
+        for i = #run.cardLog.entries,keep+1,-1 do
+            table.remove(run.cardLog.entries,i)
+        end
+        run.cardLog.arenaIndex = tonumber(logCheckpoint.arenaIndex) or run.cardLog.arenaIndex
+    end
 
     if savedDevelopment and restoreRunDevelopmentState then
         restoreRunDevelopmentState(

@@ -1,5 +1,6 @@
--- StageClearScreen.lua | 2026-11-28 19:35
+-- StageClearScreen.lua | 2026-12-01
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- TEAM DEV | teamDevelopment mode: same build summary opened from the pause menu (title ROZWOJ EKIPY, button POWROT)
 -- AWAY DAYS: HOOLIGAN REVENGE
 --
 -- NOWY EKRAN PODSUMOWANIA:
@@ -1341,6 +1342,9 @@ function StageClearScreen:drawTitle(
     local en = Localization and Localization.currentLanguage == "EN"
     local title =
         self.battleInfo
+        and self.battleInfo.teamDevelopment
+        and (en and "TEAM PROGRESS" or "ROZWOJ EKIPY")
+        or self.battleInfo
         and self.battleInfo.defeat
         and (en and "RUN OVER" or "KONIEC RUNU")
         or (en and "TEAM PROGRESS" or "ARENA ZALICZONA")
@@ -1426,8 +1430,13 @@ function StageClearScreen:drawGoButton(
     fontSize(66)
     textMode(CENTER)
 
+    local goLabel = "GO"
+    if self.battleInfo and self.battleInfo.teamDevelopment then
+        goLabel = (Localization and Localization.currentLanguage == "EN") and "BACK" or "POWROT"
+    end
+
     text(
-        "GO",
+        goLabel,
         button.x,
         button.y
     )
@@ -1533,8 +1542,13 @@ function StageClearScreen:touched(touch)
             self.goButton
         )
     then
-        self.exitActive = true
         if gameAudioMenuClick then gameAudioMenuClick() end
+        -- ROZWOJ EKIPY z menu pauzy: od razu wracamy do menu, bez przejscia.
+        if self.battleInfo and self.battleInfo.teamDevelopment then
+            if self.onContinue then self.onContinue() end
+            return true
+        end
+        self.exitActive = true
         self.exitTimer = 0
         return true
     end
