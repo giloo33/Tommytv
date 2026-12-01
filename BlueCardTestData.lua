@@ -1,4 +1,6 @@
--- BlueCardTestData.lua | 2026-09-13 16:52
+-- BlueCardTestData.lua | 2026-12-01
+-- Hooligan Numer Jeden by Tomasz Ortyl
+-- FREE FIGHT | draw pool holds BUILD cards of all tiers in FREE FIGHT
 -- OVERKILL + IZZY FREE V1 | class 50%, ALL 100%, +50/+100 HP IZZY
 -- AWAY DAYS: HOOLIGAN REVENGE
 
@@ -737,6 +739,13 @@ function BlueCardTestData.getUnlockedActionPool(currentTier, heroDeck, acquiredB
     -- BUILD: tylko aktualny tier. Poprzedni tier nie wraca.
     for _,cardId in ipairs(tierIds or {}) do
         table.insert(activeIds,cardId)
+    end
+    -- WOLNA ARENA: od startu wszystkie BUILD (tier I-III).
+    if FreeFight and FreeFight.active then
+        activeIds = {}
+        for _,list in ipairs({BlueCardTestData.tier1Ids,BlueCardTestData.tier2Ids,BlueCardTestData.tier3Ids}) do
+            for _,cardId in ipairs(list or {}) do table.insert(activeIds,cardId) end
+        end
     end
 
     -- FREE/GOLD: kopie bazowe i nagrody z runu wracaja na kazdej arenie.

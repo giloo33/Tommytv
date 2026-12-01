@@ -1,11 +1,13 @@
--- AchievementData.lua | 2026-09-22
+-- AchievementData.lua | 2026-12-01
+-- Hooligan Numer Jeden by Tomasz Ortyl
+-- FREE FIGHT | new achievement UKONCZ GRE (reward: FREE FIGHT mode)
 -- Centralna definicja achievementow, startowych unlockow i tekstow LOCKED.
 
 AchievementData = {}
 
 -- Bump przy zmianie progow / definicji, zeby nowy katalog
 -- byl rozpoznawany jako aktualna wersja.
-AchievementData.progressVersion = 6
+AchievementData.progressVersion = 7
 AchievementData.storyFilmCount = 12
 
 AchievementData.startUnlockedHeroes = {
@@ -256,6 +258,15 @@ AchievementData.list = {
         rewardLabel={PL="SCENA SPECJALNA", EN="BONUS SCENE"},
         PL={"ODKRYJ WSZYSTKIE 12 FILMIKOW FABULARNYCH"},
         EN={"UNLOCK ALL 12 STORY FILMS"}
+    },
+    {
+        id="game_completed", category="FINAL", rewardType="MODE", rewardId="free_fight",
+        metric="game_completed", target=1,
+        title={PL="UKONCZ GRE", EN="BEAT THE GAME"},
+        statusTitle="UKONCZ GRE",
+        rewardLabel={PL="TRYB WOLNA ARENA", EN="FREE FIGHT MODE"},
+        PL={"POKONAJ BOLO W FINALE","I UKONCZ GRE"},
+        EN={"DEFEAT BOLO IN THE FINALE","AND BEAT THE GAME"}
     }
 }
 

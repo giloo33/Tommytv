@@ -1,5 +1,6 @@
 -- StageClearScreen.lua | 2026-12-01
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- FREE FIGHT | team progress in FREE FIGHT ignores the story run card log
 -- TEAM DEV | title shows team BUILD percent (ROZWOJ EKIPY 85%)
 -- TEAM DEV | teamDevelopment mode: same build summary opened from the pause menu (title ROZWOJ EKIPY, button POWROT)
 -- AWAY DAYS: HOOLIGAN REVENGE
@@ -289,6 +290,8 @@ function StageClearScreen:buildProgressData()
         run
         and run.cardLog
         or nil
+    -- WOLNA ARENA: liczy sie tylko ta walka, nie run fabularny.
+    if self.battleInfo and self.battleInfo.freeFight then log = nil end
 
     if
         log

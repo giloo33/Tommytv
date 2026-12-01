@@ -1,3 +1,6 @@
+-- MainMenu.lua | 2026-12-01
+-- Hooligan Numer Jeden by Tomasz Ortyl
+-- FREE FIGHT | new bottom button WOLNA ARENA / FREE FIGHT (red and locked until the game is beaten)
 -- LOGO GRY | PL: wmap_logo, EN: logo_gry_uk (HOOLIGAN ONE).
 -- Brak pliku -> awaryjnie logo drugiego jezyka. Oba pliki maja ten sam
 -- rozmiar; w menu i na ekranie koncowym logo ma szerokosc 1200 px.
@@ -31,7 +34,7 @@ end
 
 MainMenu = class()
 
-function MainMenu:init(onStart,onContinue,onCards,onCreator,hasContinue,onFilm,onCredits)
+function MainMenu:init(onStart,onContinue,onCards,onCreator,hasContinue,onFilm,onCredits,onFreeFight)
 
     self.onStart = onStart
     self.onContinue = onContinue
@@ -39,6 +42,7 @@ function MainMenu:init(onStart,onContinue,onCards,onCreator,hasContinue,onFilm,o
     self.onCreator = onCreator
     self.onFilm = onFilm
     self.onCredits = onCredits
+    self.onFreeFight = onFreeFight
 
     self.hasContinue =
         hasContinue == true
@@ -91,9 +95,13 @@ function MainMenu:init(onStart,onContinue,onCards,onCreator,hasContinue,onFilm,o
 
     self.creditsButton={x=x,y=0,w=w,h=h,floatPhase=2.7}
     self.filmsButton={x=x,y=0,w=w,h=h,floatPhase=1.8}
+    -- WOLNA ARENA: ostatni przycisk (nagroda za ukonczenie gry).
+    self.freeFightButton={x=x,y=0,w=w,h=h,floatPhase=0.9}
+    self.freeFightHint=0
     for i,button in ipairs({self.startButton,self.continueButton,self.cardsButton,self.filmsButton,
-        self.creatorButton,self.optionsButton,self.achievementsButton,self.creditsButton}) do
-        button.y=menuCenterY+(4.5-i)*125
+        self.creatorButton,self.optionsButton,self.achievementsButton,self.creditsButton,
+        self.freeFightButton}) do
+        button.y=menuCenterY+(5-i)*118
     end
 
     self.filmButtons={}
@@ -437,6 +445,33 @@ function MainMenu:drawMain()
         L("options"),
         true
     )
+
+    self:drawFreeFightButton()
+end
+
+-- WOLNA ARENA: zablokowana = czerwony przycisk z informacja jak odblokowac.
+function MainMenu:drawFreeFightButton()
+    local b=self.freeFightButton
+    local en=Localization.currentLanguage=="EN"
+    local unlocked=FreeFight and FreeFight.isUnlocked and FreeFight:isUnlocked()
+    if unlocked then
+        self:drawButton(b,en and "FREE FIGHT" or "WOLNA ARENA",true)
+        return
+    end
+    pushStyle()
+    local t=ElapsedTime or 0
+    local drawY=b.y+math.sin(t*self.floatSpeed+(b.floatPhase or 0))*self.floatAmplitude
+    rectMode(CENTER);noStroke();fill(200,28,38,255);rect(b.x,drawY,b.w,b.h)
+    font(self.fontName);textMode(CENTER);fill(255)
+    fontSize(50);text(en and "FREE FIGHT" or "WOLNA ARENA",b.x,drawY+16)
+    fontSize(26);text(en and "LOCKED - BEAT THE GAME" or "ZABLOKOWANE - UKONCZ GRE",b.x,drawY-28)
+    popStyle()
+    if (self.freeFightHint or 0)>0 then
+        self.freeFightHint=self.freeFightHint-(DeltaTime or 0)
+        pushStyle();font(self.fontName);textMode(CENTER);fill(255,220,40);fontSize(30)
+        text(en and "DEFEAT BOLO IN THE STORY TO UNLOCK" or "POKONAJ BOLO W FABULE, ABY ODBLOKOWAC",b.x,b.y-b.h*.5-26)
+        popStyle()
+    end
 end
 
 
@@ -644,6 +679,16 @@ function MainMenu:touched(touch)
     end
 
     if touch.state ~= BEGAN then return false end
+
+    if self:isInside(touch,self.freeFightButton) then
+        if gameAudioMenuClick then gameAudioMenuClick() end
+        if FreeFight and FreeFight.isUnlocked and FreeFight:isUnlocked() then
+            if self.onFreeFight then self.onFreeFight() end
+        else
+            self.freeFightHint=2.5
+        end
+        return true
+    end
 
     if self:isInside(touch,self.filmsButton) then
         if gameAudioMenuClick then gameAudioMenuClick() end

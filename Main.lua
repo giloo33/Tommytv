@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-01
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- FREE FIGHT | WOLNA ARENA: endless rounds (columns 1-12, then +HP/DMG/size), score table top 10 by kills, unlocked by UKONCZ GRE
 -- BOLO ETHAN WAVES | Bolo Ethan assault runners: reinforcement waves 1-3 = 3, 4-6 = 4, 7+ = pool
 -- BOMBARD PLAN | all bombardments: 3/6/9 s, focus fire on the weakest rangers (M 1/4, L 1/3) + spread harass; Bolo x1.0, burning bins 0/1/2
 -- BOLO RUSH HOLD | threshold rush waits 20 s after a Bolo bombardment and while fewer than 3 heroes live
@@ -4624,6 +4625,7 @@ function setupBattleHeroButtons()
         and saveManager:getAchievementRunState()
         or {buildCardsPlayed={}}
     local acquiredBuildCards = achievementRunState.buildCardsPlayed or {}
+    if FreeFight and FreeFight.active then acquiredBuildCards = {} end
 
     if developerBossTestActive == true then
         acquiredBuildCards = {}
@@ -4651,7 +4653,8 @@ function setupBattleHeroButtons()
             currentBuildTier,
             heroDeck,
             acquiredBuildCards,
-            (worldMapScreen and worldMapScreen.getRunBonusCards and worldMapScreen:getRunBonusCards())
+            ((FreeFight and FreeFight.active) and {})
+                or (worldMapScreen and worldMapScreen.getRunBonusCards and worldMapScreen:getRunBonusCards())
                 or ((saveManager and saveManager:getRun() and saveManager:getRun().runBonusCards) or {})
         )
         or {}
@@ -7663,6 +7666,11 @@ end
 function onBoloDefeated(boss)
     if boss and boss.unitType == "bolo" then
         boloBossDefeated = true
+        -- UKONCZ GRE: tylko prawdziwy final z mapy (nie test TWORCY).
+        if activeMapBattleNodeType == "boss" and not developerBossTestActive
+            and achievementManager and achievementManager.add then
+            achievementManager:add("game_completed",1)
+        end
         finalBossStorySnapshot = {
             boloX = boss.x,
             boloY = boss.y,
@@ -8553,6 +8561,15 @@ function updateTestWaves(dt)
             local nextIndex =
                 levelWaveIndex + 1
 
+            -- WOLNA ARENA: po ostatniej fali rundy dokladamy kolejna runde.
+            if FreeFight and FreeFight.active and nextIndex > #LEVEL_1_WAVES then
+                FreeFight:onRoundComplete()
+                FreeFight:appendRound()
+                -- Krotki oddech miedzy rundami.
+                levelWaveWaitTimer = FREE_FIGHT.roundBreak or 4
+                return
+            end
+
             if nextIndex <= #LEVEL_1_WAVES then
 
                 startLevelWave(
@@ -8601,6 +8618,7 @@ end
 
 function buildRunDeckPreviewData()
     local run=saveManager and saveManager:getRun() or nil
+    if FreeFight and FreeFight.active then run=nil end
     local heroDeck=(run and run.heroDeck) or selectedBattleHeroDeck or {}
     local tactical=(run and run.tacticalCards) or selectedBattleTacticCards or {}
     local bonus=(run and run.runBonusCards) or {}
@@ -8754,6 +8772,11 @@ function ensureRunPauseMenu()
         function()
             runDeckScreen=nil
             runPauseMenu:close()
+            -- WOLNA ARENA: wyjscie konczy walke z zapisem wyniku, run zostaje.
+            if FreeFight and FreeFight.active then
+                FreeFight:finish("quit")
+                return
+            end
             resetBattleRunForTeamSelect()
             resetRunDevelopment()
             if saveManager then saveManager:clearRun() end
@@ -8768,13 +8791,20 @@ end
 function buildTeamDevelopmentScreen(onClose)
     if not StageClearScreen then return nil end
     local ids = (gameState == "battle") and getCurrentArenaBuildSummaryIds() or {}
-    local screen = StageClearScreen(heroes,izzy,onClose,ids,{teamDevelopment=true})
+    local ff = FreeFight and FreeFight.active
+    if ff then
+        ids = {}
+        local b = achievementManager and achievementManager.battleState
+        for id in pairs(b and b.pendingBuildCards or {}) do ids[#ids+1] = id end
+    end
+    local screen = StageClearScreen(heroes,izzy,onClose,ids,{teamDevelopment=true,freeFight=ff})
     if screen.beginPostParade then screen:beginPostParade() end
     return screen
 end
 
 function openRunPauseMenu()
-    if not saveManager or not saveManager:hasActiveRun() then return false end
+    local ff = FreeFight and FreeFight.active and gameState == "battle"
+    if not ff and (not saveManager or not saveManager:hasActiveRun()) then return false end
     ensureRunPauseMenu():open()
     return true
 end
@@ -9583,6 +9613,9 @@ function openMainMenu()
             openMenuFilm,
             function()
                 openGameCredits(openMainMenu)
+            end,
+            function()
+                openFreeFightMenu()
             end
         )
 end
@@ -10808,6 +10841,12 @@ function startIzzyDefeatIfNeeded()
     end
 
     pendingIzzyDefeatHandExit = nil
+
+    -- WOLNA ARENA: zamiast konca runu - wynik i ranking.
+    if FreeFight and FreeFight.active then
+        FreeFight:finish("defeat")
+        return
+    end
 
     defeatScreen =
         DefeatScreen(
@@ -16554,6 +16593,14 @@ function draw()
     -- MENU GLOWNE / OPCJE
     ------------------------------------------------
 
+    if gameState == "free_fight" then
+        beginGameViewport()
+        if freeFightScreen then freeFightScreen:draw() end
+        drawScreenPixelTransition()
+        endGameViewport()
+        return
+    end
+
     if gameState == "main_menu" then
 
         beginGameViewport()
@@ -16792,6 +16839,7 @@ function draw()
     if BattleReport then BattleReport:update(dt) end
     if IzzyArenaStart then IzzyArenaStart:update(dt) end
     if PackageDirector then PackageDirector:update(dt) end
+    if FreeFight and FreeFight.active then FreeFight:update(dt) end
     updateTestWaves(dt)
 
     updateHeroCooldowns(dt)
@@ -17330,6 +17378,14 @@ function touched(touch)
         if touch.state == BEGAN and isInsideGameViewportScreen(touch.x,touch.y) then
             arenaInfoResultScreen:touched(gameTouch(touch))
         end
+        return
+    end
+
+    if gameState == "free_fight" then
+        if touch.state == BEGAN and not isInsideGameViewportScreen(touch.x,touch.y) then return end
+        local t = gameTouch(touch)
+        if newCardUnlockScreen then newCardUnlockScreen:touched(t);return end
+        if freeFightScreen then freeFightScreen:touched(t) end
         return
     end
 
@@ -18264,6 +18320,11 @@ function PackageDirector:computeR()
     local played = 0
     local runState = saveManager and saveManager.getAchievementRunState
         and saveManager:getAchievementRunState() or nil
+    if FreeFight and FreeFight.active then
+        -- WOLNA ARENA: BUILD zagrane w tej walce (bez runu).
+        local b = achievementManager and achievementManager.battleState
+        runState = {buildCardsPlayed = b and b.pendingBuildCards or {}}
+    end
     for id,flag in pairs(runState and runState.buildCardsPlayed or {}) do
         local def = cards[id]
         if flag == true and def and def.cardFamily == "BUILD" then played = played+1 end
@@ -18518,7 +18579,9 @@ end
 -- Bonus fal dla biezacej fali: 1 + (pelny-1) x waveRamp[fala].
 function PackageDirector:currentWaveBoost()
     local ramp = PACKAGE_SETTINGS.waveRamp or {}
-    local w = ramp[math.max(1,tonumber(levelWaveIndex) or 1)] or 1
+    local waveNo = tonumber(levelWaveIndex) or 1
+    if FreeFight and FreeFight.active then waveNo = waveNo-(FreeFight.roundStart or 1)+1 end
+    local w = ramp[math.max(1,waveNo)] or 1
     local hpB = ((self.fullWaveHp or 1)-1)*w
     local dmgB = ((self.fullWaveDmg or 1)-1)*w
     if self.lastRampWave ~= levelWaveIndex then
@@ -19602,3 +19665,347 @@ function BossZomo:update(dt)
     end
 end
 
+
+-- =========================================================
+-- WOLNA ARENA / FREE FIGHT
+-- Nagroda za ukonczenie gry (achievement "UKONCZ GRE").
+-- Walka bez konca: rundy (pelne scenariusze kolumn 1..12) dokladane
+-- na biezaco, kazda trudniejsza; od rundy 13 rosnie liczba wrogow
+-- oraz ich HP/DMG. Koniec = smierc Izzy. Ranking: 10 najlepszych
+-- walk wg zabitych wrogow (save META, niezalezny od runu).
+-- =========================================================
+FREE_FIGHT = {
+    eliteEvery = 5,          -- co 5. runda = scenariusz ELITE
+    scaleFromRound = 13,     -- od tej rundy dodatkowe skalowanie
+    statPerRound = 0.10,     -- +10% HP i DMG wrogow na runde (od rundy 13)
+    growPerRound = 0.08,     -- +8% liczebnosci grup na runde (od rundy 13)
+    growMax = 1.00,          -- maks. +100% liczebnosci
+    roundBreak = 4,          -- sekundy przerwy miedzy rundami
+    topCount = 10
+}
+
+FreeFight = {active = false}
+freeFightScreen = nil
+
+function FreeFight:isUnlocked()
+    if not achievementManager then return false end
+    if achievementManager.isDeveloperUnlockAll and achievementManager:isDeveloperUnlockAll() then return true end
+    return achievementManager:isCompleted("game_completed")
+end
+
+function FreeFight:getScores()
+    if not saveManager then return {} end
+    if not saveManager.meta then saveManager:loadMeta() end
+    local meta = saveManager.meta
+    meta.freeFight = type(meta.freeFight) == "table" and meta.freeFight or {}
+    meta.freeFight.top = type(meta.freeFight.top) == "table" and meta.freeFight.top or {}
+    return meta.freeFight.top
+end
+
+-- Zwraca miejsce w tabeli (1..10) albo nil.
+function FreeFight:recordScore(entry)
+    local top = self:getScores()
+    top[#top+1] = entry
+    table.sort(top,function(a,b)
+        if (a.kills or 0) ~= (b.kills or 0) then return (a.kills or 0) > (b.kills or 0) end
+        return (a.damage or 0) > (b.damage or 0)
+    end)
+    while #top > (FREE_FIGHT.topCount or 10) do table.remove(top) end
+    local rank
+    for i,e in ipairs(top) do if e == entry then rank = i;break end end
+    if saveManager then saveManager:saveMeta() end
+    return rank
+end
+
+function openFreeFightMenu(mode)
+    FreeFight.active = false
+    gameState = "free_fight"
+    freeFightScreen = FreeFightScreen(mode or "menu")
+end
+
+function FreeFight:openTeamSelect()
+    gameState = "team_select"
+    local function confirm(heroDeck,uniqueHeroes,tacticalDeck)
+        selectedBattleHeroDeck = heroDeck or {}
+        selectedBattleHeroes = uniqueHeroes or {}
+        selectedBattleBlueDeck = tacticalDeck or {}
+        selectedBattleTacticCards = tacticalDeck or {}
+        if saveManager then saveManager:saveLastTeam(selectedBattleHeroDeck,selectedBattleTacticCards) end
+        startScreenPixelTransition(function() FreeFight:start() end)
+    end
+    local function back() openFreeFightMenu() end
+    teamSelectScreen = TeamSelectCarouselScreen
+        and TeamSelectCarouselScreen(confirm,back,function()
+            return saveManager and saveManager:getLastTeam() or nil
+        end)
+        or TeamSelectScreen(confirm,back)
+end
+
+function FreeFight:start()
+    local heroDeck = copySimpleList(selectedBattleHeroDeck)
+    local tacticDeck = copySimpleList(selectedBattleTacticCards)
+    -- Rozwoj od zera (run fabularny jest odtwarzany z zapisu przy KONTYNUUJ).
+    resetRunDevelopment()
+    resetBattleRunForTeamSelect("STANDARD")
+    selectedBattleHeroDeck = heroDeck
+    selectedBattleHeroes = getUniqueHeroIds(heroDeck)
+    selectedBattleTacticCards = tacticDeck
+    selectedBattleBlueDeck = tacticDeck
+
+    self.active = true
+    self.usedTactical = {}
+    self.round = 0
+    self.roundStart = 1
+    self.lastFamily = nil
+    self.result = nil
+    activeMapBattleNodeId = "free_fight"
+    activeMapBattleNodeType = "fight"
+    activeMapBattleColumn = 1
+    activeMapBattleTier = 1
+    developerBossTestActive = false
+    LEVEL_1_WAVES = {}
+    self:appendRound()
+    setupBattleHeroButtons()
+    gameState = "battle"
+end
+
+function FreeFight:statScale()
+    local extra = (self.round or 0)-(FREE_FIGHT.scaleFromRound or 13)+1
+    if extra <= 0 then return 1 end
+    return 1+extra*(FREE_FIGHT.statPerRound or 0.10)
+end
+
+function FreeFight:appendRound()
+    self.round = (self.round or 0)+1
+    local r = self.round
+    local col = math.min(12,r)
+    activeMapBattleColumn = col
+    activeMapBattleTier = math.max(1,math.min(3,math.ceil(col/4)))
+    local tier = activeMapBattleTier
+
+    local waves,label
+    local every = FREE_FIGHT.eliteEvery or 5
+    if r >= every and r%every == 0 and buildEliteScenario then
+        waves = buildEliteScenario(tier,col)
+        label = "ELITE"
+        activeNormalFightScenarioFamily = nil
+    end
+    if type(waves) ~= "table" or #waves == 0 then
+        local families = getNormalFightScenarioFamilies and getNormalFightScenarioFamilies() or {"MIX"}
+        local choices = {}
+        for _,f in ipairs(families) do if f ~= self.lastFamily then choices[#choices+1] = f end end
+        if #choices == 0 then choices = families end
+        local family = choices[math.random(1,#choices)]
+        self.lastFamily = family
+        activeNormalFightScenarioFamily = family
+        if family == "MIX" and buildMixedNormalFightScenario then
+            waves = buildMixedNormalFightScenario(tier,col)
+        elseif getNormalFightScenario then
+            waves = getNormalFightScenario(tier,family,col)
+        end
+        label = family
+        if type(waves) ~= "table" or #waves == 0 then waves = TEST_FIGHT_WAVES;label = "TEST" end
+    end
+    waves = adjustArenaWavePacing(waves)
+
+    -- Od rundy 13: wieksze grupy.
+    local extra = r-(FREE_FIGHT.scaleFromRound or 13)+1
+    if extra > 0 then
+        local grow = math.min(FREE_FIGHT.growMax or 1,extra*(FREE_FIGHT.growPerRound or 0.08))
+        for _,w in ipairs(waves) do
+            for _,g in ipairs(w.groups or {}) do
+                if type(g) == "table" then
+                    local n = countWaveGroup(g)
+                    local add = math.ceil(n*grow)
+                    if n > 0 and add > 0 then growWaveGroup(g,add) end
+                end
+            end
+        end
+    end
+
+    self.roundStart = #LEVEL_1_WAVES+1
+    for _,w in ipairs(waves) do LEVEL_1_WAVES[#LEVEL_1_WAVES+1] = w end
+
+    -- Pakiety i skalowanie fal licza sie od nowa w kazdej rundzie
+    -- (sila druzyny rosnie razem z rozwojem w trakcie walki).
+    if PackageDirector then PackageDirector.arena = nil;PackageDirector.powerArena = nil end
+    if tier >= 2 and battleDeckManager and battleDeckManager.setHandSize then
+        battleDeckManager:setHandSize(8)
+        battleDeckManager:fillHand()
+    end
+    if r > 1 and combatText then
+        local en = Localization and Localization.currentLanguage == "EN"
+        combatText:add(GAME_W*0.5,GAME_H*0.62,(en and "ROUND " or "RUNDA ")..r,"boloCall")
+    end
+    if packageLog then
+        packageLog(string.format("FREE FIGHT runda %d: kolumna %d, %s, %d fal, skala x%.2f",
+            r,col,tostring(label),#waves,self:statScale()))
+    end
+end
+
+function FreeFight:onRoundComplete()
+    -- Achievementy za ukonczona arene liczone po kazdej rundzie.
+    if achievementManager and achievementManager.evaluateBattleCompletion then
+        achievementManager:evaluateBattleCompletion(heroes)
+        if achievementManager.save then achievementManager:save() end
+    end
+end
+
+function FreeFight:update(dt)
+    local scale = self:statScale()
+    if scale <= 1 or not PackageDirector then return end
+    for _,u in ipairs(enemies or {}) do
+        if not u._ffScaled and u.isAlive and u:isAlive() and not u.isBoss then
+            u._ffScaled = true
+            PackageDirector:scaleUnit(u,scale-1,scale-1)
+        end
+    end
+end
+
+function FreeFight:finish(reason)
+    if not self.active then return end
+    local b = achievementManager and achievementManager.battleState or {}
+    local entry = {
+        date = os and os.date and os.date("%Y-%m-%d") or "-",
+        kills = b.enemyKills or 0,
+        damage = math.floor(b.totalDamage or 0),
+        heroesLost = b.heroDeaths or 0,
+        time = math.floor(b.elapsed or 0),
+        round = self.round or 0,
+        wave = tonumber(levelWaveIndex) or 0
+    }
+    if BattleReport and BattleReport.finish and reason == "quit" then BattleReport:finish("WYJSCIE") end
+    if achievementManager and achievementManager.save then achievementManager:save() end
+    local rank = self:recordScore(entry)
+    self.active = false
+    resetRunDevelopment()
+    resetBattleRunForTeamSelect()
+    activeMapBattleNodeId = nil
+    activeMapBattleNodeType = nil
+    activeMapBattleTier = 1
+    gameState = "free_fight"
+    freeFightScreen = FreeFightScreen("summary",entry,rank)
+end
+
+-- ---------------------------------------------------------
+-- EKRAN: menu WOLNEJ ARENY, wyniki, podsumowanie walki
+-- ---------------------------------------------------------
+FreeFightScreen = class()
+
+function FreeFightScreen:init(mode,entry,rank)
+    self.mode = mode or "menu"
+    self.entry = entry
+    self.rank = rank
+    self.fontName = "VCROSDMono"
+    self.fight = {x=GAME_W*.5,y=GAME_H*.52,w=720,h=110}
+    self.scores = {x=GAME_W*.5,y=GAME_H*.38,w=720,h=110}
+    self.back = {x=GAME_W*.5,y=GAME_H*.12,w=620,h=110}
+end
+
+function FreeFightScreen:en() return Localization and Localization.currentLanguage == "EN" end
+
+function FreeFightScreen:fmt(n)
+    if achievementManager and achievementManager.formatNumber then return achievementManager:formatNumber(n or 0) end
+    return tostring(n or 0)
+end
+
+function FreeFightScreen:time(sec)
+    sec = math.floor(tonumber(sec) or 0)
+    return string.format("%d:%02d",math.floor(sec/60),sec%60)
+end
+
+function FreeFightScreen:button(b,label)
+    rectMode(CENTER);noStroke();fill(255);rect(b.x,b.y,b.w,b.h)
+    fill(0);fontSize(60);textMode(CENTER);text(label,b.x,b.y)
+end
+
+function FreeFightScreen:inside(t,b)
+    return t.x >= b.x-b.w*.5 and t.x <= b.x+b.w*.5 and t.y >= b.y-b.h*.5 and t.y <= b.y+b.h*.5
+end
+
+function FreeFightScreen:draw()
+    background(0)
+    if drawMainMenuPixelBackground then drawMainMenuPixelBackground(self) end
+    local en = self:en()
+    pushStyle()
+    font(self.fontName);textMode(CENTER)
+    if self.mode == "summary" then
+        local e = self.entry or {}
+        fill(235,40,40);fontSize(110)
+        text(en and "FIGHT OVER" or "KONIEC WALKI",GAME_W*.5,GAME_H*.86)
+        fill(255);fontSize(84)
+        text((en and "ENEMIES KILLED: " or "ZABICI WROGOWIE: ")..self:fmt(e.kills),GAME_W*.5,GAME_H*.70)
+        fontSize(52)
+        local lines = {
+            (en and "DAMAGE DEALT: " or "ZADANE OBRAZENIA: ")..self:fmt(e.damage),
+            (en and "ROUND: " or "RUNDA: ")..tostring(e.round or 0)..(en and "   WAVE: " or "   FALA: ")..tostring(e.wave or 0),
+            (en and "HEROES LOST: " or "STRACENI HERO: ")..tostring(e.heroesLost or 0),
+            (en and "TIME: " or "CZAS: ")..self:time(e.time)
+        }
+        for i,l in ipairs(lines) do text(l,GAME_W*.5,GAME_H*(.58-(i-1)*.07)) end
+        if self.rank then
+            fill(255,220,40);fontSize(64)
+            text((self.rank == 1 and (en and "NEW RECORD!" or "NOWY REKORD!")
+                or ((en and "TOP 10 - PLACE #" or "TOP 10 - MIEJSCE #")..self.rank)),GAME_W*.5,GAME_H*.27)
+        end
+        self:button(self.back,en and "CONTINUE" or "DALEJ")
+    elseif self.mode == "scores" then
+        fill(235,40,40);fontSize(100)
+        text(en and "BEST FIGHTS" or "NAJLEPSZE WALKI",GAME_W*.5,GAME_H*.88)
+        local cols = {GAME_W*.12,GAME_W*.27,GAME_W*.46,GAME_W*.65,GAME_W*.79,GAME_W*.91}
+        local head = en and {"#","DATE","KILLS","DAMAGE","ROUND","TIME"}
+            or {"#","DATA","ZABICI","OBRAZENIA","RUNDA","CZAS"}
+        fill(255,220,40);fontSize(40)
+        for i,h in ipairs(head) do text(h,cols[i],GAME_H*.77) end
+        local top = FreeFight:getScores()
+        fill(255);fontSize(42)
+        if #top == 0 then
+            text(en and "NO FIGHTS YET" or "BRAK WALK",GAME_W*.5,GAME_H*.55)
+        end
+        for i,e in ipairs(top) do
+            local y = GAME_H*(.71-(i-1)*.052)
+            local row = {tostring(i),tostring(e.date or "-"),self:fmt(e.kills),self:fmt(e.damage),
+                tostring(e.round or 0),self:time(e.time)}
+            for c,v in ipairs(row) do text(v,cols[c],y) end
+        end
+        self:button(self.back,en and "BACK" or "POWROT")
+    else
+        fill(235,40,40);fontSize(120)
+        text(en and "FREE FIGHT" or "WOLNA ARENA",GAME_W*.5,GAME_H*.84)
+        fill(255);fontSize(44)
+        text(en and "ENDLESS FIGHT - EVERY ROUND IS HARDER" or "WALKA BEZ KONCA - KAZDA RUNDA TRUDNIEJSZA",
+            GAME_W*.5,GAME_H*.73)
+        local top = FreeFight:getScores()
+        if top[1] then
+            fill(255,220,40);fontSize(48)
+            text((en and "RECORD: " or "REKORD: ")..self:fmt(top[1].kills)..(en and " KILLS" or " ZABITYCH"),
+                GAME_W*.5,GAME_H*.65)
+        end
+        self:button(self.fight,en and "FIGHT" or "WALCZ")
+        self:button(self.scores,en and "SCORES" or "WYNIKI")
+        self:button(self.back,en and "BACK" or "POWROT")
+    end
+    popStyle()
+end
+
+function FreeFightScreen:touched(t)
+    if not t or t.state ~= BEGAN then return end
+    local function click() if gameAudioMenuClick then gameAudioMenuClick() end end
+    if self.mode == "summary" then
+        if self:inside(t,self.back) then
+            click()
+            openArenaUnlockReveals(function() openFreeFightMenu() end)
+        end
+    elseif self.mode == "scores" then
+        if self:inside(t,self.back) then click();self.mode = "menu" end
+    else
+        if self:inside(t,self.fight) then
+            click()
+            FreeFight:openTeamSelect()
+        elseif self:inside(t,self.scores) then
+            click();self.mode = "scores"
+        elseif self:inside(t,self.back) then
+            click();openMainMenu()
+        end
+    end
+end
