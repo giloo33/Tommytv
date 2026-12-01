@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-01
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- FREE FIGHT | bins every 5 waves (5:1,10:2,15:3...), bombardments from wave 12 every 5 (count +1 every 10 waves)
 -- FREE FIGHT | no legacy test burning bins on waves 5-10
 -- FREE FIGHT | FREE/GOLD cards return to the draw pool when all are used
 -- FREE FIGHT | next wave when 10% of the current one is left (wave 1 must be cleared)
@@ -19695,7 +19696,15 @@ FREE_FIGHT = {
     comboBase = 0.15,        -- szansa na kombinacje zamiast zwyklej minifali (od fali 10)
     comboPerWave = 0.02,
     comboMax = 0.60,
-    bombardFrom = 15,        -- bombardowanie co 5 fal od fali 15 (S, od 30 M, od 50 L)
+    -- Smietniki: co 5 fal, fala 5 = 1, 10 = 2, 15 = 3, 20 = 4 ... (maks. binMax).
+    binEvery = 5,
+    binMax = 8,
+    -- Bombardowanie: fala 12, potem co 5 (17, 22, 27 ...).
+    -- Liczba: 1 na falach 12 i 17, 2 na 22 i 27, 3 na 32 i 37 ... (maks. bombardMax).
+    -- Rozmiar: S do fali 29, M od 30, L od 50.
+    bombardFrom = 12,
+    bombardEvery = 5,
+    bombardMax = 3,
     statFrom = 11,           -- od tej fali wrogowie mocniejsi:
     hpPerWave = 0.05,        -- +5% HP na fale
     dmgPerWave = 0.03,       -- +3% DMG na fale
@@ -19897,11 +19906,26 @@ function FreeFight:appendRound()
         groups[#groups+1] = g
         if left <= 0 then break end
     end
-    -- Bombardowanie co 5 fal od fali 15: S, od 30 M, od 50 L.
-    local bombard = nil
-    if n >= (cfg.bombardFrom or 15) and n%5 == 0 then
+    -- Bombardowania: od fali 12 co 5 fal, liczba rosnie co 10 fal.
+    local bombard,bombardCount = nil,0
+    local bFrom,bEvery = cfg.bombardFrom or 12,cfg.bombardEvery or 5
+    if n >= bFrom and (n-bFrom)%bEvery == 0 then
         bombard = n >= 50 and 3 or (n >= 30 and 2 or 1)
-        groups[1]._afterBombardment = {packageStyle=true,label="FALA "..n,forceSize=bombard,forceScale=1}
+        bombardCount = math.min(cfg.bombardMax or 3,1+math.floor((n-bFrom)/(bEvery*2)))
+        -- Rozlozone na rozne minifale (start, srodek, koncowka fali).
+        local slots = {1,math.max(1,math.ceil(#groups/2)),#groups}
+        for k = 1,bombardCount do
+            local g = groups[slots[k] or #groups]
+            if g._afterBombardment then g = groups[math.min(#groups,(slots[k] or 1)+1)] end
+            if not g._afterBombardment then
+                g._afterBombardment = {packageStyle=true,label="FALA "..n.." #"..k,forceSize=bombard,forceScale=1}
+            end
+        end
+    end
+    -- Smietniki: fala 5 = 1, 10 = 2, 15 = 3, 20 = 4 ...
+    local bins = 0
+    if (cfg.binEvery or 5) > 0 and n%(cfg.binEvery or 5) == 0 then
+        bins = math.min(cfg.binMax or 8,math.floor(n/(cfg.binEvery or 5)))
     end
     LEVEL_1_WAVES[#LEVEL_1_WAVES+1] = {
         groups = groups,
@@ -19914,7 +19938,9 @@ function FreeFight:appendRound()
         groupAdvanceLiving = 0,
         requireOwnWaveClear = true,
         groupDelay = 0.4,
-        nextDelay = cfg.nextDelay or 0.3
+        nextDelay = cfg.nextDelay or 0.3,
+        preBurningBins = bins > 0 and bins or nil,
+        preBurningBinLead = 1.0
     }
     self.roundStart = #LEVEL_1_WAVES
 
@@ -19930,7 +19956,8 @@ function FreeFight:appendRound()
         local hp,dmg = self:statScale()
         packageLog(string.format("FREE FIGHT fala %d: %d wrogow, %d minifal%s%s, tier %d, HP x%.2f DMG x%.2f",
             n,total,#groups,#combos > 0 and (", kombinacje: "..table.concat(combos,"/")) or "",
-            bombard and (", bombardowanie "..({"S","M","L"})[bombard]) or "",tier,hp,dmg))
+            (bombard and (", bombardowanie "..bombardCount.."x"..({"S","M","L"})[bombard]) or "")
+            ..(bins > 0 and (", smietniki "..bins) or ""),tier,hp,dmg))
     end
 end
 
