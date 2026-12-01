@@ -1,5 +1,6 @@
 -- Bolo.lua | 2026-12-01
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- BOLO RUSH HOLD | rush waits 20 s after a Bolo bombardment and while fewer than 3 heroes live
 -- BOSS ZOMO | HP-threshold rush ZOMO1 enter as a skirmish line
 -- RUSH SIZE V1 | HP-threshold rushes sized by living heroes (small -> large, biggest at 10-5%), 15 s between rushes
 -- BOLO SCALE V2 | visual scale 1.70
@@ -1884,6 +1885,33 @@ function Bolo:updateHealthOrderAnimation(dt)
     if order.rush and not order.fired and self._lastRushAt
         and self._rushClock-self._lastRushAt < (BOLO_RUSH_SPACING or 15) then
         order.timer=math.min(order.timer,.59)
+    end
+    -- A: szturm nie wchodzi w 20 s po bombardowaniu Bolo.
+    -- B: szturm czeka, az druzyna sie odbuduje (min. 3 zywych hero).
+    if order.rush and not order.fired then
+        local now=boloBattleClock and boloBattleClock() or 0
+        local hold=nil
+        -- now < boloLastBombardAt = znacznik z poprzedniej walki (zegar wyzerowany).
+        if boloLastBombardAt and now>=boloLastBombardAt
+            and now-boloLastBombardAt < (BOLO_RUSH_AFTER_BOMBARD or 20) then
+            hold='bombardowanie'
+        else
+            local living=0
+            for _,h in ipairs(heroes or {}) do
+                if h and not h.removed and h.isAlive and h:isAlive() and h.unitType~='izzy' then
+                    living=living+1
+                end
+            end
+            if living < (BOLO_RUSH_MIN_HEROES or 3) then hold='hero '..living end
+        end
+        if hold then
+            order.timer=math.min(order.timer,.59)
+            if order._holdReason~=hold and packageLog then
+                packageLog(string.format("PKG BOLO SZTURM prog %d%% czeka: %s",
+                    order.rush.percent or 0,hold))
+            end
+            order._holdReason=hold
+        end
     end
     if order.rush and not order.fired and order.timer>=.60 then
         order.fired=true

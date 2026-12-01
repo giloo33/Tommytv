@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-01
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- BOLO RUSH HOLD | threshold rush waits 20 s after a Bolo bombardment and while fewer than 3 heroes live
 -- TEAM DEV | pause menu ROZWOJ EKIPY screen; resume trims card log of an abandoned arena
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
 -- BOSS ZOMO V1 | finale ZOMO: shields form a cordon in front of Bolo, batons sweep as a skirmish line, Izzy last target, pull heroes off Bolo
@@ -99,6 +100,14 @@ BOLO_UNSCALED_WAVES = 2
 BOLO_RUSH_FACTORS = {[50]=0.5,[45]=0.3,[40]=0.6,[30]=0.7,[25]=0.8,[20]=0.9,[15]=1.0,[10]=1.2,[5]=1.5}
 BOLO_RUSH_MIN = 4
 BOLO_RUSH_SPACING = 15
+-- Szturm przy progu HP czeka: min. 20 s po bombardowaniu Bolo
+-- oraz dopoki zyje mniej niz 3 hero (bez Izzy).
+BOLO_RUSH_AFTER_BOMBARD = 20
+BOLO_RUSH_MIN_HEROES = 3
+function boloBattleClock()
+    local b = achievementManager and achievementManager.battleState
+    return (b and b.elapsed) or 0
+end
 -- Kolejne fale posilkow z lagodnym skalowaniem (fale 3-6: 25%), dalej wg fazy HP.
 BOLO_SOFT_WAVES = 4
 BOLO_SOFT_RAMP = 0.25
@@ -5286,6 +5295,7 @@ enemyFenceWaveAssaultState = nil
 ------------------------------------------------
 boloBossSpawned = false
 boloBossDefeated = false
+boloLastBombardAt = nil
 boloBossRef = nil
 boloReinforcementQueue = {}
 boloReinforcementTimer = 0
@@ -7292,6 +7302,7 @@ function startLevelWave(index)
     if index == 10 then
         boloBossSpawned = false
         boloBossDefeated = false
+        boloLastBombardAt = nil
         boloBossRef = nil
         boloReinforcementQueue = {}
         boloReinforcementTimer = 0
@@ -7611,6 +7622,7 @@ function spawnTestBolo()
 
     boloBossSpawned = true
     boloBossDefeated = false
+    boloLastBombardAt = nil
     boloBossRef = boss
 
     table.insert(enemies,boss)
@@ -7765,6 +7777,7 @@ function startBoloSupportBombardment(boss)
         or preWaveProjectileAssaultState then return false end
     -- Bombardowanie Bolo rosnie z faza: 1 = S (bez mnoznika R), 2 = M, 3 = L.
     local phase=math.max(1,math.min(3,boss.bossPhase or 1))
+    boloLastBombardAt=boloBattleClock()
     startPreWaveProjectileAssault({packageStyle=true,label="BOLO faza "..phase,
         forceSize=phase,forceScale=(phase==1) and 1 or nil})
     -- Smietniki: faza 1 tylko para, od fazy 2 dwie pary (2 s odstepu).
@@ -10600,6 +10613,7 @@ function resetBattleRunForTeamSelect(requestedArenaKind)
     levelWaveGroupMaxWait = nil
     boloBossSpawned = false
     boloBossDefeated = false
+    boloLastBombardAt = nil
     boloBossRef = nil
     if activeMapBattleNodeType ~= "boss" then
         finalBossStorySnapshot = nil
