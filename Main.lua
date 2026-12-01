@@ -1,6 +1,7 @@
 -- Main.lua | 2026-11-30
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
+-- BOLO PACING | Bolo bombardment S/M/L by phase (phase 1 no R scale, 2 bins), ZOMO corridor first at wave 6-8, never right after a bombardment
 -- BOLO RUSH | threshold rushes sized by living heroes, escalating to 10-5%, 15 s spacing
 -- BOLO ZOMO | ZOMO corridor not before 5th Bolo reinforcement wave
 -- REPORT DAMAGE | battle report lists damage to heroes / Izzy and hero kills by source type
@@ -5720,7 +5721,8 @@ function startPreWaveProjectileAssault(config)
     if config.packageStyle and PackageDirector and PackageDirector.makeWaveBombard then
         -- Leci ROWNOLEGLE: nie blokuje wypuszczania kolejnych minifal.
         PackageDirector.waveBombards = PackageDirector.waveBombards or {}
-        table.insert(PackageDirector.waveBombards,PackageDirector:makeWaveBombard(config.label))
+        table.insert(PackageDirector.waveBombards,
+            PackageDirector:makeWaveBombard(config.label,config.forceSize,config.forceScale))
         return
     end
     preWaveProjectileAssaultState = {
@@ -7716,10 +7718,19 @@ local function nextBoloTactic(boss,phase)
     elseif bag[1]==boss._lastReinforcementTactic and #bag>1 then
         bag[1],bag[2]=bag[2],bag[1]
     end
-    local tactic=table.remove(bag,1)
-    -- Korytarz ZOMO (4) najwczesniej jako 5. fala posilkow.
+    -- KORYTARZ ZOMO (4): pierwszy raz losowo w fali 6-8, nigdy w fali tuz po
+    -- bombardowaniu Bolo (5, 9, 13...). Dalej normalnie z worka.
     local nextMini=(boloBossReinforcementSerial or 0)+1
-    if tactic==4 and nextMini<=4 then
+    boss._zomoWave=boss._zomoWave or math.random(6,8)
+    local function zomoAllowed(n)
+        return n>=boss._zomoWave and not (n>1 and (n-1)%4==0)
+    end
+    local tactic=nil
+    if nextMini==boss._zomoWave and zomoAllowed(nextMini) then
+        for i,t in ipairs(bag) do if t==4 then tactic=table.remove(bag,i);break end end
+    end
+    tactic=tactic or table.remove(bag,1)
+    if tactic==4 and not zomoAllowed(nextMini) then
         table.insert(bag,4)
         local options={}
         for _,t in ipairs({1,2,3}) do
@@ -7735,14 +7746,15 @@ end
 function startBoloSupportBombardment(boss)
     if not boss or boss~=boloBossRef or boloBossDefeated or not boss:isAlive()
         or preWaveProjectileAssaultState then return false end
-    -- Bombardowanie Bolo w wersji pakietowej (rozmiar wg R o 1 mniejszy, obrazenia pakietu).
-    startPreWaveProjectileAssault({packageStyle=true,label="BOLO"})
-    -- Reuse the normal enemy burning bins: two, 2 s after the pair, two more.
+    -- Bombardowanie Bolo rosnie z faza: 1 = S (bez mnoznika R), 2 = M, 3 = L.
+    local phase=math.max(1,math.min(3,boss.bossPhase or 1))
+    startPreWaveProjectileAssault({packageStyle=true,label="BOLO faza "..phase,
+        forceSize=phase,forceScale=(phase==1) and 1 or nil})
+    -- Smietniki: faza 1 tylko para, od fazy 2 dwie pary (2 s odstepu).
     local before=#burningBinSpawnQueue
-    queueBurningBinBursts({
-        {count=2,at=0,between=.35},
-        {count=2,at=2.35,between=.35}
-    },'enemy')
+    local bursts={{count=2,at=0,between=.35}}
+    if phase>=2 then bursts[2]={count=2,at=2.35,between=.35} end
+    queueBurningBinBursts(bursts,'enemy')
     for i=before+1,#burningBinSpawnQueue do burningBinSpawnQueue[i]._boloSupport=true end
     return true
 end
@@ -18526,7 +18538,7 @@ end
 
 -- Bombardowanie z fal: ten sam sklad i obrazenia co pakiet (rozmiar wg R).
 -- Nie liczy sie do limitow pakietow i nie blokuje ich kolejki.
-function PackageDirector:makeWaveBombard(label)
+function PackageDirector:makeWaveBombard(label,forceSize,forceScale)
     self:ensureR()
     local cfg = PACKAGE_SETTINGS
     local baseSize,scale = self.size or 1,self.damageScale or 1
@@ -18538,6 +18550,8 @@ function PackageDirector:makeWaveBombard(label)
         scale = packageLerp(cfg.damageScale,r)[2]
     end
     local size = math.max(1,baseSize-(cfg.waveBombardSizeDown or 0))
+    if forceSize then size = math.max(1,math.min(3,forceSize)) end
+    if forceScale then scale = forceScale end
     local s = cfg.bombard[size]
     -- Odstep od poprzedniego bombardowania (tylko w systemie pakietow).
     local wait = 0
