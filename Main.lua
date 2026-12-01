@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-01
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- FREE FIGHT | waves come out at once up to 30; above 30 in groups of 30, next group after 15 kills
 -- FREE FIGHT | wave n = n enemies, fences from wave 11 (+1 every 5 waves), no combos / strike waves
 -- FREE FIGHT | bins every 5 waves (5:1,10:2,15:3...), bombardments from wave 12 every 5 (count +1 every 10 waves)
 -- FREE FIGHT | no legacy test burning bins on waves 5-10
@@ -19693,8 +19694,12 @@ FREE_FIGHT = {
     -- Sciany (fence) w skladzie od fali 11: 11-15 po 1, 16-20 po 2, 21-25 po 3 ...
     fenceFrom = 11,
     fenceStep = 5,
-    miniSize = 6,            -- ok. tylu wrogow na minifale
-    maxMinis = 10,
+    -- Fala wychodzi NARAZ do 30 wrogow. Powyzej: grupy po 30, kolejna grupa
+    -- wchodzi po wybiciu 15 z poprzedniej (np. 45 = 30, potem 15).
+    miniSize = 30,
+    maxMinis = 20,
+    nextGroupRatio = 0.50,   -- 15 z 30 wybitych -> kolejna grupa
+    burstInterval = 0.04,    -- odstep miedzy wrogami w grupie (praktycznie naraz)
     -- Od ktorej fali wchodza kolejne rodzaje wrogow / kombinacje.
     unlock = {london=3, ethan=5, pavel=7, wall=10, byk=12, assault=13, zomo1=16, zomo=20},
     comboBase = 0.15,        -- szansa na kombinacje zamiast zwyklej minifali (od fali 10)
@@ -19903,10 +19908,8 @@ function FreeFight:appendRound()
     local groups,combos = {},{}
     local left = total
     for i = 1,minis do
-        -- Kolejne minifale troche wieksze (narastanie w obrebie fali).
-        local share = math.max(1,math.floor(left/(minis-i+1)*(0.85+0.3*(i-1)/math.max(1,minis-1))+0.5))
-        if i == minis then share = left end
-        share = math.max(1,math.min(left,share))
+        -- Pelne grupy po miniSize (30), ostatnia = reszta.
+        local share = math.max(1,math.min(left,cfg.miniSize or 30))
         left = left-share
         local g,label
         if share >= 3 and math.random() < comboChance then g,label = self:comboMini(n,share) end
@@ -19919,7 +19922,7 @@ function FreeFight:appendRound()
             combos[#combos+1] = label
         end
         g._waitForClear = true
-        g._clearRatio = 0.75
+        g._clearRatio = cfg.nextGroupRatio or 0.50
         g._clearDelay = 0.12
         groups[#groups+1] = g
         if left <= 0 then break end
@@ -19950,7 +19953,7 @@ function FreeFight:appendRound()
         strictMiniWaves = true,
         -- Nastepna fala, gdy z tej zostanie 10% wrogow (fala 1 musi zginac).
         overlapLiving = n > 1 and math.floor(total*(cfg.nextWaveRatio or 0.10)) or 0,
-        spawnInterval = math.max(0.05,0.35-n*0.006),
+        spawnInterval = cfg.burstInterval or 0.04,
         groupWaitForClear = true,
         groupClearDelay = 0.12,
         groupAdvanceLiving = 0,
