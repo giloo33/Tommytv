@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-01
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- BOMBARD PLAN | all bombardments: 3/6/9 s, focus fire on the weakest rangers (M 1/4, L 1/3) + spread harass; Bolo x1.0, burning bins 0/1/2
 -- BOLO RUSH HOLD | threshold rush waits 20 s after a Bolo bombardment and while fewer than 3 heroes live
 -- TEAM DEV | pause menu ROZWOJ EKIPY screen; resume trims card log of an abandoned arena
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
@@ -160,7 +161,24 @@ PACKAGE_SETTINGS = {
     pushbackHeroes = 7, pushbackTime = 20,
     francoCount = 3,
 
-    -- Rozmiary S / M / L
+    -- BOMBARDOWANIE "ODSTRZAL + NEKANIE" (pakiet, fale i Bolo), indeks = rozmiar S/M/L.
+    -- Liczy zywych rangerow N na starcie:
+    --  * odstrzal: K = N x focusShare (focusRound: floor/round) najslabszych rangerow
+    --    dostaje tyle strzalow, ile trzeba na ich aktualne HP (+ Bertha jako dobicie);
+    --  * nekanie: pozostali po kolei (nikt 2x przed innymi), harassHits trafien na rangera.
+    -- Strzaly rownomiernie w czasie duration (s). Bolo: plonace smietniki boloBins.
+    bombardPlan = {
+        duration = {3,6,9},
+        focusShare = {0,0.25,0.34},
+        focusRound = {"floor","floor","round"},
+        harassHits = {1,1.5,2},
+        minShots = {4,3,4},
+        berthas = {1,1,2},
+        smallBins = {0,1,2},
+        boloBins = {0,1,2},
+        boloBinAt = {{},{3},{3,6}}
+    },
+    -- (stare ilosci - nieuzywane przez nowy plan)
     bombard = {
         {shots=10, berthas=1, smallBins=0},
         {shots=20, berthas=2, smallBins=2},
@@ -7779,11 +7797,14 @@ function startBoloSupportBombardment(boss)
     local phase=math.max(1,math.min(3,boss.bossPhase or 1))
     boloLastBombardAt=boloBattleClock()
     startPreWaveProjectileAssault({packageStyle=true,label="BOLO faza "..phase,
-        forceSize=phase,forceScale=(phase==1) and 1 or nil})
-    -- Smietniki: faza 1 tylko para, od fazy 2 dwie pary (2 s odstepu).
+        forceSize=phase,forceScale=1})
+    -- Plonace smietniki: faza 1 brak, faza 2 jeden (3 s), faza 3 dwa (3 s i 6 s), pojedynczo.
     local before=#burningBinSpawnQueue
-    local bursts={{count=2,at=0,between=.35}}
-    if phase>=2 then bursts[2]={count=2,at=2.35,between=.35} end
+    local bursts={}
+    local plan=PACKAGE_SETTINGS.bombardPlan
+    for _,at in ipairs(plan and plan.boloBinAt[phase] or {}) do
+        bursts[#bursts+1]={count=1,at=at,between=.35}
+    end
     queueBurningBinBursts(bursts,'enemy')
     for i=before+1,#burningBinSpawnQueue do burningBinSpawnQueue[i]._boloSupport=true end
     return true
@@ -18539,7 +18560,7 @@ function PackageDirector:spawn(kind)
     if kind == "bombard" then
         local s = cfg.bombard[size]
         self.active = {kind=kind,shots=s.shots,berthas=s.berthas,smallBins=s.smallBins,timer=0,left=60,
-            scale=bombScale}
+            scale=bombScale,size=size}
     elseif kind == "rush" then
         local s = cfg.rush[size]
         local count = s.ethan+s.szczur
@@ -18645,7 +18666,7 @@ function PackageDirector:makeWaveBombard(label,forceSize,forceScale)
         ..tostring(label or "").." size "..({"S","M","L"})[size]
         ..(wait > 0 and string.format(" (czeka %.0fs na odstep)",wait) or ""))
     return {kind="bombard",shots=s.shots,berthas=s.berthas,smallBins=s.smallBins,
-        timer=wait,left=60,scale=scale,wave=true}
+        timer=wait,left=60,scale=scale,wave=true,size=size}
 end
 
 -- PLANSZA BOLO: posilki i szturmy dostaja skalowanie sily druzyny,
@@ -18701,8 +18722,147 @@ function PackageDirector:updateWaveBombards(dt)
     self.waveBombardActive = #list > 0
 end
 
+-- Cele bombardowania: rangerzy, bez nich support, bez nich dowolny hero (bez Izzy).
+function PackageDirector:bombardTargets()
+    local function collect(cls)
+        local t = {}
+        for _,h in ipairs(heroes or {}) do
+            if self:alive(h) and h.unitType ~= "izzy"
+                and (cls == nil or (getHeroDevelopmentClass and getHeroDevelopmentClass(h) == cls)) then
+                t[#t+1] = h
+            end
+        end
+        return t
+    end
+    local t = collect("ranged")
+    if #t == 0 then t = collect("support") end
+    if #t == 0 then t = collect(nil) end
+    return t
+end
+
+-- Plan "odstrzal + nekanie" ukladany w chwili pierwszego strzalu.
+function PackageDirector:buildBombardPlan(a)
+    local cfg = PACKAGE_SETTINGS
+    local plan = cfg.bombardPlan
+    local size = math.max(1,math.min(3,a.size or 1))
+    local tier = math.max(1,math.min(3,tonumber(activeMapBattleTier) or 1))
+    local scale = a.scale or 1
+    local avgShot = math.max(1,(cfg.brick[tier]+cfg.bottle[tier])*0.5*scale)
+    local targets = self:bombardTargets()
+    local n = #targets
+    local k = n*(plan.focusShare[size] or 0)
+    k = (plan.focusRound[size] == "round") and math.floor(k+0.5) or math.floor(k)
+    k = math.max(0,math.min(n,k))
+    table.sort(targets,function(x,y) return (x.hp or 0) < (y.hp or 0) end)
+    local items = {}
+    local focusShots = 0
+    a.focus = {}
+    for i = 1,k do
+        local t = targets[i]
+        a.focus[t] = true
+        local need = math.max(1,math.ceil((t.hp or t.maxHP or 100)/avgShot))
+        for _ = 1,need do items[#items+1] = {kind="shot",focus=t} end
+        focusShots = focusShots+need
+    end
+    local harass = math.ceil(math.max(0,n-k)*(plan.harassHits[size] or 1))
+    local shots = math.max(plan.minShots[size] or 0,focusShots+harass)
+    for _ = 1,shots-focusShots do items[#items+1] = {kind="shot"} end
+    -- Przeplot: odstrzal i nekanie na zmiane (zamiast serii w jednego).
+    local mixed,fi,hi = {},{},{}
+    for _,it in ipairs(items) do if it.focus then fi[#fi+1] = it else hi[#hi+1] = it end end
+    local total = #fi+#hi
+    local fUsed,hUsed = 0,0
+    for i = 1,total do
+        local wantF = #fi > 0 and (fUsed/#fi <= hUsed/math.max(1,#hi) or hUsed >= #hi)
+        if wantF and fUsed < #fi then fUsed = fUsed+1;mixed[#mixed+1] = fi[fUsed]
+        else hUsed = hUsed+1;mixed[#mixed+1] = hi[hUsed] end
+    end
+    -- Male smietniki w drugiej polowie, Berthy na koncu (dobicie celu odstrzalu).
+    local sb = plan.smallBins[size] or 0
+    for j = 1,sb do
+        local pos = math.floor(#mixed*(0.5+0.4*j/(sb+1)))+1
+        table.insert(mixed,math.min(#mixed+1,pos),{kind="smallBin"})
+    end
+    local focusList = {}
+    for i = 1,k do focusList[#focusList+1] = targets[i] end
+    local bc = plan.berthas[size] or 0
+    for j = 1,bc do
+        local it = {kind="bertha",focus=focusList[((j-1)%math.max(1,#focusList))+1]}
+        if bc > 1 and j < bc then
+            table.insert(mixed,math.floor(#mixed*0.5)+1,it)
+        else
+            mixed[#mixed+1] = it
+        end
+    end
+    a.plan = mixed
+    a.planIndex = 0
+    a.hits = {}
+    a.step = (plan.duration[size] or 6)/math.max(1,#mixed)
+    a.timer = 0
+    packageLog(string.format("PKG BOMBARD plan %s: rangerow %d, odstrzal %d (%d strzalow), nekanie %d strzalow, razem %d pociskow w %ds",
+        ({"S","M","L"})[size],n,k,focusShots,shots-focusShots,#mixed,plan.duration[size] or 6))
+end
+
 function PackageDirector:updateBombard(a,dt)
     local cfg = PACKAGE_SETTINGS
+    if a.size and cfg.bombardPlan then
+        a.timer = a.timer-dt
+        if a.timer > 0 then return end
+        if not a.plan then self:buildBombardPlan(a) end
+        a.planIndex = a.planIndex+1
+        local it = a.plan[a.planIndex]
+        if not it then a.left = 0;return end
+        local tier = math.max(1,math.min(3,tonumber(activeMapBattleTier) or 1))
+        local scale = a.scale or 1
+        local function dmg(v) return math.max(1,math.floor(v*scale+0.5)) end
+        -- Cel: odstrzal (gdy zywy), inaczej nekanie - najmniej trafiony, bez celow odstrzalu.
+        local target = (it.focus and self:alive(it.focus)) and it.focus or nil
+        if not target then
+            local list = self:bombardTargets()
+            local best,bestHits
+            for _,h in ipairs(list) do
+                if not (a.focus and a.focus[h]) or #list <= 1 then
+                    local hh = a.hits[h] or 0
+                    if not best or hh < bestHits then best,bestHits = h,hh end
+                end
+            end
+            target = best or list[1]
+        end
+        if target then
+            a.hits[target] = (a.hits[target] or 0)+1
+            if it.kind == "shot" then
+                local y = GAME_H*(0.64+math.random()*0.18)
+                local owner = makeEnemyBarrageOwner(y)
+                owner._directorUnit = true
+                a.shotCount = (a.shotCount or 0)+1
+                if a.shotCount%2 == 0 and Brick then
+                    table.insert(bricks,Brick(owner.x,y,target,owner,dmg(cfg.brick[tier])))
+                elseif Bottle then
+                    table.insert(bottles,Bottle(owner,target,dmg(cfg.bottle[tier]),{}))
+                end
+            elseif it.kind == "bertha" and BigBertha then
+                local owner = makeEnemyBarrageOwner(GAME_H*(0.68+math.random()*0.16))
+                owner._directorUnit = true
+                local bertha = BigBertha(owner,target.x,(target.y or GAME_H*0.28)+GAME_H*0.02,{},
+                    dmg(cfg.berthaCenter[tier]))
+                bertha.areaDamage = dmg(cfg.berthaArea[tier])
+                bertha.damageHeroes = true
+                bertha.reflectedHeroes = heroes
+                bertha.enemyPreWaveProjectile = true
+                bertha.rotationSpeed = 520
+                table.insert(bigBerthas,bertha)
+            elseif it.kind == "smallBin" and SmallBinProjectile then
+                local bin = SmallBinProjectile(target,heroes)
+                if bin.owner then bin.owner._directorUnit = true end
+                bin.primaryDamage = dmg(cfg.smallBinPrimary[tier])
+                bin.splashDamage = dmg(cfg.smallBinSplash[tier])
+                table.insert(flyingBins,bin)
+            end
+        end
+        a.timer = a.step or 0.33
+        if a.planIndex >= #a.plan then a.left = 0 end
+        return
+    end
     a.timer = a.timer-dt
     if a.timer > 0 then return end
     local tier = math.max(1,math.min(3,tonumber(activeMapBattleTier) or 1))
