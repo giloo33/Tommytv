@@ -1,6 +1,6 @@
 -- BlueCardTestData.lua | 2026-12-01
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- FREE FIGHT | draw pool holds BUILD cards of all tiers in FREE FIGHT
+-- FREE FIGHT | BUILD pool by stage: tier I, when exhausted +II, then +III
 -- OVERKILL + IZZY FREE V1 | class 50%, ALL 100%, +50/+100 HP IZZY
 -- AWAY DAYS: HOOLIGAN REVENGE
 
@@ -740,11 +740,14 @@ function BlueCardTestData.getUnlockedActionPool(currentTier, heroDeck, acquiredB
     for _,cardId in ipairs(tierIds or {}) do
         table.insert(activeIds,cardId)
     end
-    -- WOLNA ARENA: od startu wszystkie BUILD (tier I-III).
+    -- WOLNA ARENA: BUILD etapami - tier I, po wyczerpaniu I+II, potem I+II+III
+    -- (zuzyte kopie nie wracaja). FREE / ZLOTE od poczatku.
     if FreeFight and FreeFight.active then
         activeIds = {}
-        for _,list in ipairs({BlueCardTestData.tier1Ids,BlueCardTestData.tier2Ids,BlueCardTestData.tier3Ids}) do
-            for _,cardId in ipairs(list or {}) do table.insert(activeIds,cardId) end
+        local stage = math.max(1,math.min(3,FreeFight.buildStage or 1))
+        local lists = {BlueCardTestData.tier1Ids,BlueCardTestData.tier2Ids,BlueCardTestData.tier3Ids}
+        for t = 1,stage do
+            for _,cardId in ipairs(lists[t] or {}) do table.insert(activeIds,cardId) end
         end
     end
 

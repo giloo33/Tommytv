@@ -16476,6 +16476,8 @@ local function spawnFrancoCounterReserve(counter)
 end
 
 local function updateFrancoCounter(dt)
+    -- WOLNA ARENA: bez kontry na Franco (czyste fale).
+    if FreeFight and FreeFight.active then return end
     if not francoCounter or francoCounter.arena ~= enemies then
         francoCounter = {arena=enemies,phase="waiting"}
     end
@@ -17840,6 +17842,7 @@ function ArenaDirector:reset()
 end
 function ArenaDirector:eligible()
     local wave = LEVEL_1_WAVES and LEVEL_1_WAVES[levelWaveIndex or 1]
+    if FreeFight and FreeFight.active then return false end
     -- Kolumny 5-12 obsluguje PackageDirector.
     if PackageDirector and PackageDirector:isPackageArena() then return false end
     return self.enabled and gameState == "battle" and activeArenaKind ~= "ZOMO"
@@ -18270,6 +18273,8 @@ end
 
 function PackageDirector:canSpawn()
     local wave = LEVEL_1_WAVES and LEVEL_1_WAVES[levelWaveIndex or 1]
+    -- WOLNA ARENA: zadnych pakietow (wzmacnianie fal zostaje).
+    if FreeFight and FreeFight.active then return false end
     return self:isPackageArena()
         and not (wave and wave.bossEncounter)
         and not levelComplete and not gateAssaultStarted and not stadiumRushStarted
@@ -19754,6 +19759,8 @@ function FreeFight:start()
 
     self.active = true
     self.usedTactical = {}
+    -- Pula BUILD: najpierw caly tier I, po wyczerpaniu II, potem III.
+    self.buildStage = 1
     self.round = 0
     self.roundStart = 1
     self.lastFamily = nil
@@ -19851,7 +19858,27 @@ function FreeFight:onRoundComplete()
     end
 end
 
+-- Gdy w puli nie zostal zaden BUILD z biezacego etapu, dokladamy kolejny tier.
+function FreeFight:updateBuildStage()
+    local dm = battleDeckManager
+    if not dm or (self.buildStage or 1) >= 3 or not BlueCardTestData then return end
+    local cards = BlueCardTestData.cards or {}
+    for _,id in ipairs(dm.actionDrawPile or {}) do
+        local def = cards[id]
+        if def and def.cardFamily == "BUILD" then return end
+    end
+    self.buildStage = (self.buildStage or 1)+1
+    local pool = BlueCardTestData.getUnlockedActionPool(activeMapBattleTier,selectedBattleHeroDeck,{},{})
+    if dm.syncActionPool then dm:syncActionPool(pool) end
+    if packageLog then packageLog("FREE FIGHT: BUILD tier "..self.buildStage.." w puli losowania") end
+    if combatText then
+        local en = Localization and Localization.currentLanguage == "EN"
+        combatText:add(GAME_W*0.5,GAME_H*0.55,(en and "BUILD TIER " or "BUILD TIER ")..self.buildStage,"boloCall")
+    end
+end
+
 function FreeFight:update(dt)
+    self:updateBuildStage()
     local scale = self:statScale()
     if scale <= 1 or not PackageDirector then return end
     for _,u in ipairs(enemies or {}) do
