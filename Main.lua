@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-01
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- FREE FIGHT | next wave when 10% of the current one is left (wave 1 must be cleared)
 -- FREE FIGHT | WOLNA ARENA: own endless wave generator (1,2,3.. enemies, combos from wave 10, +HP/DMG from 11), HUD wave n/99, top 10 by kills
 -- BOLO ETHAN WAVES | Bolo Ethan assault runners: reinforcement waves 1-3 = 3, 4-6 = 4, 7+ = pool
 -- BOMBARD PLAN | all bombardments: 3/6/9 s, focus fire on the weakest rangers (M 1/4, L 1/3) + spread harass; Bolo x1.0, burning bins 0/1/2
@@ -8565,9 +8566,7 @@ function updateTestWaves(dt)
             if FreeFight and FreeFight.active and nextIndex > #LEVEL_1_WAVES then
                 FreeFight:onRoundComplete()
                 FreeFight:appendRound()
-                -- Krotki oddech miedzy rundami.
-                levelWaveWaitTimer = FREE_FIGHT.waveBreak or 3
-                return
+                -- Bez dodatkowej przerwy: kolejna fala wchodzi od razu.
             end
 
             if nextIndex <= #LEVEL_1_WAVES then
@@ -19698,7 +19697,8 @@ FREE_FIGHT = {
     dmgPerWave = 0.03,       -- +3% DMG na fale
     tier2From = 15,          -- tier wrogow (obrazenia bazowe) i 8 kart w rece
     tier3From = 30,
-    waveBreak = 3,           -- sekundy przerwy miedzy falami
+    nextWaveRatio = 0.10,    -- kolejna fala wchodzi, gdy z biezacej zostanie 10% (fala 1: do konca)
+    nextDelay = 0.3,         -- sekundy po spelnieniu warunku
     hudMax = 99,
     topCount = 10
 }
@@ -19902,14 +19902,15 @@ function FreeFight:appendRound()
     LEVEL_1_WAVES[#LEVEL_1_WAVES+1] = {
         groups = groups,
         strictMiniWaves = true,
-        overlapLiving = 0,
+        -- Nastepna fala, gdy z tej zostanie 10% wrogow (fala 1 musi zginac).
+        overlapLiving = n > 1 and math.floor(total*(cfg.nextWaveRatio or 0.10)) or 0,
         spawnInterval = math.max(0.05,0.35-n*0.006),
         groupWaitForClear = true,
         groupClearDelay = 0.12,
         groupAdvanceLiving = 0,
         requireOwnWaveClear = true,
         groupDelay = 0.4,
-        nextDelay = 1.5
+        nextDelay = cfg.nextDelay or 0.3
     }
     self.roundStart = #LEVEL_1_WAVES
 
