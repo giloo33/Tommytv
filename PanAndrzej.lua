@@ -1,5 +1,6 @@
--- PanAndrzej.lua | 2026-11-30
+-- PanAndrzej.lua | 2026-12-01
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- BOSS ZOMO | finale: stands behind the cordon next to Bolo, gases heroes attacking Bolo first
 -- BOLO ANDRZEJ | finale: gas stun 1 s, heal pulse every 1.0 s (half)
 -- ZOMO ANDRZEJ / SUPPORT-CONTROL
 -- Gaz przeniesiony do osobnego GasGrenade.lua.
@@ -218,6 +219,12 @@ function PanAndrzej:getSupportPosition()
         return self._zomoCorridorSupportX,
                panClamp(self._zomoCorridorSupportY or self.y,self.minY,self.maxY)
     end
+    -- FINAŁ BOLO: stoi za kordonem, tuz przy szefie.
+    if self._bossKordonSupport and BossZomo and BossZomo:active() then
+        local boss = boloBossRef
+        return math.min(StageLayout.combatRightX or GAME_W*0.92,(boss.x or self.x)-GAME_W*0.02),
+               panClamp((boss.y or self.y)+((self._kordonSide or 1)*GAME_H*0.09),self.minY,self.maxY)
+    end
     local anchor = self:findSupportAnchor()
     if anchor then
         -- ENEMY ida z prawej do lewej, wiec dodatni X = po bezpiecznej stronie muru.
@@ -332,6 +339,25 @@ function PanAndrzej:findGasTarget(heroTargets)
     for _,hero in ipairs(heroes or {}) do add(hero) end
     add(izzy)
     if #living == 0 then return nil,nil,nil end
+
+    -- FINAŁ BOLO: najpierw tlum hero bijacych szefa.
+    if self._bossKordonSupport and BossZomo and BossZomo:active() then
+        local boss = boloBossRef
+        local r = (BOSS_ZOMO.pullBossRadius or 230)*1.3
+        local best,bestN
+        for _,h in ipairs(living) do
+            local dx,dy = (h.x or 0)-(boss.x or 0),(h.y or 0)-(boss.y or 0)
+            if dx*dx+dy*dy <= r*r then
+                local n = 0
+                for _,o in ipairs(living) do
+                    local ox,oy = (o.x or 0)-(h.x or 0),(o.y or 0)-(h.y or 0)
+                    if ox*ox+oy*oy <= 130*130 then n = n+1 end
+                end
+                if not best or n > bestN then best,bestN = h,n end
+            end
+        end
+        if best then return best.x,best.y,best end
+    end
 
     for _,hero in ipairs(living) do
         if hero.unitType == "franco" then

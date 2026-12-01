@@ -1,5 +1,6 @@
--- Bolo.lua | 2026-11-30
+-- Bolo.lua | 2026-12-01
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- BOSS ZOMO | HP-threshold rush ZOMO1 enter as a skirmish line
 -- RUSH SIZE V1 | HP-threshold rushes sized by living heroes (small -> large, biggest at 10-5%), 15 s between rushes
 -- BOLO SCALE V2 | visual scale 1.70
 -- FINAL BOSS | 50000 HP / local cover / 3 HP phases / shuffled reinforcements
@@ -1845,6 +1846,14 @@ function Bolo:updateHealthZomoRush(dt)
     if not unit then return end
     -- All threshold reinforcements stay outside normal-wave counters and cap.
     unit._boloHealthRush=true
+    if kind~='ethan' and kind~='london' and BOSS_ZOMO and BOSS_ZOMO.enabled then
+        -- Szturm przy progu HP wchodzi tyraliera (5 pasow).
+        self._hrTyraSlot=(self._hrTyraSlot or 0)+1
+        unit._bossTyraliera=true
+        unit._tyraGroup='hr'..tostring(self._lastRushAt or 0)
+        unit._tyraSlot=self._hrTyraSlot
+        unit._tyraCountAll=5
+    end
     table.remove(queue,1)
     self._healthZomoRemaining=#queue
     -- Quick singles and occasional small gaps, rather than an evenly spaced column.

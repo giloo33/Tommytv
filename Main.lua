@@ -1,6 +1,7 @@
--- Main.lua | 2026-11-30
+-- Main.lua | 2026-12-01
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- ZOMO WAVE 1 | mini-wave 8 = 3 shields, 2 ZOMO1, 1 Andrzej
+-- BOSS ZOMO V1 | finale ZOMO: shields form a cordon in front of Bolo, batons sweep as a skirmish line, Izzy last target, pull heroes off Bolo
 -- BOLO PACING | Bolo bombardment S/M/L by phase (phase 1 no R scale, 2 bins), ZOMO corridor first at wave 6-8, never right after a bombardment
 -- BOLO RUSH | threshold rushes sized by living heroes, escalating to 10-5%, 15 s spacing
 -- BOLO ZOMO | ZOMO corridor not before 5th Bolo reinforcement wave
@@ -75,6 +76,21 @@ PACKAGE_SYSTEM_ENABLED = true
 -- PLANSZA BOLO: skalowanie sily druzyny dla posilkow i szturmow wg fazy Bolo.
 BOLO_POWER_SCALING = true
 BOLO_PHASE_RAMP = {0.50, 0.75, 1.00}
+-- KORDON I PACYFIKACJA (tylko plansza Bolo; plansze ZOMO bez zmian):
+-- tarcze = kordon przed Bolo, palkarze = tyraliera czyszczaca plansze,
+-- Andrzej = gaz na hero atakujacych szefa.
+BOSS_ZOMO = {
+    enabled = true,
+    kordonRadius = 180,      -- odleglosc polkola tarcz od Bolo (px)
+    kordonArcDeg = 60,       -- polowa rozpietosci polkola (stopnie)
+    interceptX = 260,        -- palkarz lapie hero w tym polu (px)
+    interceptY = 145,
+    izzyFreeRadius = 640,    -- Izzy jest celem tylko gdy w tym promieniu nie ma innych hero
+    pullCount = 3,           -- ilu palkarzy odciaga hero bijacego Bolo
+    pullBossRadius = 230,    -- hero blizej Bolo niz to = "atakuje szefa"
+    lineSpeedRatio = 0.045,  -- marsz tyraliery (czesc szerokosci planszy / s)
+    lineStopRatio = 0.14     -- tyraliera nie maszeruje dalej niz ta linia
+}
 -- Pierwsze fale posilkow Bolo bez skalowania (czas na rozwiniecie druzyny).
 BOLO_UNSCALED_WAVES = 2
 -- SZTURMY PRZY PROGACH HP BOLO: wielkosc = zywi HERO x mnoznik progu
@@ -7918,7 +7934,24 @@ function updateBoloReinforcementQueue(dt)
                 BullTactic.registerCleanV2(unit,group._expectedBullFences or 0,group._expectedBulls or 0)
             end
         end
-        if group.zomoCorridor then
+        if group.zomoCorridor and BOSS_ZOMO and BOSS_ZOMO.enabled then
+            -- Finał: zamiast korytarza kordon (tarcze) i tyraliera (palkarze).
+            group._tyraCount=group._tyraCount or 0
+            if entry.kind=='zomo_tarcza' then
+                unit._bossKordon=true
+            elseif entry.kind=='zomo1' then
+                local runners=0
+                for _,kind in ipairs(group.kinds or {}) do if kind=='zomo1' then runners=runners+1 end end
+                group._tyraCount=group._tyraCount+1
+                unit._bossTyraliera=true
+                unit._tyraGroup=group.boloToken
+                unit._tyraSlot=group._tyraCount
+                unit._tyraCountAll=runners
+            elseif entry.kind=='zomo_andrzej' then
+                unit._bossKordonSupport=true
+                unit._kordonSide=(math.random()<0.5) and -1 or 1
+            end
+        elseif group.zomoCorridor then
             unit._zomoCorridorToken=group.boloToken
             local shields,runners,supports=0,0,0
             for _,kind in ipairs(group.kinds) do
@@ -16763,6 +16796,7 @@ function draw()
     applyStageArenaBounds()
     if ArenaDirector then ArenaDirector:applyMarch(dt) end
     if PackageDirector then PackageDirector:applyMarch(dt) end
+    if BossZomo then BossZomo:update(dt) end
 
     if EnemyFence and EnemyFence.syncPavelCoverPositions then
         EnemyFence.syncPavelCoverPositions()
@@ -19175,5 +19209,172 @@ function BattleReport:watchDamage()
         return result
     end
     cs._reportWatched = true
+end
+
+-- =========================================================
+-- KORDON I PACYFIKACJA (ZOMO na planszy Bolo)
+-- =========================================================
+BossZomo = {groups = {}, kordonSerial = 0}
+
+function BossZomo:active()
+    return BOSS_ZOMO and BOSS_ZOMO.enabled and gameState == "battle"
+        and boloBossRef and not boloBossDefeated and activeArenaKind ~= "ZOMO"
+        and boloBossRef.isAlive and boloBossRef:isAlive()
+end
+
+local function bzAlive(u)
+    return u and not u.removed and u.isAlive and u:isAlive()
+end
+
+local function bzIsIzzy(h)
+    return h == izzy or (h and h.unitType == "izzy")
+end
+
+-- Cel palkarza tyraliery. handled=false -> zwykly wybor celu (Zomo1).
+function BossZomo:pickTarget(unit,candidates)
+    if not self:active() then return nil,false end
+    local cfg = BOSS_ZOMO
+    -- 1. Odciaganie hero od Bolo.
+    if unit._pullTarget then
+        if bzAlive(unit._pullTarget) then return unit._pullTarget,true end
+        unit._pullTarget = nil
+    end
+    -- 2. Przechwycenie: hero w polu (obecny cel trzymamy w polu x1.5).
+    local best,bestD
+    local nearOther = false
+    local free2 = cfg.izzyFreeRadius*cfg.izzyFreeRadius
+    for _,h in ipairs(candidates or {}) do
+        if bzAlive(h) and not bzIsIzzy(h) then
+            local dx,dy = (h.x or 0)-(unit.x or 0),(h.y or 0)-(unit.y or 0)
+            local k = (h == unit.target) and 1.5 or 1
+            if math.abs(dx) <= cfg.interceptX*k and math.abs(dy) <= cfg.interceptY*k then
+                local d = dx*dx+dy*dy
+                if not best or d < bestD then best,bestD = h,d end
+            end
+            if dx*dx+dy*dy <= free2 then nearOther = true end
+        end
+    end
+    if best then return best,true end
+    -- 3. Plansza "oczyszczona" w okolicy: zwykly cel (moze byc Izzy).
+    if not nearOther then return nil,false end
+    -- 4. Inaczej brak celu: tyraliera maszeruje dalej.
+    return nil,true
+end
+
+function BossZomo:update(dt)
+    if (dt or 0) <= 0 or not self:active() then return end
+    local cfg = BOSS_ZOMO
+    local boss = boloBossRef
+    if self.boss ~= boss then self.boss = boss; self.groups = {}; self.kordonSerial = 0 end
+    local minY,maxY = StageLayout.moveMinY,StageLayout.moveMaxY
+
+    -- KORDON: tarcze w polkolu przed Bolo (od strony hero, czyli z lewej).
+    local shields = {}
+    for _,e in ipairs(enemies or {}) do
+        if e._bossKordon and bzAlive(e) and e.stageEntryComplete ~= false then
+            if not e._kordonId then
+                self.kordonSerial = self.kordonSerial+1
+                e._kordonId = self.kordonSerial
+            end
+            shields[#shields+1] = e
+        end
+    end
+    table.sort(shields,function(a,b) return a._kordonId < b._kordonId end)
+    local n = #shields
+    local arc = math.rad(cfg.kordonArcDeg or 60)
+    for i,u in ipairs(shields) do
+        local a = (n == 1) and 0 or (-arc+2*arc*(i-1)/(n-1))
+        local tx = (boss.x or 0)-cfg.kordonRadius*math.cos(a)
+        local ty = StageLayout.clampMoveY((boss.y or 0)+cfg.kordonRadius*math.sin(a))
+        -- Formacja SPARTAN / MUR przepycha kordon (tarcza ustepuje w prawo).
+        for _,h in ipairs(heroes or {}) do
+            if bzAlive(h) and (h._tacticalSpartanFormation or h._tacticalWallFormation)
+                and math.abs((h.y or 0)-(u.y or 0)) < GAME_H*0.06
+                and (h.x or 0) > (u.x or 0)-GAME_W*0.04 then
+                tx = math.max(tx,(h.x or 0)+GAME_W*0.035)
+            end
+        end
+        -- Tarcza sama idzie do punktu (ruch, push i obrazenia kontaktowe jak dotad).
+        u._zomoCorridorTargetX = math.min(tx,StageLayout.combatRightX)
+        u._zomoCorridorTargetY = ty
+    end
+
+    -- ODCIAGANIE: hero bijacy Bolo dostaje do pullCount palkarzy.
+    local r2 = cfg.pullBossRadius*cfg.pullBossRadius
+    local attackers = {}
+    for _,h in ipairs(heroes or {}) do
+        if bzAlive(h) and not bzIsIzzy(h) then
+            local dx,dy = (h.x or 0)-(boss.x or 0),(h.y or 0)-(boss.y or 0)
+            if dx*dx+dy*dy <= r2 then attackers[#attackers+1] = h end
+        end
+    end
+    local pullers = {}
+    for _,e in ipairs(enemies or {}) do
+        if e._bossTyraliera and bzAlive(e) then
+            if e._pullTarget and (not bzAlive(e._pullTarget)) then e._pullTarget = nil end
+            if e._pullTarget then
+                local dx,dy = (e._pullTarget.x or 0)-(boss.x or 0),(e._pullTarget.y or 0)-(boss.y or 0)
+                if dx*dx+dy*dy > r2*2.25 then e._pullTarget = nil end
+            end
+            if e._pullTarget then pullers[e._pullTarget] = (pullers[e._pullTarget] or 0)+1 end
+        end
+    end
+    for _,h in ipairs(attackers) do
+        local need = cfg.pullCount-(pullers[h] or 0)
+        while need > 0 do
+            local best,bestD
+            for _,e in ipairs(enemies or {}) do
+                if e._bossTyraliera and bzAlive(e) and not e._pullTarget and e.stageEntryComplete ~= false then
+                    local dx,dy = (e.x or 0)-(h.x or 0),(e.y or 0)-(h.y or 0)
+                    local d = dx*dx+dy*dy
+                    if not best or d < bestD then best,bestD = e,d end
+                end
+            end
+            if not best then break end
+            best._pullTarget = h
+            best.target = h
+            need = need-1
+        end
+    end
+
+    -- TYRALIERA: palkarze bez celu maszeruja linia, cala linia zwalnia gdy czesc walczy.
+    local groupsSeen = {}
+    for _,e in ipairs(enemies or {}) do
+        if e._bossTyraliera and bzAlive(e) and e.stageEntryComplete ~= false then
+            local key = e._tyraGroup or "solo"
+            local g = self.groups[key]
+            if not g then
+                g = {lineX=math.min(StageLayout.combatRightX,e.x or StageLayout.combatRightX)}
+                self.groups[key] = g
+            end
+            if not groupsSeen[g] then groupsSeen[g] = {total=0,engaged=0} end
+            local st = groupsSeen[g]
+            st.total = st.total+1
+            local engaged = bzAlive(e.target)
+            if engaged then
+                st.engaged = st.engaged+1
+            else
+                e.target = nil
+                local count = math.max(1,e._tyraCountAll or 1)
+                local slot = ((e._tyraSlot or 1)-1)%count+1
+                local laneY = minY+(maxY-minY)*(slot-0.5)/count
+                local dx,dy = g.lineX-(e.x or g.lineX),laneY-(e.y or laneY)
+                local d = math.sqrt(dx*dx+dy*dy)
+                if d > 2 then
+                    local m = math.min((e.moveSpeed or GAME_W*0.1)*0.6*dt,d)
+                    e.x = e.x+dx/d*m
+                    e.y = StageLayout.clampMoveY(e.y+dy/d*m)
+                    e.isMoving = true
+                    e.facing = dx < 0 and -1 or 1
+                    if e.updateWalkAnimation then e:updateWalkAnimation(dt) end
+                end
+            end
+        end
+    end
+    for g,st in pairs(groupsSeen) do
+        local free = st.total > 0 and (1-st.engaged/st.total) or 1
+        g.lineX = math.max(GAME_W*(cfg.lineStopRatio or 0.14),
+            g.lineX-GAME_W*(cfg.lineSpeedRatio or 0.045)*free*dt)
+    end
 end
 

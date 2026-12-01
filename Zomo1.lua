@@ -1,5 +1,6 @@
--- Zomo1.lua | 2026-11-30
+-- Zomo1.lua | 2026-12-01
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- BOSS ZOMO | finale skirmish line: intercept-box targeting, pull off Bolo, Izzy last
 -- BOLO ZOMO1 | finale damage 50 (was 80), same as ZOMO arena
 -- PODSTAWOWY ENEMY ZOMO
 -- 140 HP / 50 DMG (also on BOLO finale) / speed = 90% Ethana
@@ -190,6 +191,15 @@ function Zomo1:findTarget(heroTargets)
     if #candidates == 0 then
         self.target = nil
         return
+    end
+
+    -- FINAŁ BOLO: tyraliera lapie hero w polu przechwycenia, Izzy dopiero na koncu.
+    if self._bossTyraliera and BossZomo then
+        local pick,handled = BossZomo:pickTarget(self,candidates)
+        if handled then
+            self.target = pick
+            return
+        end
     end
 
     ------------------------------------------------
