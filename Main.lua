@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-01
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- FREE FIGHT | wave n = n enemies, fences from wave 11 (+1 every 5 waves), no combos / strike waves
 -- FREE FIGHT | bins every 5 waves (5:1,10:2,15:3...), bombardments from wave 12 every 5 (count +1 every 10 waves)
 -- FREE FIGHT | no legacy test burning bins on waves 5-10
 -- FREE FIGHT | FREE/GOLD cards return to the draw pool when all are used
@@ -19684,18 +19685,21 @@ end
 -- walk wg zabitych wrogow (save META, niezalezny od runu).
 -- =========================================================
 FREE_FIGHT = {
-    -- Liczba wrogow w falach 1-10, dalej +perWave na fale.
-    startCounts = {1,2,3,4,4,5,5,6,7,8},
-    perWave = 1.5,
-    strikeEvery = 10,        -- co 10. fala "uderzeniowa" (x strikeMult wrogow)
-    strikeMult = 1.4,
+    -- Fala n = n wrogow (1, 2, 3 ... 10, 11, 12 ...).
+    startCounts = {},
+    perWave = 1,
+    strikeEvery = 0,         -- bez fal uderzeniowych
+    strikeMult = 1,
+    -- Sciany (fence) w skladzie od fali 11: 11-15 po 1, 16-20 po 2, 21-25 po 3 ...
+    fenceFrom = 11,
+    fenceStep = 5,
     miniSize = 6,            -- ok. tylu wrogow na minifale
     maxMinis = 10,
     -- Od ktorej fali wchodza kolejne rodzaje wrogow / kombinacje.
     unlock = {london=3, ethan=5, pavel=7, wall=10, byk=12, assault=13, zomo1=16, zomo=20},
     comboBase = 0.15,        -- szansa na kombinacje zamiast zwyklej minifali (od fali 10)
     comboPerWave = 0.02,
-    comboMax = 0.60,
+    comboMax = 0,            -- kombinacje wylaczone (0 = brak)
     -- Smietniki: co 5 fal, fala 5 = 1, 10 = 2, 15 = 3, 20 = 4 ... (maks. binMax).
     binEvery = 5,
     binMax = 8,
@@ -19809,11 +19813,18 @@ function FreeFight:statScale()
     return 1+n*(FREE_FIGHT.hpPerWave or 0.05),1+n*(FREE_FIGHT.dmgPerWave or 0.03)
 end
 
+-- Ile scian (fence) w fali n: od fali 11 po 1, co 5 fal o jedna wiecej.
+function FreeFight:fenceCount(n)
+    local from = FREE_FIGHT.fenceFrom or 11
+    if n < from then return 0 end
+    return math.floor((n-from)/(FREE_FIGHT.fenceStep or 5))+1
+end
+
 -- Ilu wrogow w fali n.
 function FreeFight:waveCount(n)
     local cfg = FREE_FIGHT
     local start = cfg.startCounts or {}
-    local count = start[n] or ((start[#start] or 8)+math.floor((n-#start)*(cfg.perWave or 1.5)+0.5))
+    local count = start[n] or ((start[#start] or 0)+math.floor((n-#start)*(cfg.perWave or 1)+0.5))
     if (cfg.strikeEvery or 0) > 0 and n%cfg.strikeEvery == 0 then
         count = math.floor(count*(cfg.strikeMult or 1.4)+0.5)
     end
@@ -19886,7 +19897,7 @@ function FreeFight:appendRound()
     local total = self:waveCount(n)
     local minis = math.max(1,math.min(cfg.maxMinis or 10,math.ceil(total/(cfg.miniSize or 6))))
     local comboChance = 0
-    if n >= (cfg.unlock.wall or 10) then
+    if (cfg.comboMax or 0) > 0 and n >= (cfg.unlock.wall or 10) then
         comboChance = math.min(cfg.comboMax or 0.6,(cfg.comboBase or 0.15)+(n-cfg.unlock.wall)*(cfg.comboPerWave or 0.02))
     end
     local groups,combos = {},{}
@@ -19899,7 +19910,14 @@ function FreeFight:appendRound()
         left = left-share
         local g,label
         if share >= 3 and math.random() < comboChance then g,label = self:comboMini(n,share) end
-        if not g then g = self:basicMini(n,share) else combos[#combos+1] = label end
+        if not g then
+            -- Sciany idą w pierwszej minifali (z przodu), wliczone w liczbe wrogow.
+            local fences = (i == 1) and self:fenceCount(n) or 0
+            g = self:basicMini(n,math.max(0,share-fences))
+            if fences > 0 then g.fence = fences end
+        else
+            combos[#combos+1] = label
+        end
         g._waitForClear = true
         g._clearRatio = 0.75
         g._clearDelay = 0.12
@@ -19954,8 +19972,8 @@ function FreeFight:appendRound()
     end
     if packageLog then
         local hp,dmg = self:statScale()
-        packageLog(string.format("FREE FIGHT fala %d: %d wrogow, %d minifal%s%s, tier %d, HP x%.2f DMG x%.2f",
-            n,total,#groups,#combos > 0 and (", kombinacje: "..table.concat(combos,"/")) or "",
+        packageLog(string.format("FREE FIGHT fala %d: %d wrogow (scian %d), %d minifal%s%s, tier %d, HP x%.2f DMG x%.2f",
+            n,total,self:fenceCount(n),#groups,#combos > 0 and (", kombinacje: "..table.concat(combos,"/")) or "",
             (bombard and (", bombardowanie "..bombardCount.."x"..({"S","M","L"})[bombard]) or "")
             ..(bins > 0 and (", smietniki "..bins) or ""),tier,hp,dmg))
     end
