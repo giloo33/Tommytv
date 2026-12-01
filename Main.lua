@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-01
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- FREE FIGHT | no legacy test burning bins on waves 5-10
 -- FREE FIGHT | FREE/GOLD cards return to the draw pool when all are used
 -- FREE FIGHT | next wave when 10% of the current one is left (wave 1 must be cleared)
 -- FREE FIGHT | WOLNA ARENA: own endless wave generator (1,2,3.. enemies, combos from wave 10, +HP/DMG from 11), HUD wave n/99, top 10 by kills
@@ -7372,6 +7373,8 @@ function startLevelWave(index)
         LEVEL_1_WAVES ~= TEST_FIGHT_WAVES
         and LEVEL_1_WAVES ~= TEST_ELITE_WAVES
         and LEVEL_1_WAVES ~= TEST_BOSS_WAVES
+        -- WOLNA ARENA ma wlasny generator fal - bez starych smietnikow testowych.
+        and not (FreeFight and FreeFight.active)
 
     if legacyBinWaves and (index == 5 or index == 6) then
         queueBurningBins(1, 0.45, "enemy")
