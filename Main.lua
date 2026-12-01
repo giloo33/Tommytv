@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-01
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- FREE FIGHT | FREE/GOLD cards return to the draw pool when all are used
 -- FREE FIGHT | next wave when 10% of the current one is left (wave 1 must be cleared)
 -- FREE FIGHT | WOLNA ARENA: own endless wave generator (1,2,3.. enemies, combos from wave 10, +HP/DMG from 11), HUD wave n/99, top 10 by kills
 -- BOLO ETHAN WAVES | Bolo Ethan assault runners: reinforcement waves 1-3 = 3, 4-6 = 4, 7+ = pool
@@ -19957,8 +19958,48 @@ function FreeFight:updateBuildStage()
     end
 end
 
+-- Gdy w puli nie ma juz zadnej karty FREE / ZLOTEJ (nie-BUILD),
+-- wszystkie wracaja do losowania z pelna liczba kopii. BUILD nie wracaja.
+function FreeFight:updateActionRecycle()
+    local dm = battleDeckManager
+    if not dm or not BlueCardTestData then return end
+    local cards = BlueCardTestData.cards or {}
+    local function isBuild(id) local d = cards[id];return d and d.cardFamily == "BUILD" end
+    for _,id in ipairs(dm.actionDrawPile or {}) do
+        if not isBuild(id) then return end
+    end
+    local pool = BlueCardTestData.getUnlockedActionPool(activeMapBattleTier,selectedBattleHeroDeck,{},{})
+    local any = false
+    for _,id in ipairs(pool) do if not isBuild(id) then any = true;break end end
+    if not any then return end
+    -- Karty nie-BUILD na rece zostaja policzone jako wydane.
+    local held = {}
+    for _,card in pairs(dm.hand or {}) do
+        if card and card.id and not isBuild(card.id) then held[card.id] = (held[card.id] or 0)+1 end
+    end
+    -- Wszystkie kopie siedza na rece - nie ma czego tasowac.
+    local poolCount,heldCount = 0,0
+    for _,id in ipairs(pool) do if not isBuild(id) then poolCount = poolCount+1 end end
+    for _,c in pairs(held) do heldCount = heldCount+c end
+    if poolCount <= heldCount then return end
+    for id in pairs(dm.actionConsumedCounts or {}) do
+        if not isBuild(id) then dm.actionConsumedCounts[id] = nil end
+    end
+    for id in pairs(dm.actionIssuedCounts or {}) do
+        if not isBuild(id) then dm.actionIssuedCounts[id] = held[id] or 0 end
+    end
+    if dm.syncActionPool then dm:syncActionPool(pool) end
+    self.actionRecycles = (self.actionRecycles or 0)+1
+    if packageLog then packageLog("FREE FIGHT: karty FREE/ZLOTE wracaja do puli (#"..self.actionRecycles..")") end
+    if combatText then
+        local en = Localization and Localization.currentLanguage == "EN"
+        combatText:add(GAME_W*0.5,GAME_H*0.50,en and "CARDS RESHUFFLED" or "KARTY WRACAJA","boloCall")
+    end
+end
+
 function FreeFight:update(dt)
     self:updateBuildStage()
+    self:updateActionRecycle()
     local hp,dmg = self:statScale()
     if (hp <= 1 and dmg <= 1) or not PackageDirector then return end
     for _,u in ipairs(enemies or {}) do
