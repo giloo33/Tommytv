@@ -1,6 +1,6 @@
 -- Main.lua | 2026-12-01
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- FREE FIGHT | WOLNA ARENA: endless rounds (columns 1-12, then +HP/DMG/size), score table top 10 by kills, unlocked by UKONCZ GRE
+-- FREE FIGHT | WOLNA ARENA: own endless wave generator (1,2,3.. enemies, combos from wave 10, +HP/DMG from 11), HUD wave n/99, top 10 by kills
 -- BOLO ETHAN WAVES | Bolo Ethan assault runners: reinforcement waves 1-3 = 3, 4-6 = 4, 7+ = pool
 -- BOMBARD PLAN | all bombardments: 3/6/9 s, focus fire on the weakest rangers (M 1/4, L 1/3) + spread harass; Bolo x1.0, burning bins 0/1/2
 -- BOLO RUSH HOLD | threshold rush waits 20 s after a Bolo bombardment and while fewer than 3 heroes live
@@ -8566,7 +8566,7 @@ function updateTestWaves(dt)
                 FreeFight:onRoundComplete()
                 FreeFight:appendRound()
                 -- Krotki oddech miedzy rundami.
-                levelWaveWaitTimer = FREE_FIGHT.roundBreak or 4
+                levelWaveWaitTimer = FREE_FIGHT.waveBreak or 3
                 return
             end
 
@@ -17162,7 +17162,7 @@ function drawBattleArenaFrame()
         hud:draw(
             gate,
             levelWaveIndex,
-            #LEVEL_1_WAVES,
+            (FreeFight and FreeFight.active) and (FREE_FIGHT.hudMax or 99) or #LEVEL_1_WAVES,
             battleDeckManager
         )
     end
@@ -19680,12 +19680,26 @@ end
 -- walk wg zabitych wrogow (save META, niezalezny od runu).
 -- =========================================================
 FREE_FIGHT = {
-    eliteEvery = 5,          -- co 5. runda = scenariusz ELITE
-    scaleFromRound = 13,     -- od tej rundy dodatkowe skalowanie
-    statPerRound = 0.10,     -- +10% HP i DMG wrogow na runde (od rundy 13)
-    growPerRound = 0.08,     -- +8% liczebnosci grup na runde (od rundy 13)
-    growMax = 1.00,          -- maks. +100% liczebnosci
-    roundBreak = 4,          -- sekundy przerwy miedzy rundami
+    -- Liczba wrogow w falach 1-10, dalej +perWave na fale.
+    startCounts = {1,2,3,4,4,5,5,6,7,8},
+    perWave = 1.5,
+    strikeEvery = 10,        -- co 10. fala "uderzeniowa" (x strikeMult wrogow)
+    strikeMult = 1.4,
+    miniSize = 6,            -- ok. tylu wrogow na minifale
+    maxMinis = 10,
+    -- Od ktorej fali wchodza kolejne rodzaje wrogow / kombinacje.
+    unlock = {london=3, ethan=5, pavel=7, wall=10, byk=12, assault=13, zomo1=16, zomo=20},
+    comboBase = 0.15,        -- szansa na kombinacje zamiast zwyklej minifali (od fali 10)
+    comboPerWave = 0.02,
+    comboMax = 0.60,
+    bombardFrom = 15,        -- bombardowanie co 5 fal od fali 15 (S, od 30 M, od 50 L)
+    statFrom = 11,           -- od tej fali wrogowie mocniejsi:
+    hpPerWave = 0.05,        -- +5% HP na fale
+    dmgPerWave = 0.03,       -- +3% DMG na fale
+    tier2From = 15,          -- tier wrogow (obrazenia bazowe) i 8 kart w rece
+    tier3From = 30,
+    waveBreak = 3,           -- sekundy przerwy miedzy falami
+    hudMax = 99,
     topCount = 10
 }
 
@@ -19777,76 +19791,141 @@ function FreeFight:start()
 end
 
 function FreeFight:statScale()
-    local extra = (self.round or 0)-(FREE_FIGHT.scaleFromRound or 13)+1
-    if extra <= 0 then return 1 end
-    return 1+extra*(FREE_FIGHT.statPerRound or 0.10)
+    local n = (self.round or 0)-(FREE_FIGHT.statFrom or 11)+1
+    if n <= 0 then return 1,1 end
+    return 1+n*(FREE_FIGHT.hpPerWave or 0.05),1+n*(FREE_FIGHT.dmgPerWave or 0.03)
 end
 
+-- Ilu wrogow w fali n.
+function FreeFight:waveCount(n)
+    local cfg = FREE_FIGHT
+    local start = cfg.startCounts or {}
+    local count = start[n] or ((start[#start] or 8)+math.floor((n-#start)*(cfg.perWave or 1.5)+0.5))
+    if (cfg.strikeEvery or 0) > 0 and n%cfg.strikeEvery == 0 then
+        count = math.floor(count*(cfg.strikeMult or 1.4)+0.5)
+    end
+    return math.max(1,count)
+end
+
+local function ffPick(list)
+    local total = 0
+    for _,e in ipairs(list) do total = total+e[2] end
+    local r = math.random()*total
+    for _,e in ipairs(list) do
+        r = r-e[2]
+        if r <= 0 then return e[1] end
+    end
+    return list[#list][1]
+end
+
+-- Zwykla minifala: losowy sklad z odblokowanych rodzajow (silniejsi czesciej z czasem).
+function FreeFight:basicMini(n,size)
+    local u = FREE_FIGHT.unlock
+    local pool = {{"pala",3},{"szczur",3}}
+    if n >= u.london then pool[#pool+1] = {"london",2} end
+    if n >= u.ethan then pool[#pool+1] = {"ethan",1+math.min(3,(n-u.ethan)*0.15)} end
+    if n >= u.pavel then pool[#pool+1] = {"pavel",1+math.min(2,(n-u.pavel)*0.10)} end
+    if n >= u.byk then pool[#pool+1] = {"byk",0.5+math.min(1.5,(n-u.byk)*0.06)} end
+    if n >= u.zomo1 then pool[#pool+1] = {"zomo1",0.5+math.min(1.5,(n-u.zomo1)*0.06)} end
+    local g = {}
+    for _ = 1,size do
+        local kind = ffPick(pool)
+        g[kind] = (g[kind] or 0)+1
+    end
+    return g
+end
+
+-- Kombinacja (taktyka) o wielkosci zblizonej do size.
+function FreeFight:comboMini(n,size)
+    local u = FREE_FIGHT.unlock
+    local options = {}
+    if n >= u.wall then options[#options+1] = "wall" end
+    if n >= u.assault then options[#options+1] = "assault" end
+    if n >= u.zomo then options[#options+1] = "zomo" end
+    if #options == 0 then return nil end
+    local kind = options[math.random(1,#options)]
+    if kind == "wall" then
+        -- Sciana z Pavlami za nia.
+        local f = math.max(1,math.min(6,math.floor(size/3)))
+        return {fence=f,pavel=math.max(1,size-f),_pavelCover=true},"SCIANA"
+    elseif kind == "assault" then
+        -- Szturm Ethanow za scianami.
+        local f = math.max(1,math.min(5,math.floor(size/4)))
+        local l = math.floor(size*0.15)
+        return {fence=f,ethan=math.max(2,size-f-l),london=l,_ethanAssault=true},"SZTURM"
+    else
+        local t = math.max(1,math.floor(size*0.35))
+        local a = n >= (u.zomo+4) and math.max(1,math.floor(size*0.12)) or 0
+        return {zomo_tarcza=t,zomo1=math.max(1,size-t-a),zomo_andrzej=a},"ZOMO"
+    end
+end
+
+-- Dokleja do LEVEL_1_WAVES kolejna fale (n = numer fali w calej walce).
 function FreeFight:appendRound()
     self.round = (self.round or 0)+1
-    local r = self.round
-    local col = math.min(12,r)
-    activeMapBattleColumn = col
-    activeMapBattleTier = math.max(1,math.min(3,math.ceil(col/4)))
-    local tier = activeMapBattleTier
+    local n = self.round
+    local cfg = FREE_FIGHT
+    activeMapBattleColumn = 1
+    local tier = n >= (cfg.tier3From or 30) and 3 or (n >= (cfg.tier2From or 15) and 2 or 1)
+    activeMapBattleTier = tier
+    activeNormalFightScenarioFamily = nil
 
-    local waves,label
-    local every = FREE_FIGHT.eliteEvery or 5
-    if r >= every and r%every == 0 and buildEliteScenario then
-        waves = buildEliteScenario(tier,col)
-        label = "ELITE"
-        activeNormalFightScenarioFamily = nil
+    local total = self:waveCount(n)
+    local minis = math.max(1,math.min(cfg.maxMinis or 10,math.ceil(total/(cfg.miniSize or 6))))
+    local comboChance = 0
+    if n >= (cfg.unlock.wall or 10) then
+        comboChance = math.min(cfg.comboMax or 0.6,(cfg.comboBase or 0.15)+(n-cfg.unlock.wall)*(cfg.comboPerWave or 0.02))
     end
-    if type(waves) ~= "table" or #waves == 0 then
-        local families = getNormalFightScenarioFamilies and getNormalFightScenarioFamilies() or {"MIX"}
-        local choices = {}
-        for _,f in ipairs(families) do if f ~= self.lastFamily then choices[#choices+1] = f end end
-        if #choices == 0 then choices = families end
-        local family = choices[math.random(1,#choices)]
-        self.lastFamily = family
-        activeNormalFightScenarioFamily = family
-        if family == "MIX" and buildMixedNormalFightScenario then
-            waves = buildMixedNormalFightScenario(tier,col)
-        elseif getNormalFightScenario then
-            waves = getNormalFightScenario(tier,family,col)
-        end
-        label = family
-        if type(waves) ~= "table" or #waves == 0 then waves = TEST_FIGHT_WAVES;label = "TEST" end
+    local groups,combos = {},{}
+    local left = total
+    for i = 1,minis do
+        -- Kolejne minifale troche wieksze (narastanie w obrebie fali).
+        local share = math.max(1,math.floor(left/(minis-i+1)*(0.85+0.3*(i-1)/math.max(1,minis-1))+0.5))
+        if i == minis then share = left end
+        share = math.max(1,math.min(left,share))
+        left = left-share
+        local g,label
+        if share >= 3 and math.random() < comboChance then g,label = self:comboMini(n,share) end
+        if not g then g = self:basicMini(n,share) else combos[#combos+1] = label end
+        g._waitForClear = true
+        g._clearRatio = 0.75
+        g._clearDelay = 0.12
+        groups[#groups+1] = g
+        if left <= 0 then break end
     end
-    waves = adjustArenaWavePacing(waves)
-
-    -- Od rundy 13: wieksze grupy.
-    local extra = r-(FREE_FIGHT.scaleFromRound or 13)+1
-    if extra > 0 then
-        local grow = math.min(FREE_FIGHT.growMax or 1,extra*(FREE_FIGHT.growPerRound or 0.08))
-        for _,w in ipairs(waves) do
-            for _,g in ipairs(w.groups or {}) do
-                if type(g) == "table" then
-                    local n = countWaveGroup(g)
-                    local add = math.ceil(n*grow)
-                    if n > 0 and add > 0 then growWaveGroup(g,add) end
-                end
-            end
-        end
+    -- Bombardowanie co 5 fal od fali 15: S, od 30 M, od 50 L.
+    local bombard = nil
+    if n >= (cfg.bombardFrom or 15) and n%5 == 0 then
+        bombard = n >= 50 and 3 or (n >= 30 and 2 or 1)
+        groups[1]._afterBombardment = {packageStyle=true,label="FALA "..n,forceSize=bombard,forceScale=1}
     end
+    LEVEL_1_WAVES[#LEVEL_1_WAVES+1] = {
+        groups = groups,
+        strictMiniWaves = true,
+        overlapLiving = 0,
+        spawnInterval = math.max(0.05,0.35-n*0.006),
+        groupWaitForClear = true,
+        groupClearDelay = 0.12,
+        groupAdvanceLiving = 0,
+        requireOwnWaveClear = true,
+        groupDelay = 0.4,
+        nextDelay = 1.5
+    }
+    self.roundStart = #LEVEL_1_WAVES
 
-    self.roundStart = #LEVEL_1_WAVES+1
-    for _,w in ipairs(waves) do LEVEL_1_WAVES[#LEVEL_1_WAVES+1] = w end
-
-    -- Pakiety i skalowanie fal licza sie od nowa w kazdej rundzie
-    -- (sila druzyny rosnie razem z rozwojem w trakcie walki).
-    if PackageDirector then PackageDirector.arena = nil;PackageDirector.powerArena = nil end
-    if tier >= 2 and battleDeckManager and battleDeckManager.setHandSize then
+    if tier >= 2 and battleDeckManager and battleDeckManager.setHandSize and (battleDeckManager.handSize or 7) < 8 then
         battleDeckManager:setHandSize(8)
         battleDeckManager:fillHand()
     end
-    if r > 1 and combatText then
+    if n > 1 and n%10 == 0 and combatText then
         local en = Localization and Localization.currentLanguage == "EN"
-        combatText:add(GAME_W*0.5,GAME_H*0.62,(en and "ROUND " or "RUNDA ")..r,"boloCall")
+        combatText:add(GAME_W*0.5,GAME_H*0.62,(en and "WAVE " or "FALA ")..n.."!","boloCall")
     end
     if packageLog then
-        packageLog(string.format("FREE FIGHT runda %d: kolumna %d, %s, %d fal, skala x%.2f",
-            r,col,tostring(label),#waves,self:statScale()))
+        local hp,dmg = self:statScale()
+        packageLog(string.format("FREE FIGHT fala %d: %d wrogow, %d minifal%s%s, tier %d, HP x%.2f DMG x%.2f",
+            n,total,#groups,#combos > 0 and (", kombinacje: "..table.concat(combos,"/")) or "",
+            bombard and (", bombardowanie "..({"S","M","L"})[bombard]) or "",tier,hp,dmg))
     end
 end
 
@@ -19879,12 +19958,12 @@ end
 
 function FreeFight:update(dt)
     self:updateBuildStage()
-    local scale = self:statScale()
-    if scale <= 1 or not PackageDirector then return end
+    local hp,dmg = self:statScale()
+    if (hp <= 1 and dmg <= 1) or not PackageDirector then return end
     for _,u in ipairs(enemies or {}) do
         if not u._ffScaled and u.isAlive and u:isAlive() and not u.isBoss then
             u._ffScaled = true
-            PackageDirector:scaleUnit(u,scale-1,scale-1)
+            PackageDirector:scaleUnit(u,hp-1,dmg-1)
         end
     end
 end
@@ -19898,8 +19977,7 @@ function FreeFight:finish(reason)
         damage = math.floor(b.totalDamage or 0),
         heroesLost = b.heroDeaths or 0,
         time = math.floor(b.elapsed or 0),
-        round = self.round or 0,
-        wave = tonumber(levelWaveIndex) or 0
+        wave = self.round or 0
     }
     if BattleReport and BattleReport.finish and reason == "quit" then BattleReport:finish("WYJSCIE") end
     if achievementManager and achievementManager.save then achievementManager:save() end
@@ -19965,7 +20043,7 @@ function FreeFightScreen:draw()
         fontSize(52)
         local lines = {
             (en and "DAMAGE DEALT: " or "ZADANE OBRAZENIA: ")..self:fmt(e.damage),
-            (en and "ROUND: " or "RUNDA: ")..tostring(e.round or 0)..(en and "   WAVE: " or "   FALA: ")..tostring(e.wave or 0),
+            (en and "WAVE: " or "FALA: ")..tostring(e.wave or 0),
             (en and "HEROES LOST: " or "STRACENI HERO: ")..tostring(e.heroesLost or 0),
             (en and "TIME: " or "CZAS: ")..self:time(e.time)
         }
@@ -19980,8 +20058,8 @@ function FreeFightScreen:draw()
         fill(235,40,40);fontSize(100)
         text(en and "BEST FIGHTS" or "NAJLEPSZE WALKI",GAME_W*.5,GAME_H*.88)
         local cols = {GAME_W*.12,GAME_W*.27,GAME_W*.46,GAME_W*.65,GAME_W*.79,GAME_W*.91}
-        local head = en and {"#","DATE","KILLS","DAMAGE","ROUND","TIME"}
-            or {"#","DATA","ZABICI","OBRAZENIA","RUNDA","CZAS"}
+        local head = en and {"#","DATE","KILLS","DAMAGE","WAVE","TIME"}
+            or {"#","DATA","ZABICI","OBRAZENIA","FALA","CZAS"}
         fill(255,220,40);fontSize(40)
         for i,h in ipairs(head) do text(h,cols[i],GAME_H*.77) end
         local top = FreeFight:getScores()
@@ -19992,7 +20070,7 @@ function FreeFightScreen:draw()
         for i,e in ipairs(top) do
             local y = GAME_H*(.71-(i-1)*.052)
             local row = {tostring(i),tostring(e.date or "-"),self:fmt(e.kills),self:fmt(e.damage),
-                tostring(e.round or 0),self:time(e.time)}
+                tostring(e.wave or 0),self:time(e.time)}
             for c,v in ipairs(row) do text(v,cols[c],y) end
         end
         self:button(self.back,en and "BACK" or "POWROT")
@@ -20000,7 +20078,7 @@ function FreeFightScreen:draw()
         fill(235,40,40);fontSize(120)
         text(en and "FREE FIGHT" or "WOLNA ARENA",GAME_W*.5,GAME_H*.84)
         fill(255);fontSize(44)
-        text(en and "ENDLESS FIGHT - EVERY ROUND IS HARDER" or "WALKA BEZ KONCA - KAZDA RUNDA TRUDNIEJSZA",
+        text(en and "ENDLESS FIGHT - EVERY WAVE IS HARDER" or "WALKA BEZ KONCA - KAZDA FALA TRUDNIEJSZA",
             GAME_W*.5,GAME_H*.73)
         local top = FreeFight:getScores()
         if top[1] then
