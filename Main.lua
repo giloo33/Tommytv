@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-01
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- BOLO ETHAN WAVES | Bolo Ethan assault runners: reinforcement waves 1-3 = 3, 4-6 = 4, 7+ = pool
 -- BOMBARD PLAN | all bombardments: 3/6/9 s, focus fire on the weakest rangers (M 1/4, L 1/3) + spread harass; Bolo x1.0, burning bins 0/1/2
 -- BOLO RUSH HOLD | threshold rush waits 20 s after a Bolo bombardment and while fewer than 3 heroes live
 -- TEAM DEV | pause menu ROZWOJ EKIPY screen; resume trims card log of an abandoned arena
@@ -105,6 +106,9 @@ BOLO_RUSH_SPACING = 15
 -- oraz dopoki zyje mniej niz 3 hero (bez Izzy).
 BOLO_RUSH_AFTER_BOMBARD = 20
 BOLO_RUSH_MIN_HEROES = 3
+-- Grupa szturmowa Ethanow na planszy Bolo: liczba biegaczy wg numeru fali posilkow.
+-- Fale 1-3: 3 Ethany, 4-6: 4 Ethany, od 7: oryginalny sklad puli (8/10/12).
+BOLO_ASSAULT_ETHANS = {{upTo=3,count=3},{upTo=6,count=4}}
 function boloBattleClock()
     local b = achievementManager and achievementManager.battleState
     return (b and b.elapsed) or 0
@@ -7835,6 +7839,22 @@ function queueBoloReinforcementWave(phase,force)
     end
     local tactic=nextBoloTactic(boss,phase)
     local source=BOLO_REINFORCEMENT_POOLS[phase][tactic]
+    if source._ethanAssault then
+        local waveNo=(boloBossReinforcementSerial or 0)+1
+        for _,rule in ipairs(BOLO_ASSAULT_ETHANS or {}) do
+            if waveNo<=rule.upTo then
+                local copy={}
+                for k,v in pairs(source) do copy[k]=v end
+                copy.ethan=math.min(source.ethan or 0,rule.count)
+                source=copy
+                if packageLog then
+                    packageLog(string.format("PKG BOLO szturm Ethanow fala %d: %d biegaczy (pula %d)",
+                        waveNo,copy.ethan,BOLO_REINFORCEMENT_POOLS[phase][tactic].ethan or 0))
+                end
+                break
+            end
+        end
+    end
     local runtime=buildStrictMiniWaveGroups({groups={source}})[1]
     boloBossReinforcementSerial=(boloBossReinforcementSerial or 0)+1
     boloActiveReinforcementId=boloBossReinforcementSerial
