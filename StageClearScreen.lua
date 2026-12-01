@@ -1,5 +1,6 @@
 -- StageClearScreen.lua | 2026-12-01
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- TEAM DEV | title shows team BUILD percent (ROZWOJ EKIPY 85%)
 -- TEAM DEV | teamDevelopment mode: same build summary opened from the pause menu (title ROZWOJ EKIPY, button POWROT)
 -- AWAY DAYS: HOOLIGAN REVENGE
 --
@@ -1283,6 +1284,18 @@ end
 -- TITLE
 ------------------------------------------------
 
+-- Procent odkrytych BUILD calego teamu (wszystkie klasy razem).
+function StageClearScreen:getTeamProgressPercent()
+    local used,total = 0,0
+    for _,className in ipairs(self.classOrder) do
+        local t = self:getTotalBuildCount(className)
+        used = used + math.min(t,self:getUsedBuildCount(className))
+        total = total + t
+    end
+    if total <= 0 then return 0 end
+    return math.floor(used/total*100+0.5)
+end
+
 function StageClearScreen:drawTitle(
     globalAlpha
 )
@@ -1348,6 +1361,10 @@ function StageClearScreen:drawTitle(
         and self.battleInfo.defeat
         and (en and "RUN OVER" or "KONIEC RUNU")
         or (en and "TEAM PROGRESS" or "ARENA ZALICZONA")
+
+    if self.battleInfo and self.battleInfo.teamDevelopment then
+        title = title .. " " .. self:getTeamProgressPercent() .. "%"
+    end
 
     pushMatrix()
 
