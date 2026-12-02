@@ -1,5 +1,6 @@
--- AchievementData.lua | 2026-12-01
+-- AchievementData.lua | 2026-12-02
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ALBERCIK | hero_alberto: 4000 melee kills (was 10 000)
 -- FREE FIGHT | new achievement UKONCZ GRE (reward: FREE FIGHT mode)
 -- Centralna definicja achievementow, startowych unlockow i tekstow LOCKED.
 
@@ -7,7 +8,7 @@ AchievementData = {}
 
 -- Bump przy zmianie progow / definicji, zeby nowy katalog
 -- byl rozpoznawany jako aktualna wersja.
-AchievementData.progressVersion = 7
+AchievementData.progressVersion = 8
 AchievementData.storyFilmCount = 12
 
 AchievementData.startUnlockedHeroes = {
@@ -38,9 +39,9 @@ AchievementData.list = {
     ------------------------------------------------
     {
         id="hero_alberto", category="HERO", rewardType="HERO", rewardId="alberto",
-        metric="kills_melee", target=10000,
-        PL={"ZABIJ 10 000 PRZECIWNIKOW","HERO KLASY MELEE"},
-        EN={"KILL 10 000 ENEMIES","WITH MELEE HEROES"}
+        metric="kills_melee", target=4000,
+        PL={"ZABIJ 4000 PRZECIWNIKOW","HERO KLASY MELEE"},
+        EN={"KILL 4000 ENEMIES","WITH MELEE HEROES"}
     },
     {
         id="hero_franco", category="HERO", rewardType="HERO", rewardId="franco",

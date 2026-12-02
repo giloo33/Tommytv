@@ -1,5 +1,6 @@
--- BurningBin.lua | 2026-11-28
+-- BurningBin.lua | 2026-12-02
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- BIN RELEASE FIX | carried heroes return to their previous state (Hanys froze in the non-existent "idle")
 -- BONK STOP | enemy ram bin explodes on contact with Szajba (Boniek), carries nobody further
 -- GOAT DEFLECT V2 | Sasha deflects enemy bins 75% (Wall 100%), every Sasha rolls, deflected bin hits like a hero bin
 -- EXPLOSION POOL | hit for the primary/carried, pool split equally in 1.5x radius
@@ -349,6 +350,11 @@ function BurningBin:captureEnemy(enemy)
     if gameAudioHardHit then gameAudioHardHit() end
 
     enemy._carriedByHeroBin = self
+    -- Stan sprzed porwania: HERO wracaja do niego po wypuszczeniu
+    -- (np. HANYS nie ma stanu "idle" i stal w miejscu na zawsze).
+    if enemy._binPrevState == nil and enemy.state ~= "carried" then
+        enemy._binPrevState = enemy.state
+    end
     enemy.target = nil
     enemy.isMoving = false
     enemy.state = "carried"
@@ -446,9 +452,21 @@ function BurningBin:releaseCarriedSurvivors()
         if enemy then
             enemy._carriedByHeroBin = nil
 
+            local previousState = enemy._binPrevState
+            enemy._binPrevState = nil
             if enemy.isAlive and enemy:isAlive() then
                 enemy.target = nil
-                enemy.state = "idle"
+                if enemy.team == "hero" and previousState then
+                    -- HERO: kazdy ma wlasne stany (combat/walk/attack...),
+                    -- "idle" nie jest przez wszystkich obslugiwany.
+                    enemy.state = (previousState == "pick" or previousState == "throw")
+                        and "combat" or previousState
+                    if enemy.unitType ~= "sebix" and (previousState == "pick" or previousState == "throw") then
+                        enemy.state = previousState
+                    end
+                else
+                    enemy.state = "idle"
+                end
                 enemy.isMoving = false
                 enemy.x = self.x - self.direction * GAME_W * (0.025 + (i-1)*0.010)
                 enemy.y = self.y + ((i%2==0) and -1 or 1) * GAME_H * (0.015 + i*0.004)
