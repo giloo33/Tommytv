@@ -3,6 +3,7 @@
 -- FREE FIGHT | waves come out at once up to 30; above 30 in groups of 30, next group after 15 kills
 -- FREE FIGHT | wave n = n enemies, fences from wave 11 (+1 every 5 waves), no combos / strike waves
 -- FREE FIGHT | bins every 5 waves (5:1,10:2,15:3...), bombardments from wave 12 every 5 (count +1 every 10 waves)
+-- PLAYTEST | STATYSTYKI TESTU counters; BATTLE_REPORT and BATTLE_TRACE off
 -- STORY 3-4 | arena 3: F4/m9 1 bin; arena 4: F3/m9 1 bin, F4/m8 2 bins, F4/m10 bombardment S
 -- BONUS FILM | FILMIKI replay of the final scene
 -- BONUS FILM | creator menu preview of the bonus scene
@@ -7682,6 +7683,12 @@ function onBoloDefeated(boss)
             and achievementManager and achievementManager.add then
             achievementManager:add("game_completed",1)
         end
+        -- STATYSTYKI TESTU: final = wygrana arena + wygrany run, koniec liczenia.
+        if activeMapBattleNodeType == "boss" and not developerBossTestActive and PlaytestStats then
+            PlaytestStats:add("arenasWon")
+            PlaytestStats:add("runsWon")
+            PlaytestStats:finish()
+        end
         finalBossStorySnapshot = {
             boloX = boss.x,
             boloY = boss.y,
@@ -8786,6 +8793,7 @@ function ensureRunPauseMenu()
                 FreeFight:finish("quit")
                 return
             end
+            if PlaytestStats and saveManager and saveManager:hasActiveRun() then PlaytestStats:add("runsQuit") end
             resetBattleRunForTeamSelect()
             resetRunDevelopment()
             if saveManager then saveManager:clearRun() end
@@ -9225,6 +9233,7 @@ function finishWorldMapBattleAndReturn()
     if not activeMapBattleNodeId then
         return false
     end
+    if PlaytestStats and activeMapBattleNodeType ~= "boss" then PlaytestStats:add("arenasWon") end
 
     local finishedNodeType = activeMapBattleNodeType
     local hadArenaGoldReward = arenaGoldRewardGranted == true
@@ -10101,6 +10110,7 @@ function openTeamSelectFromMenu()
                         -- Nowy RUN zawsze zaczyna rozwoj HERO/BUILD od zera.
                         resetRunDevelopment()
 
+                        if PlaytestStats then PlaytestStats:add("runsStarted") end
                         saveManager:startNewRun(
                             selectedBattleHeroDeck,
                             selectedBattleTacticCards
@@ -10162,6 +10172,7 @@ function openTeamSelectFromMenu()
                     -- Nowy RUN zawsze zaczyna rozwoj HERO/BUILD od zera.
                     resetRunDevelopment()
 
+                    if PlaytestStats then PlaytestStats:add("runsStarted") end
                     saveManager:startNewRun(
                         selectedBattleHeroDeck,
                         selectedBattleTacticCards
@@ -10775,6 +10786,7 @@ end
 
 
 function openMainMenuAfterDefeat()
+    if PlaytestStats then PlaytestStats:add("runsLost") end
 
     ------------------------------------------------
     -- Prawdziwa przegrana konczy RUN.
@@ -10791,6 +10803,7 @@ end
 
 
 function openTeamSelectAfterDefeat()
+    if PlaytestStats then PlaytestStats:add("runsLost") end
 
     ------------------------------------------------
     -- Prawdziwa przegrana konczy RUN.
@@ -16567,6 +16580,7 @@ function draw()
     if achievementManager and achievementManager.update then
         achievementManager:update(dt or 0)
     end
+    if PlaytestStats then PlaytestStats:tick(dt or 0) end
 
     -- Cały fizyczny ekran jest czarny.
     -- Viewport 16:9 jest centrowany na urządzeniu.
@@ -16850,6 +16864,7 @@ function draw()
         and achievementManager and achievementManager.battleState then
         local b = achievementManager.battleState
         b.elapsed = (b.elapsed or 0) + (dt or 0)
+        if PlaytestStats and not (FreeFight and FreeFight.active) then PlaytestStats:add("battleTime",dt or 0,true) end
     end
 
     -- Timer TACTICAL STUN odliczamy raz na klatke, niezaleznie od liczby ENEMY.
@@ -19208,9 +19223,9 @@ end
 -- raport w konsoli w blokach po 30 linii i kopiuje go do schowka.
 -- Przed publikacja ustawic BATTLE_REPORT = false.
 -- =========================================================
-BATTLE_REPORT = true
+BATTLE_REPORT = false
 -- Slad szturmu Ethanow za plotami w raporcie (diagnostyka). Przed publikacja false.
-BATTLE_TRACE = true
+BATTLE_TRACE = false
 BattleReport = {}
 
 function BattleReport:add(line)
@@ -20244,3 +20259,63 @@ function FreeFightScreen:touched(t)
         end
     end
 end
+
+-- =========================================================
+-- STATYSTYKI TESTU (menu TWORCA): ile zajmuje ukonczenie gry.
+-- Liczy od pierwszego uruchomienia tej wersji (albo od RESETU w menu)
+-- do pokonania Bolo w finale - wtedy liczenie staje. Zapis w META.
+-- =========================================================
+PlaytestStats = {saveTimer = 0}
+
+function PlaytestStats:get()
+    if not saveManager then return {} end
+    if not saveManager.meta then saveManager:loadMeta() end
+    local d = saveManager.meta.playtest
+    if type(d) ~= "table" then
+        d = {}
+        saveManager.meta.playtest = d
+    end
+    for _,k in ipairs({"time","battleTime","runsStarted","runsWon","runsLost","runsQuit",
+        "arenasWon","enemiesKilled","heroesLost"}) do
+        d[k] = tonumber(d[k]) or 0
+    end
+    if not d.startDate then d.startDate = os and os.date and os.date("%Y-%m-%d %H:%M") or "-" end
+    return d
+end
+
+function PlaytestStats:add(key,amount,quiet)
+    local d = self:get()
+    if d.finished then return end
+    d[key] = (tonumber(d[key]) or 0)+(amount or 1)
+    if not quiet and saveManager then saveManager:saveMeta() end
+end
+
+-- Czas gry: kazda klatka z wlaczona aplikacja; zapis co 15 s.
+function PlaytestStats:tick(dt)
+    if not saveManager then return end
+    local d = self:get()
+    if d.finished then return end
+    d.time = d.time+math.max(0,math.min(dt or 0,.25))
+    self.saveTimer = (self.saveTimer or 0)+(dt or 0)
+    if self.saveTimer >= 15 then
+        self.saveTimer = 0
+        saveManager:saveMeta()
+    end
+end
+
+function PlaytestStats:finish()
+    local d = self:get()
+    if d.finished then return end
+    d.finished = true
+    d.finishDate = os and os.date and os.date("%Y-%m-%d %H:%M") or "-"
+    if saveManager then saveManager:saveMeta() end
+end
+
+function PlaytestStats:reset()
+    if not saveManager then return end
+    if not saveManager.meta then saveManager:loadMeta() end
+    saveManager.meta.playtest = nil
+    self:get()
+    saveManager:saveMeta()
+end
+

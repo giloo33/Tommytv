@@ -1,5 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-02
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- PLAYTEST | creator menu STATYSTYKI TESTU (play time, runs, arenas, kills until Bolo is beaten)
 -- BONUS FILM | Izzy's last line +25% louder than the fight effects
 -- BONUS FILM | brawl hit sounds + hero pain voices (as in the intro fight)
 -- BONUS FILM | creator menu button SCENA SPECJALNA
@@ -126,6 +127,7 @@ function DeveloperScreen:init(saveManager,onBack,onZomoTest,onBoloTest,onCampaig
     self.testDefeatScreen = nil
     self.arenaInfoButton = {x=GAME_W*.82,y=GAME_H*.56,w=620,h=80}
     self.teamDevelopmentButton = {x=GAME_W*.82,y=GAME_H*.64,w=620,h=80}
+    self.playtestButton = {x=GAME_W*.82,y=GAME_H*.48,w=620,h=80}
     self.arenaInfoBackButton = {x=GAME_W*.5,y=GAME_H*.09,w=560,h=98}
 
     self.heroFilmsButton = {x=GAME_W*.18,y=GAME_H*.235,w=285,h=72}
@@ -285,6 +287,55 @@ function DeveloperScreen:wrapStatusText(txt,maxChars)
     return lines
 end
 
+
+-- STATYSTYKI TESTU: czas gry, runy, areny, zabici (do konca gry - pokonania Bolo).
+function DeveloperScreen:drawPlaytest()
+    background(0)
+    if drawMainMenuPixelBackground then drawMainMenuPixelBackground(self) end
+    local en = Localization and Localization.currentLanguage == "EN"
+    local d = PlaytestStats and PlaytestStats:get() or {}
+    local function hms(sec)
+        sec = math.floor(tonumber(sec) or 0)
+        return string.format("%d:%02d:%02d",math.floor(sec/3600),math.floor(sec/60)%60,sec%60)
+    end
+    local function num(v)
+        if achievementManager and achievementManager.formatNumber then return achievementManager:formatNumber(v or 0) end
+        return tostring(v or 0)
+    end
+    pushStyle()
+    font(self.fontName);textMode(CENTER);fill(235,40,40);fontSize(90)
+    text(en and "PLAYTEST STATS" or "STATYSTYKI TESTU",GAME_W*.5,GAME_H*.89)
+    fontSize(34);fill(255,220,40)
+    local status = d.finished
+        and ((en and "GAME COMPLETED: " or "GRA UKONCZONA: ")..tostring(d.finishDate or "-"))
+        or (en and "COUNTING... (STOPS WHEN BOLO IS BEATEN)" or "LICZENIE TRWA... (STOP PO POKONANIU BOLO)")
+    text(status,GAME_W*.5,GAME_H*.81)
+    local rows = {
+        {en and "STARTED" or "START POMIARU",tostring(d.startDate or "-")},
+        {en and "TOTAL PLAY TIME" or "CZAS GRY (CALOSC)",hms(d.time)},
+        {en and "TIME IN BATTLE" or "CZAS W WALCE",hms(d.battleTime)},
+        {en and "RUNS STARTED" or "ROZPOCZETE RUNY",num(d.runsStarted)},
+        {en and "RUNS WON" or "RUNY WYGRANE",num(d.runsWon)},
+        {en and "RUNS LOST (DEFEAT)" or "RUNY PRZEGRANE (SMIERC)",num(d.runsLost)},
+        {en and "RUNS ABANDONED" or "RUNY PRZERWANE (MENU)",num(d.runsQuit)},
+        {en and "ARENAS WON" or "WYGRANE ARENY",num(d.arenasWon)},
+        {en and "ENEMIES KILLED" or "ZABICI WROGOWIE",num(d.enemiesKilled)},
+        {en and "HEROES LOST" or "POLEGLI HERO",num(d.heroesLost)}
+    }
+    fontSize(46)
+    for i,r in ipairs(rows) do
+        local y = GAME_H*(.72-(i-1)*.058)
+        textMode(CORNER)
+        fill(255);local w = textSize(r[1]);text(r[1],GAME_W*.47-w,y-23)
+        fill(97,225,151);text(r[2],GAME_W*.53,y-23)
+    end
+    textMode(CENTER)
+    popStyle()
+    self:drawStoryMenuButton(self.playtestBack,en and "BACK" or "WROC")
+    local armed = (self.playtestResetArmed or 0) > (ElapsedTime or 0)
+    self:drawStoryMenuButton(self.playtestReset,armed and (en and "TAP AGAIN = RESET" or "DOTKNIJ = RESET")
+        or (en and "RESET STATS" or "RESET STATYSTYK"))
+end
 
 function DeveloperScreen:drawStatus()
     if self.achievementView then self.achievementView:draw() end
@@ -587,6 +638,10 @@ function ArenaInfoScreen:draw()
 end
 
 function DeveloperScreen:draw()
+    if self.mode == "PLAYTEST" then
+        self:drawPlaytest()
+        return
+    end
     if self.mode == "ARENA_INFO_TEST" then
         self:drawArenaInfo()
         return
@@ -647,6 +702,7 @@ function DeveloperScreen:draw()
     local en = Localization and Localization.currentLanguage == "EN"
     self:drawStoryMenuButton(self.arenaInfoButton,en and "ARENA SUMMARY" or "INFO ARENY")
     self:drawStoryMenuButton(self.teamDevelopmentButton,en and "TEAM PROGRESS" or "ROZWOJ DRUZYNY")
+    self:drawStoryMenuButton(self.playtestButton,en and "PLAYTEST STATS" or "STATYSTYKI TESTU")
     self:drawStoryMenuButton(self.defeatTestButton,"TEST SMIERCI IZZY")
     self:drawStoryMenuButton(self.randomTestButton,"TEST RANDOM")
     self:drawStoryMenuButton(self.boxingLoadingButton,"TEST LADOWANIA")
@@ -792,6 +848,31 @@ end
 function DeveloperScreen:touched(touch)
 
     if not touch then return false end
+    if self.mode == "PLAYTEST" then
+        if touch.state == BEGAN then
+            if self:isInside(touch,self.playtestBack) then
+                if gameAudioMenuClick then gameAudioMenuClick() end
+                self.mode = "MENU"
+            elseif self:isInside(touch,self.playtestReset) then
+                if gameAudioMenuClick then gameAudioMenuClick() end
+                -- Reset wymaga drugiego dotkniecia w ciagu 3 s.
+                if (self.playtestResetArmed or 0) > (ElapsedTime or 0) then
+                    if PlaytestStats then PlaytestStats:reset() end
+                    self.playtestResetArmed = nil
+                else
+                    self.playtestResetArmed = (ElapsedTime or 0)+3
+                end
+            end
+        end
+        return true
+    end
+    if self.mode == "MENU" and touch.state == BEGAN and self:isInside(touch,self.playtestButton) then
+        if gameAudioMenuClick then gameAudioMenuClick() end
+        self.mode = "PLAYTEST"
+        self.playtestBack = {x=GAME_W*.32,y=GAME_H*.09,w=520,h=100}
+        self.playtestReset = {x=GAME_W*.68,y=GAME_H*.09,w=520,h=100}
+        return true
+    end
     if self.mode == "ARENA_INFO_TEST" then
         if touch.state == BEGAN and self:isInside(touch,self.arenaInfoBackButton) then
             if gameAudioMenuClick then gameAudioMenuClick() end

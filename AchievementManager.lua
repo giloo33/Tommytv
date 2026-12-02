@@ -1,5 +1,6 @@
--- AchievementManager.lua | 2026-12-01
+-- AchievementManager.lua | 2026-12-02
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- PLAYTEST | enemy kills and hero deaths feed STATYSTYKI TESTU (story only)
 -- FREE FIGHT | reward label for MODE achievements
 -- META progress, unlock queries, counters, conditions and developer status export.
 
@@ -406,6 +407,7 @@ end
 function AchievementManager:recordHeroDeath(heroId,deckCardUID)
     local b = self:ensureBattleState()
     b.heroDeaths = (b.heroDeaths or 0) + 1
+    if PlaytestStats and not (FreeFight and FreeFight.active) then PlaytestStats:add("heroesLost",1,true) end
     if deckCardUID then b.livingDeckCards[tostring(deckCardUID)] = nil end
 end
 
@@ -487,6 +489,7 @@ function AchievementManager:recordEnemyKilled(heroId,className)
     if stats then stats.kills=stats.kills+1 end
     local b = self:ensureBattleState()
     b.enemyKills = (b.enemyKills or 0) + 1
+    if PlaytestStats and not (FreeFight and FreeFight.active) then PlaytestStats:add("enemiesKilled",1,true) end
 
     local c = string.lower(tostring(className or ""))
     if c ~= "" then self:add("kills_"..c,1,true) end
