@@ -1,5 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-02
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- BONUS FILM | Izzy's last line +25% louder than the fight effects
 -- BONUS FILM | brawl hit sounds + hero pain voices (as in the intro fight)
 -- BONUS FILM | creator menu button SCENA SPECJALNA
 -- BONUS FILM | voices final_01..03 _pl/_eng with captions synced to the recordings
@@ -4964,6 +4965,7 @@ local BONUS_FILM_VOICES = {
 }
 local BONUS_BRAWL_MIN_SECONDS = 4.5   -- bojka trwa co najmniej tyle
 local BONUS_IZZY_STOP = .17           -- gdzie Izzy staje w scenie bojki (czesc szerokosci)
+local BONUS_LAST_LINE_BOOST = 1.25    -- kwestia 3 (bojka) glosniej o 25% wzgledem efektow
 local BONUS_SHOUTS = {
     PL={"DAWAJ!","NA NIEGO!","AUU!","MASZ!","JESZCZE RAZ!","OJ!","LEC!","ZA REJON!","TRZYMAJ!","DOSC!"},
     EN={"COME ON!","GET HIM!","OUCH!","HAVE IT!","AGAIN!","OI!","TAKE THAT!","FOR THE PATCH!","HOLD HIM!","ENOUGH!"}
@@ -5015,9 +5017,11 @@ function BonusFilm:playVoice(index)
     self.line=line
     self.lineTime=0
     if not line or (isGameAudioEnabled and not isGameAudioEnabled()) then return end
+    local volume=getGameSfxVolume and getGameSfxVolume() or 1
+    if index==3 then volume=math.min(1,volume*BONUS_LAST_LINE_BOOST) end
     local ok,source=pcall(function()
         local clip=asset[line.name] or asset[line.name..".wav"]
-        if clip then return sound(clip,getGameSfxVolume and getGameSfxVolume() or 1) end
+        if clip then return sound(clip,volume) end
     end)
     if ok and source then self.voiceSource=source;self.missingVoice=nil
     else self.missingVoice="BRAK WAV: "..line.name..".wav" end
@@ -5140,6 +5144,17 @@ end
 -- Dzwieki jak w bojce z intro: uderzenie (gameAudioFightKick) + jek trafionego (gameAudioPain).
 local BONUS_PREFIX_ID = {krak="krakowiak",citizen="jobless"}
 function BonusFilm:playHitSounds(target)
+    -- Gdy Izzy mowi kwestie 3, efekty walki ciszej (glos +25% wzgledem nich,
+    -- takze gdy glosnosc efektow jest juz na maksimum).
+    local original=getGameSfxVolume
+    if self.talkStart and self.voiceSource and original then
+        getGameSfxVolume=function() return original()/BONUS_LAST_LINE_BOOST end
+    end
+    self:playHitSoundsNow(target)
+    getGameSfxVolume=original
+end
+
+function BonusFilm:playHitSoundsNow(target)
     if gameAudioFightKick then
         pcall(function() gameAudioFightKick({source={unitType="story_hero"}}) end)
     end
