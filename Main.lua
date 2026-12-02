@@ -3,7 +3,7 @@
 -- FREE FIGHT | waves come out at once up to 30; above 30 in groups of 30, next group after 15 kills
 -- FREE FIGHT | wave n = n enemies, fences from wave 11 (+1 every 5 waves), no combos / strike waves
 -- FREE FIGHT | bins every 5 waves (5:1,10:2,15:3...), bombardments from wave 12 every 5 (count +1 every 10 waves)
--- STORY 1-2 | S_RUN tier I scenario 1: wave 1 m1-m6 lighter (2 random, 1+1, 2+2, 2+2+2, m5 3 Pavel+Byk+London, m6 3 Pavel+2 Szczur+Byk+London, walls max 2 in waves 2-4 (3 in F3/m10, F4/m9, F4/m10); F4/m10 cover 3+8 -> 4 Ethan+4 Pavel -> 4 Pavel; first cover only m10: 2+4+1 Ethan+1 London)
+-- STORY 1-2 | S_RUN tier I scenario 1: wave 1 m1-m6 lighter (2 random, 1+1, 2+2, 2+2+2, m5 3 Pavel+Byk+London, m6 3 Pavel+2 Szczur+Byk+London, cuts F3 m8-m10/F4 m7-m8; walls max 2 in waves 2-4 (3 in F3/m10, F4/m9, F4/m10); F4/m10 cover 3+8 -> 4 Ethan+4 Pavel -> 4 Pavel; first cover only m10: 2+4+1 Ethan+1 London)
 -- STORY 1-2 | BREAK_T tier I scenario 1: no fences until F2/m10 (3 fences, 3 Ethan, 2 London), F4 finale 6/6/3+6
 -- PLAYTEST | STATYSTYKI TESTU counters; BATTLE_REPORT and BATTLE_TRACE off
 -- STORY 3-4 | arena 3: F4/m9 1 bin; arena 4: F3/m9 1 bin, F4/m8 2 bins, F4/m10 bombardment S
@@ -18335,6 +18335,25 @@ function adjustArenaWavePacing(waves)
             for mi,g in ipairs(waves[wi] and waves[wi].groups or {}) do
                 if type(g) == "table" and g.fence then
                     g.fence = math.min(g.fence,wallCap3[wi..":"..mi] and 3 or 2)
+                end
+            end
+        end
+        -- Odjecia w skladach (F3 m8-m10, F4 m7-m8).
+        local cuts = {
+            {3,8,{szczur=1}},
+            {3,9,{szczur=1,london=1}},
+            {3,10,{szczur=1,london=1,pavel=1}},
+            {4,7,{szczur=3}},
+            {4,8,{szczur=1,london=1}}
+        }
+        for _,c in ipairs(cuts) do
+            local g = waves[c[1]] and waves[c[1]].groups and waves[c[1]].groups[c[2]]
+            if type(g) == "table" then
+                for k,n in pairs(c[3]) do
+                    if g[k] then
+                        g[k] = g[k]-n
+                        if g[k] <= 0 then g[k] = nil end
+                    end
                 end
             end
         end
