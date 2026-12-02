@@ -3,7 +3,7 @@
 -- FREE FIGHT | waves come out at once up to 30; above 30 in groups of 30, next group after 15 kills
 -- FREE FIGHT | wave n = n enemies, fences from wave 11 (+1 every 5 waves), no combos / strike waves
 -- FREE FIGHT | bins every 5 waves (5:1,10:2,15:3...), bombardments from wave 12 every 5 (count +1 every 10 waves)
--- STORY 1-2 | S_RUN tier I scenario 1: wave 1 m1-m6 lighter (2 random, 1+1, 2+2, 2+2+2, cover 2+3, cover 2+3+2; m10 cover 2+4+1 Ethan+1 London)
+-- STORY 1-2 | S_RUN tier I scenario 1: wave 1 m1-m6 lighter (2 random, 1+1, 2+2, 2+2+2, m5 3 Pavel+Byk+London, m6 3 Pavel+2 Szczur+Byk+London, first cover only m10: 2+4+1 Ethan+1 London)
 -- STORY 1-2 | BREAK_T tier I scenario 1: no fences until F2/m10 (3 fences, 3 Ethan, 2 London), F4 finale 6/6/3+6
 -- PLAYTEST | STATYSTYKI TESTU counters; BATTLE_REPORT and BATTLE_TRACE off
 -- STORY 3-4 | arena 3: F4/m9 1 bin; arena 4: F3/m9 1 bin, F4/m8 2 bins, F4/m10 bombardment S
@@ -18303,8 +18303,8 @@ function adjustArenaWavePacing(waves)
             {ethan=1,pavel=1},
             {ethan=2,pavel=2},
             {ethan=2,szczur=2,pavel=2},
-            {fence=2,pavel=3,_pavelCover=true},
-            {fence=2,pavel=3,szczur=2,_pavelCover=true},
+            {pavel=3,byk=1,london=1},
+            {pavel=3,szczur=2,byk=1,london=1},
             nil,nil,nil,
             {fence=2,pavel=4,ethan=1,london=1,_pavelCover=true}
         }
