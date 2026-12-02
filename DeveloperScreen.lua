@@ -1,6 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-02
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- BONUS FILM | special scene after 12 films: Izzy talk, solo run, crew brawl with blood, Izzy talk
+-- BONUS FILM | special scene after 12 films: Izzy talk, solo run with line, crew brawl, Izzy's last line on arrival
 -- Campaign and previews can run before the main menu has defined its logo helper.
 if not GameTitleLogo then
     -- Kopia z MainMenu.lua: PL wmap_logo, EN logo_gry_uk, awaryjnie drugi jezyk.
@@ -4884,41 +4884,71 @@ end
 
 -- =========================================================
 -- SCENA SPECJALNA (nagroda "CALA HISTORIA" - 12 filmikow)
--- 1) twarz Izzy: "puk puk..." 2) Izzy biegnie sam (2 s)
--- 3) ekipa leje sie miedzy soba (krew, okrzyki), Izzy wchodzi z lewej i patrzy
--- 4) twarz Izzy: "no to chyba tyle bylo z rozejmu"
+-- 1) twarz Izzy: "puk puk..."  2) Izzy biegnie sam i mowi (napisy u gory)
+-- 3) ekipa leje sie miedzy soba (krew, okrzyki), Izzy dobiega z lewej,
+--    staje i mowi: "no... to chyba tyle z zgranej ekipy"
 -- Teksty i nagrania: BONUS_FILM_VOICES (nazwy WAV + czasy napisow).
 -- =========================================================
 local BONUS_FILM_VOICES = {
+    -- Czasy napisow sa robocze (rownomierne) - po nagraniu WAV podmienic
+    -- seconds i momenty startu napisow (sekundy od poczatku nagrania).
     PL = {
-        {name="bonus_Izzy_01",seconds=7.6,captions={
-            {0,"PUK, PUK!"},
-            {1.2,"INTERESUJE CIE..."},
-            {2.4,"CO SIE STALO Z NASZA EKIPA?"},
-            {4.5,"NO WLASNIE..."},
-            {5.6,"IDE Z NIMI NA TRENING!"}
+        {name="bonus_Izzy_01",seconds=11.5,captions={
+            {0.0,"PUK PUK!?"},
+            {0.78,"JESTES?"},
+            {1.44,"PEWNIE CHCIALBYS"},
+            {2.64,"WIEDZIEC"},
+            {3.35,"CO U ZIOMALOW?"},
+            {4.43,"MINAL TYDZIEN,"},
+            {5.51,"IDE NA PIERWSZY"},
+            {6.65,"TRENING PO"},
+            {7.49,"POGONIENIU BOLO,"},
+            {8.68,"POTRENOWAC"},
+            {9.52,"Z WARIATAMI!"},
+            {10.48,"CHODZ ZE MNA!"}
         }},
-        {name="bonus_Izzy_02",seconds=3.8,captions={
-            {0,"NO TO..."},
-            {1.1,"CHYBA TYLE BYLO Z ROZEJMU."}
+        {name="bonus_Izzy_02",seconds=5.0,captions={
+            {0.0,"MAMY SILNA"},
+            {0.88,"I ZGRANA EKIPE, HEHE!"},
+            {2.44,"TRZYMAMY SIE RAZEM,"},
+            {3.88,"WSPIERAMY SIE!"}
+        }},
+        {name="bonus_Izzy_03",seconds=3.8,captions={
+            {0.0,"NO..."},
+            {0.66,"TO CHYBA TYLE"},
+            {1.9,"Z ZGRANEJ EKIPY, EHHH!"}
         }}
     },
     EN = {
-        {name="bonus_Izzy_01_UK",seconds=7.6,captions={
-            {0,"KNOCK, KNOCK!"},
-            {1.2,"WONDERING WHAT"},
-            {2.2,"HAPPENED TO OUR CREW?"},
-            {4.5,"FUNNY YOU ASK..."},
-            {5.6,"I'M OFF TO TRAIN WITH THEM!"}
+        {name="bonus_Izzy_01_UK",seconds=11.5,captions={
+            {0.0,"KNOCK KNOCK!?"},
+            {0.81,"YOU THERE?"},
+            {1.49,"BET YOU'RE DYING"},
+            {2.44,"TO KNOW"},
+            {2.97,"HOW THE LADS ARE DOING?"},
+            {4.26,"IT'S BEEN A WEEK."},
+            {5.27,"OFF TO OUR FIRST"},
+            {6.23,"TRAINING SINCE"},
+            {7.09,"WE RAN BOLO OUT,"},
+            {8.05,"GONNA TRAIN"},
+            {8.77,"WITH THIS LOT OF NUTTERS!"},
+            {10.16,"COME ON, YOU'RE WITH ME!"}
         }},
-        {name="bonus_Izzy_02_UK",seconds=3.8,captions={
-            {0,"WELL..."},
-            {1.1,"SO MUCH FOR THE TRUCE."}
+        {name="bonus_Izzy_02_UK",seconds=5.0,captions={
+            {0.0,"WE'VE GOT A HARD,"},
+            {1.02,"TIGHT LITTLE FIRM, HEH!"},
+            {2.33,"WE STICK TOGETHER,"},
+            {3.4,"WE'VE GOT EACH OTHER'S BACKS!"}
+        }},
+        {name="bonus_Izzy_03_UK",seconds=3.8,captions={
+            {0.0,"WELL..."},
+            {0.73,"SO MUCH FOR"},
+            {1.73,"THE TIGHT LITTLE FIRM, UGH!"}
         }}
     }
 }
-local BONUS_RUN_SECONDS = 2.0
-local BONUS_BRAWL_SECONDS = 4.5
+local BONUS_BRAWL_MIN_SECONDS = 4.5   -- bojka trwa co najmniej tyle
+local BONUS_IZZY_STOP = .17           -- gdzie Izzy staje w scenie bojki (czesc szerokosci)
 local BONUS_SHOUTS = {
     PL={"DAWAJ!","NA NIEGO!","AUU!","MASZ!","JESZCZE RAZ!","OJ!","LEC!","ZA REJON!","TRZYMAJ!","DOSC!"},
     EN={"COME ON!","GET HIM!","OUCH!","HAVE IT!","AGAIN!","OI!","TAKE THAT!","FOR THE PATCH!","HOLD HIM!","ENOUGH!"}
@@ -4955,19 +4985,61 @@ function BonusFilm:startShot(index)
         self.sub=self:portraitShot(1)
     elseif index==2 then
         self.shot="run"
+        self:playVoice(2)
     elseif index==3 then
         self.shot="brawl"
         self:buildBrawl()
-    elseif index==4 then
-        self.sub=self:portraitShot(2)
     else
         self:finish()
     end
 end
 
+function BonusFilm:playVoice(index)
+    self:stopVoice()
+    local line=self.voices[index]
+    self.line=line
+    self.lineTime=0
+    if not line or (isGameAudioEnabled and not isGameAudioEnabled()) then return end
+    local ok,source=pcall(function()
+        local clip=asset[line.name] or asset[line.name..".wav"]
+        if clip then return sound(clip,getGameSfxVolume and getGameSfxVolume() or 1) end
+    end)
+    if ok and source then self.voiceSource=source;self.missingVoice=nil
+    else self.missingVoice="BRAK WAV: "..line.name..".wav" end
+end
+
+function BonusFilm:stopVoice()
+    if self.voiceSource then pcall(function() self.voiceSource:stop() end) end
+    self.voiceSource=nil
+end
+
+-- Napis biezacej kwestii u gory ekranu (jak w biegu ekipy).
+function BonusFilm:drawLineCaption()
+    local line=self.line
+    local t=self.lineTime or 0
+    if not line or t>=line.seconds then return end
+    local index=#line.captions
+    while index>1 and t<line.captions[index][1] do index=index-1 end
+    local cue=line.captions[index]
+    if t<cue[1] then return end
+    local nextCue=line.captions[index+1]
+    local finish=nextCue and nextCue[1] or line.seconds
+    local alpha=255*math.min(introClamp((t-cue[1])/.18),introClamp((finish-t)/.26))
+    font("VCROSDMono");textMode(CENTER);fontSize(103)
+    drawIntroCaption(cue[2],103,self.elapsed,alpha,self.width*.5,self.height-250,
+        self.width*.92,textSize(cue[2]),255,255,255)
+end
+
+function BonusFilm:shotLength()
+    if self.shot=="run" then return (self.voices[2] and self.voices[2].seconds or 4)+.35 end
+    local talk=self.talkStart and (self.talkStart+(self.voices[3] and self.voices[3].seconds or 3)+.6) or math.huge
+    return math.max(BONUS_BRAWL_MIN_SECONDS,talk)
+end
+
 function BonusFilm:finish()
     if self.closed then return end
     self.closed=true
+    self:stopVoice()
     if self.sub and self.sub.stopNarration then self.sub:stopNarration() end
     self.sub=nil
     if self.onFinished then self.onFinished() end
@@ -5034,6 +5106,7 @@ function BonusFilm:buildBrawl()
     self.nextShout=.2
     self.shake=0
     self.izzyX=-160
+    self.talkStart=nil
 end
 
 function BonusFilm:spawnBlood(x,y,dir)
@@ -5095,8 +5168,13 @@ function BonusFilm:updateBrawl(dt)
     end
     self.shake=math.max(0,self.shake-dt*30)
     -- Izzy wchodzi z lewej i staje, patrzac na bojke.
-    local target=self.width*.17
+    local target=self.width*BONUS_IZZY_STOP
     if self.izzyX<target then self.izzyX=math.min(target,self.izzyX+self.width*.42*dt) end
+    -- Dobiegl: koncowa kwestia.
+    if self.izzyX>=target and not self.talkStart then
+        self.talkStart=self.shotTime
+        self:playVoice(3)
+    end
 end
 
 function BonusFilm:update(dt)
@@ -5108,9 +5186,13 @@ function BonusFilm:update(dt)
         return
     end
     self.shotTime=self.shotTime+dt
+    if self.line then self.lineTime=(self.lineTime or 0)+dt end
     if self.shot=="brawl" then self:updateBrawl(dt) end
-    local length=self.shot=="run" and BONUS_RUN_SECONDS or BONUS_BRAWL_SECONDS
-    if self.shotTime>=length+INTRO_FADE then self:startShot(self.shotIndex+1) end
+    if self.shotTime>=self:shotLength()+INTRO_FADE then
+        self:stopVoice()
+        self.line=nil
+        self:startShot(self.shotIndex+1)
+    end
 end
 
 function BonusFilm:drawFade(length)
@@ -5144,7 +5226,7 @@ function BonusFilm:drawBrawl()
         end
         noTint()
     end
-    local walking=self.izzyX<self.width*.17
+    local walking=self.izzyX<self.width*BONUS_IZZY_STOP
     local izzy=walking and introWalk(self.art.walk,self.shotTime*1.9)
         or (self.art.idle[math.floor(self.shotTime/.3)%math.max(1,#self.art.idle)+1] or self.art.stand)
     BlackArenaIntroPreview.drawActor(self,izzy,self.izzyX,INTRO_CREW_Y+2,1)
@@ -5190,7 +5272,12 @@ function BonusFilm:draw()
         pushStyle()
         noSmooth();noTint();spriteMode(CENTER)
         if self.shot=="run" then self:drawRun() else self:drawBrawl() end
-        self:drawFade(self.shot=="run" and BONUS_RUN_SECONDS or BONUS_BRAWL_SECONDS)
+        self:drawLineCaption()
+        if self.missingVoice then
+            font("VCROSDMono");textMode(CENTER);fontSize(28);fill(255,140,115)
+            text(self.missingVoice,self.width*.5,self.height*.08)
+        end
+        self:drawFade(self:shotLength())
         popStyle()
     end
     pushStyle()
