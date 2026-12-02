@@ -1,5 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-02
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- BONUS FILM | brawl hit sounds + hero pain voices (as in the intro fight)
 -- BONUS FILM | creator menu button SCENA SPECJALNA
 -- BONUS FILM | voices final_01..03 _pl/_eng with captions synced to the recordings
 -- BONUS FILM | special scene after 12 films: Izzy talk, solo run with line, crew brawl, Izzy's last line on arrival
@@ -5136,6 +5137,18 @@ function BonusFilm:spawnBlood(x,y,dir)
     self.shake=math.max(self.shake,6)
 end
 
+-- Dzwieki jak w bojce z intro: uderzenie (gameAudioFightKick) + jek trafionego (gameAudioPain).
+local BONUS_PREFIX_ID = {krak="krakowiak",citizen="jobless"}
+function BonusFilm:playHitSounds(target)
+    if gameAudioFightKick then
+        pcall(function() gameAudioFightKick({source={unitType="story_hero"}}) end)
+    end
+    if gameAudioPain and target then
+        local id=BONUS_PREFIX_ID[target.prefix] or target.prefix
+        pcall(function() gameAudioPain({unitType=id,summonType=id,team="hero"}) end)
+    end
+end
+
 function BonusFilm:updateBrawl(dt)
     local t=self.shotTime
     for _,f in ipairs(self.fighters) do
@@ -5151,6 +5164,7 @@ function BonusFilm:updateBrawl(dt)
             if f.foe then
                 f.foe.hurt=.22
                 self:spawnBlood((f.x+f.foe.x)*.5,f.y+150,f.facing)
+                self:playHitSounds(f.foe)
             end
         elseif not striking then
             f.struck=false
