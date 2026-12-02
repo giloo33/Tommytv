@@ -3,6 +3,7 @@
 -- FREE FIGHT | waves come out at once up to 30; above 30 in groups of 30, next group after 15 kills
 -- FREE FIGHT | wave n = n enemies, fences from wave 11 (+1 every 5 waves), no combos / strike waves
 -- FREE FIGHT | bins every 5 waves (5:1,10:2,15:3...), bombardments from wave 12 every 5 (count +1 every 10 waves)
+-- STORY 1-2 | BREAK_T tier I scenario 1: no fences until F2/m10 (3 fences, 3 Ethan, 2 London), F4 finale 6/6/3+6
 -- PLAYTEST | STATYSTYKI TESTU counters; BATTLE_REPORT and BATTLE_TRACE off
 -- STORY 3-4 | arena 3: F4/m9 1 bin; arena 4: F3/m9 1 bin, F4/m8 2 bins, F4/m10 bombardment S
 -- BONUS FILM | FILMIKI replay of the final scene
@@ -18259,6 +18260,36 @@ function adjustArenaWavePacing(waves)
                         if n > 0 and add > 0 then growWaveGroup(g,add) end
                     end
                 end
+            end
+        end
+    end
+
+    -- SZTURM ETHANOW (BREAK_T), TIER I SCENARIUSZ 1 (kolumny 1-2): lagodniejszy start.
+    -- Fala 1 i fala 2 m1-m9 bez scian (zwykle grupy Ethan/London/Szczur),
+    -- pierwszy szturm za scianami dopiero F2/m10: 3 sciany + 3 Ethan + 2 London.
+    -- Final F4/m10: 6 Ethan -> 6 Ethan -> szturm 3 sciany + 6 Ethan (bylo 10/10/5+10).
+    if normal and activeNormalFightScenarioFamily == "BREAK_T"
+        and (tonumber(activeMapBattleColumn) or 1) <= 2 then
+        for wi = 1,2 do
+            local groups = waves[wi] and waves[wi].groups or {}
+            for mi,g in ipairs(groups) do
+                if type(g) == "table" and not (wi == 2 and mi == #groups) then
+                    g.fence = nil
+                    g._ethanAssault = nil
+                end
+            end
+        end
+        local g2 = waves[2] and waves[2].groups and waves[2].groups[#waves[2].groups]
+        if type(g2) == "table" then
+            for _,k in ipairs({"ethan","london","szczur","pavel","pala","byk","fence"}) do g2[k] = nil end
+            g2.fence,g2.ethan,g2.london,g2._ethanAssault = 3,3,2,true
+        end
+        local g4 = waves[4] and waves[4].groups and waves[4].groups[10]
+        if type(g4) == "table" and g4.ethan then
+            g4.ethan = math.min(g4.ethan,6)
+            for _,after in ipairs(g4._afterEnemyGroups or {}) do
+                if after.ethan then after.ethan = math.min(after.ethan,6) end
+                if after.fence then after.fence = math.min(after.fence,3) end
             end
         end
     end
