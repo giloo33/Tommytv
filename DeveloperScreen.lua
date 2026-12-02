@@ -1,5 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-02
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- BONUS FILM | voices final_01..03 _pl/_eng with captions synced to the recordings
 -- BONUS FILM | special scene after 12 films: Izzy talk, solo run with line, crew brawl, Izzy's last line on arrival
 -- Campaign and previews can run before the main menu has defined its logo helper.
 if not GameTitleLogo then
@@ -4890,60 +4891,65 @@ end
 -- Teksty i nagrania: BONUS_FILM_VOICES (nazwy WAV + czasy napisow).
 -- =========================================================
 local BONUS_FILM_VOICES = {
-    -- Czasy napisow sa robocze (rownomierne) - po nagraniu WAV podmienic
-    -- seconds i momenty startu napisow (sekundy od poczatku nagrania).
+    -- Nagrania: final_0X_pl / final_0X_eng (WAV w Assets). Czasy napisow
+    -- = start linii w sekundach od poczatku nagrania (z analizy pauz w WAV).
     PL = {
-        {name="bonus_Izzy_01",seconds=11.5,captions={
-            {0.0,"PUK PUK!?"},
-            {0.78,"JESTES?"},
-            {1.44,"PEWNIE CHCIALBYS"},
-            {2.64,"WIEDZIEC"},
-            {3.35,"CO U ZIOMALOW?"},
-            {4.43,"MINAL TYDZIEN,"},
-            {5.51,"IDE NA PIERWSZY"},
-            {6.65,"TRENING PO"},
-            {7.49,"POGONIENIU BOLO,"},
-            {8.68,"POTRENOWAC"},
-            {9.52,"Z WARIATAMI!"},
-            {10.48,"CHODZ ZE MNA!"}
+        {name="final_01_pl",seconds=10.606,captions={
+            {0,"PUK PUK!?"},
+            {0.98,"JESTES?"},
+            {1.98,"PEWNIE CHCIALBYS"},
+            {2.61,"WIEDZIEC"},
+            {2.93,"CO U ZIOMALOW?"},
+            {4.23,"MINAL TYDZIEN,"},
+            {5.3,"IDE NA PIERWSZY"},
+            {6.05,"TRENING PO"},
+            {6.53,"POGONIENIU BOLO,"},
+            {7.77,"POTRENOWAC"},
+            {8.44,"Z WARIATAMI!"},
+            {9.6,"CHODZ ZE MNA!"}
         }},
-        {name="bonus_Izzy_02",seconds=5.0,captions={
-            {0.0,"MAMY SILNA"},
-            {0.88,"I ZGRANA EKIPE, HEHE!"},
-            {2.44,"TRZYMAMY SIE RAZEM,"},
-            {3.88,"WSPIERAMY SIE!"}
+        {name="final_02_pl",seconds=6.191,captions={
+            {0.79,"MAMY SILNA"},
+            {1.62,"I ZGRANA EKIPE, HEHE!"},
+            {3.74,"TRZYMAMY SIE RAZEM,"},
+            {4.99,"WSPIERAMY SIE!"}
         }},
-        {name="bonus_Izzy_03",seconds=3.8,captions={
-            {0.0,"NO..."},
-            {0.66,"TO CHYBA TYLE"},
-            {1.9,"Z ZGRANEJ EKIPY, EHHH!"}
+        {name="final_03_pl",seconds=4.362,captions={
+            {0.11,"NO..."},
+            {1.31,"TO CHYBA TYLE"},
+            {2.07,"Z ZGRANEJ EKIPY, EHHH!"}
         }}
     },
     EN = {
-        {name="bonus_Izzy_01_UK",seconds=11.5,captions={
-            {0.0,"KNOCK KNOCK!?"},
-            {0.81,"YOU THERE?"},
-            {1.49,"BET YOU'RE DYING"},
-            {2.44,"TO KNOW"},
-            {2.97,"HOW THE LADS ARE DOING?"},
-            {4.26,"IT'S BEEN A WEEK."},
-            {5.27,"OFF TO OUR FIRST"},
-            {6.23,"TRAINING SINCE"},
-            {7.09,"WE RAN BOLO OUT,"},
-            {8.05,"GONNA TRAIN"},
-            {8.77,"WITH THIS LOT OF NUTTERS!"},
-            {10.16,"COME ON, YOU'RE WITH ME!"}
+        {name="final_01_eng",seconds=12.199,captions={
+            {0,"KNOCK KNOCK!?"},
+            {1.02,"YOU THERE?"},
+            {1.92,"BET YOU'RE DYING"},
+            {2.63,"TO KNOW"},
+            {2.98,"HOW THE LADS"},
+            {3.51,"ARE DOING?"},
+            {4.45,"IT'S BEEN"},
+            {4.86,"A WEEK."},
+            {5.7,"OFF TO"},
+            {6.15,"OUR FIRST"},
+            {6.57,"TRAINING SINCE"},
+            {7.2,"WE RAN BOLO OUT,"},
+            {8.53,"GONNA TRAIN"},
+            {9.17,"WITH THIS"},
+            {9.59,"LOT OF NUTTERS!"},
+            {10.79,"COME ON,"},
+            {11.41,"YOU'RE WITH ME!"}
         }},
-        {name="bonus_Izzy_02_UK",seconds=5.0,captions={
-            {0.0,"WE'VE GOT A HARD,"},
-            {1.02,"TIGHT LITTLE FIRM, HEH!"},
-            {2.33,"WE STICK TOGETHER,"},
-            {3.4,"WE'VE GOT EACH OTHER'S BACKS!"}
+        {name="final_02_eng",seconds=6.348,captions={
+            {0.12,"WE'VE GOT A HARD,"},
+            {1.65,"TIGHT LITTLE FIRM, HEH!"},
+            {3.41,"WE STICK TOGETHER,"},
+            {4.6,"WE'VE GOT EACH OTHER'S BACKS!"}
         }},
-        {name="bonus_Izzy_03_UK",seconds=3.8,captions={
-            {0.0,"WELL..."},
-            {0.73,"SO MUCH FOR"},
-            {1.73,"THE TIGHT LITTLE FIRM, UGH!"}
+        {name="final_03_eng",seconds=4.127,captions={
+            {0.11,"WELL..."},
+            {1.49,"SO MUCH FOR"},
+            {2.19,"THE TIGHT LITTLE FIRM, UGH!"}
         }}
     }
 }
