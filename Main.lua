@@ -3,7 +3,7 @@
 -- FREE FIGHT | waves come out at once up to 30; above 30 in groups of 30, next group after 15 kills
 -- FREE FIGHT | wave n = n enemies, fences from wave 11 (+1 every 5 waves), no combos / strike waves
 -- FREE FIGHT | bins every 5 waves (5:1,10:2,15:3...), bombardments from wave 12 every 5 (count +1 every 10 waves)
--- STORY 1-2 | S_RUN tier I scenario 1: wave 1 m1-m6 lighter (2 random, 1+1, 2+2, 2+2+2, m5 3 Pavel+Byk+London, m6 3 Pavel+2 Szczur+Byk+London, F4/m10 cover 4+8 -> 4 Ethan+4 Pavel -> 4 Pavel; first cover only m10: 2+4+1 Ethan+1 London)
+-- STORY 1-2 | S_RUN tier I scenario 1: wave 1 m1-m6 lighter (2 random, 1+1, 2+2, 2+2+2, m5 3 Pavel+Byk+London, m6 3 Pavel+2 Szczur+Byk+London, walls max 2 in waves 2-4 (3 in F3/m10, F4/m9, F4/m10); F4/m10 cover 3+8 -> 4 Ethan+4 Pavel -> 4 Pavel; first cover only m10: 2+4+1 Ethan+1 London)
 -- STORY 1-2 | BREAK_T tier I scenario 1: no fences until F2/m10 (3 fences, 3 Ethan, 2 London), F4 finale 6/6/3+6
 -- PLAYTEST | STATYSTYKI TESTU counters; BATTLE_REPORT and BATTLE_TRACE off
 -- STORY 3-4 | arena 3: F4/m9 1 bin; arena 4: F3/m9 1 bin, F4/m8 2 bins, F4/m10 bombardment S
@@ -18328,6 +18328,15 @@ function adjustArenaWavePacing(waves)
             end
             g4.fence,g4.pavel,g4._pavelCover = 4,8,true
             g4._afterEnemyGroups = {{ethan=4,pavel=4},{pavel=4}}
+        end
+        -- Sciany w falach 2-4: maks. 2, wyjatki 3 sciany: F3/m10, F4/m9, F4/m10.
+        local wallCap3 = {["3:10"]=true,["4:9"]=true,["4:10"]=true}
+        for wi = 2,4 do
+            for mi,g in ipairs(waves[wi] and waves[wi].groups or {}) do
+                if type(g) == "table" and g.fence then
+                    g.fence = math.min(g.fence,wallCap3[wi..":"..mi] and 3 or 2)
+                end
+            end
         end
     end
 
