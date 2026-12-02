@@ -1,8 +1,10 @@
--- Main.lua | 2026-12-01
+-- Main.lua | 2026-12-02
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- FREE FIGHT | waves come out at once up to 30; above 30 in groups of 30, next group after 15 kills
 -- FREE FIGHT | wave n = n enemies, fences from wave 11 (+1 every 5 waves), no combos / strike waves
 -- FREE FIGHT | bins every 5 waves (5:1,10:2,15:3...), bombardments from wave 12 every 5 (count +1 every 10 waves)
+-- STORY 3-4 | arena 3: F4/m9 1 bin; arena 4: F3/m9 1 bin, F4/m8 2 bins, F4/m10 bombardment S
+-- BONUS FILM | FILMIKI replay of the final scene
 -- BONUS FILM | creator menu preview of the bonus scene
 -- FREE FIGHT | no legacy test burning bins on waves 5-10
 -- FREE FIGHT | FREE/GOLD cards return to the draw pool when all are used
@@ -9568,6 +9570,15 @@ end
 local function openMenuFilm(id)
     local function returnToFilms() gameState="main_menu" end
     if id=="bonus" then return openPendingStoryBonus(returnToFilms) end
+    -- SCENA FINALOWA z listy FILMIKI: ponowne obejrzenie po zdobyciu nagrody.
+    if id=="bonusReplay" then
+        if not achievementManager or not achievementManager:isCompleted("story_all_films") then return false end
+        stopIzzyVoice()
+        return openCampaignScene("bonus",function()
+            if achievementManager:hasPendingStoryBonus() then achievementManager:markStoryBonusRevealed() end
+            returnToFilms()
+        end)
+    end
     if not achievementManager or not achievementManager:isStoryFilmUnlocked(id) then return false end
     stopIzzyVoice()
     return openCampaignScene(id,returnToFilms)
@@ -18233,6 +18244,26 @@ function adjustArenaWavePacing(waves)
                         if n > 0 and add > 0 then growWaveGroup(g,add) end
                     end
                 end
+            end
+        end
+    end
+
+    -- ARENY 3-4 (rozgrzewka z zapowiedzia): smietniki i pierwsze bombardowanie.
+    -- Arena 3: F4/m9 = 1 smietnik. Arena 4: F3/m9 = 1, F4/m8 = 2, F4/m10 = bombardowanie S.
+    if normal then
+        local col = tonumber(activeMapBattleColumn) or 1
+        local function addBins(wi,mi,count)
+            local g = waves[wi] and waves[wi].groups and waves[wi].groups[mi]
+            if type(g) == "table" then g._burningBins = (tonumber(g._burningBins) or 0)+count end
+        end
+        if col == 3 then
+            addBins(4,9,1)
+        elseif col == 4 then
+            addBins(3,9,1)
+            addBins(4,8,2)
+            local g = waves[4] and waves[4].groups and waves[4].groups[10]
+            if type(g) == "table" and not g._midBombardment then
+                g._midBombardment = {packageStyle=true,label="A4 F4/m10",forceSize=1,forceScale=1}
             end
         end
     end

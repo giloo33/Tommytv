@@ -1,5 +1,6 @@
--- MainMenu.lua | 2026-12-01
+-- MainMenu.lua | 2026-12-02
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- BONUS FILM | FILMIKI: 13th field SCENA FINALOWA under the two columns (red while locked)
 -- FREE FIGHT | new bottom button WOLNA ARENA / FREE FIGHT (red and locked until the game is beaten)
 -- LOGO GRY | PL: wmap_logo, EN: logo_gry_uk (HOOLIGAN ONE).
 -- Brak pliku -> awaryjnie logo drugiego jezyka. Oba pliki maja ten sam
@@ -104,6 +105,8 @@ function MainMenu:init(onStart,onContinue,onCards,onCreator,hasContinue,onFilm,o
         button.y=menuCenterY+(5-i)*118
     end
 
+    -- SCENA FINALOWA (nagroda za 12 filmikow) pod dwiema kolumnami.
+    self.bonusFilmButton={x=GAME_W*.5,y=GAME_H*.75-6*140,w=900,h=96}
     self.filmButtons={}
     for column=1,AchievementData.storyFilmCount do
         local side=column<=6 and -1 or 1
@@ -580,6 +583,20 @@ function MainMenu:drawFilms()
         fontSize(64)
         text((en and "SCENE " or "FILMIK ")..column,button.x,button.y)
     end
+    -- Zablokowana: czerwone pole (jak WOLNA ARENA w menu glownym).
+    local b=self.bonusFilmButton
+    local bonusUnlocked=achievementManager and achievementManager:isCompleted("story_all_films")
+    if bonusUnlocked then
+        fill(0,0,0,225);rect(b.x,b.y,b.w,b.h)
+        fill(97,225,151);fontSize(64)
+        text(en and "FINAL SCENE" or "SCENA FINALOWA",b.x,b.y)
+    else
+        fill(200,28,38,255);rect(b.x,b.y,b.w,b.h)
+        fill(255);fontSize(50)
+        text(en and "FINAL SCENE" or "SCENA FINALOWA",b.x,b.y+16)
+        fontSize(26)
+        text(en and "LOCKED - UNLOCK ALL 12 SCENES" or "ZABLOKOWANE - ODKRYJ 12 FILMIKOW",b.x,b.y-28)
+    end
     popStyle()
     self:drawButton(self.backButton,L("back"),true)
 end
@@ -606,6 +623,13 @@ function MainMenu:touched(touch)
         if self:isInside(touch,self.backButton) then
             if gameAudioMenuClick then gameAudioMenuClick() end
             self.screen="main"
+            return true
+        end
+        if self:isInside(touch,self.bonusFilmButton) then
+            if achievementManager and achievementManager:isCompleted("story_all_films") then
+                if gameAudioMenuClick then gameAudioMenuClick() end
+                if self.onFilm then self.onFilm("bonusReplay") end
+            end
             return true
         end
         for column,button in ipairs(self.filmButtons) do
