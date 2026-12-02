@@ -3,6 +3,7 @@
 -- FREE FIGHT | waves come out at once up to 30; above 30 in groups of 30, next group after 15 kills
 -- FREE FIGHT | wave n = n enemies, fences from wave 11 (+1 every 5 waves), no combos / strike waves
 -- FREE FIGHT | bins every 5 waves (5:1,10:2,15:3...), bombardments from wave 12 every 5 (count +1 every 10 waves)
+-- BONUS FILM | creator menu preview of the bonus scene
 -- FREE FIGHT | no legacy test burning bins on waves 5-10
 -- FREE FIGHT | FREE/GOLD cards return to the draw pool when all are used
 -- FREE FIGHT | next wave when 10% of the current one is left (wave 1 must be cleared)
@@ -9825,6 +9826,11 @@ end
 local function openDeveloperCampaignPreview(finaleOnly)
     local function returnToDeveloper()
         gameState="developer_menu"
+    end
+    -- Scena specjalna (nagroda za 12 filmikow) - podglad bez achievementu.
+    if finaleOnly=="bonus" then
+        openCampaignScene("bonus",returnToDeveloper)
+        return
     end
     if finaleOnly then
         openCampaignScene(13,returnToDeveloper)

@@ -1,5 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-02
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- BONUS FILM | creator menu button SCENA SPECJALNA
 -- BONUS FILM | voices final_01..03 _pl/_eng with captions synced to the recordings
 -- BONUS FILM | special scene after 12 films: Izzy talk, solo run with line, crew brawl, Izzy's last line on arrival
 -- Campaign and previews can run before the main menu has defined its logo helper.
@@ -117,6 +118,7 @@ function DeveloperScreen:init(saveManager,onBack,onZomoTest,onBoloTest,onCampaig
     self.boxingLoadingButton = {x=420,y=GAME_H*.80,w=620,h=80}
     self.campaignPreviewButton = {x=420,y=GAME_H*.72,w=620,h=80}
     self.finalePreviewButton = {x=420,y=GAME_H*.64,w=620,h=80}
+    self.bonusFilmButton = {x=420,y=GAME_H*.56,w=620,h=80}
     self.defeatTestButton = {x=GAME_W*.82,y=GAME_H*.72,w=620,h=80}
     self.randomTestButton = {x=GAME_W*.82,y=GAME_H*.80,w=620,h=80}
     self.testDefeatScreen = nil
@@ -649,6 +651,7 @@ function DeveloperScreen:draw()
     if self.onCampaignPreview then
         self:drawStoryMenuButton(self.campaignPreviewButton,"INTRO + 01-12")
         self:drawStoryMenuButton(self.finalePreviewButton,en and "BOLO FINALE (13)" or "FINAL PO BOLO (13)")
+        self:drawStoryMenuButton(self.bonusFilmButton,en and "BONUS SCENE" or "SCENA SPECJALNA")
     end
 
     pushStyle()
@@ -829,6 +832,11 @@ function DeveloperScreen:touched(touch)
     end
 
     if self.mode=="MENU" and touch.state==BEGAN and self.onCampaignPreview then
+        if self:isInside(touch,self.bonusFilmButton) then
+            if gameAudioMenuClick then gameAudioMenuClick() end
+            self.onCampaignPreview("bonus")
+            return true
+        end
         local finaleOnly=self:isInside(touch,self.finalePreviewButton)
         if finaleOnly or self:isInside(touch,self.campaignPreviewButton) then
             if gameAudioMenuClick then gameAudioMenuClick() end
