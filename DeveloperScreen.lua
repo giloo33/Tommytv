@@ -1,5 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-03
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- VOICE FIX 2 | story scenes keep finished voice sources referenced (no GC stop of a reused channel) and do not stop a line that already ended
 -- VOICE FIX | story scenes retry a voice line that failed to start (shows GLOS NIE RUSZYL if it keeps failing)
 -- PLAYTEST | creator menu STATYSTYKI TESTU (play time, runs, arenas, kills until Bolo is beaten)
 -- BONUS FILM | Izzy's last line +25% louder than the fight effects
@@ -7,6 +8,16 @@
 -- BONUS FILM | creator menu button SCENA SPECJALNA
 -- BONUS FILM | voices final_01..03 _pl/_eng with captions synced to the recordings
 -- BONUS FILM | special scene after 12 films: Izzy talk, solo run with line, crew brawl, Izzy's last line on arrival
+-- Glosy filmikow: trzymamy referencje do ostatnich zrodel dzwieku.
+-- Porzucone zrodlo zbierane przez GC moglo zatrzymac kanal audio,
+-- ktory w tym czasie dostala juz nastepna kwestia (cisza w srodku sceny).
+VOICE_SOURCE_HOLD = VOICE_SOURCE_HOLD or {}
+function holdVoiceSource(source)
+    if not source then return end
+    local hold=VOICE_SOURCE_HOLD
+    hold[#hold+1]=source
+    while #hold>8 do table.remove(hold,1) end
+end
 -- Campaign and previews can run before the main menu has defined its logo helper.
 if not GameTitleLogo then
     -- Kopia z MainMenu.lua: PL wmap_logo, EN logo_gry_uk, awaryjnie drugi jezyk.
@@ -2827,7 +2838,9 @@ function FirstMeetingPreview:playLine(index)
         end)
         if ok and source then
             self.voiceSource=source
+            holdVoiceSource(source)
             self.voiceRetry=nil
+            self.missingVoice=nil
         else
             -- Plik jest, ale dzwiek nie ruszyl (np. brak wolnego kanalu):
             -- Main ponowi probe przez chwile.
@@ -2843,7 +2856,11 @@ end
 
 function FirstMeetingPreview:stopVoice()
     self.voiceRetry=nil
-    if self.voiceSource then pcall(function() self.voiceSource:stop() end) end
+    -- Kwestia, ktora juz wybrzmiala, nie jest zatrzymywana: jej kanal
+    -- mogl zostac przydzielony nowemu dzwiekowi.
+    local line=self.line and self.voices and self.voices[self.line]
+    local ended=line and line.seconds and self.shotTime and self.shotTime>=line.seconds-.05
+    if self.voiceSource and not ended then pcall(function() self.voiceSource:stop() end) end
     self.voiceSource=nil
 end
 
@@ -5114,7 +5131,7 @@ function BonusFilm:playVoice(index)
         local clip=asset[line.name] or asset[line.name..".wav"]
         if clip then return sound(clip,volume) end
     end)
-    if ok and source then self.voiceSource=source;self.missingVoice=nil
+    if ok and source then self.voiceSource=source;holdVoiceSource(source);self.missingVoice=nil
     else self.missingVoice="BRAK WAV: "..line.name..".wav" end
 end
 

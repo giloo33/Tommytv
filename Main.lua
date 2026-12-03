@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-03
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- VOICE FIX 2 | retried story voice source is kept referenced
 -- FREE FIGHT | waves come out at once up to 30; above 30 in groups of 30, next group after 15 kills
 -- FREE FIGHT | wave n = n enemies, fences from wave 11 (+1 every 5 waves), no combos / strike waves
 -- FREE FIGHT | bins every 5 waves (5:1,10:2,15:3...), bombardments from wave 12 every 5 (count +1 every 10 waves)
@@ -16699,6 +16700,7 @@ function draw()
                     local ok,source=pcall(function() return sound(r.clip,getGameSfxVolume and getGameSfxVolume() or 1) end)
                     if ok and source then
                         intro.voiceSource=source
+                        if holdVoiceSource then holdVoiceSource(source) end
                         intro.missingVoice=nil
                         intro.voiceRetry=nil
                     end
