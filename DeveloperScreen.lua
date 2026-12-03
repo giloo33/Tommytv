@@ -1,5 +1,6 @@
--- DeveloperScreen.lua | 2026-12-02
+-- DeveloperScreen.lua | 2026-12-03
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- VOICE FIX | story scenes retry a voice line that failed to start (shows GLOS NIE RUSZYL if it keeps failing)
 -- PLAYTEST | creator menu STATYSTYKI TESTU (play time, runs, arenas, kills until Bolo is beaten)
 -- BONUS FILM | Izzy's last line +25% louder than the fight effects
 -- BONUS FILM | brawl hit sounds + hero pain voices (as in the intro fight)
@@ -2826,13 +2827,22 @@ function FirstMeetingPreview:playLine(index)
         end)
         if ok and source then
             self.voiceSource=source
+            self.voiceRetry=nil
         else
-            self.missingVoice="BRAK WAV: "..(line.file or (line.name..".wav"))
+            -- Plik jest, ale dzwiek nie ruszyl (np. brak wolnego kanalu):
+            -- Main ponowi probe przez chwile.
+            local clip
+            pcall(function()
+                clip=line.file and (asset .. line.file) or (asset[line.name] or asset[line.name..".wav"])
+            end)
+            if clip then self.voiceRetry={clip=clip,left=1.2,wait=.15} end
+            self.missingVoice=(clip and "GLOS NIE RUSZYL: " or "BRAK WAV: ")..(line.file or (line.name..".wav"))
         end
     end
 end
 
 function FirstMeetingPreview:stopVoice()
+    self.voiceRetry=nil
     if self.voiceSource then pcall(function() self.voiceSource:stop() end) end
     self.voiceSource=nil
 end

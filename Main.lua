@@ -1,10 +1,11 @@
--- Main.lua | 2026-12-02
+-- Main.lua | 2026-12-03
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- FREE FIGHT | waves come out at once up to 30; above 30 in groups of 30, next group after 15 kills
 -- FREE FIGHT | wave n = n enemies, fences from wave 11 (+1 every 5 waves), no combos / strike waves
 -- FREE FIGHT | bins every 5 waves (5:1,10:2,15:3...), bombardments from wave 12 every 5 (count +1 every 10 waves)
 -- STORY 1-2 | S_RUN tier I scenario 1: wave 1 m1-m6 lighter (2 random, 1+1, 2+2, 2+2+2, m5 3 Pavel+Byk+London, m6 3 Pavel+2 Szczur+Byk+London, cuts F3 m8-m10/F4 m7-m8; walls max 2 in waves 2-4 (3 in F3/m10, F4/m9, F4/m10); F4/m10 cover 3+8 -> 4 Ethan+4 Pavel -> 4 Pavel; first cover only m10: 2+4+1 Ethan+1 London)
 -- STORY 1-2 | BREAK_T tier I scenario 1: no fences until F2/m10 (3 fences, 3 Ethan, 2 London), F4 finale 6/6/3+6
+-- VOICE FIX | campaign voice retry when no audio channel; stop looping bin sounds before clearing bins
 -- PLAYTEST | STATYSTYKI TESTU counters; BATTLE_REPORT and BATTLE_TRACE off
 -- STORY 3-4 | arena 3: F4/m9 1 bin; arena 4: F3/m9 1 bin, F4/m8 2 bins, F4/m10 bombardment S
 -- BONUS FILM | FILMIKI replay of the final scene
@@ -324,6 +325,15 @@ bottles = {}
 gasGrenades = {}
 medkits = {}
 burningBins = {}
+
+-- Petla dzwieku toczacego sie smietnika musi zostac zatrzymana, zanim
+-- tablica smietnikow zostanie wyczyszczona (koniec areny / reset). Inaczej
+-- zapetlony dzwiek zostawal w pamieci i zajmowal kanaly audio.
+function stopAllBurningBinSounds()
+    for _,bin in ipairs(burningBins or {}) do
+        if bin and bin.stopRollingSound then pcall(function() bin:stopRollingSound() end) end
+    end
+end
 burningBinSpawnQueue = {}
 flyingBins = {}
 preWaveProjectileAssaultState = nil
@@ -7710,6 +7720,7 @@ function onBoloDefeated(boss)
         -- Cancel all unlaunched special support, including HP-threshold rushes.
         boss._healthOrders={};boss._healthOrder=nil;boss._healthRushQueue={}
         boss._healthZomoRemaining=0
+        stopAllBurningBinSounds()
         bricks={};bottles={};bigBerthas={};gasGrenades={};flyingBins={};burningBins={}
         if combatText then combatText.items={};combatText.bossSpeechQueue={} end
         -- Po smierci BOLO nie wychodza juz kolejne elementy fal.
@@ -10764,6 +10775,7 @@ function resetBattleRunForTeamSelect(requestedArenaKind)
         if oldBin.stopRollingSound then oldBin:stopRollingSound() end
         if oldBin.releaseCarriedSurvivors then oldBin:releaseCarriedSurvivors() end
     end
+    stopAllBurningBinSounds()
     burningBins = {}
     burningBinSpawnQueue = {}
     flyingBins = {}
@@ -10990,6 +11002,7 @@ function setup()
                 if oldBin.stopRollingSound then oldBin:stopRollingSound() end
                 if oldBin.releaseCarriedSurvivors then oldBin:releaseCarriedSurvivors() end
         end
+        stopAllBurningBinSounds()
         burningBins = {}
         burningBinSpawnQueue = {}
         flyingBins = {}
@@ -16672,7 +16685,26 @@ function draw()
     if gameState == "story_intro" then
         beginGameViewport()
         local intro=storyIntroScreen
-        if intro and not isScreenPixelTransitionActive() then intro:update(dt) end
+        if intro and not isScreenPixelTransitionActive() then
+            intro:update(dt)
+            -- Kwestia filmiku nie wystartowala (brak wolnego kanalu audio):
+            -- ponawiamy co 0.15 s przez max. 1.2 s.
+            local r=intro.voiceRetry
+            if r then
+                r.left=r.left-(dt or 0);r.wait=(r.wait or 0)-(dt or 0)
+                if r.left<=0 then
+                    intro.voiceRetry=nil
+                elseif r.wait<=0 then
+                    r.wait=.15
+                    local ok,source=pcall(function() return sound(r.clip,getGameSfxVolume and getGameSfxVolume() or 1) end)
+                    if ok and source then
+                        intro.voiceSource=source
+                        intro.missingVoice=nil
+                        intro.voiceRetry=nil
+                    end
+                end
+            end
+        end
         -- Resolve music after update so the ending theme starts with the first logo frame.
         updateGameMusicForState()
         if intro and storyIntroScreen==intro then intro:draw() end
