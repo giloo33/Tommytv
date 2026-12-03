@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-03
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- SPARTAN FIX | pushback shields give way only to a formation hero in melee contact, slowly (3.5%/s), never past the right combat line; the hero stays in contact and targets that shield
 -- VOICE FIX 2 | retried story voice source is kept referenced
 -- FREE FIGHT | waves come out at once up to 30; above 30 in groups of 30, next group after 15 kills
 -- FREE FIGHT | wave n = n enemies, fences from wave 11 (+1 every 5 waves), no combos / strike waves
@@ -19317,19 +19318,40 @@ function PackageDirector:applyMarch(dt)
                 u.y = m.y
                 if m.left <= 0 or m.x <= GAME_W/3 then u._packageMarch = nil end
             else
+                -- SPARTAN / MUR: tarcza ustepuje tylko bohaterowi formacji,
+                -- ktory stoi z nia w zwarciu (zasieg ciosu MELEE), i to powoli.
+                -- Wczesniej tarcza odskakiwala przed kazdym bohaterem z szerokiego
+                -- pasa, wiec klin pchal ja przez pol areny i nie mogl trafic.
+                local pushBandY = GAME_H*0.045
                 local pusher = nil
                 for _,h in ipairs(heroes or {}) do
                     if self:alive(h)
                         and (h._tacticalSpartanFormation == true or h._tacticalWallFormation == true)
-                        and math.abs((h.y or 0)-m.y) < laneH
-                        and (h.x or 0) > m.x-GAME_W*0.045 then
+                        and math.abs((h.y or 0)-m.y) < pushBandY
+                        and (h.x or 0) > m.x-GAME_W*0.045
+                        and (h.x or 0) < m.x+GAME_W*0.055 then
                         pusher = h
                         break
                     end
                 end
                 if pusher then
-                    -- Formacja pcha tarcze: przyjmujemy pozycje po pchnieciu.
-                    m.x = math.min(GAME_W*1.0,math.max(m.x,u.x or m.x,(pusher.x or 0)+GAME_W*0.035))
+                    local maxX = (StageLayout and StageLayout.combatRightX) or GAME_W*0.85
+                    m.x = math.min(maxX,math.max(m.x,u.x or m.x)+GAME_W*0.035*dt)
+                    -- Bohaterowie formacji zostaja w kontakcie i bija te tarcze.
+                    for _,h in ipairs(heroes or {}) do
+                        if self:alive(h)
+                            and (h._tacticalSpartanFormation == true or h._tacticalWallFormation == true)
+                            and math.abs((h.y or 0)-m.y) < pushBandY
+                            and (h.x or 0) > m.x-GAME_W*0.035
+                            and (h.x or 0) < m.x+GAME_W*0.055 then
+                            h.x = m.x-GAME_W*0.035
+                            local t = h.target
+                            local tIn = t and self:alive(t)
+                                and math.abs((t.x or 0)-(h.x or 0)) <= (h.attackDistanceX or GAME_W*0.045)
+                                and math.abs((t.y or 0)-(h.y or 0)) <= (h.attackDistanceY or GAME_H*0.03)
+                            if not tIn then h.target = u end
+                        end
+                    end
                 else
                     m.x = math.max(m.holdX,m.x-GAME_W*0.065*dt)
                     for _,h in ipairs(heroes or {}) do
