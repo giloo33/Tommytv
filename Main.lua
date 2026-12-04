@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-04
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- FRANCO SPREAD | ranged group targeting prefers targets near each Franco's own lane
 -- SECOND CHANCE | heart on column 7 = run snapshot; defeat from there opens SecondChanceScreen; retry restores the snapshot and walks Izzy to the heart arena
 -- NEW GAME FIX | entering team select from the intro (or GRAJ) clears the old saved run, so BACK to menu shows no CONTINUE
 -- PARADE FIX | STAGE CLEAR runners: no Izzy copies; drawn in the unit Y-sort (lower on screen covers higher)
@@ -13950,6 +13951,11 @@ function prepareRangedGroupTargets(team, candidates)
                         elseif load>0 then score=score-10*GAME_W*GAME_W end
                         if hero.unitType=="franco" and hero.countCluster then
                             score=score-hero:countCluster(enemy,pool)*GAME_W*GAME_W
+                            -- FRANCO SPREAD: przy rownej grupie wybiera cel blizej swojego pasa.
+                            if hero.formationY then
+                                local laneDy=enemy.y-hero.formationY
+                                score=score+laneDy*laneDy*4
+                            end
                         end
                         if not best or score<bestScore then best,bestScore=enemy,score end
                     end
