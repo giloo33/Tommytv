@@ -1,5 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-03
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- VOICE DIAG 3 | counts every sound() call in the session (wrapper) to see if voices die after a fixed number of sounds
 -- VOICE DIAG 2 | session voice counters (tries / failed / distinct files / last file) in STATYSTYKI TESTU
 -- VOICE DIAG | STATYSTYKI TESTU shows Codea sound buffer (used / limit) to check if dialogue silence comes from a full buffer
 -- VOICE FIX 2 | story scenes keep finished voice sources referenced (no GC stop of a reused channel) and do not stop a line that already ended
@@ -29,6 +30,21 @@ function voiceDiagNote(name,ok)
     if not d.files[name] then d.files[name] = true;d.distinct = d.distinct+1 end
     d.last = name
     if not ok then d.fails = d.fails+1;d.lastFail = name end
+end
+-- DIAGNOSTYKA: licznik WSZYSTKICH wywolan sound() w sesji (efekty + glosy).
+-- Sprawdzamy, czy glosy milkna zawsze po podobnej liczbie dzwiekow.
+if sound and not SOUND_DIAG_WRAPPED then
+    SOUND_DIAG_WRAPPED = true
+    SOUND_DIAG = {calls=0,errors=0}
+    local rawSound = sound
+    sound = function(...)
+        local d = SOUND_DIAG
+        d.calls = d.calls+1
+        local ok,a,b,c = pcall(rawSound,...)
+        if not ok then d.errors = d.errors+1;error(a,2) end
+        if a == nil then d.errors = d.errors+1 end
+        return a,b,c
+    end
 end
 -- Campaign and previews can run before the main menu has defined its logo helper.
 if not GameTitleLogo then
@@ -333,7 +349,7 @@ function DeveloperScreen:drawPlaytest()
     local status = d.finished
         and ((en and "GAME COMPLETED: " or "GRA UKONCZONA: ")..tostring(d.finishDate or "-"))
         or (en and "COUNTING... (STOPS WHEN BOLO IS BEATEN)" or "LICZENIE TRWA... (STOP PO POKONANIU BOLO)")
-    text(status,GAME_W*.5,GAME_H*.835)
+    text(status,GAME_W*.5,GAME_H*.847)
     -- DIAGNOSTYKA GLOSOW: bufor dzwiekow Codea (limit / zajete).
     -- Gdy dialogi zamilkna, "zajete" przy limicie = przyczyna to pelny bufor.
     local okB,maxB,curB = pcall(function() return soundBufferSize() end)
@@ -349,13 +365,16 @@ function DeveloperScreen:drawPlaytest()
         bufText = (en and "SOUND BUFFER: NOT AVAILABLE (" or "BUFOR DZWIEKU: BRAK DANYCH (")..tostring(maxB)..")"
     end
     fill(120,200,255)
-    text(bufText,GAME_W*.5,GAME_H*.8)
+    text(bufText,GAME_W*.5,GAME_H*.817)
     local vd = VOICE_DIAG or {}
     fontSize(28)
     text((en and "VOICES THIS SESSION: TRIES " or "GLOSY W TEJ SESJI: PROBY ")..tostring(vd.tries or 0)
         ..(en and "  FAILED " or "  NIEUDANE ")..tostring(vd.fails or 0)
         ..(en and "  FILES " or "  ROZNE PLIKI ")..tostring(vd.distinct or 0)
-        ..(en and "  LAST: " or "  OSTATNI: ")..tostring(vd.last or "-"),GAME_W*.5,GAME_H*.77)
+        ..(en and "  LAST: " or "  OSTATNI: ")..tostring(vd.last or "-"),GAME_W*.5,GAME_H*.789)
+    local sd = SOUND_DIAG or {}
+    text((en and "ALL SOUNDS THIS SESSION: " or "WSZYSTKIE DZWIEKI W SESJI: ")..tostring(sd.calls or 0)
+        ..(en and "  EMPTY/ERROR: " or "  PUSTE/BLAD: ")..tostring(sd.errors or 0),GAME_W*.5,GAME_H*.763)
     fontSize(34)
     local rows = {
         {en and "STARTED" or "START POMIARU",tostring(d.startDate or "-")},
