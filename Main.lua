@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-04
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- FINAL SCENE | the bonus scene unlocked by all 12 films no longer plays after an arena; it only appears in the FILMIKI menu
 -- FRANCO TARGETS | Francos avoid crowds another Franco already aims at (max 1 per crowd, 2 only when nothing else), instead of joining the same target
 -- FRANCO SPREAD | ranged group targeting prefers targets near each Franco's own lane
 -- SECOND CHANCE | heart on column 7 = run snapshot; defeat from there opens SecondChanceScreen; retry restores the snapshot and walks Izzy to the heart arena
@@ -10536,9 +10537,9 @@ local function openArenaStoryResult(data)
     pendingStageClearData=nil
     if achievementManager then achievementManager:unlockStoryFilm(column) end
     stopIzzyVoice()
-    local opened=openCampaignScene(column,function()
-        if not openPendingStoryBonus(openRewards) then openRewards() end
-    end)
+    -- SCENA FINALOWA (po 12 filmikach) nie gra w trakcie runu:
+    -- odblokowuje sie po cichu i czeka w menu FILMIKI.
+    local opened=openCampaignScene(column,openRewards)
     if not opened then openRewards() end
 end
 

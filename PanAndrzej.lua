@@ -1,5 +1,6 @@
 -- PanAndrzej.lua | 2026-12-04
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- LAST GAS AIM | the dying Andrzej's last gas skips heroes inside the gas radius around himself (aims at heroes further away); falls back to normal aim
 -- LAST GAS | group of 5+ Andrzejs (spawned within 3 s) is guaranteed 1 gas per 5: a dying Andrzej (<=30% HP or killed) throws it if the group has not
 -- BOSS ZOMO | finale: stands behind the cordon next to Bolo, gases heroes attacking Bolo first
 -- BOLO ANDRZEJ | finale: gas stun 1 s, heal pulse every 1.0 s (half)
@@ -160,7 +161,10 @@ function PanAndrzej:tryLastGas()
     if self.stageEntryComplete == false then return end
     if not self:groupGasQuotaLeft() then return end
     self._lastGasTried = true
+    -- Ostatni gaz leci w hero z dala od Andrzeja (nie w klebowisko wokol niego).
+    self._gasAvoidSelf = true
     self:throwGas()
+    self._gasAvoidSelf = nil
 end
 
 function PanAndrzej:takeDamage(amount,hitData)
@@ -378,6 +382,19 @@ function PanAndrzej:findGasTarget(heroTargets)
     for _,hero in ipairs(heroes or {}) do add(hero) end
     add(izzy)
     if #living == 0 then return nil,nil,nil end
+
+    -- LAST GAS: pomijamy hero w zasiegu chmury wokol samego Andrzeja,
+    -- zeby gaz nie spadl mu pod nogi. Gdy innych nie ma - rzut jak zwykle.
+    if self._gasAvoidSelf then
+        local far = {}
+        local rx,ry = GAME_W*0.115,GAME_H*0.145
+        for _,hero in ipairs(living) do
+            if math.abs((hero.x or 0)-(self.x or 0)) > rx or math.abs((hero.y or 0)-(self.y or 0)) > ry then
+                far[#far+1] = hero
+            end
+        end
+        if #far > 0 then living = far end
+    end
 
     -- FINAŁ BOLO: najpierw tlum hero bijacych szefa.
     if self._bossKordonSupport and BossZomo and BossZomo:active() then
