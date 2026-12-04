@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-03
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- VOICE DIAG 2 | Izzy battle/map voices counted in the playtest voice counters
 -- VOICE FIX 3 | in-battle Izzy lines that ended on their own are released without stop() (as in the films)
 -- GATE FIX | final gate assault waits until no enemy is alive and no package is warned/active (no package running in during STAGE CLEAR)
 -- SPARTAN/MUR FIX 2 | formation heroes strike an enemy in melee contact during the push; push phase ends when the formation arrives, stalls 1.2 s or after 8 s (SPARTAN -> normal fight, buff kept; MUR -> hold line or fight)
@@ -15930,6 +15931,7 @@ function playIzzyVoice(pool,priority)
     if not ok or not a then return false end
     if priority then stopIzzyVoice() end
     local played,source=pcall(sound,a,getGameSfxVolume(),1,0,false)
+    if voiceDiagNote then voiceDiagNote(tostring(pool).."_"..tostring(index),played and source~=nil) end
     if not played then return false end
     if v.source and holdVoiceSource then holdVoiceSource(v.source) end
     v.source=source

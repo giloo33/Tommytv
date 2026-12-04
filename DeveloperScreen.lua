@@ -1,5 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-03
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- VOICE DIAG 2 | session voice counters (tries / failed / distinct files / last file) in STATYSTYKI TESTU
 -- VOICE DIAG | STATYSTYKI TESTU shows Codea sound buffer (used / limit) to check if dialogue silence comes from a full buffer
 -- VOICE FIX 2 | story scenes keep finished voice sources referenced (no GC stop of a reused channel) and do not stop a line that already ended
 -- VOICE FIX | story scenes retry a voice line that failed to start (shows GLOS NIE RUSZYL if it keeps failing)
@@ -18,6 +19,16 @@ function holdVoiceSource(source)
     local hold=VOICE_SOURCE_HOLD
     hold[#hold+1]=source
     while #hold>8 do table.remove(hold,1) end
+end
+-- DIAGNOSTYKA GLOSOW (sesja): proby, porazki, rozne pliki, ostatni plik.
+VOICE_DIAG = VOICE_DIAG or {tries=0,fails=0,files={},distinct=0,last="-",lastFail="-"}
+function voiceDiagNote(name,ok)
+    local d = VOICE_DIAG
+    name = tostring(name or "?")
+    d.tries = d.tries+1
+    if not d.files[name] then d.files[name] = true;d.distinct = d.distinct+1 end
+    d.last = name
+    if not ok then d.fails = d.fails+1;d.lastFail = name end
 end
 -- Campaign and previews can run before the main menu has defined its logo helper.
 if not GameTitleLogo then
@@ -339,6 +350,13 @@ function DeveloperScreen:drawPlaytest()
     end
     fill(120,200,255)
     text(bufText,GAME_W*.5,GAME_H*.765)
+    local vd = VOICE_DIAG or {}
+    fontSize(28)
+    text((en and "VOICES THIS SESSION: TRIES " or "GLOSY W TEJ SESJI: PROBY ")..tostring(vd.tries or 0)
+        ..(en and "  FAILED " or "  NIEUDANE ")..tostring(vd.fails or 0)
+        ..(en and "  FILES " or "  ROZNE PLIKI ")..tostring(vd.distinct or 0)
+        ..(en and "  LAST: " or "  OSTATNI: ")..tostring(vd.last or "-"),GAME_W*.5,GAME_H*.735)
+    fontSize(34)
     local rows = {
         {en and "STARTED" or "START POMIARU",tostring(d.startDate or "-")},
         {en and "TOTAL PLAY TIME" or "CZAS GRY (CALOSC)",hms(d.time)},
@@ -2853,6 +2871,7 @@ function FirstMeetingPreview:playLine(index)
             end
             if clip then return sound(clip,getGameSfxVolume and getGameSfxVolume() or 1) end
         end)
+        voiceDiagNote(line.file or line.name,ok and source~=nil)
         if ok and source then
             self.voiceSource=source
             holdVoiceSource(source)
@@ -5148,6 +5167,7 @@ function BonusFilm:playVoice(index)
         local clip=asset[line.name] or asset[line.name..".wav"]
         if clip then return sound(clip,volume) end
     end)
+    voiceDiagNote(line.name,ok and source~=nil)
     if ok and source then self.voiceSource=source;holdVoiceSource(source);self.missingVoice=nil
     else self.missingVoice="BRAK WAV: "..line.name..".wav" end
 end

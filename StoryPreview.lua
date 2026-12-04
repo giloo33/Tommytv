@@ -1,5 +1,6 @@
--- StoryPreview.lua | 2026-11-28 17:42
+-- StoryPreview.lua | 2026-12-04
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- VOICE DIAG 2 | intro narration counted in the playtest voice counters
 local StoryPreviewArmy
 -- StoryPreview.lua | 2026-09-29
 -- STORY 01: IZI + ANGELA / park / Bolo i ekipa.
@@ -784,6 +785,7 @@ function StoryPreview:update(dt)
         local volume=GameAudio and GameAudio.sfxVolume or .8
         if GameAudio and GameAudio.enabled==false then volume=0 end
         local ok,source=pcall(function() return sound(asset.wstep_01_newintro,volume,1,0,false) end)
+        if voiceDiagNote then voiceDiagNote('wstep_01_newintro',ok and source~=nil) end
         if ok and source then self.voiceSource=source
         else self.voiceError="BRAK GLOSU: DODAJ wstep_01_newintro.wav" end
     end
@@ -1738,6 +1740,7 @@ function StoryPreviewArmy:updateNarratedArmy(dt)
         local volume=GameAudio and GameAudio.sfxVolume or .8
         if GameAudio and GameAudio.enabled==false then volume=0 end
         local ok,source=pcall(function()return sound(asset.wstep_02_newintro,volume,1,0,false)end)
+        if voiceDiagNote then voiceDiagNote('wstep_02_newintro',ok and source~=nil) end
         if ok and source then self.voiceSource=source
         else self.voiceError="BRAK GLOSU: DODAJ wstep_02_newintro.wav" end
     end
