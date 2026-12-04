@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-03
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ETHAN COL 12 | wave 4: 1 burning bin in m5, m7, m8 and m10, rolling out together with the enemies (0.6-1.2 s after the mini starts)
 -- VOICE DIAG 2 | Izzy battle/map voices counted in the playtest voice counters
 -- VOICE FIX 3 | in-battle Izzy lines that ended on their own are released without stop() (as in the films)
 -- GATE FIX | final gate assault waits until no enemy is alive and no package is warned/active (no package running in during STAGE CLEAR)
@@ -18547,6 +18548,24 @@ function adjustArenaWavePacing(waves)
             local g = waves[4] and waves[4].groups and waves[4].groups[10]
             if type(g) == "table" and not g._midBombardment then
                 g._midBombardment = {packageStyle=true,label="A4 F4/m10",forceSize=1,forceScale=1}
+            end
+        end
+    end
+
+    -- ETHAN (BREAK_T), KOLUMNA 12 (finalowa zwykla arena): fala 4 po 1 smietniku
+    -- w m5, m7, m8 i m10. Smietnik wyjezdza RAZEM z wrogami, gdy juz wbiegaja
+    -- (losowe opoznienie od startu minifali), a nie jako osobna fala.
+    if normal and activeNormalFightScenarioFamily == "BREAK_T"
+        and (tonumber(activeMapBattleColumn) or 1) == 12 then
+        for _,mi in ipairs({5,7,8,10}) do
+            local g = waves[4] and waves[4].groups and waves[4].groups[mi]
+            if type(g) == "table" then
+                g._burningBins = 1
+                g._burningBinsRandom = true
+                g._burningBinsMinDelay = 0.60
+                g._burningBinsMaxDelay = 1.20
+                g._burningBinsLead = nil
+                g._burningBinsBetween = nil
             end
         end
     end
