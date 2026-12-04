@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-04
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- FRANCO TARGETS | Francos avoid crowds another Franco already aims at (max 1 per crowd, 2 only when nothing else), instead of joining the same target
 -- FRANCO SPREAD | ranged group targeting prefers targets near each Franco's own lane
 -- SECOND CHANCE | heart on column 7 = run snapshot; defeat from there opens SecondChanceScreen; retry restores the snapshot and walks Izzy to the heart arena
 -- NEW GAME FIX | entering team select from the intro (or GRAJ) clears the old saved run, so BACK to menu shows no CONTINUE
@@ -13912,6 +13913,19 @@ function prepareRangedGroupTargets(team, candidates)
             hero._rangedGroupManaged=true
         end
     end
+    -- FRANCO TARGET SPREAD: gdzie juz celuja Franco (jeden wybuch = jeden tlum).
+    local francoAims={}
+    local function francoAimsNear(hero,enemy)
+        local n=0
+        local rx=hero.aoeRadiusX or GAME_W*.075
+        local ry=hero.aoeRadiusY or GAME_H*.055
+        for _,aim in ipairs(francoAims) do
+            if math.abs((aim.x or 0)-(enemy.x or 0))<=rx and math.abs((aim.y or 0)-(enemy.y or 0))<=ry then
+                n=n+1
+            end
+        end
+        return n
+    end
     -- Started animations retain their target, even if range changes.
     local locked={}
     for _,hero in ipairs(members) do
@@ -13924,6 +13938,7 @@ function prepareRangedGroupTargets(team, candidates)
                 locked[hero]=true
                 hero._rangedGroupTarget=target
                 loads[target]=(loads[target] or 0)+1
+                if hero.unitType=="franco" then francoAims[#francoAims+1]=target end
             end
         end
     end
@@ -13939,17 +13954,26 @@ function prepareRangedGroupTargets(team, candidates)
                     pools[rank][#pools[rank]+1]=enemy
                 end
             end
+            local isFranco=hero.unitType=="franco"
+            local francoMaxNear
             local function choose(pool, capped)
                 local best,bestScore
                 for _,enemy in ipairs(pool) do
                     local load=loads[enemy] or 0
-                    if not capped or load<3 then
+                    -- FRANCO: najwyzej 1 Franco na tlum, 2 dopiero gdy brak innych.
+                    local near=isFranco and francoAimsNear(hero,enemy) or 0
+                    if (not capped or load<3) and not (capped and near>=(francoMaxNear or 2)) then
                         local dx,dy=enemy.x-hero.x,enemy.y-hero.y
                         local score=dx*dx+dy*dy
+                        if isFranco then
+                            -- Bertha ma wybuch obszarowy: zamiast dolaczac do grupy,
+                            -- Franco unika tlumu, w ktory juz celuje inny Franco.
+                            if near>0 then score=score+20*near*GAME_W*GAME_W
+                            elseif enemy==hero._rangedGroupTarget then score=score-100*GAME_W*GAME_W end
                         -- Keep a valid assignment; otherwise fill an existing group.
-                        if enemy==hero._rangedGroupTarget then score=score-100*GAME_W*GAME_W
+                        elseif enemy==hero._rangedGroupTarget then score=score-100*GAME_W*GAME_W
                         elseif load>0 then score=score-10*GAME_W*GAME_W end
-                        if hero.unitType=="franco" and hero.countCluster then
+                        if isFranco and hero.countCluster then
                             score=score-hero:countCluster(enemy,pool)*GAME_W*GAME_W
                             -- FRANCO SPREAD: przy rownej grupie wybiera cel blizej swojego pasa.
                             if hero.formationY then
@@ -13963,10 +13987,30 @@ function prepareRangedGroupTargets(team, candidates)
                 return best
             end
             local chosen
-            for rank,pool in ipairs(pools) do
-                chosen=choose(pool,rank>2)
-                if chosen then break end
+            if isFranco then
+                -- 1) wolny tlum w zasiegu, 2) wolny tlum, do ktorego trzeba podejsc,
+                -- 3) dopiero wtedy drugi Franco na ten sam tlum.
+                francoMaxNear=1
+                for rank,pool in ipairs(pools) do
+                    chosen=choose(pool,rank>2)
+                    if chosen then break end
+                end
+                if not chosen and not pools[1][1] and not pools[2][1] then
+                    chosen=choose(visible,true)
+                end
+                francoMaxNear=2
             end
+            if not chosen then
+                for rank,pool in ipairs(pools) do
+                    chosen=choose(pool,rank>2)
+                    if chosen then break end
+                end
+            end
+            -- Franco: drugi na tlum, do ktorego trzeba podejsc, zanim trzeci gdziekolwiek.
+            if not chosen and isFranco and not pools[1][1] and not pools[2][1] then
+                chosen=choose(visible,true)
+            end
+            francoMaxNear=nil
             -- All reachable slots occupied: allow overflow rather than idle.
             if not chosen then
                 for _,pool in ipairs(pools) do
@@ -13979,7 +14023,10 @@ function prepareRangedGroupTargets(team, candidates)
             if not chosen then chosen=choose(visible,false) end
             hero._rangedGroupTarget=chosen
             hero.target=chosen
-            if chosen then loads[chosen]=(loads[chosen] or 0)+1 end
+            if chosen then
+                loads[chosen]=(loads[chosen] or 0)+1
+                if isFranco then francoAims[#francoAims+1]=chosen end
+            end
         end
     end
     return visible
