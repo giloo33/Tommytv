@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-03
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- SPARTAN/MUR FIX 2 | formation heroes strike an enemy in melee contact during the push; push phase ends when the formation arrives, stalls 1.2 s or after 8 s (SPARTAN -> normal fight, buff kept; MUR -> hold line or fight)
 -- SPARTAN FIX | pushback shields give way only to a formation hero in melee contact, slowly (3.5%/s), never past the right combat line; the hero stays in contact and targets that shield
 -- VOICE FIX 2 | retried story voice source is kept referenced
 -- FREE FIGHT | waves come out at once up to 30; above 30 in groups of 30, next group after 15 kills
@@ -1620,6 +1621,102 @@ function updateTankCardEffects(dt)
                 )
             end
         end
+    end
+end
+
+------------------------------------------------
+-- SPARTAN / MUR: faza pchania nie moze trzymac klina w miejscu.
+-- Faza konczyla sie dopiero, gdy WSZYSCY wrogowie byli za linia celu.
+-- Wrog poza zasiegiem klina (inny pas, wbiegajacy, przy Izzym, strzelec)
+-- trzymal ja do konca 20 s, a bohaterowie stali w slotach bez ciosow.
+------------------------------------------------
+function findTacticalPushContactEnemy(hero)
+    if not hero then return nil end
+    local rx = hero.attackDistanceX or GAME_W*0.045
+    local ry = hero.attackDistanceY or GAME_H*0.030
+    local best,bestD = nil,math.huge
+    for _,e in ipairs(enemies or {}) do
+        if e and not e.removed and e.isAlive and e:isAlive()
+            and e.stageEntryComplete ~= false and not e._carriedByHeroBin then
+            local dx = math.abs((e.x or 0)-(hero.x or 0))
+            local dy = math.abs((e.y or 0)-(hero.y or 0))
+            if dx <= rx and dy <= ry then
+                local d = dx+dy*1.5
+                if d < bestD then best,bestD = e,d end
+            end
+        end
+    end
+    return best
+end
+
+function tacticalPushAttackReady(hero)
+    local interval = hero.attackInterval
+    if hero.getCurrentAttackInterval then
+        interval = hero:getCurrentAttackInterval() or interval
+    end
+    if interval == nil or hero.attackTimer == nil then return true end
+    return hero.attackTimer >= interval
+end
+
+local tacticalPushWatch = {sumX=nil,stall=0}
+
+function updateTacticalPushWatchdog(dt)
+    local htp = HeroTacticalPositioning
+    if not htp or not htp.isPushPhase or not htp:isPushPhase() then
+        tacticalPushWatch.sumX = nil
+        tacticalPushWatch.stall = 0
+        return
+    end
+    local preset = (htp.phase == "offensive_push") and "offensive" or "defensive"
+    local sumX,count = 0,0
+    for _,h in ipairs(heroes or {}) do
+        if htp:isPresetFormationHero(h,preset) then
+            sumX = sumX+(h.x or 0)
+            count = count+1
+        end
+    end
+    if count <= 0 then return end
+    if tacticalPushWatch.sumX and sumX > tacticalPushWatch.sumX+0.5 then
+        tacticalPushWatch.stall = 0
+    else
+        tacticalPushWatch.stall = tacticalPushWatch.stall+(dt or 0)
+    end
+    tacticalPushWatch.sumX = sumX
+
+    local arrived = htp.arePresetFrontHeroesReady and htp:arePresetFrontHeroesReady(heroes,preset)
+    local stalled = tacticalPushWatch.stall >= 1.2 and (htp.specialElapsed or 0) >= 1.5
+    local tooLong = (htp.specialElapsed or 0) >= 8
+    if not (arrived or stalled or tooLong) then return end
+
+    tacticalPushWatch.sumX = nil
+    tacticalPushWatch.stall = 0
+    if preset == "offensive" then
+        -- To samo co naturalny koniec klina: buff x2 zostaje do konca 20 s.
+        htp.phase = "combat"
+        htp.currentPreset = "normal"
+        htp.specialElapsed = 0
+        if tankCardEffects then
+            tankCardEffects.spartanActive = false
+            tankCardEffects.spartanTimer = 0
+        end
+        for _,h in ipairs(heroes or {}) do
+            if h and h._tacticalSpartanFormation == true then h._tacticalSpartanFormation = nil end
+        end
+        if htp.clearSpecialAssignments then htp:clearSpecialAssignments(heroes) end
+    else
+        -- MUR: linia trzyma, jesli nikt nie jest za nia; inaczej zwykla walka
+        -- (bez teleportu wrogow zza muru), buff MUR trwa dalej.
+        local wallX = htp.getDefensiveWallX and htp:getDefensiveWallX() or GAME_W*0.56
+        local behind = false
+        for _,e in ipairs(enemies or {}) do
+            if e and not e.removed and e.isAlive and e:isAlive()
+                and e.stageEntryComplete ~= false and (e.x or GAME_W) < wallX-GAME_W*0.02 then
+                behind = true
+                break
+            end
+        end
+        htp.phase = behind and "combat" or "defensive_hold"
+        if behind and htp.clearSpecialAssignments then htp:clearSpecialAssignments(heroes) end
     end
 end
 
@@ -14265,10 +14362,19 @@ function updateHeroes(dt)
                         )
 
                 if not mayStrikeDuringPush then
-                    -- Cooldown / brak kontaktu:
-                    -- kontynuujemy marsz i fizyczny push.
-                    hero.target = nil
-                    targetsForHero = {}
+                    -- Wrog w zwarciu i gotowy cios: bijemy go w trakcie pchania.
+                    -- Wczesniej target byl kasowany w kazdej klatce, wiec klin
+                    -- nigdy nie mogl zlapac celu i stal bez ciosu.
+                    local contact = findTacticalPushContactEnemy(hero)
+                    if contact and tacticalPushAttackReady(hero) then
+                        hero.target = contact
+                        targetsForHero = {contact}
+                    else
+                        -- Cooldown / brak kontaktu:
+                        -- kontynuujemy marsz i fizyczny push.
+                        hero.target = nil
+                        targetsForHero = {}
+                    end
                 end
                 -- Jesli atak jest gotowy i target jest w zwarciu,
                 -- NIE kasujemy targetu. Klasa wykonuje normalny cios.
@@ -16944,6 +17050,7 @@ function draw()
             heroes,
             enemies
         )
+        updateTacticalPushWatchdog(dt)
 
         HeroTacticalPositioning:beforeHeroesUpdate(
             heroes
