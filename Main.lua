@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-04
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- NEW GAME FIX | entering team select from the intro (or GRAJ) clears the old saved run, so BACK to menu shows no CONTINUE
 -- PARADE FIX | STAGE CLEAR runners: no Izzy copies; drawn in the unit Y-sort (lower on screen covers higher)
 -- INTRO SKIP | intro watched to the end is remembered; next starts show GRAJ next to DALEJ (straight to team select)
 -- EXIT CONFIRM 2 | pause menu MENU GLOWNE: on the world map saves the run (CONTINUE), in battle abandons it after the confirm
@@ -9730,10 +9731,21 @@ function openStoryIntro()
             -- Koniec intro: od teraz mozna je pomijac.
             if index > #scenes and saveLocalData then pcall(saveLocalData,INTRO_WATCHED_KEY,true) end
             if CutsceneSkip then CutsceneSkip.playShortcut = false end
-            openTeamSelectFromMenu()
+            openTeamSelectForNewGame()
         end
     end
     advance()
+end
+
+-- NOWA GRA: wejscie do wyboru druzyny po intro zamyka stary run.
+-- Powrot z wyboru druzyny do menu nie moze juz pokazac KONTYNUUJ
+-- ze stara druzyna - menu oferuje tylko start nowej gry.
+function openTeamSelectForNewGame()
+    if saveManager and saveManager.hasActiveRun and saveManager:hasActiveRun() then
+        if PlaytestStats then PlaytestStats:add("runsQuit") end
+        saveManager:clearRun()
+    end
+    openTeamSelectFromMenu()
 end
 
 -- GRAJ w trakcie intro: zatrzymujemy biezaca scene i od razu wybor skladu.
@@ -9748,7 +9760,7 @@ function skipStoryIntroToTeamSelect()
     screen.closed = true
     storyIntroScreen = nil
     if stopIzzyVoice then stopIzzyVoice() end
-    local function go() openTeamSelectFromMenu() end
+    local function go() openTeamSelectForNewGame() end
     if not startScreenPixelTransition(go) then go() end
 end
 
