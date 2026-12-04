@@ -1,5 +1,6 @@
--- BigBertha.lua | 2026-11-28
+-- BigBertha.lua | 2026-12-04
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- BYK DEFLECT TIMEOUT | a Bertha waiting for a Byk deflect that never comes (Byk interrupted, removed, stunned) explodes after 0.45 s instead of hanging in the air forever
 -- PACKAGE BERTHA | optional areaDamage: core = damage, rest of blast = areaDamage
 -- FRANCO BOOM AUDIO V1 | 3 warianty + globalny limiter anty-spam
 
@@ -195,6 +196,10 @@ function BigBertha:init(
 
     self.bykDeflectChecked = false
     self.bykDeflectPending = false
+    -- Bezpiecznik jak w Brick.lua: Byk odbija po 0.16 s; jesli odbicie
+    -- nie nastapi (Byk przerwany / usuniety), Bertha nie wisi w powietrzu.
+    self.bykDeflectPendingTimer = 0
+    self.bykDeflectPendingTimeout = 0.45
 
     self.reflected = false
     self.reflectedTarget = nil
@@ -813,6 +818,17 @@ function BigBertha:updateFlight(dt)
 
 
     self.flightTimer = self.flightTimer + dt
+
+    if self.bykDeflectPending then
+        self.bykDeflectPendingTimer = (self.bykDeflectPendingTimer or 0) + dt
+        if self.bykDeflectPendingTimer >= (self.bykDeflectPendingTimeout or 0.45) then
+            -- Odbicie nie przyszlo: leci/wybucha normalnie.
+            self.bykDeflectPending = false
+            self.bykDeflectPendingTimer = 0
+        end
+    else
+        self.bykDeflectPendingTimer = 0
+    end
 
     local progress =
         math.min(
