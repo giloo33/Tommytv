@@ -1,5 +1,6 @@
 -- PanAndrzej.lua | 2026-12-04
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ZOMO GAS V2 | own throw timer per Andrzej (first 3.5-5.5 s, then every 10-15 s, gas/Bertha alternating), max 3 gas clouds, 2 s gap between throws; target = RANGED + SUPPORT group; Bolo finale unchanged
 -- LAST GAS AIM | the dying Andrzej's last gas skips heroes inside the gas radius around himself (aims at heroes further away); falls back to normal aim
 -- LAST GAS | group of 5+ Andrzejs (spawned within 3 s) is guaranteed 1 gas per 5: a dying Andrzej (<=30% HP or killed) throws it if the group has not
 -- BOSS ZOMO | finale: stands behind the cordon next to Bolo, gases heroes attacking Bolo first
@@ -79,7 +80,12 @@ function PanAndrzej:init()
     self.healRadiusX = GAME_W * 0.070
     self.healRadiusY = GAME_H * 0.090
 
-    -- Rzuty sterowane sa wspolnym ZOMO_ANDRZEJ_THROW_STATE (gaz/Bertha co 20 s).
+    -- ZOMO GAS V2: kazdy Andrzej ma wlasny licznik rzutow (gaz/Bertha na zmiane),
+    -- pierwszy 3.5-5.5 s po wejsciu, potem co 10-15 s. Wspolne bezpieczniki:
+    -- najwyzej 3 chmury gazu naraz, min. 2 s miedzy rzutami roznych Andrzejow.
+    -- Final Bolo: bez zmian (wspolny licznik co 20 s).
+    self.ownThrowAt = nil
+    self.ownNextType = "gas"
     self.throwVisualTimer = 0
     self.throwVisualDuration = 0.32
 
@@ -415,15 +421,11 @@ function PanAndrzej:findGasTarget(heroTargets)
         if best then return best.x,best.y,best end
     end
 
-    for _,hero in ipairs(living) do
-        if hero.unitType == "franco" then
-            return hero.x,hero.y,hero
-        end
-    end
-
+    -- ZOMO GAS V2: glowny cel = grupa RANGED + SUPPORT (stoja razem przy Izzym).
     local ranged = {}
     for _,hero in ipairs(living) do
-        if panHeroClass(hero) == "ranged" then ranged[#ranged+1] = hero end
+        local cls = panHeroClass(hero)
+        if cls == "ranged" or cls == "support" then ranged[#ranged+1] = hero end
     end
     local candidates = (#ranged > 0) and ranged or living
     local clusterX,clusterY = GAME_W*0.105,GAME_H*0.135
@@ -456,7 +458,20 @@ end
 -- Jeden timer dla WSZYSTKICH Andrzejow na arenie, niezaleznie od ich liczby.
 -- Pierwsza akcja = gaz po 2.5 s, pozniej gaz i Big Bertha naprzemiennie co 20 s.
 -- Czas opiera sie na ElapsedTime, wiec nie jest odejmowany 35 razy przy 35 jednostkach.
+-- Aktywne chmury gazu Andrzejow (bez gazu Bolo).
+local function panActiveGasCount()
+    local n = 0
+    for _,g in ipairs(gasGrenades or {}) do
+        if g and not g.removed and not g.boloBossGas and not g.wasDeflectedBySasha then n = n+1 end
+    end
+    return n
+end
+
+PAN_ANDRZEJ_MAX_GAS = 3
+PAN_ANDRZEJ_THROW_GAP = 2.0
+
 function PanAndrzej:trySharedArtillery(heroTargets)
+    if not self._bossArenaAndrzej then return self:tryOwnArtillery(heroTargets) end
     ZOMO_ANDRZEJ_THROW_STATE = ZOMO_ANDRZEJ_THROW_STATE or {
         nextAt = (ElapsedTime or 0)+2.50,
         nextType = "gas"
@@ -475,6 +490,45 @@ function PanAndrzej:trySharedArtillery(heroTargets)
     if success then
         shared.nextAt = now + 20.0
         shared.nextType = (shared.nextType == "gas") and "bertha" or "gas"
+    end
+    return success
+end
+
+-- ZOMO GAS V2: wlasny licznik kazdego Andrzeja + wspolne bezpieczniki.
+function PanAndrzej:tryOwnArtillery(heroTargets)
+    if self.state == "attack" or self.isDragged or self.dead or self.removed then return false end
+    if self.stageEntryComplete == false then return false end
+    local now = ElapsedTime or 0
+    if not self.ownThrowAt then
+        self.ownThrowAt = now + 3.5 + math.random()*2.0
+        return false
+    end
+    if now < self.ownThrowAt then return false end
+
+    ZOMO_ANDRZEJ_THROW_STATE = ZOMO_ANDRZEJ_THROW_STATE or {}
+    local shared = ZOMO_ANDRZEJ_THROW_STATE
+    -- Rzuty roznych Andrzejow nigdy w jednej chwili.
+    if now < (shared.lastThrowAt or -99) + PAN_ANDRZEJ_THROW_GAP then return false end
+
+    local kind = self.ownNextType or "gas"
+    -- Limit chmur: gaz czeka, az zwolni sie miejsce (bez dodatkowych Berth).
+    if kind == "gas" and panActiveGasCount() >= PAN_ANDRZEJ_MAX_GAS then
+        self.ownThrowAt = now + 1.0
+        return false
+    end
+
+    local success
+    if kind == "bertha" then
+        success = self:throwEnemyBertha(heroTargets)
+    else
+        success = self:throwGas(heroTargets)
+    end
+    if success then
+        shared.lastThrowAt = now
+        self.ownThrowAt = now + 10.0 + math.random()*5.0
+        self.ownNextType = (kind == "gas") and "bertha" or "gas"
+    else
+        self.ownThrowAt = now + 1.0
     end
     return success
 end
