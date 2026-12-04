@@ -1,5 +1,7 @@
 -- Main.lua | 2026-12-03
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- VOICE FIX 3 | in-battle Izzy lines that ended on their own are released without stop() (as in the films)
+-- GATE FIX | final gate assault waits until no enemy is alive and no package is warned/active (no package running in during STAGE CLEAR)
 -- SPARTAN/MUR FIX 2 | formation heroes strike an enemy in melee contact during the push; push phase ends when the formation arrives, stalls 1.2 s or after 8 s (SPARTAN -> normal fight, buff kept; MUR -> hold line or fight)
 -- SPARTAN FIX | pushback shields give way only to a formation hero in melee contact, slowly (3.5%/s), never past the right combat line; the hero stays in contact and targets that shield
 -- VOICE FIX 2 | retried story voice source is kept referenced
@@ -8202,6 +8204,25 @@ local function countLivingBoloMinions()
     return count
 end
 
+-- Brama otwiera sie dopiero, gdy na arenie nie ma ZADNEGO zywego wroga
+-- i nie trwa pakiet (ostrzezenie / aktywny). Wczesniej liczono tylko wrogow
+-- ostatniej fali, wiec pakiet mogl wbiec w trakcie szturmu bramy i
+-- STAGE CLEAR (zaliczal sie bez walki). Bezpiecznik: po 20 s brama i tak sie otwiera.
+local gateQuietWait = 0
+function isArenaQuietForGateAssault(dt)
+    local busy = countLivingEnemies() > 0
+    if PackageDirector and (PackageDirector.pending or PackageDirector.active) then busy = true end
+    if not busy then gateQuietWait = 0;return true end
+    gateQuietWait = gateQuietWait+(dt or 0)
+    -- Zablokowany/poza ekranem wrog nie moze na zawsze wstrzymac konca areny.
+    if gateQuietWait >= 20 then
+        gateQuietWait = 0
+        if PackageDirector then PackageDirector.pending = nil end
+        return true
+    end
+    return false
+end
+
 function updateTestWaves(dt)
     -- BLOKADA SPAWNU po pokonaniu BOLO, rowniez w rozpoczetym schedulerze.
     if boloBossDefeated and boloBossRef then return end
@@ -8704,7 +8725,7 @@ function updateTestWaves(dt)
                     nextIndex
                 )
 
-            elseif living == 0 then
+            elseif living == 0 and isArenaQuietForGateAssault(dt) then
 
                 -- Po ostatniej fali ZOMO woz pozostaje celem, ale
                 -- nie blokujemy reki HERO przez gateAssaultStarted.
@@ -15753,9 +15774,15 @@ function updateIzzyVoice()
     elseif v.context=="map" then valid=gameState=="world_map_test"
     elseif v.context=="clear" then valid=gameState=="battle" and not defeatScreen
     elseif v.context=="death" then valid=isIzzyDeathVoiceAllowed() end
-    if not valid or not isGameAudioEnabled() or getGameSfxVolume()<=0
-        or gameAudioNow() >= (v.untilTime or 0) then
+    if not valid or not isGameAudioEnabled() or getGameSfxVolume()<=0 then
         stopIzzyVoice()
+    elseif gameAudioNow() >= (v.untilTime or 0) then
+        -- Kwestia wybrzmiala sama: nie wolamy stop() na zrodle, ktorego kanal
+        -- mogl juz dostac inny dzwiek; trzymamy tylko referencje (bez GC stop).
+        if v.source and holdVoiceSource then holdVoiceSource(v.source) end
+        v.source=nil
+        v.untilTime=0
+        v.context=nil
     elseif v.source then
         pcall(function() v.source.volume=getGameSfxVolume() end)
     end
@@ -15904,6 +15931,7 @@ function playIzzyVoice(pool,priority)
     if priority then stopIzzyVoice() end
     local played,source=pcall(sound,a,getGameSfxVolume(),1,0,false)
     if not played then return false end
+    if v.source and holdVoiceSource then holdVoiceSource(v.source) end
     v.source=source
     if source then pcall(function() source.looping=false end) end
     v.lastIndex[pool]=index
