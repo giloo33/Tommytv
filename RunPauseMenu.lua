@@ -1,5 +1,6 @@
--- RunPauseMenu.lua | 2026-12-01
+-- RunPauseMenu.lua | 2026-12-04
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- EXIT CONFIRM | MENU GLOWNE asks first (pulsing question, TAK/NIE): on the map the run is saved, in battle the run is abandoned, in WOLNA ARENA the fight ends with the score
 -- Pause and in-game audio options.
 -- TEAM DEV | new ROZWOJ EKIPY button: build summary screen available any time from the pause menu
 RunPauseMenu = class()
@@ -23,6 +24,45 @@ function RunPauseMenu:init(onResume,onDeck,onQuit)
         {key="sfx",labelPL="EFEKTY",labelEN="EFFECTS",x=GAME_W*.5,y=GAME_H*.39,w=900,h=100}
     }
     self.backButton={x=GAME_W*.5,y=GAME_H*.20,w=720,h=110,labelPL="POWROT",labelEN="BACK"}
+    self.confirmYes={x=GAME_W*.5-420,y=GAME_H*.30,w=600,h=120}
+    self.confirmNo={x=GAME_W*.5+420,y=GAME_H*.30,w=600,h=120}
+end
+
+-- Tresc pytania zalezy od miejsca: mapa (zapis), walka (utrata runu), WOLNA ARENA.
+function RunPauseMenu:confirmTexts(isPL)
+    if FreeFight and FreeFight.active and gameState=="battle" then
+        return isPL and "ZAKONCZYC WALKE?" or "END THE FIGHT?",
+            isPL and "WYNIK ZOSTANIE ZAPISANY W TABELI" or "YOUR SCORE WILL BE SAVED",
+            isPL and "WROCISZ DO MENU GLOWNEGO" or "YOU WILL RETURN TO THE MAIN MENU",
+            {255,220,40}
+    end
+    if gameState=="world_map_test" then
+        return isPL and "WYJSC DO MENU?" or "QUIT TO MENU?",
+            isPL and "POSTEP RUNU ZOSTANIE ZAPISANY" or "YOUR RUN WILL BE SAVED",
+            isPL and "WROCISZ DO NIEGO PRZEZ KONTYNUUJ" or "RESUME IT WITH CONTINUE",
+            {255,220,40}
+    end
+    return isPL and "PRZERWAC RUN?" or "ABANDON THE RUN?",
+        isPL and "POSTEP RUNU ZOSTANIE UTRACONY" or "YOUR RUN PROGRESS WILL BE LOST",
+        isPL and "TEJ DECYZJI NIE MOZNA COFNAC" or "THIS CANNOT BE UNDONE",
+        {255,90,70}
+end
+
+function RunPauseMenu:drawConfirm(isPL)
+    self.confirmTime=(self.confirmTime or 0)+(DeltaTime or 0)
+    local title,line1,line2,lineColor=self:confirmTexts(isPL)
+    local pulse=.5+.5*math.sin(self.confirmTime*4.2)
+    fontSize(118+pulse*14);fill(235,40,40,190+65*pulse)
+    text(title,GAME_W*.5,GAME_H*.62)
+    fontSize(40);fill(lineColor[1],lineColor[2],lineColor[3])
+    text(line1,GAME_W*.5,GAME_H*.49)
+    fill(255);text(line2,GAME_W*.5,GAME_H*.44)
+    rectMode(CENTER);fill(255)
+    rect(self.confirmYes.x,self.confirmYes.y,self.confirmYes.w,self.confirmYes.h)
+    rect(self.confirmNo.x,self.confirmNo.y,self.confirmNo.w,self.confirmNo.h)
+    fill(0);fontSize(60)
+    text(isPL and "TAK" or "YES",self.confirmYes.x,self.confirmYes.y)
+    text(isPL and "NIE" or "NO",self.confirmNo.x,self.confirmNo.y)
 end
 
 function RunPauseMenu:open()
@@ -70,7 +110,13 @@ function RunPauseMenu:draw()
     local isPL=not Localization or Localization.currentLanguage~="EN"
     pushStyle()
     rectMode(CORNER);noStroke();fill(0,0,0,210);rect(0,0,GAME_W,GAME_H)
-    font(self.fontName);textMode(CENTER);fontSize(92);fill(255)
+    font(self.fontName);textMode(CENTER)
+    if self.view=="confirm" then
+        self:drawConfirm(isPL)
+        popStyle()
+        return
+    end
+    fontSize(92);fill(255)
     text(self.view=="audio" and (isPL and "OPCJE" or "OPTIONS") or (isPL and "PAUZA" or "PAUSE"),GAME_W*.5,GAME_H*.78)
     if self.view=="audio" then
         for _,slider in ipairs(self.sliders) do
@@ -121,6 +167,17 @@ function RunPauseMenu:touched(touch)
         return true
     end
     if touch.state~=BEGAN then return true end
+    if self.view=="confirm" then
+        if self:isInside(touch.x,touch.y,self.confirmYes) then
+            if gameAudioMenuClick then gameAudioMenuClick() end
+            self.view="pause"
+            if self.onQuit then self.onQuit() end
+        elseif self:isInside(touch.x,touch.y,self.confirmNo) then
+            if gameAudioMenuClick then gameAudioMenuClick() end
+            self.view="pause"
+        end
+        return true
+    end
     for _,b in ipairs(self.buttons) do
         if self:isInside(touch.x,touch.y,b) then
             if gameAudioMenuClick then gameAudioMenuClick() end
@@ -135,7 +192,8 @@ function RunPauseMenu:touched(touch)
             elseif b.key=="options" then
                 self.view="audio"
             elseif b.key=="quit" then
-                if self.onQuit then self.onQuit() end
+                -- Najpierw pytanie (TAK/NIE), dopiero potem wyjscie.
+                self.view="confirm";self.confirmTime=0
             end
             return true
         end

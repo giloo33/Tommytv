@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-03
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- EXIT CONFIRM 2 | pause menu MENU GLOWNE: on the world map saves the run (CONTINUE), in battle abandons it after the confirm
 -- EXIT CONFIRM | world map back arrow: after TAK the run is saved and the main menu opens (CONTINUE works); no more jump back to team select
 -- ETHAN COL 12 | wave 4: 1 burning bin in m5, m7, m8 and m10, rolling out together with the enemies (0.6-1.2 s after the mini starts)
 -- VOICE DIAG 2 | Izzy battle/map voices counted in the playtest voice counters
@@ -8927,6 +8928,15 @@ function ensureRunPauseMenu()
             -- WOLNA ARENA: wyjscie konczy walke z zapisem wyniku, run zostaje.
             if FreeFight and FreeFight.active then
                 FreeFight:finish("quit")
+                return
+            end
+            -- Z MAPY: run zostaje zapisany (KONTYNUUJ), jak strzalka wstecz.
+            if gameState == "world_map_test" and worldMapScreen and saveManager and saveManager:hasActiveRun() then
+                if worldMapScreen.exportRunState then
+                    saveCurrentRunFromMap(worldMapScreen:exportRunState())
+                end
+                if stopIzzyVoice then stopIzzyVoice() end
+                openMainMenu()
                 return
             end
             if PlaytestStats and saveManager and saveManager:hasActiveRun() then PlaytestStats:add("runsQuit") end
