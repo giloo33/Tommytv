@@ -1,5 +1,6 @@
 -- WorldMapScreen.lua | 2026-12-04
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- EXTRA LIFE SIZE | heart 20% smaller (336 px) and 15 px higher
 -- EXTRA LIFE | heart_2ch: Izzy carries a pulsing heart (behind him) until column 7, leaves it on that field; legend ZYCIE / EXTRA LIFE
 -- MAP RULES | per lane: 1st LUCK in columns 1-4; 2nd LUCK + RANDOM in 5-12 (never 7), not next to each other; column 7 always E/P/B
 -- EXIT CONFIRM | back arrow asks WYJSC DO MENU? (TAK = run saved, main menu; NIE = stay on the map) instead of going back to team select
@@ -3000,11 +3001,12 @@ function WorldMapScreen:drawExtraLifeAt(x,y)
     if not img then return end
     local t=ElapsedTime or 0
     local pulse=.5+.5*math.sin(t*4.0)
-    local size=420*(1+.07*pulse)
+    -- 80% klatki Izziego, 15 px wyzej.
+    local size=336*(1+.07*pulse)
     pushStyle()
     spriteMode(CENTER)
     tint(255,255,255,215+40*pulse)
-    sprite(img,x,y+4,size,size)
+    sprite(img,x,y+4+15,size,size)
     noTint()
     popStyle()
 end
