@@ -1,5 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-03
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- VOICE DIAG | STATYSTYKI TESTU shows Codea sound buffer (used / limit) to check if dialogue silence comes from a full buffer
 -- VOICE FIX 2 | story scenes keep finished voice sources referenced (no GC stop of a reused channel) and do not stop a line that already ended
 -- VOICE FIX | story scenes retry a voice line that failed to start (shows GLOS NIE RUSZYL if it keeps failing)
 -- PLAYTEST | creator menu STATYSTYKI TESTU (play time, runs, arenas, kills until Bolo is beaten)
@@ -322,6 +323,22 @@ function DeveloperScreen:drawPlaytest()
         and ((en and "GAME COMPLETED: " or "GRA UKONCZONA: ")..tostring(d.finishDate or "-"))
         or (en and "COUNTING... (STOPS WHEN BOLO IS BEATEN)" or "LICZENIE TRWA... (STOP PO POKONANIU BOLO)")
     text(status,GAME_W*.5,GAME_H*.81)
+    -- DIAGNOSTYKA GLOSOW: bufor dzwiekow Codea (limit / zajete).
+    -- Gdy dialogi zamilkna, "zajete" przy limicie = przyczyna to pelny bufor.
+    local okB,maxB,curB = pcall(function() return soundBufferSize() end)
+    local function mb(v)
+        if type(v) ~= "number" then return tostring(v) end
+        return string.format("%.2f",v)
+    end
+    local bufText
+    if okB then
+        bufText = (en and "SOUND BUFFER  USED: " or "BUFOR DZWIEKU  ZAJETE: ")..mb(curB)
+            ..(en and "  /  LIMIT: " or "  /  LIMIT: ")..mb(maxB)
+    else
+        bufText = (en and "SOUND BUFFER: NOT AVAILABLE (" or "BUFOR DZWIEKU: BRAK DANYCH (")..tostring(maxB)..")"
+    end
+    fill(120,200,255)
+    text(bufText,GAME_W*.5,GAME_H*.765)
     local rows = {
         {en and "STARTED" or "START POMIARU",tostring(d.startDate or "-")},
         {en and "TOTAL PLAY TIME" or "CZAS GRY (CALOSC)",hms(d.time)},
