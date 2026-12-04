@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-03
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- EXIT CONFIRM | world map back arrow: after TAK the run is saved and the main menu opens (CONTINUE works); no more jump back to team select
 -- ETHAN COL 12 | wave 4: 1 burning bin in m5, m7, m8 and m10, rolling out together with the enemies (0.6-1.2 s after the mini starts)
 -- VOICE DIAG 2 | Izzy battle/map voices counted in the playtest voice counters
 -- VOICE FIX 3 | in-battle Izzy lines that ended on their own are released without stop() (as in the films)
@@ -10131,8 +10132,13 @@ function openWorldMapTestFromMenu(runState)
     worldMapScreen =
         WorldMapScreen(
             function()
-                -- BACK z mapy wraca do wyboru druzyny.
-                openTeamSelectFromMenu()
+                -- BACK z mapy (po potwierdzeniu TAK): zapis runu i menu glowne.
+                -- Run zostaje aktywny, wiec w menu dziala KONTYNUUJ.
+                if worldMapScreen and worldMapScreen.exportRunState then
+                    saveCurrentRunFromMap(worldMapScreen:exportRunState())
+                end
+                if stopIzzyVoice then stopIzzyVoice() end
+                openMainMenu()
             end,
 
             function(node)

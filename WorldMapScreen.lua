@@ -1,5 +1,6 @@
--- WorldMapScreen.lua | 2026-11-28 17:42
+-- WorldMapScreen.lua | 2026-12-04
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- EXIT CONFIRM | back arrow asks WYJSC DO MENU? (TAK = run saved, main menu; NIE = stay on the map) instead of going back to team select
 -- WORLD MAP CLEAN UI | no top bar, no ambient pixels, TeamSelect yellow BACK arrow
 -- WORLD MAP V18 | TEAM node opens TeamManagerScreen; Tactical preserved
 -- WORLD MAP V17 | legend adds hp_ic -> IZZY + HP
@@ -3439,6 +3440,60 @@ function WorldMapScreen:draw()
     self:drawHeader()
     self:drawMenuButton()
     -- Scrollbar intentionally hidden. Map still scrolls by drag / camera tween.
+    self:drawExitConfirm()
+end
+
+
+------------------------------------------------
+-- WYJSCIE DO MENU: pytanie po strzalce wstecz na mapie.
+-- TAK = run zostaje zapisany (KONTYNUUJ w menu), NIE = zostajemy na mapie.
+------------------------------------------------
+function WorldMapScreen:openExitConfirm()
+    self.exitConfirm = {
+        t = 0,
+        yes = {x=GAME_W*.5-420,y=GAME_H*.30,w=600,h=120},
+        no = {x=GAME_W*.5+420,y=GAME_H*.30,w=600,h=120}
+    }
+end
+
+function WorldMapScreen:drawExitConfirm()
+    local c = self.exitConfirm
+    if not c then return end
+    c.t = c.t+(DeltaTime or 0)
+    local isPL = not Localization or Localization.currentLanguage ~= "EN"
+    pushStyle()
+    rectMode(CORNER);noStroke();fill(0,0,0,215);rect(0,0,GAME_W,GAME_H)
+    font(self.fontName or "VCROSDMono");textMode(CENTER)
+    -- Duzy pulsujacy napis.
+    local pulse = .5+.5*math.sin(c.t*4.2)
+    fontSize(118+pulse*14)
+    fill(235,40,40,190+65*pulse)
+    text(isPL and "WYJSC DO MENU?" or "QUIT TO MENU?",GAME_W*.5,GAME_H*.62)
+    fontSize(40);fill(255,220,40)
+    text(isPL and "POSTEP RUNU ZOSTANIE ZAPISANY" or "YOUR RUN WILL BE SAVED",GAME_W*.5,GAME_H*.49)
+    fill(255)
+    text(isPL and "WROCISZ DO NIEGO PRZEZ KONTYNUUJ" or "RESUME IT WITH CONTINUE",GAME_W*.5,GAME_H*.44)
+    for _,b in ipairs({c.yes,c.no}) do
+        rectMode(CENTER);fill(255);rect(b.x,b.y,b.w,b.h)
+    end
+    fill(0);fontSize(60)
+    text(isPL and "TAK" or "YES",c.yes.x,c.yes.y)
+    text(isPL and "NIE" or "NO",c.no.x,c.no.y)
+    popStyle()
+end
+
+function WorldMapScreen:touchExitConfirm(touch)
+    local c = self.exitConfirm
+    if touch.state ~= BEGAN then return true end
+    if self:isInside(touch.x,touch.y,c.yes) then
+        if gameAudioMenuClick then gameAudioMenuClick() end
+        self.exitConfirm = nil
+        if self.onBack then self.onBack() end
+    elseif self:isInside(touch.x,touch.y,c.no) then
+        if gameAudioMenuClick then gameAudioMenuClick() end
+        self.exitConfirm = nil
+    end
+    return true
 end
 
 
@@ -3587,6 +3642,7 @@ function WorldMapScreen:touched(touch)
         return false
     end
     if self.zomoTravel then return true end
+    if self.exitConfirm then return self:touchExitConfirm(touch) end
 
     if self.nodeIntroScreen then
         self.nodeIntroScreen:touched(touch)
@@ -3639,9 +3695,8 @@ function WorldMapScreen:touched(touch)
 
             if gameAudioMenuClick then gameAudioMenuClick() end
 
-            if self.onBack then
-                self.onBack()
-            end
+            -- Najpierw pytanie WYJSC DO MENU? (TAK/NIE).
+            self:openExitConfirm()
 
             return true
         end
