@@ -1,5 +1,6 @@
--- PanAndrzej.lua | 2026-12-01
+-- PanAndrzej.lua | 2026-12-04
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- LAST GAS | group of 5+ Andrzejs (spawned within 3 s) is guaranteed 1 gas per 5: a dying Andrzej (<=30% HP or killed) throws it if the group has not
 -- BOSS ZOMO | finale: stands behind the cordon next to Bolo, gases heroes attacking Bolo first
 -- BOLO ANDRZEJ | finale: gas stun 1 s, heal pulse every 1.0 s (half)
 -- ZOMO ANDRZEJ / SUPPORT-CONTROL
@@ -131,6 +132,44 @@ function PanAndrzej:init()
 
     self.corpseDuration = 3.0
     self.fadeDuration = 2.0
+
+    -- Grupa Andrzejow wychodzacych razem (odstep <= 3 s): licznik gwarantowanych gazow.
+    if not self._bossArenaAndrzej then
+        local now = ElapsedTime or 0
+        local g = PAN_ANDRZEJ_GROUP
+        if not g or g.arena ~= enemies or now-(g.lastSpawn or 0) > 3.0 then
+            g = {count=0,gas=0,lastSpawn=now,arena=enemies}
+            PAN_ANDRZEJ_GROUP = g
+        end
+        g.count = g.count+1
+        g.lastSpawn = now
+        self._andrzejGroup = g
+    end
+end
+
+-- Ile gazow grupa ma zagwarantowane: 5-9 Andrzejow = 1, 10-14 = 2 ...
+function PanAndrzej:groupGasQuotaLeft()
+    local g = self._andrzejGroup
+    if not g then return false end
+    return (g.gas or 0) < math.floor((g.count or 0)/5)
+end
+
+-- Ostatni gaz: ginacy Andrzej rzuca, jesli grupa nie wyrzucila jeszcze swojej puli.
+function PanAndrzej:tryLastGas()
+    if self._lastGasTried or self.removed or self.isDragged then return end
+    if self.stageEntryComplete == false then return end
+    if not self:groupGasQuotaLeft() then return end
+    self._lastGasTried = true
+    self:throwGas()
+end
+
+function PanAndrzej:takeDamage(amount,hitData)
+    local result = Unit.takeDamage(self,amount,hitData)
+    if self._andrzejGroup and not self._lastGasTried
+        and (self.dead or (self.hp or 0) <= (self.maxHP or 100)*0.30) then
+        self:tryLastGas()
+    end
+    return result
 end
 
 function PanAndrzej:updateIdleAnimation(dt)
@@ -462,6 +501,7 @@ function PanAndrzej:throwGas(heroTargets)
     if self._bossArenaAndrzej and grenade then grenade.boloStunDuration = 1.0 end
 
     table.insert(gasGrenades,grenade)
+    if self._andrzejGroup then self._andrzejGroup.gas = (self._andrzejGroup.gas or 0)+1 end
 
     self.throwVisualTimer = self.throwVisualDuration
     return true
