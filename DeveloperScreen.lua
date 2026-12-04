@@ -333,7 +333,7 @@ function DeveloperScreen:drawPlaytest()
     local status = d.finished
         and ((en and "GAME COMPLETED: " or "GRA UKONCZONA: ")..tostring(d.finishDate or "-"))
         or (en and "COUNTING... (STOPS WHEN BOLO IS BEATEN)" or "LICZENIE TRWA... (STOP PO POKONANIU BOLO)")
-    text(status,GAME_W*.5,GAME_H*.81)
+    text(status,GAME_W*.5,GAME_H*.835)
     -- DIAGNOSTYKA GLOSOW: bufor dzwiekow Codea (limit / zajete).
     -- Gdy dialogi zamilkna, "zajete" przy limicie = przyczyna to pelny bufor.
     local okB,maxB,curB = pcall(function() return soundBufferSize() end)
@@ -349,13 +349,13 @@ function DeveloperScreen:drawPlaytest()
         bufText = (en and "SOUND BUFFER: NOT AVAILABLE (" or "BUFOR DZWIEKU: BRAK DANYCH (")..tostring(maxB)..")"
     end
     fill(120,200,255)
-    text(bufText,GAME_W*.5,GAME_H*.765)
+    text(bufText,GAME_W*.5,GAME_H*.8)
     local vd = VOICE_DIAG or {}
     fontSize(28)
     text((en and "VOICES THIS SESSION: TRIES " or "GLOSY W TEJ SESJI: PROBY ")..tostring(vd.tries or 0)
         ..(en and "  FAILED " or "  NIEUDANE ")..tostring(vd.fails or 0)
         ..(en and "  FILES " or "  ROZNE PLIKI ")..tostring(vd.distinct or 0)
-        ..(en and "  LAST: " or "  OSTATNI: ")..tostring(vd.last or "-"),GAME_W*.5,GAME_H*.735)
+        ..(en and "  LAST: " or "  OSTATNI: ")..tostring(vd.last or "-"),GAME_W*.5,GAME_H*.77)
     fontSize(34)
     local rows = {
         {en and "STARTED" or "START POMIARU",tostring(d.startDate or "-")},
