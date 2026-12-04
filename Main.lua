@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-04
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- PARADE FIX | STAGE CLEAR runners: no Izzy copies; drawn in the unit Y-sort (lower on screen covers higher)
 -- INTRO SKIP | intro watched to the end is remembered; next starts show GRAJ next to DALEJ (straight to team select)
 -- EXIT CONFIRM 2 | pause menu MENU GLOWNE: on the world map saves the run (CONTINUE), in battle abandons it after the confirm
 -- EXIT CONFIRM | world map back arrow: after TAK the run is saved and the main menu opens (CONTINUE works); no more jump back to team select
@@ -10597,7 +10598,8 @@ local function buildVictoryTransitionRunners()
     local source={}
     local seen={}
     for _,h in ipairs(heroes or {}) do
-        if h and not h.removed and h.isAlive and h:isAlive() and h.walkFrames and #h.walkFrames>0 then
+        -- Izzy jest jeden: nigdy nie robimy jego kopii w paradzie.
+        if h and h~=izzy and h.unitType~="izzy" and not h.removed and h.isAlive and h:isAlive() and h.walkFrames and #h.walkFrames>0 then
             local key=h.unitType or h.summonType or tostring(h)
             if not seen[key] then
                 seen[key]=true
@@ -10605,7 +10607,6 @@ local function buildVictoryTransitionRunners()
             end
         end
     end
-    if #source==0 and izzy and izzy.walkFrames and #izzy.walkFrames>0 then source[1]=izzy end
 
     local out={}
     if #source==0 then return out end
@@ -10623,10 +10624,25 @@ local function buildVictoryTransitionRunners()
             y=rows[row]+math.random(-10,10),
             speed=GAME_W*(0.27+0.025*row+0.01*(i%3)),
             scale=(u.scale or 1.5)*(UNIT_VISUAL_SCALE or 2.2)*0.90,
-            row=row
+            row=row,
+            team="hero",
+            isVictoryRunner=true,
+            draw=drawVictoryRunner
         }
     end
     return out
+end
+
+-- Biegacz rysowany w zwyklej kolejnosci Y (nizej na ekranie = z przodu).
+function drawVictoryRunner(r,alpha)
+    local img=r.frames and r.frames[r.frame]
+    if not img then return end
+    pushMatrix();pushStyle()
+    if alpha and alpha<255 then tint(255,255,255,alpha) end
+    translate(r.x,r.y)
+    scale(r.scale,r.scale)
+    sprite(img,0,0)
+    popStyle();popMatrix()
 end
 
 local function updateVictoryTransitionRunners(dt)
@@ -15319,6 +15335,13 @@ function buildUnitDrawList()
         end
     end
 
+    -- Parada STAGE CLEAR: biegacze w tym samym sortowaniu co jednostki.
+    if pendingStageClearData and not pendingStageClearData.finalBoss then
+        for _, r in ipairs(pendingStageClearData.runners or {}) do
+            table.insert(list, r)
+        end
+    end
+
     -- wyższe Y najpierw,
     -- niższe Y później
 
@@ -17550,22 +17573,16 @@ function drawPendingStageClearOverlay()
         popStyle()
     end
 
-    -- Dodatkowi HERO dobiegaja z lewej i biegna dalej bez wzgledu na to,
-    -- czy pod nimi jest jeszcze stadion, czy juz czarne tlo.
-    local runners=pendingStageClearData.runners or {}
-    table.sort(runners,function(a,b)
-        if a.row==b.row then return a.x<b.x end
-        return a.row>b.row
-    end)
-    for _,r in ipairs(runners) do
-        local img=r.frames and r.frames[r.frame]
-        if img then
-            pushMatrix()
-            translate(r.x,r.y)
-            scale(r.scale,r.scale)
-            sprite(img,0,0)
-            popMatrix()
-        end
+    -- Na stadionie biegacze sa rysowani w liscie jednostek (sortowanie Y),
+    -- wiec zaslaniaja i sa zaslaniani jak zwykle postacie. Gdy czern
+    -- zabiera stadion, ta sama parada stopniowo pojawia sie nad czernia.
+    if eased>0 then
+        local runners=pendingStageClearData.runners or {}
+        local sorted={}
+        for i,r in ipairs(runners) do sorted[i]=r end
+        table.sort(sorted,function(a,b) return a.y>b.y end)
+        local alpha=255*eased*eased
+        for _,r in ipairs(sorted) do drawVictoryRunner(r,alpha) end
     end
 
     -- STAGE CLEAR pozostaje nad calym przejsciem i dopiero pod koniec znika.
