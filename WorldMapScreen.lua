@@ -1,5 +1,6 @@
 -- WorldMapScreen.lua | 2026-12-04
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- EXTRA LIFE | heart_2ch: Izzy carries a pulsing heart (behind him) until column 7, leaves it on that field; legend ZYCIE / EXTRA LIFE
 -- MAP RULES | per lane: 1st LUCK in columns 1-4; 2nd LUCK + RANDOM in 5-12 (never 7), not next to each other; column 7 always E/P/B
 -- EXIT CONFIRM | back arrow asks WYJSC DO MENU? (TAK = run saved, main menu; NIE = stay on the map) instead of going back to team select
 -- WORLD MAP CLEAN UI | no top bar, no ambient pixels, TeamSelect yellow BACK arrow
@@ -144,6 +145,12 @@ function WorldMapScreen:init(onBack,onBoss,onRunStateChanged,savedState,onBattle
             and asset.izzy_start_map
             or nil
     }
+
+    -- EXTRA LIFE: serduszko DRUGIEJ SZANSY (PNG w rozmiarze klatki Izziego).
+    do
+        local ok,img=pcall(function() return asset and asset.heart_2ch end)
+        self.assets.extraLife=ok and img or nil
+    end
 
     self.scenarioIcons = {
         BREAK_T = asset and asset.wm_ethan_icon or nil,
@@ -1041,6 +1048,11 @@ function WorldMapScreen:completeTravelTo(nodeId, afterPixelCover)
         end
     end
 
+    -- EXTRA LIFE: po 6. kolumnie Izzy zostawia serduszko na polu 7. kolumny.
+    if tonumber(selected.column)==7 and not self.extraLifeNodeId and not self.extraLifeUsed then
+        self.extraLifeNodeId = selected.id
+    end
+
     ------------------------------------------------
     -- currentNodeId oznacza OSTATNI PRAWDZIWY CHECKPOINT.
     --
@@ -1289,7 +1301,9 @@ function WorldMapScreen:exportRunState()
         runBonusCards =
             self:getRunBonusCards(),
         randomOutcomes =
-            self:getRandomOutcomes()
+            self:getRandomOutcomes(),
+        extraLifeNodeId = self.extraLifeNodeId,
+        extraLifeUsed = self.extraLifeUsed == true
     }
 end
 
@@ -1348,6 +1362,12 @@ function WorldMapScreen:applyRunState(state)
 
     self.currentNodeId =
         current
+
+    -- EXTRA LIFE: gdzie lezy serduszko (pole 7. kolumny) i czy zuzyte.
+    self.extraLifeNodeId =
+        (type(state.extraLifeNodeId)=="string" and self.nodeById[state.extraLifeNodeId])
+        and state.extraLifeNodeId or nil
+    self.extraLifeUsed = state.extraLifeUsed == true
 
     self.completed = {
         start = true
@@ -2653,6 +2673,10 @@ function WorldMapScreen:drawLegend()
             label = "- RANDOM"
         },
         {
+            icons = { self:getExtraLifeLegendIcon() },
+            label = en and "- EXTRA LIFE" or "- ZYCIE"
+        },
+        {
             icons = { self.assets.team },
             label = "- TEAM MANAGER"
         },
@@ -2962,6 +2986,76 @@ end
 
 
 ------------------------------------------------
+-- EXTRA LIFE | serduszko DRUGIEJ SZANSY
+------------------------------------------------
+
+function WorldMapScreen:isCarryingExtraLife()
+    return self.assets.extraLife~=nil and not self.extraLifeNodeId and not self.extraLifeUsed
+end
+
+-- PNG ma rozmiar klatki Izziego, wiec rysujemy je jak Izziego (420x420),
+-- z delikatnym pulsowaniem.
+function WorldMapScreen:drawExtraLifeAt(x,y)
+    local img=self.assets.extraLife
+    if not img then return end
+    local t=ElapsedTime or 0
+    local pulse=.5+.5*math.sin(t*4.0)
+    local size=420*(1+.07*pulse)
+    pushStyle()
+    spriteMode(CENTER)
+    tint(255,255,255,215+40*pulse)
+    sprite(img,x,y+4,size,size)
+    noTint()
+    popStyle()
+end
+
+-- Serduszko zostawione na polu 7. kolumny (pod Izzim, gdy na nim stoi).
+function WorldMapScreen:drawPlacedExtraLife()
+    if self.extraLifeUsed or not self.extraLifeNodeId then return end
+    local node=self.nodeById[self.extraLifeNodeId]
+    if not node then return end
+    local wx,wy=self:getNodeVisualPosition(node)
+    local x=wx-self.scrollX
+    if x<-260 or x>GAME_W+260 then return end
+    self:drawExtraLifeAt(x,wy)
+end
+
+-- Ikona legendy: przycinamy przezroczyste brzegi PNG (raz), zeby
+-- serduszko mialo rozmiar pozostalych ikon mapy.
+function WorldMapScreen:getExtraLifeLegendIcon()
+    if self.extraLifeLegendIcon~=nil then return self.extraLifeLegendIcon or nil end
+    local img=self.assets.extraLife
+    self.extraLifeLegendIcon=false
+    if not img then return nil end
+    local ok,cropped=pcall(function()
+        local w,h=img.width,img.height
+        local minX,minY,maxX,maxY=w+1,h+1,0,0
+        for py=1,h,2 do
+            for px=1,w,2 do
+                local _,_,_,a=img:get(px,py)
+                if a and a>20 then
+                    if px<minX then minX=px end
+                    if px>maxX then maxX=px end
+                    if py<minY then minY=py end
+                    if py>maxY then maxY=py end
+                end
+            end
+        end
+        if maxX<minX then return img end
+        minX=math.max(1,minX-2);minY=math.max(1,minY-2)
+        maxX=math.min(w,maxX+2);maxY=math.min(h,maxY+2)
+        local side=math.max(maxX-minX+1,maxY-minY+1)
+        local cx=math.floor((minX+maxX)*.5);local cy=math.floor((minY+maxY)*.5)
+        local x0=math.max(1,math.min(w-side+1,cx-math.floor(side*.5)))
+        local y0=math.max(1,math.min(h-side+1,cy-math.floor(side*.5)))
+        side=math.min(side,w,h)
+        return img:copy(x0,y0,side,side)
+    end)
+    self.extraLifeLegendIcon=(ok and cropped) or img
+    return self.extraLifeLegendIcon
+end
+
+------------------------------------------------
 -- IZZY MARKER
 ------------------------------------------------
 
@@ -3057,6 +3151,11 @@ function WorldMapScreen:drawIzzy()
         izzySprite = frames[frameIndex]
     else
         izzySprite = self.assets.izzyFallback
+    end
+
+    -- Izzy niesie serduszko (za soba) do 7. kolumny.
+    if self:isCarryingExtraLife() then
+        self:drawExtraLifeAt(x,y)
     end
 
     if izzySprite then
@@ -3452,6 +3551,7 @@ function WorldMapScreen:draw()
     self:drawNodes()
     self:drawStartMarker()
     self:drawZomoPatrol()
+    self:drawPlacedExtraLife()
     self:drawIzzy()
 
     ------------------------------------------------
