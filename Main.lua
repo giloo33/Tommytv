@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-04
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- SPARTAN MADNESS | the 8 Spartans also attack twice as fast for 20 s (half the pause between hits)
 -- FINAL SCENE | the bonus scene unlocked by all 12 films no longer plays after an arena; it only appears in the FILMIKI menu
 -- FRANCO TARGETS | Francos avoid crowds another Franco already aims at (max 1 per crowd, 2 only when nothing else), instead of joining the same target
 -- FRANCO SPREAD | ranged group targeting prefers targets near each Franco's own lane
@@ -13724,6 +13725,12 @@ local function updateTacticalSpartanBuff(hero,dt)
     end
     local timer = hero and (hero._tacticalSpartanBuffTimer or 0) or 0
     if timer <= 0 then return end
+
+    -- SPARTAN MADNESS: x2 szybkosc ciosow przez 20 s - licznik przerwy
+    -- miedzy ciosami rosnie dwa razy szybciej (przerwa o polowe krotsza).
+    if hero.attackTimer ~= nil and hero.attackInterval and hero.dead ~= true then
+        hero.attackTimer = math.min(hero.attackInterval, hero.attackTimer + dt)
+    end
 
     timer = math.max(0, timer - dt)
     hero._tacticalSpartanBuffTimer = timer
