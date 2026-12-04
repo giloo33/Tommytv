@@ -1,5 +1,6 @@
 -- WorldMapScreen.lua | 2026-12-04
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- MAP RULES | per lane: 1st LUCK in columns 1-4; 2nd LUCK + RANDOM in 5-12 (never 7), not next to each other; column 7 always E/P/B
 -- EXIT CONFIRM | back arrow asks WYJSC DO MENU? (TAK = run saved, main menu; NIE = stay on the map) instead of going back to team select
 -- WORLD MAP CLEAN UI | no top bar, no ambient pixels, TeamSelect yellow BACK arrow
 -- WORLD MAP V18 | TEAM node opens TeamManagerScreen; Tactical preserved
@@ -560,14 +561,11 @@ function WorldMapScreen:generateMap()
     ------------------------------------------------
     -- WMAP 01 | LOSOWANIE TYPOW POL
     --
-    -- Kolumny 1-3:
-    --   tylko zwykle areny (ETHAN/PAVEL/BULL)
-    --
-    -- Na KAZDEJ linii w kolumnach 4-12:
-    --   2x LUCK
-    --   1x RANDOM
+    -- Na KAZDEJ linii:
+    --   1x LUCK w kolumnach 1-4
+    --   1x LUCK + 1x RANDOM w kolumnach 5-12 (bez 7), nie obok siebie
     --   2x ZOMO (tylko kolumny 9-12)
-    --   reszta zwykle areny
+    --   reszta zwykle areny; kolumna 7 zawsze zwykla arena
     --
     -- Nigdy nie stawiamy tej samej specjalnej ikonki
     -- jedna pod druga w tej samej kolumnie.
@@ -591,8 +589,21 @@ function WorldMapScreen:generateMap()
         return false
     end
 
-    local function validSpecialSlot(lane,column,nodeType)
-        if column<4 or column>12 or laneTypes[lane][column]~="fight" then return false end
+    -- Kolumna 7 zawsze zwykla arena (E/P/B): tam lezy serduszko DRUGIEJ SZANSY.
+    local function validSpecialSlot(lane,column,nodeType,spec)
+        if column<1 or column>12 or column==7 or laneTypes[lane][column]~="fight" then return false end
+        if spec then
+            if column<spec.minColumn or column>spec.maxColumn then return false end
+            -- Drugi LUCK i RANDOM (kolumny 5-12) nie stoja jeden za drugim.
+            if spec.noAdjacent then
+                for _,other in ipairs(spec.noAdjacent) do
+                    if laneTypes[lane][column-1]==other.type and (column-1)>=other.minColumn
+                        or laneTypes[lane][column+1]==other.type and (column+1)>=other.minColumn then
+                        return false
+                    end
+                end
+            end
+        end
         if nodeType=="zomo" then
             if column<9 then return false end
             local count=0
@@ -614,10 +625,19 @@ function WorldMapScreen:generateMap()
         end
 
         local ok = true
+        -- Na kazdej linii:
+        --   1. LUCK w kolumnach 1-4 (szybciej przez latwy poczatek),
+        --   2. LUCK i RANDOM w kolumnach 5-12 (bez 7), nie obok siebie,
+        --   2x ZOMO w kolumnach 9-12.
+        local lateLuck = {type="treasure", minColumn=5, maxColumn=12}
+        local lateRandom = {type="unknown", minColumn=5, maxColumn=12}
+        lateLuck.noAdjacent = {lateRandom}
+        lateRandom.noAdjacent = {lateLuck}
         local specialPlan = {
-            {type="zomo", count=2},
-            {type="treasure", count=2},
-            {type="unknown", count=1}
+            {type="zomo", count=2, minColumn=9, maxColumn=12},
+            {type="treasure", count=1, minColumn=1, maxColumn=4},
+            lateLuck,
+            lateRandom
         }
 
         -- Zmieniamy kolejnosc linii w kazdym podejsciu,
@@ -627,11 +647,11 @@ function WorldMapScreen:generateMap()
 
         for _,lane in ipairs(lanes) do
             for _,spec in ipairs(specialPlan) do
-                for i=1,spec.count do
+                for i=1,(spec.count or 1) do
                     local candidates = {}
 
-                    for column=4,12 do
-                        if validSpecialSlot(lane,column,spec.type) then
+                    for column=spec.minColumn,spec.maxColumn do
+                        if validSpecialSlot(lane,column,spec.type,spec) then
                             table.insert(candidates,column)
                         end
                     end
@@ -663,9 +683,9 @@ function WorldMapScreen:generateMap()
     -- nigdy byc potrzebny, ale mapa nie zostanie pusta po nietypowym RNG.
     if not generated then
         local fallback = {
-            [1] = {[4]="treasure",[6]="unknown",[7]="treasure",[9]="zomo",[11]="zomo"},
-            [2] = {[4]="unknown",[5]="treasure",[8]="treasure",[10]="zomo",[12]="zomo"},
-            [3] = {[5]="unknown",[6]="treasure",[9]="treasure",[10]="zomo",[12]="zomo"}
+            [1] = {[2]="treasure",[5]="unknown",[8]="treasure",[9]="zomo",[11]="zomo"},
+            [2] = {[3]="treasure",[6]="treasure",[8]="unknown",[10]="zomo",[12]="zomo"},
+            [3] = {[4]="treasure",[9]="unknown",[11]="treasure",[10]="zomo",[12]="zomo"}
         }
 
         for lane=1,3 do
