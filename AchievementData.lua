@@ -1,5 +1,6 @@
--- AchievementData.lua | 2026-12-02
+-- AchievementData.lua | 2026-12-04
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- EASIER ACHIEVEMENTS | +5 RESPECT 80, +8 RESPECT 40, NEXT HERO X2 80, NEXT HERO X3 40, +100 HP IZZY 75, +2 HERO 70, +3 HERO 33, HP X2 99, NO MERCY 33 kills, BINS 10 101 damage
 -- ALBERCIK | hero_alberto: 4000 melee kills (was 10 000)
 -- FREE FIGHT | new achievement UKONCZ GRE (reward: FREE FIGHT mode)
 -- Centralna definicja achievementow, startowych unlockow i tekstow LOCKED.
@@ -73,15 +74,15 @@ AchievementData.list = {
     ------------------------------------------------
     {
         id="free_respect_5", category="FREE", rewardType="CARD", rewardId="free_respect_5",
-        metric="card_play:free_respect_3", target=100,
-        PL={"ZAGRAJ 100 RAZY","KARTE +3 RESPECT"},
-        EN={"PLAY +3 RESPECT","100 TIMES"}
+        metric="card_play:free_respect_3", target=80,
+        PL={"ZAGRAJ 80 RAZY","KARTE +3 RESPECT"},
+        EN={"PLAY +3 RESPECT","80 TIMES"}
     },
     {
         id="free_respect_8", category="FREE", rewardType="CARD", rewardId="free_respect_8",
-        metric="card_play:free_respect_5", target=100,
-        PL={"ZAGRAJ 100 RAZY","KARTE +5 RESPECT"},
-        EN={"PLAY +5 RESPECT","100 TIMES"}
+        metric="card_play:free_respect_5", target=40,
+        PL={"ZAGRAJ 40 RAZY","KARTE +5 RESPECT"},
+        EN={"PLAY +5 RESPECT","40 TIMES"}
     },
     {
         id="free_bin_x1", category="FREE", rewardType="CARD", rewardId="free_bin_x1",
@@ -97,15 +98,15 @@ AchievementData.list = {
     },
     {
         id="free_next_hero_x2", category="FREE", rewardType="CARD", rewardId="free_next_hero_x2",
-        metric="card_play:free_quick_street", target=100,
-        PL={"ZAGRAJ 100 RAZY","+1 HERO"},
-        EN={"PLAY +1 HERO","100 TIMES"}
+        metric="card_play:free_quick_street", target=80,
+        PL={"ZAGRAJ 80 RAZY","+1 HERO"},
+        EN={"PLAY +1 HERO","80 TIMES"}
     },
     {
         id="free_next_hero_x3", category="FREE", rewardType="CARD", rewardId="free_next_hero_x3",
-        metric="card_play:free_next_hero_x2", target=100,
-        PL={"ZAGRAJ 100 RAZY","NEXT HERO X2"},
-        EN={"PLAY NEXT HERO X2","100 TIMES"}
+        metric="card_play:free_next_hero_x2", target=40,
+        PL={"ZAGRAJ 40 RAZY","NEXT HERO X2"},
+        EN={"PLAY NEXT HERO X2","40 TIMES"}
     },
     {
         id="free_cooldown_reset", category="FREE", rewardType="CARD", rewardId="free_cooldown_reset",
@@ -121,23 +122,23 @@ AchievementData.list = {
     },
     {
         id="free_izzy_hp_100", category="FREE", rewardType="CARD", rewardId="free_izzy_hp_100",
-        metric="card_play:free_izzy_hp_50", target=100,
-        PL={"ZAGRAJ 100 RAZY","+50 HP IZZY"},
-        EN={"PLAY +50 HP IZZY","100 TIMES"}
+        metric="card_play:free_izzy_hp_50", target=75,
+        PL={"ZAGRAJ 75 RAZY","+50 HP IZZY"},
+        EN={"PLAY +50 HP IZZY","75 TIMES"}
     },
     {
         id="free_plus_hero_2", category="FREE", rewardType="CARD", rewardId="free_plus_hero_2",
         statusTitle="+2 HERO", rewardLabel={PL="KARTA - +2 LOSOWE HERO",EN="CARD - +2 RANDOM HEROES"},
-        metric="card_play:free_quick_street", target=150,
-        PL={"ZAGRAJ 150 RAZY","+1 HERO"},
-        EN={"PLAY +1 HERO","150 TIMES"}
+        metric="card_play:free_quick_street", target=70,
+        PL={"ZAGRAJ 70 RAZY","+1 HERO"},
+        EN={"PLAY +1 HERO","70 TIMES"}
     },
     {
         id="free_plus_hero_3", category="FREE", rewardType="CARD", rewardId="free_plus_hero_3",
         statusTitle="+3 HERO", rewardLabel={PL="KARTA - +3 LOSOWE HERO",EN="CARD - +3 RANDOM HEROES"},
-        metric="card_play:free_plus_hero_2", target=200,
-        PL={"ZAGRAJ 200 RAZY","+2 HERO"},
-        EN={"PLAY +2 HERO","200 TIMES"}
+        metric="card_play:free_plus_hero_2", target=33,
+        PL={"ZAGRAJ 33 RAZY","+2 HERO"},
+        EN={"PLAY +2 HERO","33 TIMES"}
     },
 
     ------------------------------------------------
@@ -163,9 +164,9 @@ AchievementData.list = {
     },
     {
         id="gold_hp_x2", category="GOLD", rewardType="CARD", rewardId="free_arena_hp_x2",
-        metric="izzy_hp_upgrade_plays", target=300,
-        PL={"ZAGRAJ 300 RAZY","ULEPSZENIE HP IZZY"},
-        EN={"PLAY IZZY HP UPGRADES","300 TIMES"}
+        metric="izzy_hp_upgrade_plays", target=99,
+        PL={"ZAGRAJ 99 RAZY","ULEPSZENIE HP IZZY"},
+        EN={"PLAY IZZY HP UPGRADES","99 TIMES"}
     },
     {
         id="gold_attack_speed_x125", category="GOLD", rewardType="CARD", rewardId="free_arena_attack_speed_x125",
@@ -240,17 +241,18 @@ AchievementData.list = {
     {
         id="tactic_no_mercy", category="TACTIC", rewardType="CARD", rewardId="tactical_no_mercy",
         condition=true,
-        PL={"ZABIJ 50 PRZECIWNIKOW W JEDNEJ ARENIE","BEZ SMIERCI ZADNEGO HERO"},
-        EN={"KILL 50 ENEMIES IN ONE ARENA","WITHOUT ANY HERO DYING"}
+        noMercyKills=33,
+        PL={"ZABIJ 33 PRZECIWNIKOW W JEDNEJ ARENIE","BEZ SMIERCI ZADNEGO HERO"},
+        EN={"KILL 33 ENEMIES IN ONE ARENA","WITHOUT ANY HERO DYING"}
     },
     {
         id="tactic_bin_attack", category="TACTIC", rewardType="CARD", rewardId="tactical_bin_attack",
         statusTitle="SMIETNIKI (TAKTYKA)",
         rewardLabel={PL="KARTA - SMIETNIK X2 OD RAZU + 3 KARTY SMIETNIK X2 DO PULI",
             EN="CARD - 2 BINS NOW + 3 BIN X2 CARDS TO THE DRAW POOL"},
-        metric="bin_damage", target=15000,
-        PL={"ZADAJ SMIETNIKAMI LACZNIE","15 000 DAMAGE"},
-        EN={"DEAL A TOTAL OF 15 000 DAMAGE","WITH BINS"}
+        metric="bin_damage", target=10101,
+        PL={"ZADAJ SMIETNIKAMI LACZNIE","10 101 DAMAGE"},
+        EN={"DEAL A TOTAL OF 10 101 DAMAGE","WITH BINS"}
     },
     {
         id="story_all_films", category="FILMIKI", rewardType="FILM", rewardId="story_bonus",

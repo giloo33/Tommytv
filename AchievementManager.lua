@@ -1,5 +1,6 @@
--- AchievementManager.lua | 2026-12-02
+-- AchievementManager.lua | 2026-12-04
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- NO MERCY LIVE | 33 kills in one arena with no hero death, checked on every kill (package enemies count too)
 -- PLAYTEST | enemy kills and hero deaths feed STATYSTYKI TESTU (story only)
 -- FREE FIGHT | reward label for MODE achievements
 -- META progress, unlock queries, counters, conditions and developer status export.
@@ -12,6 +13,14 @@ function AchievementManager:init(saveManager)
     self.dirty = false
     self.flushTimer = 0
     self:ensureState()
+    -- Po obnizeniu progow: postep juz powyzej nowego progu odblokowuje od razu
+    -- (nagroda pokaze sie po najblizszej arenie).
+    if AchievementData and AchievementData.byMetric and self.state then
+        for metric in pairs(AchievementData.byMetric) do
+            self:refreshMetric(metric,true)
+        end
+        self:save()
+    end
 end
 
 function AchievementManager:ensureState()
@@ -491,6 +500,8 @@ function AchievementManager:recordEnemyKilled(heroId,className)
     b.enemyKills = (b.enemyKills or 0) + 1
     if PlaytestStats and not (FreeFight and FreeFight.active) then PlaytestStats:add("enemiesKilled",1,true) end
 
+    if not self:isCompleted("tactic_no_mercy") then self:checkNoMercy() end
+
     local c = string.lower(tostring(className or ""))
     if c ~= "" then self:add("kills_"..c,1,true) end
     if heroId == "sasha" then self:add("kills_sasha",1,true) end
@@ -606,7 +617,19 @@ function AchievementManager:evaluateBattleCompletion(livingHeroes)
     for _ in pairs(live.unique or {}) do uniqueCount = uniqueCount + 1 end
     if uniqueCount >= 12 then self:complete("tactic_everyone_out",true) end
 
-    if (b.enemyKills or 0) >= 50 and (b.heroDeaths or 0) <= 0 then self:complete("tactic_no_mercy",true) end
+    self:checkNoMercy()
+end
+
+-- NO MERCY: 33 zabitych w jednej arenie, zanim zginie jakikolwiek HERO.
+-- Sprawdzane na biezaco (kazde zabojstwo) i na koncu areny.
+function AchievementManager:checkNoMercy()
+    if FreeFight and FreeFight.active then return end
+    local b = self:ensureBattleState()
+    local def = AchievementData.get("tactic_no_mercy")
+    local need = def and def.noMercyKills or 33
+    if (b.enemyKills or 0) >= need and (b.heroDeaths or 0) <= 0 then
+        self:complete("tactic_no_mercy",true)
+    end
 end
 
 
