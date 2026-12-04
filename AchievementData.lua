@@ -1,5 +1,6 @@
 -- AchievementData.lua | 2026-12-04
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- EN TITLES | UKONCZ GRE -> BEAT THE GAME, SMIETNIKI (TAKTYKA) -> BIN ATTACK (TACTIC) on the EN version
 -- EASIER ACHIEVEMENTS | +5 RESPECT 80, +8 RESPECT 40, NEXT HERO X2 80, NEXT HERO X3 40, +100 HP IZZY 75, +2 HERO 70, +3 HERO 33, HP X2 99, NO MERCY 33 kills, BINS 10 101 damage
 -- ALBERCIK | hero_alberto: 4000 melee kills (was 10 000)
 -- FREE FIGHT | new achievement UKONCZ GRE (reward: FREE FIGHT mode)
@@ -247,7 +248,7 @@ AchievementData.list = {
     },
     {
         id="tactic_bin_attack", category="TACTIC", rewardType="CARD", rewardId="tactical_bin_attack",
-        statusTitle="SMIETNIKI (TAKTYKA)",
+        statusTitle={PL="SMIETNIKI (TAKTYKA)",EN="BIN ATTACK (TACTIC)"},
         rewardLabel={PL="KARTA - SMIETNIK X2 OD RAZU + 3 KARTY SMIETNIK X2 DO PULI",
             EN="CARD - 2 BINS NOW + 3 BIN X2 CARDS TO THE DRAW POOL"},
         metric="bin_damage", target=10101,
@@ -266,7 +267,7 @@ AchievementData.list = {
         id="game_completed", category="FINAL", rewardType="MODE", rewardId="free_fight",
         metric="game_completed", target=1,
         title={PL="UKONCZ GRE", EN="BEAT THE GAME"},
-        statusTitle="UKONCZ GRE",
+        statusTitle={PL="UKONCZ GRE",EN="BEAT THE GAME"},
         rewardLabel={PL="TRYB WOLNA ARENA", EN="FREE FIGHT MODE"},
         PL={"POKONAJ BOLO W FINALE","I UKONCZ GRE"},
         EN={"DEFEAT BOLO IN THE FINALE","AND BEAT THE GAME"}

@@ -1,5 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-04
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- EN TITLES | statusTitle may be a {PL,EN} table (UKONCZ GRE / SMIETNIKI (TAKTYKA) now in English on EN)
 -- SECOND CHANCE | arena summary row DRUGA SZANSA UZYTA (from column 7, red); playtest stat UZYTE DRUGIE SZANSE
 -- INTRO SKIP | after the intro was watched once, a yellow GRAJ button next to DALEJ jumps straight to team select
 -- VOICE DIAG 3 | counts every sound() call in the session (wrapper) to see if voices die after a fixed number of sounds
@@ -1552,7 +1553,7 @@ local achievementStatusLabels={
         PL="KARTA - +2 LOSOWE HERO",EN="CARD - +2 RANDOM HEROES"},
     free_plus_hero_3={title="+3 HERO",
         PL="KARTA - +3 LOSOWE HERO",EN="CARD - +3 RANDOM HEROES"},
-    tactic_bin_attack={title="SMIETNIKI (TAKTYKA)",
+    tactic_bin_attack={title={PL="SMIETNIKI (TAKTYKA)",EN="BIN ATTACK (TACTIC)"},
         PL="KARTA - SMIETNIK X2 OD RAZU + 3 KARTY SMIETNIK X2 DO PULI",
         EN="CARD - 2 BINS NOW + 3 BIN X2 CARDS TO THE DRAW POOL"},
 }
@@ -1630,7 +1631,9 @@ function AchievementStatusView:draw()
             fill(done and color(30,195,75) or color(235,30,40));rect(175,y+20,64,64);noStroke()
             local def=r.def or {}
             local statusLabel=achievementStatusLabels[r.id]
-            local label=statusLabel and statusLabel.title or def.statusTitle or r.label
+            local st=statusLabel and statusLabel.title or def.statusTitle
+            if type(st)=="table" then st=st[en and "EN" or "PL"] or st.PL end
+            local label=st or r.label
             self:fitText(label,260,y,48,w-490,done,color(255))
             local desc=self:wrap(r.description,w-520,38)
             local descSize=#desc>2 and 32 or 38
