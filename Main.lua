@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-03
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- INTRO SKIP | intro watched to the end is remembered; next starts show GRAJ next to DALEJ (straight to team select)
 -- EXIT CONFIRM 2 | pause menu MENU GLOWNE: on the world map saves the run (CONTINUE), in battle abandons it after the confirm
 -- EXIT CONFIRM | world map back arrow: after TAK the run is saved and the main menu opens (CONTINUE works); no more jump back to team select
 -- ETHAN COL 12 | wave 4: 1 burning bin in m5, m7, m8 and m10, rolling out together with the enemies (0.6-1.2 s after the mini starts)
@@ -9710,16 +9711,44 @@ end
 
 local CAMPAIGN_INTRO_SCENES={"opening",7,8,"8B","storyTeaser"}
 
+-- INTRO SKIP: zapamietane pelne obejrzenie intro (wszystkie sceny).
+local INTRO_WATCHED_KEY = "hooligans_intro_watched"
+local function isStoryIntroWatched()
+    local ok,v = pcall(readLocalData,INTRO_WATCHED_KEY)
+    return ok and v == true
+end
+
 function openStoryIntro()
     local scenes=CAMPAIGN_INTRO_SCENES
     local index=0
+    -- Drugi i kazdy kolejny start: obok DALEJ pojawia sie GRAJ.
+    if CutsceneSkip then CutsceneSkip.playShortcut = isStoryIntroWatched() end
     local function advance()
         index=index+1
         if not openCampaignScene(scenes[index],advance,"storytheme_01_06") then
+            -- Koniec intro: od teraz mozna je pomijac.
+            if index > #scenes and saveLocalData then pcall(saveLocalData,INTRO_WATCHED_KEY,true) end
+            if CutsceneSkip then CutsceneSkip.playShortcut = false end
             openTeamSelectFromMenu()
         end
     end
     advance()
+end
+
+-- GRAJ w trakcie intro: zatrzymujemy biezaca scene i od razu wybor skladu.
+function skipStoryIntroToTeamSelect()
+    local screen = storyIntroScreen
+    if not screen then return end
+    if CutsceneSkip then CutsceneSkip.playShortcut = false end
+    for _,stop in ipairs({"stopVoice","stopNarration"}) do
+        if screen[stop] then pcall(screen[stop],screen) end
+    end
+    if screen.voiceSource then pcall(function() screen.voiceSource:stop() end) end
+    screen.closed = true
+    storyIntroScreen = nil
+    if stopIzzyVoice then stopIzzyVoice() end
+    local function go() openTeamSelectFromMenu() end
+    if not startScreenPixelTransition(go) then go() end
 end
 
 local function openMenuFilm(id)
@@ -17662,6 +17691,11 @@ function touched(touch)
         if touch.state == BEGAN and not isInsideGameViewportScreen(touch.x,touch.y) then return end
         touch = gameTouch(touch)
         if storyIntroScreen and not isScreenPixelTransitionActive() then
+            if CutsceneSkip and CutsceneSkip.hitPlay and CutsceneSkip:hitPlay(touch) then
+                if gameAudioMenuClick then gameAudioMenuClick() end
+                skipStoryIntroToTeamSelect()
+                return
+            end
             storyIntroScreen:touched(touch)
         end
         return

@@ -1,5 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-03
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- INTRO SKIP | after the intro was watched once, a yellow GRAJ button next to DALEJ jumps straight to team select
 -- VOICE DIAG 3 | counts every sound() call in the session (wrapper) to see if voices die after a fixed number of sounds
 -- VOICE DIAG 2 | session voice counters (tries / failed / distinct files / last file) in STATYSTYKI TESTU
 -- VOICE DIAG | STATYSTYKI TESTU shows Codea sound buffer (used / limit) to check if dialogue silence comes from a full buffer
@@ -92,7 +93,26 @@ function CutsceneSkip:draw(elapsed,en,bounds,label)
     rect(b.x,b.y,b.w,b.h)
     font("VCROSDMono");fontSize(64);textMode(CENTER);fill(0)
     text(label or (en and "SKIP" or "POMIN"),b.x,b.y)
+    -- INTRO SKIP: po pierwszym pelnym obejrzeniu intro obok DALEJ jest GRAJ
+    -- (prosto do wyboru skladu). Obsluga dotyku w Main (stan story_intro).
+    if self.playShortcut then
+        local p=self:playBounds()
+        fill(255,220,40);rect(p.x,p.y,p.w,p.h)
+        fill(0);text(en and "PLAY" or "GRAJ",p.x,p.y)
+        self.playShownAt=ElapsedTime or 0
+    end
     popStyle()
+end
+function CutsceneSkip:playBounds()
+    local b=self:bounds()
+    return {x=b.x+b.w+60,y=b.y,w=b.w,h=b.h}
+end
+function CutsceneSkip:hitPlay(t)
+    if not self.playShortcut or not t or t.state~=BEGAN then return false end
+    -- Tylko gdy przycisk jest faktycznie widoczny (narysowany w ostatnich klatkach).
+    if not self.playShownAt or (ElapsedTime or 0)-self.playShownAt>0.25 then return false end
+    local p=self:playBounds()
+    return math.abs(t.x-p.x)<=p.w*.5 and math.abs(t.y-p.y)<=p.h*.5
 end
 
 -- DeveloperScreen.lua | 2026-09-22
