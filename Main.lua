@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-04
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- SECOND CHANCE | heart on column 7 = run snapshot; defeat from there opens SecondChanceScreen; retry restores the snapshot and walks Izzy to the heart arena
 -- NEW GAME FIX | entering team select from the intro (or GRAJ) clears the old saved run, so BACK to menu shows no CONTINUE
 -- PARADE FIX | STAGE CLEAR runners: no Izzy copies; drawn in the unit Y-sort (lower on screen covers higher)
 -- INTRO SKIP | intro watched to the end is remembered; next starts show GRAJ next to DALEJ (straight to team select)
@@ -10823,7 +10824,9 @@ function startStageClearIfNeeded()
             killLeader = killLeader,
             totalDamage = totalDamage,
             elapsed = battleState.elapsed,
-            buildPlays = battleState.buildPlays
+            buildPlays = battleState.buildPlays,
+            -- Od 7. kolumny (serduszko polozone): czy DRUGA SZANSA uzyta.
+            secondChanceUsed = getArenaSecondChanceUsedFlag()
         },
         buildCardIds = completedArenaBuildIds,
         runners = isFinalBossClear and {} or buildVictoryTransitionRunners(),
@@ -11093,8 +11096,8 @@ function startIzzyDefeatIfNeeded()
         return
     end
 
-    defeatScreen =
-        DefeatScreen(
+    local function normalDefeat()
+        return DefeatScreen(
             izzy,
             function()
                 defeatScreen = nil
@@ -11103,6 +11106,87 @@ function startIzzyDefeatIfNeeded()
                 end)
             end
         )
+    end
+
+    -- DRUGA SZANSA: serduszko lezy na 7. kolumnie -> Izzy wstaje.
+    if SecondChanceScreen and isSecondChanceAvailable() then
+        defeatScreen = SecondChanceScreen(
+            izzy,
+            function()
+                useSecondChance()
+            end,
+            function()
+                -- KONIEC RUNU: Izzy pada z powrotem, zwykly ekran smierci
+                -- (od razu po zblizeniu, bez ponownego wygaszania areny).
+                local screen = normalDefeat()
+                screen.timer = screen.moveStart + screen.moveDuration
+                defeatScreen = screen
+            end
+        )
+        return
+    end
+
+    defeatScreen = normalDefeat()
+end
+
+------------------------------------------------
+-- DRUGA SZANSA (serduszko na 7. kolumnie)
+------------------------------------------------
+
+-- Izzy zostawil serduszko na polu 7. kolumny: aktualny zapis runu
+-- to dokladnie stan po 6. arenie. Kopiujemy go jako DRUGA SZANSE.
+function onWorldMapExtraLifePlaced(nodeId)
+    if not saveManager or not saveManager:hasActiveRun() or not saveManager.saveSecondChance then return end
+    if FreeFight and FreeFight.active then return end
+    local copy = saveManager:copy(saveManager.run)
+    copy.mapState = copy.mapState or {}
+    copy.mapState.extraLifeNodeId = nodeId
+    copy.mapState.extraLifeUsed = false
+    if not saveManager:saveSecondChance(copy) then
+        print("SECOND CHANCE: zapis kopii nieudany")
+    end
+end
+
+-- nil przed 7. kolumna (linia w INFO ARENY sie nie pokazuje), potem true/false.
+function getArenaSecondChanceUsedFlag()
+    if not worldMapScreen or not worldMapScreen.extraLifeNodeId then return nil end
+    return worldMapScreen.extraLifeUsed == true
+end
+
+function isSecondChanceAvailable()
+    if FreeFight and FreeFight.active then return false end
+    if developerBossTestActive then return false end
+    if not activeMapBattleNodeId then return false end
+    return saveManager and saveManager.hasSecondChance and saveManager:hasSecondChance() == true
+end
+
+-- GRAJ OD 7. KOLUMNY: przywracamy run po 6. arenie, serduszko jest zuzyte,
+-- Izzy sam idzie na pole z serduszkiem i od razu gra te arene.
+function useSecondChance()
+    local snapshot = saveManager and saveManager.takeSecondChance and saveManager:takeSecondChance()
+    if not snapshot then
+        defeatScreen = nil
+        openArenaUnlockReveals(function() openMainMenuAfterDefeat() end)
+        return
+    end
+    if PlaytestStats then PlaytestStats:add("secondChances") end
+    snapshot.active = true
+    snapshot.mapState = snapshot.mapState or {}
+    local heartNodeId = snapshot.mapState.extraLifeNodeId
+    snapshot.mapState.extraLifeUsed = true
+    saveManager.run = snapshot
+    saveManager:saveRun()
+
+    defeatScreen = nil
+    openArenaUnlockReveals(function()
+        startScreenPixelTransition(function()
+            resetBattleRunForTeamSelect()
+            continueSavedRun()
+            if worldMapScreen and heartNodeId then
+                worldMapScreen.pendingAutoTravel = heartNodeId
+            end
+        end)
+    end)
 end
 
 
@@ -20663,7 +20747,7 @@ function PlaytestStats:get()
         saveManager.meta.playtest = d
     end
     for _,k in ipairs({"time","battleTime","runsStarted","runsWon","runsLost","runsQuit",
-        "arenasWon","enemiesKilled","heroesLost"}) do
+        "secondChances","arenasWon","enemiesKilled","heroesLost"}) do
         d[k] = tonumber(d[k]) or 0
     end
     if not d.startDate then d.startDate = os and os.date and os.date("%Y-%m-%d %H:%M") or "-" end

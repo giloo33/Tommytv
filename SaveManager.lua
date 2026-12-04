@@ -1,5 +1,6 @@
--- SaveManager.lua | 2026-12-01
+-- SaveManager.lua | 2026-12-04
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- SECOND CHANCE | separate save of the run after arena 6 (saveSecondChance / hasSecondChance / takeSecondChance), cleared with the run
 -- FREE FIGHT | tactical cards used only within the fight; card log of the story run is not touched during FREE FIGHT
 -- META SAVE + RUN SAVE + OST
 -- AchievementManager podpinamy w kolejnym etapie.
@@ -10,6 +11,8 @@ function SaveManager:init()
 
     self.metaKey = "away_days_meta_v1"
     self.runKey  = "away_days_run_v1"
+    -- DRUGA SZANSA: kopia runu po 6. arenie (serduszko na 7. kolumnie).
+    self.secondChanceKey = "away_days_second_chance_v1"
 
     self.meta = nil
     self.run = nil
@@ -445,6 +448,7 @@ function SaveManager:startNewRun(heroDeck,tacticalCards)
     -- Jezeli swiadomie startujemy nowy run, zachowaj log poprzedniego
     -- zanim zostanie nadpisany.
     self:archiveCurrentRunCardLog()
+    self:clearSecondChance()
 
     self.run =
         self:defaultRun()
@@ -523,6 +527,7 @@ end
 function SaveManager:clearRun()
 
     self:archiveCurrentRunCardLog()
+    self:clearSecondChance()
 
     self.run =
         self:defaultRun()
@@ -806,4 +811,34 @@ function SaveManager:isDeveloperUnlockAll()
     return
         self.meta.developerUnlockAll
         == true
+end
+
+
+------------------------------------------------
+-- DRUGA SZANSA
+-- Jedna kopia runu na run. Zapisywana, gdy Izzy zostawia serduszko
+-- na polu 7. kolumny; zuzywana (i kasowana) przy GRAJ OD 7. KOLUMNY.
+------------------------------------------------
+
+function SaveManager:saveSecondChance(runCopy)
+    if type(runCopy)~="table" then return false end
+    return self:write(self.secondChanceKey,runCopy)
+end
+
+function SaveManager:hasSecondChance()
+    if not self:hasActiveRun() then return false end
+    local data=self:read(self.secondChanceKey)
+    return type(data)=="table" and data.active==true
+end
+
+function SaveManager:clearSecondChance()
+    if saveLocalData then pcall(saveLocalData,self.secondChanceKey,nil) end
+end
+
+-- Zwraca kopie i od razu ja kasuje (druga szansa jest jednorazowa).
+function SaveManager:takeSecondChance()
+    local data=self:read(self.secondChanceKey)
+    self:clearSecondChance()
+    if type(data)~="table" or data.active~=true then return nil end
+    return data
 end

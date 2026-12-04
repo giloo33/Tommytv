@@ -1,5 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-04
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- SECOND CHANCE | arena summary row DRUGA SZANSA UZYTA (from column 7, red); playtest stat UZYTE DRUGIE SZANSE
 -- INTRO SKIP | after the intro was watched once, a yellow GRAJ button next to DALEJ jumps straight to team select
 -- VOICE DIAG 3 | counts every sound() call in the session (wrapper) to see if voices die after a fixed number of sounds
 -- VOICE DIAG 2 | session voice counters (tries / failed / distinct files / last file) in STATYSTYKI TESTU
@@ -404,13 +405,14 @@ function DeveloperScreen:drawPlaytest()
         {en and "RUNS WON" or "RUNY WYGRANE",num(d.runsWon)},
         {en and "RUNS LOST (DEFEAT)" or "RUNY PRZEGRANE (SMIERC)",num(d.runsLost)},
         {en and "RUNS ABANDONED" or "RUNY PRZERWANE (MENU)",num(d.runsQuit)},
+        {en and "SECOND CHANCES USED" or "UZYTE DRUGIE SZANSE",num(d.secondChances)},
         {en and "ARENAS WON" or "WYGRANE ARENY",num(d.arenasWon)},
         {en and "ENEMIES KILLED" or "ZABICI WROGOWIE",num(d.enemiesKilled)},
         {en and "HEROES LOST" or "POLEGLI HERO",num(d.heroesLost)}
     }
     fontSize(46)
     for i,r in ipairs(rows) do
-        local y = GAME_H*(.72-(i-1)*.058)
+        local y = GAME_H*(.72-(i-1)*.053)
         textMode(CORNER)
         fill(255);local w = textSize(r[1]);text(r[1],GAME_W*.47-w,y-23)
         fill(97,225,151);text(r[2],GAME_W*.53,y-23)
@@ -605,7 +607,8 @@ local ARENA_INFO_LABELS_EN = {
     ["NAJWIECEJ POKONANYCH"] = "MOST KILLS",
     ["LACZNE ZADANE OBRAZENIA"] = "TOTAL DAMAGE",
     ["CZAS WALKI"] = "BATTLE TIME",
-    ["ZAGRANO ULEPSZENIA"] = "BUILDS PLAYED"
+    ["ZAGRANO ULEPSZENIA"] = "BUILDS PLAYED",
+    ["DRUGA SZANSA UZYTA"] = "SECOND CHANCE USED"
 }
 
 local ARENA_INFO_PREVIEW_ROWS = {
@@ -661,6 +664,12 @@ function ArenaInfoScreen:init(result,onContinue)
         {"CZAS WALKI",string.format("%d:%02d",math.floor(seconds/60),seconds%60)},
         {"ZAGRANO ULEPSZENIA",formatArenaInfoNumber(result.buildPlays)}
     }
+    -- Od 7. kolumny: DRUGA SZANSA UZYTA TAK/NIE (na czerwono).
+    if result.secondChanceUsed ~= nil then
+        local en = Localization and Localization.currentLanguage == "EN"
+        local value = result.secondChanceUsed and (en and "YES" or "TAK") or (en and "NO" or "NIE")
+        self.arenaInfoRows[#self.arenaInfoRows+1] = {"DRUGA SZANSA UZYTA",value,{255,70,70}}
+    end
 end
 
 function ArenaInfoScreen:touched(touch)
@@ -705,8 +714,10 @@ function ArenaInfoScreen:draw()
     end
 
     fontSize(72)
-    for i,row in ipairs(self.arenaInfoRows or ARENA_INFO_PREVIEW_ROWS) do
-        local y = h*(.451-(i-1)*.064)
+    local infoRows = self.arenaInfoRows or ARENA_INFO_PREVIEW_ROWS
+    local rowStep = #infoRows > 5 and .056 or .064
+    for i,row in ipairs(infoRows) do
+        local y = h*(.451-(i-1)*rowStep)
         fill(232)
         textMode(CORNER)
         local label = (en and ARENA_INFO_LABELS_EN[row[1]]) or row[1]

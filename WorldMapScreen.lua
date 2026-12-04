@@ -1,5 +1,6 @@
 -- WorldMapScreen.lua | 2026-12-04
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- SECOND CHANCE | heart placement calls onWorldMapExtraLifePlaced (run snapshot); pendingAutoTravel walks Izzy back to the heart field
 -- EXTRA LIFE SIZE | heart 20% smaller (336 px) and 15 px higher
 -- EXTRA LIFE | heart_2ch: Izzy carries a pulsing heart (behind him) until column 7, leaves it on that field; legend ZYCIE / EXTRA LIFE
 -- MAP RULES | per lane: 1st LUCK in columns 1-4; 2nd LUCK + RANDOM in 5-12 (never 7), not next to each other; column 7 always E/P/B
@@ -1052,6 +1053,8 @@ function WorldMapScreen:completeTravelTo(nodeId, afterPixelCover)
     -- EXTRA LIFE: po 6. kolumnie Izzy zostawia serduszko na polu 7. kolumny.
     if tonumber(selected.column)==7 and not self.extraLifeNodeId and not self.extraLifeUsed then
         self.extraLifeNodeId = selected.id
+        -- Main robi teraz kopie runu (stan po 6. arenie) = DRUGA SZANSA.
+        if onWorldMapExtraLifePlaced then onWorldMapExtraLifePlaced(selected.id) end
     end
 
     ------------------------------------------------
@@ -1632,6 +1635,16 @@ function WorldMapScreen:update(dt)
         self.time
         +
         dt
+
+    -- DRUGA SZANSA: po powrocie Izzy sam idzie na pole z serduszkiem.
+    if self.pendingAutoTravel and not self.travel
+        and not (isScreenPixelTransitionActive and isScreenPixelTransitionActive()) then
+        local id=self.pendingAutoTravel
+        self.pendingAutoTravel=nil
+        if not self:startTravelTo(id) then
+            print("SECOND CHANCE: auto travel to "..tostring(id).." failed")
+        end
+    end
 
     if self.travel then
 
@@ -3764,6 +3777,7 @@ function WorldMapScreen:touched(touch)
         return false
     end
     if self.zomoTravel then return true end
+    if self.pendingAutoTravel then return true end
     if self.exitConfirm then return self:touchExitConfirm(touch) end
 
     if self.nodeIntroScreen then
