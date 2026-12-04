@@ -1,4 +1,4 @@
--- DeveloperScreen.lua | 2026-12-03
+-- DeveloperScreen.lua | 2026-12-04
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- INTRO SKIP | after the intro was watched once, a yellow GRAJ button next to DALEJ jumps straight to team select
 -- VOICE DIAG 3 | counts every sound() call in the session (wrapper) to see if voices die after a fixed number of sounds

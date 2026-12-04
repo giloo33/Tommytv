@@ -1,4 +1,4 @@
--- Main.lua | 2026-12-03
+-- Main.lua | 2026-12-04
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- INTRO SKIP | intro watched to the end is remembered; next starts show GRAJ next to DALEJ (straight to team select)
 -- EXIT CONFIRM 2 | pause menu MENU GLOWNE: on the world map saves the run (CONTINUE), in battle abandons it after the confirm
