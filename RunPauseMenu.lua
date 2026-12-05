@@ -1,5 +1,6 @@
--- RunPauseMenu.lua | 2026-12-04
+-- RunPauseMenu.lua | 2026-12-05
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- MODERN FIX | pause menu dim 85% (217/255, was 210 = 82%), rect also covers the screen edges
 -- EXIT CONFIRM | MENU GLOWNE asks first (pulsing question, TAK/NIE): on the map the run is saved, in battle the run is abandoned, in WOLNA ARENA the fight ends with the score
 -- Pause and in-game audio options.
 -- TEAM DEV | new ROZWOJ EKIPY button: build summary screen available any time from the pause menu
@@ -109,7 +110,7 @@ function RunPauseMenu:draw()
     end
     local isPL=not Localization or Localization.currentLanguage~="EN"
     pushStyle()
-    rectMode(CORNER);noStroke();fill(0,0,0,210);rect(0,0,GAME_W,GAME_H)
+    rectMode(CORNER);noStroke();fill(0,0,0,217);rect(-24,-24,GAME_W+48,GAME_H+48)
     font(self.fontName);textMode(CENTER)
     if self.view=="confirm" then
         self:drawConfirm(isPL)

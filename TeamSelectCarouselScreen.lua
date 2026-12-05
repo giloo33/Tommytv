@@ -1,5 +1,6 @@
--- TeamSelectCarouselScreen.lua | 2026-11-28 20:05
+-- TeamSelectCarouselScreen.lua | 2026-12-05
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
 -- REBUILD V2 | dual rollover HERO + TACTICAL | 2560x1440
 -- +/-3 deg card tilt, gentle bob, max 6 copies, remove X, white enlarged counters
 
@@ -135,7 +136,7 @@ function TeamSelectCarouselScreen:isTacticalUnlocked(cardId)
 end
 
 function TeamSelectCarouselScreen:drawBackground()
-    background(0)
+    clearScreenBlack()
     if mainMenu and mainMenu.drawBackgroundPixels then
         mainMenu:drawBackgroundPixels()
     end

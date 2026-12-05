@@ -1,5 +1,6 @@
--- Main.lua | 2026-12-04
+-- Main.lua | 2026-12-05
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
 -- SPARTAN MADNESS | the 8 Spartans also attack twice as fast for 20 s (half the pause between hits)
 -- FINAL SCENE | the bonus scene unlocked by all 12 films no longer plays after an arena; it only appears in the FILMIKI menu
 -- FRANCO TARGETS | Francos avoid crowds another Franco already aims at (max 1 per crowd, 2 only when nothing else), instead of joining the same target
@@ -89,6 +90,18 @@
 -- INFO: INTEGER COST + 2-DIGIT RESPECT + BUTTON SPAWN CHECK
 -- Te stale musza istniec zanim Codea wykona definicje globalne ponizej.
 -- =========================================================
+
+-- MODERN FIX: opaque black screen for menus. background(0) alone did not hide
+-- the paused game in Codea modern, so an opaque rect is drawn on top as well.
+function clearScreenBlack()
+    background(0)
+    pushStyle()
+    rectMode(CORNER)
+    noStroke()
+    fill(0,0,0,255)
+    rect(-24,-24,(GAME_W or 2560)+48,(GAME_H or 1440)+48)
+    popStyle()
+end
 
 GAME_W = 2560
 GAME_H = 1440
@@ -20706,7 +20719,7 @@ function FreeFightScreen:inside(t,b)
 end
 
 function FreeFightScreen:draw()
-    background(0)
+    clearScreenBlack()
     if drawMainMenuPixelBackground then drawMainMenuPixelBackground(self) end
     local en = self:en()
     pushStyle()

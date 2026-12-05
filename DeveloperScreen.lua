@@ -1,5 +1,6 @@
--- DeveloperScreen.lua | 2026-12-04
+-- DeveloperScreen.lua | 2026-12-05
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
 -- EN TITLES | statusTitle may be a {PL,EN} table (UKONCZ GRE / SMIETNIKI (TAKTYKA) now in English on EN)
 -- SECOND CHANCE | arena summary row DRUGA SZANSA UZYTA (from column 7, red); playtest stat UZYTE DRUGIE SZANSE
 -- INTRO SKIP | after the intro was watched once, a yellow GRAJ button next to DALEJ jumps straight to team select
@@ -352,7 +353,7 @@ end
 
 -- STATYSTYKI TESTU: czas gry, runy, areny, zabici (do konca gry - pokonania Bolo).
 function DeveloperScreen:drawPlaytest()
-    background(0)
+    clearScreenBlack()
     if drawMainMenuPixelBackground then drawMainMenuPixelBackground(self) end
     local en = Localization and Localization.currentLanguage == "EN"
     local d = PlaytestStats and PlaytestStats:get() or {}
@@ -467,7 +468,7 @@ function DeveloperScreen:openRunCardLog()
 end
 
 function DeveloperScreen:drawRunCardLog()
-    background(0)
+    clearScreenBlack()
     local isPL = Localization.currentLanguage == "PL"
     local source = self.runLog and self.runLog.source or "LAST"
 
@@ -685,7 +686,7 @@ end
 function ArenaInfoScreen:draw()
     local w,h = GAME_W,GAME_H
     local en = Localization and Localization.currentLanguage == "EN"
-    background(0)
+    clearScreenBlack()
     if drawMainMenuPixelBackground then drawMainMenuPixelBackground(self) end
     pushStyle()
     font(self.fontName)
@@ -745,7 +746,7 @@ function DeveloperScreen:draw()
         return
     end
     if self.mode == "DEFEAT_TEST" and self.testDefeatScreen then
-        background(0)
+        clearScreenBlack()
         if not (isScreenPixelTransitionActive and isScreenPixelTransitionActive()) then
             self.testDefeatScreen:update(DeltaTime or 0.016)
         end
@@ -787,7 +788,7 @@ function DeveloperScreen:draw()
     end
 
     if self.mode=="HERO_FILM_MENU" then
-        background(0)
+        clearScreenBlack()
         for i,film in ipairs(HeroUnlockFilm.choices) do
             self:drawStoryMenuButton(self:heroFilmMenuButton(i),film.name)
         end
@@ -795,7 +796,7 @@ function DeveloperScreen:draw()
         return
     end
 
-    background(0)
+    clearScreenBlack()
     self:drawStoryMenuButton(self.heroFilmsButton,"NOWY HERO")
     local en = Localization and Localization.currentLanguage == "EN"
     self:drawStoryMenuButton(self.arenaInfoButton,en and "ARENA SUMMARY" or "INFO ARENY")
@@ -1415,7 +1416,7 @@ function IzzyTalkPreview:textLayout()
     return layout
 end
 function IzzyTalkPreview:drawCredits()
-    background(0)
+    clearScreenBlack()
     drawMainMenuPixelBackground(self)
     pushStyle()
     font(self.fontName);textMode(CENTER)
@@ -1457,7 +1458,7 @@ function IzzyTalkPreview:drawCredits()
 end
 function IzzyTalkPreview:draw()
     if self.creditsActive then self:drawCredits();return end
-    background(0)
+    clearScreenBlack()
     pushStyle()
     spriteMode(CENTER)
     local img=self.frames[self.frame] or self.frames[2] or self.frames[1] or self.frames[3]
@@ -1612,7 +1613,7 @@ function AchievementStatusView:button(b,label,active)
 end
 function AchievementStatusView:draw()
     local w,h=GAME_W or 2560,GAME_H or 1440
-    background(0)
+    clearScreenBlack()
     drawMainMenuPixelBackground(self)
     pushStyle()
     font(self.fontName);fontSize(66);fill(255);textMode(CENTER)
@@ -2222,7 +2223,7 @@ local function drawStoryAtmosphere(scene,withRain)
 end
 
 function BlackArenaIntroPreview:draw()
-    background(0)
+    clearScreenBlack()
     if self.closed then return end
     local scene=self.scenes[self.index]
     local kind,line=scene[1],scene[2]
@@ -2414,7 +2415,7 @@ function HeroUnlockFilm:update(dt)
 end
 
 function HeroUnlockFilm:draw()
-    background(0)
+    clearScreenBlack()
     local stage=self.stage
     local entering=self.elapsed-HERO_FILM_TITLE_SECONDS
     local bioTime=entering-HERO_FILM_ENTRANCE_SECONDS
@@ -2744,7 +2745,7 @@ function BoxingLoadingPreview:menuSceneZoom()
 end
 
 function BoxingLoadingPreview:draw()
-    background(0)
+    clearScreenBlack()
     local w,h=GAME_W or 2560,GAME_H or 1440
     -- Ekran LOADING: Izzy + worek w rozmiarze z menu glownego, nisko na ekranie,
     -- zeby worek nie wchodzil na logo (bylo h*.5-80, teraz o 150 px nizej).
@@ -3054,7 +3055,7 @@ function FirstMeetingPreview:drawCaption(x,y,maxWidth)
 end
 
 function FirstMeetingPreview:draw()
-    background(0)
+    clearScreenBlack()
     drawStoryBackground(self)
     pushStyle()
     noSmooth()
@@ -3218,7 +3219,7 @@ function ShoeShopPreview:update(dt)
 end
 
 function ShoeShopPreview:draw()
-    background(0)
+    clearScreenBlack()
     drawStoryBackground(self)
     pushStyle()
     noSmooth()
@@ -3422,7 +3423,7 @@ function FenceConversationPreview:update(dt)
 end
 
 function FenceConversationPreview:draw()
-    background(0)
+    clearScreenBlack()
     drawStoryBackground(self)
     pushStyle()
     noSmooth()
@@ -3590,7 +3591,7 @@ function PhoneCallPreview:drawPhone(ringing)
 end
 
 function PhoneCallPreview:draw()
-    background(0)
+    clearScreenBlack()
     drawStoryBackground(self)
     pushStyle()
     noSmooth()
@@ -3749,7 +3750,7 @@ function DinnerPreview:drawSteam()
 end
 
 function DinnerPreview:draw()
-    background(0)
+    clearScreenBlack()
     drawStoryBackground(self)
     pushStyle()
     noSmooth()
@@ -3939,7 +3940,7 @@ function AtMomsPreview:drawCouple()
 end
 
 function AtMomsPreview:draw()
-    background(0)
+    clearScreenBlack()
     drawStoryBackground(self)
     pushStyle()
     noSmooth()
@@ -4093,7 +4094,7 @@ function GrandmaBoxingPreview:update(dt)
 end
 
 function GrandmaBoxingPreview:draw()
-    background(0)
+    clearScreenBlack()
     drawStoryBackground(self)
     pushStyle()
     noSmooth()
@@ -4425,7 +4426,7 @@ function EstateRunPreview:drawTiles(offset)
 end
 
 function EstateRunPreview:draw()
-    background(0)
+    clearScreenBlack()
     drawStoryBackground(self)
     pushStyle()
     noSmooth()
@@ -4577,7 +4578,7 @@ function FinalBriefingPreview:update(dt)
 end
 
 function FinalBriefingPreview:draw()
-    background(0)
+    clearScreenBlack()
     drawStoryBackground(self)
     pushStyle()
     noSmooth()
@@ -4800,7 +4801,7 @@ function FinalePreview:update(dt)
 end
 
 function FinalePreview:draw()
-    background(0)
+    clearScreenBlack()
     drawStoryBackground(self)
     pushStyle()
     noSmooth()
@@ -5054,7 +5055,7 @@ end
 function FlashbackFilm:draw()
     local t=self.openingTime
     if t<FLASHBACK_TITLE_SECONDS then
-        background(0)
+        clearScreenBlack()
         local fadeIn=introClamp(t/.24)
         local fadeOut=introClamp((FLASHBACK_TITLE_SECONDS-t)/.30)
         local opacity=math.min(fadeIn,fadeOut)
@@ -5504,7 +5505,7 @@ function BonusFilm:drawBrawl()
 end
 
 function BonusFilm:draw()
-    background(0)
+    clearScreenBlack()
     if self.closed then return end
     if self.sub then
         self.sub:draw()

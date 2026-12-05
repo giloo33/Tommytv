@@ -1,5 +1,6 @@
--- MainMenu.lua | 2026-12-02
+-- MainMenu.lua | 2026-12-05
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
 -- BONUS FILM | FILMIKI: 13th field SCENA FINALOWA under the two columns (red while locked)
 -- FREE FIGHT | new bottom button WOLNA ARENA / FREE FIGHT (red and locked until the game is beaten)
 -- LOGO GRY | PL: wmap_logo, EN: logo_gry_uk (HOOLIGAN ONE).
@@ -603,7 +604,7 @@ end
 
 function MainMenu:draw()
 
-    background(0)
+    clearScreenBlack()
     self:drawBackgroundPixels()
 
     if self.screen == "options" then

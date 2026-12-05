@@ -1,5 +1,6 @@
--- StageClearScreen.lua | 2026-12-01
+-- StageClearScreen.lua | 2026-12-05
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
 -- FREE FIGHT | team progress in FREE FIGHT ignores the story run card log
 -- TEAM DEV | title shows team BUILD percent (ROZWOJ EKIPY 85%)
 -- TEAM DEV | teamDevelopment mode: same build summary opened from the pause menu (title ROZWOJ EKIPY, button POWROT)
@@ -1471,7 +1472,7 @@ end
 
 function StageClearScreen:draw()
 
-    background(0)
+    clearScreenBlack()
     if drawMainMenuPixelBackground then drawMainMenuPixelBackground(self) end
 
     local alpha =

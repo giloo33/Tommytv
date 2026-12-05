@@ -1,5 +1,6 @@
--- TeamManagerScreen.lua | 2026-11-28 19:50
+-- TeamManagerScreen.lua | 2026-12-05
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
 -- TEAM MANAGER V4 | no top BACK; GO same 75px style as RESET
 -- TEAM MANAGER V3 | TEAM MANAGER title; RESET; MAX feedback; branding +30%
 -- TEAM MANAGER V2 | real changes vs initial composition; same HERO restored = no change
@@ -266,7 +267,7 @@ end
 
 
 function TeamManagerScreen:drawBackground()
-    background(0)
+    clearScreenBlack()
     if MainMenu and MainMenu.drawBackgroundPixels then
         MainMenu.drawBackgroundPixels(self)
     end

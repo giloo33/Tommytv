@@ -1,5 +1,6 @@
 -- TreasureRewardScreen.lua | 2026-12-05
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
 -- MODERN FIX | LUCK reward card drawn directly (no setContext buffer) - card background was invisible in Codea modern
 -- TREASURE V11 | reveal-time shake ramps with fade; no static-to-shake jump
 -- TREASURE V10 | all rewards shake; fade message at design Y1250; GO after reveal
@@ -726,7 +727,7 @@ end
 function TreasureRewardScreen:drawBackground()
     -- Wspolny jezyk wizualny z MAIN MENU: czern + ruchome ciemne piksele.
     -- Stary pelnoekranowy asset tla byl nieczytelny i przykrywal nowe tlo.
-    background(0)
+    clearScreenBlack()
 end
 
 

@@ -1,5 +1,6 @@
--- ArenaTipScreen.lua | 2026-11-28 19:35
+-- ArenaTipScreen.lua | 2026-12-05
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
 -- 10 ekranow porad przed arena + tryb loading / READY 3 2 1 + losowy tekst + GO.
 -- Preview TWORCA: LEWO / GO / PRAWO.
 
@@ -607,7 +608,7 @@ function ArenaTipScreen:drawCountdownPhase()
 end
 
 function ArenaTipScreen:draw()
-    background(0)
+    clearScreenBlack()
     if drawMainMenuPixelBackground then drawMainMenuPixelBackground(self) end
 
     if self.phase == "tip" then

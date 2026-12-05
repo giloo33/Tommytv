@@ -1,5 +1,6 @@
--- CardBrowserScreen.lua | 2026-11-28 19:52
+-- CardBrowserScreen.lua | 2026-12-05
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
 -- AWAY DAYS: HOOLIGAN REVENGE
 -- NEW CARD GALLERY
 -- HERO / BUILD / TACTICAL / FREE
@@ -418,7 +419,7 @@ function CardBrowserScreen:rebuildMenuLayout()
 end
 
 function CardBrowserScreen:drawBackground()
-    background(0)
+    clearScreenBlack()
     if MainMenu and MainMenu.drawBackgroundPixels then
         MainMenu.drawBackgroundPixels(self)
     end
