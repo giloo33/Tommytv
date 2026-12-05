@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-05
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- MODERN COMPAT | legacy->modern layer (codea.legacy export, clip/readImage fallbacks, DeltaTime/ElapsedTime from time.* updated at the start of draw)
 -- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
 -- SPARTAN MADNESS | the 8 Spartans also attack twice as fast for 20 s (half the pause between hits)
 -- FINAL SCENE | the bonus scene unlocked by all 12 films no longer plays after an arena; it only appears in the FILMIKI menu
@@ -90,6 +91,30 @@
 -- INFO: INTEGER COST + 2-DIGIT RESPECT + BUTTON SPAWN CHECK
 -- Te stale musza istniec zanim Codea wykona definicje globalne ponizej.
 -- =========================================================
+
+-- Nakladka zgodnosci Legacy -> Modern
+pcall(function() require('codea.legacy'):export() end)
+
+if clip == nil then
+    function clip(x, y, w, h)
+        if x then style.clip(x, y, w, h)
+        else style.noClip() end
+    end
+end
+
+if readImage == nil then
+    function readImage(...) return image.read(...) end
+end
+
+DeltaTime = 0
+ElapsedTime = 0
+local function aktualizujCzas()
+    -- Na legacy (iPad) "time" nie istnieje: wtedy czas ustawia sam Codea.
+    if type(time) == "table" and time.delta then
+        DeltaTime = time.delta
+        ElapsedTime = time.elapsed
+    end
+end
 
 -- MODERN FIX: opaque black screen for menus. background(0) alone did not hide
 -- the paused game in Codea modern, so an opaque rect is drawn on top as well.
@@ -16965,6 +16990,7 @@ local function updateFrancoCounter(dt)
 end
 
 function draw()
+    aktualizujCzas()
 
     local dt =
         DeltaTime
