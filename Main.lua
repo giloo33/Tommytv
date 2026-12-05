@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-05
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- DT LIMIT | DeltaTime capped at 0.1 s per frame (legacy and modern): a frame hitch slows the game briefly instead of skipping timers
 -- MODERN COMPAT | legacy->modern layer (codea.legacy export, clip/readImage fallbacks, DeltaTime/ElapsedTime from time.* updated at the start of draw)
 -- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
 -- SPARTAN MADNESS | the 8 Spartans also attack twice as fast for 20 s (half the pause between hits)
@@ -114,6 +115,9 @@ local function aktualizujCzas()
         DeltaTime = time.delta
         ElapsedTime = time.elapsed
     end
+    -- DT LIMIT: przyciecie (ladowanie, GC) nie moze przeskoczyc gry.
+    -- Maks 0.1 s na klatke - gra chwile zwalnia zamiast teleportowac jednostki.
+    DeltaTime = math.max(0, math.min(DeltaTime or 0, 0.1))
 end
 
 -- MODERN FIX: opaque black screen for menus. background(0) alone did not hide
