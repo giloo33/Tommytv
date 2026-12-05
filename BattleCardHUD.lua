@@ -1,5 +1,6 @@
 -- BattleCardHUD.lua | 2026-12-05
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- CARD EDGE FIX | procedural card backgrounds: base rect inset 2 px (hero/tactical/free/gold-blue/build) - no white jagged fringe on rotated cards in Codea modern
 -- HAND DIM | inactive hand cards dimmed 210/255 (was 127)
 -- OVERKILL + IZZY FREE V1 | OVR gold + HP FREE cards
 -- HERO-ONLY RECYCLE V1 | BLUE expires in place; recycle counter is HERO only
@@ -3228,7 +3229,7 @@ function BattleCardHUD:drawProceduralHeroBackground(bandColor)
 
     -- Jasna baza / stabilny pixel pattern.
     fill(239,239,239,255)
-    rect(0,0,cardW,cardH)
+    rect(2,2,cardW-4,cardH-4)  -- EDGE FIX: base inset 2 px, so it never shows as a white fringe outside the tiles/band
 
     local bodyTop = cardH - bandH
     local shades = {214,219,223,228,233,238,242}
@@ -3254,10 +3255,10 @@ function BattleCardHUD:drawProceduralHeroBackground(bandColor)
 
     -- Delikatne pionowe refleksy z zaakceptowanego prototypu.
     fill(255,255,255,92)
-    rect(72.8 - 12.5, 0, 25, cardH)
+    rect(72.8 - 12.5, 2, 25, cardH-4)
 
     fill(255,255,255,64)
-    rect(131 - 34, 0, 68, cardH)
+    rect(131 - 34, 2, 68, cardH-4)
 
     font(self.fontName or "VCROSDMono")
     textMode(CENTER)
@@ -4823,7 +4824,7 @@ function BattleCardHUD:drawTacticalProceduralBackground()
 
     -- Czerwona baza i stabilny pattern 24x24.
     fill(154,18,24,255)
-    rect(0,0,w,h)
+    rect(2,2,w-4,h-4)  -- EDGE FIX: base inset 2 px, so it never shows as a white fringe outside the tiles/band
 
     local shades = {
         color(116,8,13,255),
@@ -4948,7 +4949,8 @@ function BattleCardHUD:drawFreeProceduralBackground()
     local bodyTop = h-bandH
 
     fill(194,232,247,255)
-    rect(0,0,w,h)local shades = {
+    rect(2,2,w-4,h-4)  -- EDGE FIX: base inset 2 px, so it never shows as a white fringe outside the tiles/band
+    local shades = {
         color(224,246,255,255),
         color(211,240,252,255),
         color(197,233,249,255),
@@ -5027,7 +5029,7 @@ function BattleCardHUD:drawArenaRareBackground(isBlue)
     else
         fill(255,228,56,255)
     end
-    rect(0,0,w,h)
+    rect(2,2,w-4,h-4)  -- EDGE FIX: base inset 2 px, so it never shows as a white fringe outside the tiles/band
 
     local shades
     if isBlue then
@@ -5627,7 +5629,7 @@ function BattleCardHUD:drawBuildProceduralBackground(def)
 
     -- Jasne kodowe tlo BUILD: ten sam spokojny charakter co zaakceptowana wersja.
     fill(238,240,242,255)
-    rect(0,0,w,h)
+    rect(2,2,w-4,h-4)  -- EDGE FIX: base inset 2 px, so it never shows as a white fringe outside the tiles/band
     local shades={
         color(248,249,250,255), color(243,245,246,255),
         color(237,240,242,255), color(232,235,238,255),
