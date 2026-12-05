@@ -1,5 +1,6 @@
--- TreasureRewardScreen.lua | 2026-11-28 17:37
+-- TreasureRewardScreen.lua | 2026-12-05
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- MODERN FIX | LUCK reward card drawn directly (no setContext buffer) - card background was invisible in Codea modern
 -- TREASURE V11 | reveal-time shake ramps with fade; no static-to-shake jump
 -- TREASURE V10 | all rewards shake; fade message at design Y1250; GO after reveal
 -- TREASURE V9 | title font 75 px, white
@@ -970,89 +971,28 @@ function TreasureRewardScreen:getRewardImage(rewardId)
 end
 
 
-function TreasureRewardScreen:drawRewardFace(
-    rewardId,
-    x,
-    y,
-    angle,
-    alphaValue,
-    scaleValue
-)
-
-    local entry =
-        self:getRewardImage(
-            rewardId
-        )
-
-    if
-        not entry
-        or not entry.image
-    then
-        return
-    end
-
-    local scaleV =
-        scaleValue
-        or 1.0
-
-    ------------------------------------------------
-    -- Powiekszamy sprite o proporcje paddingu,
-    -- dzieki czemu WLASCIWA KARTA nadal ma dokladnie
-    -- self.cardW x self.cardH, a margines tylko chroni overflow.
-    ------------------------------------------------
-    local paddedDrawW =
-        self.cardW
-        *
-        (
-            entry.bufferW
-            /
-            entry.cardW
-        )
-        *
-        scaleV
-
-    local paddedDrawH =
-        self.cardH
-        *
-        (
-            entry.bufferH
-            /
-            entry.cardH
-        )
-        *
-        scaleV
-
+function TreasureRewardScreen:drawRewardFace(rewardId,x,y,angle,alphaValue,scaleValue)
+    -- MODERN FIX: draw the card straight to the screen. Codea modern lost the
+    -- card background sprite inside the old setContext() buffer.
+    local renderer=self.cardRenderer
+    if not rewardId or not renderer or not renderer.drawCardAt then return end
+    local scaleV=scaleValue or 1.0
+    local sourceW=renderer.CARD_W or 260
+    local sourceH=renderer.CARD_H or 372
     pushStyle()
     pushMatrix()
-
-    translate(
-        x,
-        y
-    )
-
-    rotate(
-        angle or 0
-    )
-
-    spriteMode(CENTER)
-
-    tint(
-        255,
-        255,
-        255,
-        alphaValue or 255
-    )
-
-    sprite(
-        entry.image,
-        0,
-        0,
-        paddedDrawW,
-        paddedDrawH
-    )
-
-    noTint()
-
+    translate(x,y)
+    rotate(angle or 0)
+    scale(self.cardW/sourceW*scaleV,self.cardH/sourceH*scaleV)
+    renderer:drawCardAt({kind="blue",id=rewardId},0,0,1.0,0,255)
+    -- Fade-in over the black stage: cover with black (tint() does not fade text/rects).
+    local fade=255-(alphaValue or 255)
+    if fade>0.5 then
+        rectMode(CENTER)
+        noStroke()
+        fill(0,0,0,fade)
+        rect(0,0,sourceW*1.32,sourceH*1.32)
+    end
     popMatrix()
     popStyle()
 end
