@@ -1,5 +1,6 @@
--- BattleCardHUD.lua | 2026-11-28 20:05
+-- BattleCardHUD.lua | 2026-12-05
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- HAND DIM | inactive hand cards dimmed 210/255 (was 127)
 -- OVERKILL + IZZY FREE V1 | OVR gold + HP FREE cards
 -- HERO-ONLY RECYCLE V1 | BLUE expires in place; recycle counter is HERO only
 -- TEAM SELECT CAROUSEL V1 | tactical slots come from player selection; old backs removed
@@ -6315,7 +6316,7 @@ function BattleCardHUD:drawCardAt(card, x, y, scaleValue, angleValue, alphaValue
         -- Draw in the card's own coordinates, without switching away from the arena render target.
         rectMode(CORNER)
         noStroke()
-        fill(0, 0, 0, 127 * faceAlpha / 255)
+        fill(0, 0, 0, 210 * faceAlpha / 255)
         rect(0, 0, self.CARD_W, self.CARD_H)
     end
 
