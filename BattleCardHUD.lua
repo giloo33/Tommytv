@@ -1,5 +1,6 @@
 -- BattleCardHUD.lua | 2026-12-06
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- GOLD PULSE | gold cards in hand (after the 3 s lock): pulsing pixel gold glow behind the card + faster, stronger golden light sweep every 2 s
 -- BUILD EXIT | a played BUILD card leaves like a tactical card: zoom, spin and fly off the left edge (instead of the discard arc)
 -- BUILD PULSE | playable BUILD cards in hand breathe (+3.5% every 2.5 s) and get a pixel light sweep every 3.2 s; only when affordable and not locked
 -- TACTICAL DRAG | tactical cards are dragged like hand cards (tap = shake only); drop anywhere activates: instant cards grow, spin and fly off the left edge, timed cards fly from the drop point to the countdown column; a rejected card glides back to its slot
@@ -6482,6 +6483,12 @@ function BattleCardHUD:drawSlot(slotIndex, x, y, scaleValue, angleValue)
         drawScale = drawScale * (1 + (self.buildPulseAmount or 0.035) * b)
     end
 
+    -- GOLD: pulsujaca zlota poswiata pod karta + mocniejszy zloty blysk.
+    local goldPulse = self:isGoldPulseCard(card)
+    if goldPulse then
+        self:drawGoldGlow((x or 0) + shakeX, y, drawScale, angleValue, t)
+    end
+
     self:drawCardAt(
         card,
         (x or 0) + shakeX,
@@ -6493,7 +6500,46 @@ function BattleCardHUD:drawSlot(slotIndex, x, y, scaleValue, angleValue)
 
     if buildPulse then
         self:drawBuildShine((x or 0) + shakeX, y, drawScale, angleValue, t)
+    elseif goldPulse then
+        self:drawBuildShine((x or 0) + shakeX, y, drawScale, angleValue, t, self.goldShineStyle)
     end
+end
+
+-- Zlota karta (FREE ARENA, nie niebieska) po zdjeciu 3 s blokady.
+function BattleCardHUD:isGoldPulseCard(card)
+    if not card or card.kind ~= "blue" or self.discardModalActive then return false end
+    local def = BlueCardTestData and BlueCardTestData.cards and BlueCardTestData.cards[card.id]
+    if not def or def.arenaVisual ~= true or def.arenaBlueVisual == true then return false end
+    if self.deckManager and self.deckManager.isCardLocked and self.deckManager:isCardLocked(card) then return false end
+    return true
+end
+
+BattleCardHUD.goldShineStyle = {
+    period = 2.0, sweep = 0.40,
+    r = 255, g = 236, b = 140,
+    layers = {{54, 80}, {26, 170}}
+}
+
+-- Pikselowa aura: 3 warstwy coraz wiekszych prostokatow pod karta.
+function BattleCardHUD:drawGoldGlow(x, y, scaleValue, angleValue, t)
+    local period = self.goldGlowPeriod or 1.6
+    local pulse = 0.5 - 0.5 * math.cos(t / period * math.pi * 2)
+    local W,H = self.CARD_W, self.CARD_H
+    pushMatrix()
+    translate(x, y)
+    rotate(angleValue or 0)
+    scale(scaleValue or 1)
+    pushStyle()
+    rectMode(CENTER)
+    noStroke()
+    local rings = {{22, 40}, {14, 70}, {7, 110}}
+    for _,ring in ipairs(rings) do
+        local grow = ring[1] * (0.55 + 0.45 * pulse)
+        fill(255, 205, 40, ring[2] * (0.35 + 0.65 * pulse))
+        rect(0, 0, W + grow * 2, H + grow * 2)
+    end
+    popStyle()
+    popMatrix()
 end
 
 function BattleCardHUD:isBuildCardRef(card)
@@ -6512,9 +6558,9 @@ end
 
 -- Ukosny pas swiatla przelatujacy przez karte. Rysowany pikselowymi
 -- paskami 12 px (styl gry), zawsze w obrysie karty - bez maski i mesh.
-function BattleCardHUD:drawBuildShine(x, y, scaleValue, angleValue, t)
-    local period = self.buildShinePeriod or 3.2
-    local sweep = self.buildShineSweep or 0.55
+function BattleCardHUD:drawBuildShine(x, y, scaleValue, angleValue, t, style)
+    local period = (style and style.period) or self.buildShinePeriod or 3.2
+    local sweep = (style and style.sweep) or self.buildShineSweep or 0.55
     local local_t = t % period
     if local_t > sweep then return end
     local p = local_t / sweep
@@ -6533,10 +6579,13 @@ function BattleCardHUD:drawBuildShine(x, y, scaleValue, angleValue, t)
     rectMode(CORNER)
     noStroke()
     local fade = math.sin(p * math.pi)
-    local layers = {{46, 55}, {22, 120}}
+    local layers = (style and style.layers) or {{46, 55}, {22, 120}}
+    local cr = (style and style.r) or 255
+    local cg = (style and style.g) or 255
+    local cb = (style and style.b) or 255
     for _,layer in ipairs(layers) do
         local half, alpha = layer[1] * 0.5, layer[2] * fade
-        fill(255, 255, 255, alpha)
+        fill(cr, cg, cb, alpha)
         local yy = 0
         while yy < H do
             local h = math.min(step, H - yy)
