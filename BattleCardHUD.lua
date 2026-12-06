@@ -1,5 +1,6 @@
 -- BattleCardHUD.lua | 2026-12-06
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- BUILD EXIT | a played BUILD card leaves like a tactical card: zoom, spin and fly off the left edge (instead of the discard arc)
 -- BUILD PULSE | playable BUILD cards in hand breathe (+3.5% every 2.5 s) and get a pixel light sweep every 3.2 s; only when affordable and not locked
 -- TACTICAL DRAG | tactical cards are dragged like hand cards (tap = shake only); drop anywhere activates: instant cards grow, spin and fly off the left edge, timed cards fly from the drop point to the countdown column; a rejected card glides back to its slot
 -- CARD EDGE FIX | procedural card backgrounds: base rect inset 2 px (hero/tactical/free/gold-blue/build) - no white jagged fringe on rotated cards in Codea modern
@@ -1684,7 +1685,10 @@ end
 function BattleCardHUD:drawTacticalExitFx()
     for _,fx in ipairs(self.tacticalExitFx or {}) do
         local x,y,angle,scaleV = self:getTacticalExitPose(fx)
+        -- Zagrana BUILD jest juz oplacona: bez przyciemnienia "za malo RESPECT".
+        self._suppressUnavailableDim = fx.noDim == true
         self:drawCardAt({kind="blue",id=fx.id}, x, y, scaleV, angle, 255)
+        self._suppressUnavailableDim = false
     end
 end
 
@@ -2811,6 +2815,21 @@ function BattleCardHUD:beginHandTransition(slotIndex, playedCard, beforeHand)
 
         movers = movers
     }
+
+    -- BUILD EXIT: zagrana karta BUILD wylatuje jak karta TACTICAL
+    -- (zoom + obrot wokol wlasnej osi + odlot za lewa krawedz).
+    if self:isBuildCardRef(playedCard) and self.handTransition.discardPlayed then
+        self.handTransition.discardPlayed = false
+        table.insert(self.tacticalExitFx, {
+            id = playedCard.id,
+            x = self.handTransition.playedX,
+            y = self.handTransition.playedY,
+            angle = 0,
+            scale = (self.dragScale or 1.06) + 0.035,
+            t = 0,
+            noDim = true
+        })
+    end
 
     self._playedReleaseX = nil
     self._playedReleaseY = nil
@@ -6409,6 +6428,7 @@ function BattleCardHUD:drawCardAt(card, x, y, scaleValue, angleValue, alphaValue
     elseif card.kind == "blue" then
         local def = BlueCardTestData and BlueCardTestData.cards and BlueCardTestData.cards[card.id]
         unavailable = def and def.cardFamily == "BUILD"
+            and not self._suppressUnavailableDim
             and (respect or 0) < self:getBlueRespectCost(card.id)
         self:drawBlueCardFace(card.id)
     end
@@ -6474,6 +6494,12 @@ function BattleCardHUD:drawSlot(slotIndex, x, y, scaleValue, angleValue)
     if buildPulse then
         self:drawBuildShine((x or 0) + shakeX, y, drawScale, angleValue, t)
     end
+end
+
+function BattleCardHUD:isBuildCardRef(card)
+    if not card or card.kind ~= "blue" then return false end
+    local def = BlueCardTestData and BlueCardTestData.cards and BlueCardTestData.cards[card.id]
+    return def ~= nil and def.cardFamily == "BUILD"
 end
 
 function BattleCardHUD:isBuildPulseCard(card)
