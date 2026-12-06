@@ -1,5 +1,6 @@
 -- BattleCardHUD.lua | 2026-12-06
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- BUILD PULSE | playable BUILD cards in hand breathe (+3.5% every 2.5 s) and get a pixel light sweep every 3.2 s; only when affordable and not locked
 -- TACTICAL DRAG | tactical cards are dragged like hand cards (tap = shake only); drop anywhere activates: instant cards grow, spin and fly off the left edge, timed cards fly from the drop point to the countdown column; a rejected card glides back to its slot
 -- CARD EDGE FIX | procedural card backgrounds: base rect inset 2 px (hero/tactical/free/gold-blue/build) - no white jagged fringe on rotated cards in Codea modern
 -- HAND DIM | inactive hand cards dimmed 210/255 (was 127)
@@ -6451,14 +6452,77 @@ function BattleCardHUD:drawSlot(slotIndex, x, y, scaleValue, angleValue)
             slotIndex
         )
 
+    -- BUILD PULSE: grywalna karta BUILD "oddycha" i co chwile przelatuje po niej blysk.
+    local buildPulse = self:isBuildPulseCard(card)
+    local drawScale = scaleValue or 1.0
+    local t = (self.handIdleTime or 0) + slotIndex * 0.37
+    if buildPulse then
+        local period = self.buildPulsePeriod or 2.5
+        local b = 0.5 - 0.5 * math.cos(t / period * math.pi * 2)
+        drawScale = drawScale * (1 + (self.buildPulseAmount or 0.035) * b)
+    end
+
     self:drawCardAt(
         card,
         (x or 0) + shakeX,
         y,
-        scaleValue,
+        drawScale,
         angleValue,
         255
     )
+
+    if buildPulse then
+        self:drawBuildShine((x or 0) + shakeX, y, drawScale, angleValue, t)
+    end
+end
+
+function BattleCardHUD:isBuildPulseCard(card)
+    if not card or card.kind ~= "blue" or self.discardModalActive then return false end
+    local def = BlueCardTestData and BlueCardTestData.cards and BlueCardTestData.cards[card.id]
+    if not def or def.cardFamily ~= "BUILD" then return false end
+    if self.deckManager and self.deckManager.isCardLocked and self.deckManager:isCardLocked(card) then return false end
+    return (respect or 0) >= self:getBlueRespectCost(card.id)
+end
+
+-- Ukosny pas swiatla przelatujacy przez karte. Rysowany pikselowymi
+-- paskami 12 px (styl gry), zawsze w obrysie karty - bez maski i mesh.
+function BattleCardHUD:drawBuildShine(x, y, scaleValue, angleValue, t)
+    local period = self.buildShinePeriod or 3.2
+    local sweep = self.buildShineSweep or 0.55
+    local local_t = t % period
+    if local_t > sweep then return end
+    local p = local_t / sweep
+    local W,H = self.CARD_W, self.CARD_H
+    local slope = 0.45
+    local travel = W + H * slope + 120
+    local center = -60 + travel * p
+    local step = 12
+
+    pushMatrix()
+    translate(x, y)
+    rotate(angleValue or 0)
+    scale(scaleValue or 1)
+    translate(-W * 0.5, -H * 0.5)
+    pushStyle()
+    rectMode(CORNER)
+    noStroke()
+    local fade = math.sin(p * math.pi)
+    local layers = {{46, 55}, {22, 120}}
+    for _,layer in ipairs(layers) do
+        local half, alpha = layer[1] * 0.5, layer[2] * fade
+        fill(255, 255, 255, alpha)
+        local yy = 0
+        while yy < H do
+            local h = math.min(step, H - yy)
+            local cx = center - (yy + h * 0.5) * slope
+            local x0 = math.max(0, cx - half)
+            local x1 = math.min(W, cx + half)
+            if x1 > x0 then rect(x0, yy, x1 - x0, h) end
+            yy = yy + step
+        end
+    end
+    popStyle()
+    popMatrix()
 end
 
 
