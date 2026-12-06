@@ -1,5 +1,6 @@
 -- BattleCardHUD.lua | 2026-12-06
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- FREE PULSE | blue FREE cards in hand (after the 3 s lock): same glow + sweep as gold, in light blue
 -- LOCK DIM | 3 s draw lock overlay 210/255 (was 125), same as inactive cards
 -- GOLD PULSE | gold cards in hand (after the 3 s lock): pulsing pixel gold glow behind the card + faster, stronger golden light sweep every 2 s
 -- BUILD EXIT | a played BUILD card leaves like a tactical card: zoom, spin and fly off the left edge (instead of the discard arc)
@@ -6485,9 +6486,13 @@ function BattleCardHUD:drawSlot(slotIndex, x, y, scaleValue, angleValue)
     end
 
     -- GOLD: pulsujaca zlota poswiata pod karta + mocniejszy zloty blysk.
+    -- FREE (niebieskie): to samo w jasnoniebieskim kolorze.
     local goldPulse = self:isGoldPulseCard(card)
+    local freePulse = not goldPulse and self:isFreeBluePulseCard(card)
     if goldPulse then
         self:drawGoldGlow((x or 0) + shakeX, y, drawScale, angleValue, t)
+    elseif freePulse then
+        self:drawGoldGlow((x or 0) + shakeX, y, drawScale, angleValue, t, BattleCardHUD.freeGlowColor)
     end
 
     self:drawCardAt(
@@ -6503,8 +6508,26 @@ function BattleCardHUD:drawSlot(slotIndex, x, y, scaleValue, angleValue)
         self:drawBuildShine((x or 0) + shakeX, y, drawScale, angleValue, t)
     elseif goldPulse then
         self:drawBuildShine((x or 0) + shakeX, y, drawScale, angleValue, t, self.goldShineStyle)
+    elseif freePulse then
+        self:drawBuildShine((x or 0) + shakeX, y, drawScale, angleValue, t, self.freeShineStyle)
     end
 end
+
+-- Darmowa niebieska karta FREE (nie zlota) po zdjeciu 3 s blokady.
+function BattleCardHUD:isFreeBluePulseCard(card)
+    if not card or card.kind ~= "blue" or self.discardModalActive then return false end
+    local def = BlueCardTestData and BlueCardTestData.cards and BlueCardTestData.cards[card.id]
+    if not def or def.cardFamily ~= "FREE" or def.arenaVisual == true then return false end
+    if self.deckManager and self.deckManager.isCardLocked and self.deckManager:isCardLocked(card) then return false end
+    return true
+end
+
+BattleCardHUD.freeGlowColor = {120, 210, 255}
+BattleCardHUD.freeShineStyle = {
+    period = 2.0, sweep = 0.40,
+    r = 215, g = 245, b = 255,
+    layers = {{54, 80}, {26, 170}}
+}
 
 -- Zlota karta (FREE ARENA, nie niebieska) po zdjeciu 3 s blokady.
 function BattleCardHUD:isGoldPulseCard(card)
@@ -6522,7 +6545,10 @@ BattleCardHUD.goldShineStyle = {
 }
 
 -- Pikselowa aura: 3 warstwy coraz wiekszych prostokatow pod karta.
-function BattleCardHUD:drawGoldGlow(x, y, scaleValue, angleValue, t)
+function BattleCardHUD:drawGoldGlow(x, y, scaleValue, angleValue, t, glowColor)
+    local gr = glowColor and glowColor[1] or 255
+    local gg = glowColor and glowColor[2] or 205
+    local gb = glowColor and glowColor[3] or 40
     local period = self.goldGlowPeriod or 1.6
     local pulse = 0.5 - 0.5 * math.cos(t / period * math.pi * 2)
     local W,H = self.CARD_W, self.CARD_H
@@ -6536,7 +6562,7 @@ function BattleCardHUD:drawGoldGlow(x, y, scaleValue, angleValue, t)
     local rings = {{22, 40}, {14, 70}, {7, 110}}
     for _,ring in ipairs(rings) do
         local grow = ring[1] * (0.55 + 0.45 * pulse)
-        fill(255, 205, 40, ring[2] * (0.35 + 0.65 * pulse))
+        fill(gr, gg, gb, ring[2] * (0.35 + 0.65 * pulse))
         rect(0, 0, W + grow * 2, H + grow * 2)
     end
     popStyle()
