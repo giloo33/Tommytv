@@ -1,5 +1,6 @@
--- WorldMapScreen.lua | 2026-12-04
+-- WorldMapScreen.lua | 2026-12-06
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- READIMAGE | uses readImageCompat() instead of deprecated readImage (modern warning)
 -- SECOND CHANCE | heart placement calls onWorldMapExtraLifePlaced (run snapshot); pendingAutoTravel walks Izzy back to the heart field
 -- EXTRA LIFE SIZE | heart 20% smaller (336 px) and 15 px higher
 -- EXTRA LIFE | heart_2ch: Izzy carries a pulsing heart (behind him) until column 7, leaves it on that field; legend ZYCIE / EXTRA LIFE
@@ -63,7 +64,7 @@ function WorldMapScreen:init(onBack,onBoss,onRunStateChanged,savedState,onBattle
     local logoKeys={"wmap_logo","logo_gry_uk"}
     if Localization and Localization.currentLanguage=="EN" then logoKeys={"logo_gry_uk","wmap_logo"} end
     for _,key in ipairs(logoKeys) do
-        local logoOK,logoImage=pcall(function() return readImage(asset[key]) end)
+        local logoOK,logoImage=pcall(function() return readImageCompat(asset[key]) end)
         if logoOK and logoImage then self.mapLogoImage=logoImage;break end
     end
     self.mapLogoW=self.mapLogoImage and self.mapLogoImage.width or nil

@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-06
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- READIMAGE | readImageCompat(): image.read in modern (no deprecation warning), readImage on legacy
 -- EDGE SEAL | endGameViewport closes all 4 edges of the 16:9 board with a ~3 physical px black strip (thin light line on top/bottom edge in modern/Android)
 -- DT LIMIT | DeltaTime capped at 0.1 s per frame (legacy and modern): a frame hitch slows the game briefly instead of skipping timers
 -- MODERN COMPAT | legacy->modern layer (codea.legacy export, clip/readImage fallbacks, DeltaTime/ElapsedTime from time.* updated at the start of draw)
@@ -106,6 +107,16 @@ end
 
 if readImage == nil then
     function readImage(...) return image.read(...) end
+end
+
+-- Wczytanie obrazka z assetu: w modern image.read (bez ostrzezenia
+-- "readImage is deprecated"), na legacy (iPad) stary readImage.
+function readImageCompat(...)
+    local ok, reader = pcall(function() return image.read end)
+    if ok and type(reader) == "function" then
+        return reader(...)
+    end
+    return readImage(...)
 end
 
 DeltaTime = 0

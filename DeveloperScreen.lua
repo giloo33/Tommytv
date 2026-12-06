@@ -1,5 +1,6 @@
--- DeveloperScreen.lua | 2026-12-05
+-- DeveloperScreen.lua | 2026-12-06
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- READIMAGE | uses readImageCompat() instead of deprecated readImage (modern warning)
 -- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
 -- EN TITLES | statusTitle may be a {PL,EN} table (UKONCZ GRE / SMIETNIKI (TAKTYKA) now in English on EN)
 -- SECOND CHANCE | arena summary row DRUGA SZANSA UZYTA (from column 7, red); playtest stat UZYTE DRUGIE SZANSE
@@ -60,7 +61,7 @@ if not GameTitleLogo then
     end
     function GameTitleLogo.image()
         local function image(key)
-            local ok,img=pcall(function() return readImage(asset[key]) end)
+            local ok,img=pcall(function() return readImageCompat(asset[key]) end)
             if ok then return img end
         end
         local primary,backup=GameTitleLogo.keys()
@@ -1283,7 +1284,7 @@ function IzzyTalkPreview:init(onBack,chapter,options)
     self.missing={}
     for i=1,3 do
         local name=string.format("izzy_talk_%02d",i)
-        local ok,img=pcall(function() return readImage(asset[name]) end)
+        local ok,img=pcall(function() return readImageCompat(asset[name]) end)
         if ok and img then self.frames[i]=img else self.missing[#self.missing+1]=name end
     end
     local en=Localization and Localization.currentLanguage=="EN"
@@ -1726,7 +1727,7 @@ local function introClamp(x)
 end
 
 local function introImage(name)
-    local ok,img=pcall(function() return readImage(asset[name]) end)
+    local ok,img=pcall(function() return readImageCompat(asset[name]) end)
     if ok and img then return img end
 end
 
@@ -2013,7 +2014,7 @@ end
 function BlackArenaIntroPreview:fightFrame(key)
     if not key then return nil end
     if self.fightFrames[key]==nil then
-        local ok,img=pcall(readImage,key)
+        local ok,img=pcall(readImageCompat,key)
         self.fightFrames[key]=(ok and img) or key
     end
     return self.fightFrames[key]

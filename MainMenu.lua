@@ -1,5 +1,6 @@
--- MainMenu.lua | 2026-12-05
+-- MainMenu.lua | 2026-12-06
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- READIMAGE | uses readImageCompat() instead of deprecated readImage (modern warning)
 -- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
 -- BONUS FILM | FILMIKI: 13th field SCENA FINALOWA under the two columns (red while locked)
 -- FREE FIGHT | new bottom button WOLNA ARENA / FREE FIGHT (red and locked until the game is beaten)
@@ -13,7 +14,7 @@ function GameTitleLogo.keys()
 end
 function GameTitleLogo.image()
     local function image(key)
-        local ok,img=pcall(function() return readImage(asset[key]) end)
+        local ok,img=pcall(function() return readImageCompat(asset[key]) end)
         if ok then return img end
     end
     local primary,backup=GameTitleLogo.keys()
@@ -166,7 +167,7 @@ function MainMenu:init(onStart,onContinue,onCards,onCreator,hasContinue,onFilm,o
     self.izzyMenuFrames = {}
     for _,i in ipairs({2,3}) do
         local ok,img=pcall(function()
-            return readImage(asset[string.format("izzy_talk_%02d",i)])
+            return readImageCompat(asset[string.format("izzy_talk_%02d",i)])
         end)
         if ok and img then self.izzyMenuFrames[i]=img end
     end
