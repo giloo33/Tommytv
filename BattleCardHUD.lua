@@ -1,5 +1,6 @@
--- BattleCardHUD.lua | 2026-12-05
+-- BattleCardHUD.lua | 2026-12-06
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- TACTICAL DRAG | tactical cards are dragged like hand cards (tap = shake only); drop anywhere activates: instant cards grow, spin and fly off the left edge, timed cards fly from the drop point to the countdown column; a rejected card glides back to its slot
 -- CARD EDGE FIX | procedural card backgrounds: base rect inset 2 px (hero/tactical/free/gold-blue/build) - no white jagged fringe on rotated cards in Codea modern
 -- HAND DIM | inactive hand cards dimmed 210/255 (was 127)
 -- OVERKILL + IZZY FREE V1 | OVR gold + HP FREE cards
@@ -222,6 +223,14 @@ function BattleCardHUD:init(deckManager, respectHUD, onHeroActivate, onTeamActiv
     self.tacticalPulsePeriod = 5.5
     self.tacticalCardW = self.pendingCardW
     self.tacticalCardH = self.pendingCardH
+    -- TACTICAL DRAG: wyjscie karty natychmiastowej (powiekszenie + obrot + odlot w lewo).
+    self.tacticalExitFx = {}
+    self.tacticalExitDuration = 0.80
+    self.tacticalExitGrowTime = 0.16
+    self.tacticalExitGrowScale = 1.55
+    self.tacticalExitSpin = 540
+    self.tacticalDragScale = 1.08
+    self.tacticalReturnDuration = 0.18
     self.tacticalSlots = {
         { x = 843.1, yTop = 431.1, angle =  5.8, id = "tactical_wall",          used = false, motionPhase = 0.2 },
         { x = 1061.1, yTop = 421.8, angle =  0.0, id = "tactical_spartan",       used = false, motionPhase = 2.3 },
@@ -1385,6 +1394,21 @@ function BattleCardHUD:getTacticalVisualTransform(
         *
         1.2
 
+    -- Powrot odrzuconej / anulowanej karty z miejsca puszczenia do slotu.
+    if slot.returnAt then
+        local rAge = (ElapsedTime or 0) - slot.returnAt
+        local rDur = self.tacticalReturnDuration or 0.18
+        if rAge >= 0 and rAge < rDur then
+            local q = rAge / rDur
+            q = 1 - (1 - q) * (1 - q)
+            x = (slot.returnFromX or x) + (x - (slot.returnFromX or x)) * q
+            y = (slot.returnFromY or y) + (y - (slot.returnFromY or y)) * q
+            angle = angle * q
+        else
+            slot.returnAt = nil
+        end
+    end
+
     local scalePulse =
         1
         +
@@ -1491,7 +1515,7 @@ function BattleCardHUD:drawTacticalRejectCaption()
     popStyle()
 end
 
-function BattleCardHUD:activateTacticalSlot(index)
+function BattleCardHUD:activateTacticalSlot(index, releaseX, releaseY)
     local slot = self.tacticalSlots and self.tacticalSlots[index] or nil
     if not slot or slot.used or not slot.id then return false end
 
@@ -1529,13 +1553,27 @@ function BattleCardHUD:activateTacticalSlot(index)
         end
         self:playRandomCardPlaySound()
 
-        if pendingDuration then
-            local px,py =
-                self:getTacticalVisualTransform(
-                    slot,
-                    index
-                )
+        local px,py,pAngle =
+            self:getTacticalVisualTransform(
+                slot,
+                index
+            )
+        local startScale = (self.tacticalCardW or 198.2) / self.CARD_W
+        if releaseX and releaseY then
+            -- Karta startuje dokladnie tam, gdzie zostala puszczona.
+            px,py,pAngle = releaseX,releaseY,0
+            startScale = startScale * (self.tacticalDragScale or 1.08)
+        end
 
+        if not pendingDuration then
+            -- Natychmiastowa: efekt juz dziala, karta robi wyjscie w lewo.
+            table.insert(self.tacticalExitFx,{
+                id = slot.id, x = px, y = py,
+                angle = pAngle or 0, scale = startScale, t = 0
+            })
+        end
+
+        if pendingDuration then
             self:addPendingCard(
                 slot.id,
                 px,
@@ -1558,12 +1596,15 @@ function BattleCardHUD:drawTacticalTopSlots()
         /
         self.CARD_W
 
+    local dragIndex = self._tacticalDragActive and self._tacticalTouchIndex or nil
+
     for i,slot in ipairs(self.tacticalSlots or {}) do
 
         if
             slot
             and not slot.used
             and slot.id
+            and i ~= dragIndex
         then
 
             local card = {
@@ -1586,6 +1627,63 @@ function BattleCardHUD:drawTacticalTopSlots()
                 255
             )
         end
+    end
+
+    -- Karta trzymana palcem: prosto, lekko powiekszona, nad wszystkim.
+    local dragSlot = dragIndex and self.tacticalSlots[dragIndex] or nil
+    if dragSlot and dragSlot.id and not dragSlot.used and dragSlot.dragX then
+        self:drawCardAt(
+            {kind="blue",id=dragSlot.id},
+            dragSlot.dragX,
+            dragSlot.dragY,
+            baseScale * (self.tacticalDragScale or 1.08),
+            0,
+            255
+        )
+    end
+
+    self:drawTacticalExitFx()
+end
+
+------------------------------------------------
+-- TACTICAL EXIT: szybkie powiekszenie, obrot wokol wlasnej osi
+-- i odlot za lewa krawedz ekranu.
+------------------------------------------------
+function BattleCardHUD:updateTacticalExitFx(dt)
+    local list = self.tacticalExitFx
+    if not list then return end
+    local dur = self.tacticalExitDuration or 0.80
+    for i = #list,1,-1 do
+        local fx = list[i]
+        fx.t = (fx.t or 0) + (dt or 0)
+        if fx.t >= dur then table.remove(list,i) end
+    end
+end
+
+function BattleCardHUD:getTacticalExitPose(fx)
+    local dur = self.tacticalExitDuration or 0.80
+    local grow = self.tacticalExitGrowTime or 0.16
+    local t = fx.t or 0
+    local g = math.min(1, t / grow)
+    g = 1 - (1 - g) * (1 - g) * (1 - g)
+    local scaleV = fx.scale * (1 + ((self.tacticalExitGrowScale or 1.55) - 1) * g)
+
+    local p = math.max(0, math.min(1, t / dur))
+    local spin = (self.tacticalExitSpin or 540) * (p * p * (3 - 2 * p))
+
+    -- Odlot rusza po powiekszeniu i przyspiesza do lewej krawedzi.
+    local m = math.max(0, math.min(1, (t - grow * 0.6) / (dur - grow * 0.6)))
+    local mx = m * m
+    local endX = -self.CARD_W * scaleV * 0.9
+    local x = fx.x + (endX - fx.x) * mx
+    local y = fx.y + math.sin(m * math.pi) * GAME_H * 0.05
+    return x, y, (fx.angle or 0) + spin, scaleV
+end
+
+function BattleCardHUD:drawTacticalExitFx()
+    for _,fx in ipairs(self.tacticalExitFx or {}) do
+        local x,y,angle,scaleV = self:getTacticalExitPose(fx)
+        self:drawCardAt({kind="blue",id=fx.id}, x, y, scaleV, angle, 255)
     end
 end
 
@@ -3002,6 +3100,7 @@ function BattleCardHUD:update(dt)
     end
     dt = dt or DeltaTime or 0
     self.tacticalPulseTime = (self.tacticalPulseTime or 0) + dt
+    self:updateTacticalExitFx(realDt)
 
     for heroId,timer in pairs(self.heroHPPulseTimers or {}) do
         self.heroHPPulseTimers[heroId] = math.max(0,timer-dt)
@@ -7589,26 +7688,57 @@ function BattleCardHUD:touched(touch)
     -- żadnych nowych kart (HERO/FREE/GOLD/BUILD/TACTIC).
     if gateAssaultStarted == true then
         self._tacticalTouchIndex = nil
+        self._tacticalDragActive = false
         self:clearTouch()
         return true
     end
 
-    -- TACTICAL: prosty tap. Slot znika dopiero po udanej aktywacji.
+    -- TACTICAL: przeciaganie jak karty z reki. Tap = tylko drgniecie,
+    -- puszczenie po przeciagnieciu w dowolnym miejscu = aktywacja.
     if touch.state == BEGAN then
         local tacticalIndex = self:getTacticalSlotAtTouch(touch.x,touch.y)
         if tacticalIndex then
             self._tacticalTouchIndex = tacticalIndex
+            self._tacticalTouchStartX = touch.x
+            self._tacticalTouchStartY = touch.y
+            self._tacticalDragActive = false
             return true
         end
-    elseif touch.state == ENDED and self._tacticalTouchIndex then
-        local idx = self._tacticalTouchIndex
-        self._tacticalTouchIndex = nil
-        local releaseIndex = self:getTacticalSlotAtTouch(touch.x,touch.y)
-        if releaseIndex == idx then
-            self:activateTacticalSlot(idx)
+    elseif touch.state == MOVING and self._tacticalTouchIndex then
+        local slot = self.tacticalSlots[self._tacticalTouchIndex]
+        local dx = touch.x - (self._tacticalTouchStartX or touch.x)
+        local dy = touch.y - (self._tacticalTouchStartY or touch.y)
+        local th = self.dragThreshold or 34
+        if not self._tacticalDragActive and dx*dx + dy*dy >= th*th then
+            self._tacticalDragActive = true
+        end
+        if self._tacticalDragActive and slot then
+            slot.dragX = touch.x
+            slot.dragY = touch.y
         end
         return true
-    elseif touch.state == MOVING and self._tacticalTouchIndex then
+    elseif (touch.state == ENDED or touch.state == CANCELLED) and self._tacticalTouchIndex then
+        local idx = self._tacticalTouchIndex
+        local slot = self.tacticalSlots[idx]
+        local wasDrag = self._tacticalDragActive
+        self._tacticalTouchIndex = nil
+        self._tacticalDragActive = false
+        if slot then
+            local rx,ry = slot.dragX or touch.x, slot.dragY or touch.y
+            slot.dragX,slot.dragY = nil,nil
+            if wasDrag and touch.state == ENDED then
+                if not self:activateTacticalSlot(idx,rx,ry) then
+                    slot.returnFromX,slot.returnFromY = rx,ry
+                    slot.returnAt = ElapsedTime or 0
+                end
+            elseif wasDrag then
+                slot.returnFromX,slot.returnFromY = rx,ry
+                slot.returnAt = ElapsedTime or 0
+            else
+                -- Sam tap: lekkie drgniecie, bez zagrania.
+                slot.rejectShakeAt = ElapsedTime or 0
+            end
+        end
         return true
     end
 
