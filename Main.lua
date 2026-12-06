@@ -1,5 +1,6 @@
--- Main.lua | 2026-12-05
+-- Main.lua | 2026-12-06
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- EDGE SEAL | endGameViewport closes all 4 edges of the 16:9 board with a ~3 physical px black strip (thin light line on top/bottom edge in modern/Android)
 -- DT LIMIT | DeltaTime capped at 0.1 s per frame (legacy and modern): a frame hitch slows the game briefly instead of skipping timers
 -- MODERN COMPAT | legacy->modern layer (codea.legacy export, clip/readImage fallbacks, DeltaTime/ElapsedTime from time.* updated at the start of draw)
 -- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
@@ -11240,9 +11241,44 @@ end
 -- SETUP
 ------------------------------------------------
 
+------------------------------------------------
+-- VIEWPORT EDGE SEAL (MODERN / ANDROID)
+-- Przy ulamkowej skali ekranu obrazek tla potrafi zostawic 1-2 px
+-- jasnej linii na gornej/dolnej (lub bocznej) krawedzi planszy 16:9.
+-- Przed zamknieciem viewportu domykamy wszystkie 4 krawedzie
+-- czarnym paskiem ok. 3 fizycznych pikseli - zlewa sie z czarnymi
+-- pasami ekranu, a ucina prześwit.
+------------------------------------------------
+function drawViewportEdgeSeal()
+    local scaleV = (GAME_SCALE and GAME_SCALE > 0) and GAME_SCALE or 1
+    local t = 3 / scaleV
+    local W, H = GAME_W or 2560, GAME_H or 1440
+    pushStyle()
+    rectMode(CORNER)
+    noStroke()
+    fill(0, 0, 0, 255)
+    rect(-60, -60, W + 120, 60 + t)      -- dol
+    rect(-60, H - t, W + 120, 60 + t)    -- gora
+    rect(-60, -60, 60 + t, H + 120)      -- lewa
+    rect(W - t, -60, 60 + t, H + 120)    -- prawa
+    popStyle()
+end
+
+function installViewportEdgeSeal()
+    if _viewportEdgeSealInstalled or type(endGameViewport) ~= "function" then return end
+    _viewportEdgeSealInstalled = true
+    local originalEnd = endGameViewport
+    endGameViewport = function(...)
+        drawViewportEdgeSeal()
+        return originalEnd(...)
+    end
+end
+
 function setup()
     Localization:load()
     updateGameViewport()
+    -- Wszystkie zakladki sa juz wczytane: owijamy endGameViewport.
+    installViewportEdgeSeal()
 
     ------------------------------------------------
     -- EKRAN LADOWANIA PRZY STARCIE
