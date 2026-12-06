@@ -1,5 +1,6 @@
 -- BattleCardHUD.lua | 2026-12-06
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- LOCK DIM | 3 s draw lock overlay 210/255 (was 125), same as inactive cards
 -- GOLD PULSE | gold cards in hand (after the 3 s lock): pulsing pixel gold glow behind the card + faster, stronger golden light sweep every 2 s
 -- BUILD EXIT | a played BUILD card leaves like a tactical card: zoom, spin and fly off the left edge (instead of the discard arc)
 -- BUILD PULSE | playable BUILD cards in hand breathe (+3.5% every 2.5 s) and get a pixel light sweep every 3.2 s; only when affordable and not locked
@@ -6384,7 +6385,7 @@ function BattleCardHUD:drawCardLock(card)
     pushStyle()
     rectMode(CORNER)
     noStroke()
-    fill(0, 0, 0, 125)
+    fill(0, 0, 0, 210)
     rect(0, 0, self.CARD_W, self.CARD_H)
     font(self.fontName)
     textMode(CENTER)
