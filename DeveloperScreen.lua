@@ -1,5 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-06
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- CREDITS | contact e-mail under ALL RIGHTS RESERVED; SUNO / ELEVENLABS marked as AI generated
 -- READIMAGE | uses readImageCompat() instead of deprecated readImage (modern warning)
 -- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
 -- EN TITLES | statusTitle may be a {PL,EN} table (UKONCZ GRE / SMIETNIKI (TAKTYKA) now in English on EN)
@@ -1428,13 +1429,13 @@ function IzzyTalkPreview:drawCredits()
     text(en and "HOOLIGAN NUMBER ONE" or "HOOLIGAN NUMER JEDEN",cx,h-130)
     local roles = en and {
         {"GAME CREATOR", "KREATYWNY TOMEK"},
-        {"AUDIO", "MUSIC - SUNO", "SOUND EFFECTS - ELEVENLABS"},
+        {"AUDIO", "MUSIC - SUNO (AI GENERATED)", "SOUND EFFECTS - ELEVENLABS (AI GENERATED)"},
         {"ANIMATION", "KREATYWNY TOMEK"},
         {"PROGRAMMING", "KREATYWNY TOMEK"},
         {"DISTRIBUTION", "KREATYWNY TOMEK"}
     } or {
         {"TWORCA GRY", "KREATYWNY TOMEK"},
-        {"DZWIEK", "MUZYKA - SUNO", "EFEKTY DZWIEKOWE - ELEVENLABS"},
+        {"DZWIEK", "MUZYKA - SUNO (WYGENEROWANA PRZEZ AI)", "EFEKTY DZWIEKOWE - ELEVENLABS (WYGENEROWANE PRZEZ AI)"},
         {"ANIMACJA", "KREATYWNY TOMEK"},
         {"KODOWANIE", "KREATYWNY TOMEK"},
         {"DYSTRYBUCJA", "KREATYWNY TOMEK"}
@@ -1450,7 +1451,8 @@ function IzzyTalkPreview:drawCredits()
         y = y-101
     end
     fontSize(30);fill(175)
-    text((en and "ALL RIGHTS RESERVED" or "WSZELKIE PRAWA ZASTRZEZONE").." - KREATYWNY TOMEK",cx,215)
+    text((en and "ALL RIGHTS RESERVED" or "WSZELKIE PRAWA ZASTRZEZONE").." - KREATYWNY TOMEK",cx,250)
+    text("tom.ortyl@icloud.com",cx,208)
     if not self.hideCreditsButton then
         rectMode(CENTER);noStroke();fill(255);rect(cx,95,470,110)
         fill(0);fontSize(54);text(en and "END" or "KONIEC",cx,95)
