@@ -1,6 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-07
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- FILM 01 | Angela line 3 re-recorded: RICKY BALBOA (rickybalboapl / rickybalboaeng), captions timed to the new audio
+-- FILM 01 | Angela line 3 re-recorded: PL rysiubalboa (OJ TY RYSIU... OWSIANA MATCHE), EN rickybalboaeng (RICKY BALBOA), captions timed to the new audio
 -- CREDITS | contact e-mail under ALL RIGHTS RESERVED; SUNO / ELEVENLABS marked as AI generated
 -- READIMAGE | uses readImageCompat() instead of deprecated readImage (modern warning)
 -- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
@@ -2861,10 +2861,10 @@ local MEETING_VOICES = {
         {0,"EEEE, NO HEJKA, JESTEM RYSIEK..."},
         {3.31,"ALE MOWIA NA MNIE IZZY!"}
     }},
-    {name="rickybalboapl", seconds=4.440833, angela=true, captions={
-        {0,"NO TO RICKY BALBOA..."},
-        {1.47,"CHODZ, TYGRYSKU,"},
-        {2.70,"POSTAWISZ MI MACZIATTO!"}
+    {name="rysiubalboa", seconds=4.989375, angela=true, captions={
+        {0,"OJ TY RYSIU! TY MISIACZKU!..."},
+        {2.90,"CHODZ, POSTAWISZ MI"},
+        {3.88,"OWSIANA MATCHE!"}
     }},
     {name="01_Izzy_02", seconds=2.037551, captions={
         {0,"POSTAWIE... CO?"}
