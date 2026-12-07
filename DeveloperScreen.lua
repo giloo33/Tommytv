@@ -1,5 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-07
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- CREDITS | back arrow top-left (exits credits); bottom END button replaced by PRIVACY POLICY; privacy screen: PL top / EN bottom split by a dashed line
 -- FILM 07 | Izzy pain sounds izzyalc1 (1.0 s) and izzyalc2 (1.9 s) after the fight starts; cut when the fight ends so they do not overlap Bolo
 -- FILM 01 | Angela line 3 re-recorded: PL rysiubalboa (OJ TY RYSIU... OWSIANA MATCHE), EN rickybalboaeng (RICKY BALBOA), captions timed to the new audio
 -- CREDITS | contact e-mail under ALL RIGHTS RESERVED; SUNO / ELEVENLABS marked as AI generated
@@ -1419,6 +1420,30 @@ function IzzyTalkPreview:textLayout()
     end
     return layout
 end
+-- Strzalka powrotu w lewym gornym rogu (ten sam wyglad co mapa / Team Select).
+local CREDITS_BACK_X = 105
+local CREDITS_BACK_Y_FROM_TOP = 90
+CREDITS_PRIVACY_W = 760
+
+function drawCreditsBackArrow()
+    local cx=CREDITS_BACK_X
+    local cy=(GAME_H or 1440)-CREDITS_BACK_Y_FROM_TOP
+    local pixel=15
+    local shape={{-2,0},{-1,1},{-1,-1},{0,2},{0,-2},{1,3},{1,-3}}
+    pushStyle()
+    rectMode(CENTER);noStroke()
+    fill(0,0,0,230)
+    for _,p in ipairs(shape) do rect(cx+p[1]*pixel+4,cy+p[2]*pixel-4,pixel+7,pixel+7) end
+    fill(255,215,25,255)
+    for _,p in ipairs(shape) do rect(cx+p[1]*pixel,cy+p[2]*pixel,pixel,pixel) end
+    popStyle()
+end
+
+local function hitCreditsBackArrow(t)
+    return math.abs(t.x-CREDITS_BACK_X)<=95
+        and math.abs(t.y-((GAME_H or 1440)-CREDITS_BACK_Y_FROM_TOP))<=80
+end
+
 function IzzyTalkPreview:drawCredits()
     clearScreenBlack()
     drawMainMenuPixelBackground(self)
@@ -1456,12 +1481,71 @@ function IzzyTalkPreview:drawCredits()
     text((en and "ALL RIGHTS RESERVED" or "WSZELKIE PRAWA ZASTRZEZONE").." - KREATYWNY TOMEK",cx,250)
     text("tom.ortyl@icloud.com",cx,208)
     if not self.hideCreditsButton then
-        rectMode(CENTER);noStroke();fill(255);rect(cx,95,470,110)
-        fill(0);fontSize(54);text(en and "END" or "KONIEC",cx,95)
+        rectMode(CENTER);noStroke();fill(255);rect(cx,95,CREDITS_PRIVACY_W,110)
+        fill(0);fontSize(48);text(en and "PRIVACY POLICY" or "POLITYKA PRYWATNOSCI",cx,95)
     end
+    drawCreditsBackArrow()
+    popStyle()
+end
+
+-- Polityka prywatnosci: jeden ekran, u gory PL, na dole EN, przedzielone przerywana linia.
+local PRIVACY_TEXT = {
+    PL={
+        title="POLITYKA PRYWATNOSCI",
+        lines={
+            "GRA NIE ZBIERA, NIE WYSYLA I NIE UDOSTEPNIA ZADNYCH DANYCH OSOBOWYCH.",
+            "NIE ZAWIERA REKLAM, SLEDZENIA ANI ZAKUPOW W APLIKACJI.",
+            "POSTEP GRY I USTAWIENIA SA ZAPISYWANE WYLACZNIE NA TWOIM URZADZENIU",
+            "I ZNIKAJA PO ODINSTALOWANIU GRY.",
+            "KONTAKT: tom.ortyl@icloud.com"
+        },
+        date="OBOWIAZUJE OD: 2026-12-07"
+    },
+    EN={
+        title="PRIVACY POLICY",
+        lines={
+            "THE GAME DOES NOT COLLECT, SEND OR SHARE ANY PERSONAL DATA.",
+            "IT CONTAINS NO ADS, NO TRACKING AND NO IN-APP PURCHASES.",
+            "GAME PROGRESS AND SETTINGS ARE STORED ONLY ON YOUR DEVICE",
+            "AND ARE REMOVED WHEN YOU UNINSTALL THE GAME.",
+            "CONTACT: tom.ortyl@icloud.com"
+        },
+        date="EFFECTIVE DATE: 2026-12-07"
+    }
+}
+
+local function drawPrivacyHalf(data,cx,top)
+    fontSize(62);fill(255,235,35)
+    text(data.title,cx,top-95)
+    fontSize(38);fill(255)
+    local y=top-200
+    for _,line in ipairs(data.lines) do
+        text(line,cx,y)
+        y=y-62
+    end
+    fontSize(28);fill(175)
+    text(data.date,cx,y-18)
+end
+
+function IzzyTalkPreview:drawPrivacy()
+    clearScreenBlack()
+    drawMainMenuPixelBackground(self)
+    pushStyle()
+    font(self.fontName);textMode(CENTER)
+    local w=GAME_W or 2560
+    local h=GAME_H or 1440
+    local cx=w*.5
+    local mid=h*.5
+    drawPrivacyHalf(PRIVACY_TEXT.PL,cx,h)
+    drawPrivacyHalf(PRIVACY_TEXT.EN,cx,mid)
+    -- przerywana linia na srodku wysokosci
+    rectMode(CENTER);noStroke();fill(175)
+    for x=160,w-160,60 do rect(x+16,mid,32,6) end
+    drawCreditsBackArrow()
     popStyle()
 end
 function IzzyTalkPreview:draw()
+    if self.creditsActive and self.privacyOpen then self:drawPrivacy();return end
     if self.creditsActive then self:drawCredits();return end
     clearScreenBlack()
     pushStyle()
@@ -1523,8 +1607,22 @@ function IzzyTalkPreview:touched(t)
     if not t or t.state~=BEGAN then return false end
     if self.creditsOpening then return true end
     if self.creditsActive then
-        if (self.creditsTime or 0)>=1 and math.abs(t.x-(GAME_W or 2560)*.5)<=235
-            and math.abs(t.y-95)<=55 then self:finishScene() end
+        if (self.creditsTime or 0)<1 then return true end
+        if self.privacyOpen then
+            if hitCreditsBackArrow(t) then
+                if gameAudioMenuClick then gameAudioMenuClick() end
+                self.privacyOpen=false
+            end
+            return true
+        end
+        if hitCreditsBackArrow(t) then
+            if gameAudioMenuClick then gameAudioMenuClick() end
+            self:finishScene()
+        elseif not self.hideCreditsButton and math.abs(t.x-(GAME_W or 2560)*.5)<=CREDITS_PRIVACY_W/2
+            and math.abs(t.y-95)<=55 then
+            if gameAudioMenuClick then gameAudioMenuClick() end
+            self.privacyOpen=true
+        end
         return true
     end
     if self.isGameCutscene then
