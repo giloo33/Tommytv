@@ -1,5 +1,6 @@
--- DeveloperScreen.lua | 2026-12-06
+-- DeveloperScreen.lua | 2026-12-07
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- FILM 01 | Angela line 3 re-recorded: RICKY BALBOA (rickybalboapl / rickybalboaeng), captions timed to the new audio
 -- CREDITS | contact e-mail under ALL RIGHTS RESERVED; SUNO / ELEVENLABS marked as AI generated
 -- READIMAGE | uses readImageCompat() instead of deprecated readImage (modern warning)
 -- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
@@ -2860,9 +2861,10 @@ local MEETING_VOICES = {
         {0,"EEEE, NO HEJKA, JESTEM RYSIEK..."},
         {3.31,"ALE MOWIA NA MNIE IZZY!"}
     }},
-    {name="01_Angela_02", seconds=6.034286, angela=true, captions={
-        {0,"NO TO CHODZ, TY ROCKY BALBOA, GRRR!"},
-        {3.75,"POSTAWISZ MI MACZIATTO, HIHI!"}
+    {name="rickybalboapl", seconds=4.440833, angela=true, captions={
+        {0,"NO TO RICKY BALBOA..."},
+        {1.47,"CHODZ, TYGRYSKU,"},
+        {2.70,"POSTAWISZ MI MACZIATTO!"}
     }},
     {name="01_Izzy_02", seconds=2.037551, captions={
         {0,"POSTAWIE... CO?"}
@@ -2879,11 +2881,10 @@ local MEETING_VOICES_UK = {
         {0,"ER... HI. I'M RICKY..."},
         {2.777,"BUT EVERYONE CALLS ME IZZY."}
     }},
-    {name="01_Angela_02_UK",seconds=7.000816327,angela=true,captions={
-        {0,"COME ON THEN, ROCKY BALBOA."},
-        {3.376,"GRRR!"},
-        {4.535,"YOU CAN BUY ME A MACCHIATO."},
-        {6.138,"HEHE!"}
+    {name="rickybalboaeng",seconds=4.362458,angela=true,captions={
+        {0,"COME ON THEN, RICKY BALBOA."},
+        {1.90,"YOU CAN BUY ME A MACCHIATO."},
+        {3.62,"HEHE!"}
     }},
     {name="01_Izzy_02_UK",seconds=2.037551020,captions={
         {0,"BUY YOU A... WHAT?"}
