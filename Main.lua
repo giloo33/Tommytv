@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-07
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- SECOND CHANCE REWIND | after GRAJ OD 7. KOLUMNY: TEAM PROGRESS board shows BUILD lost since arena 6 blinking and vanishing, GO -> map
 -- SCREEN FLICKER | pixel curtain drawn on every screen (battle, card unlock, developer, card browser); last unlock card -> map (+ELITE reward) behind the curtain; final arena info -> menu with curtain
 -- FINAL MINIS | isArenaFinalMiniWavesActive(): last wave, last two minis (e.g. F4 m9-m10) -> StageHUD pulses the wave count
 -- READIMAGE | readImageCompat(): image.read in modern (no deprecation warning), readImage on legacy
@@ -11256,9 +11257,36 @@ function isSecondChanceAvailable()
     return saveManager and saveManager.hasSecondChance and saveManager:hasSecondChance() == true
 end
 
--- GRAJ OD 7. KOLUMNY: przywracamy run po 6. arenie, serduszko jest zuzyte,
--- Izzy sam idzie na pole z serduszkiem i od razu gra te arene.
+-- Liczba roznych BUILD na klase z logu runu (do ostatniego checkpointu),
+-- tak samo jak liczy je plansza ROZWOJ EKIPY.
+local function countRunBuildByClass(run)
+    local counts, seen = {}, {}
+    local log = run and run.cardLog
+    local entries = log and log.entries or {}
+    local keep = #entries
+    local cp = run and run.mapState and run.mapState.cardLogCheckpoint
+    if type(cp) == "table" and tonumber(cp.entries) then
+        keep = math.min(keep, math.max(0, math.floor(tonumber(cp.entries))))
+    end
+    for i = 1, keep do
+        local e = entries[i]
+        if e and e.category == "BUILD" and e.cardId and not seen[e.cardId] then
+            local def = BlueCardTestData and BlueCardTestData.cards and BlueCardTestData.cards[e.cardId]
+            local cls = def and string.upper(tostring(def.buildClass or "")) or ""
+            if cls ~= "" then
+                seen[e.cardId] = true
+                counts[cls] = (counts[cls] or 0) + 1
+            end
+        end
+    end
+    return counts
+end
+
+-- GRAJ OD 7. KOLUMNY: przywracamy run po 6. arenie, serduszko jest zuzyte.
+-- Najpierw plansza ROZWOJ EKIPY: BUILD zdobyte po 6. arenie migaja i znikaja,
+-- po GO mapa, na ktorej Izzy sam idzie na pole z serduszkiem.
 function useSecondChance()
+    local rewindFrom = countRunBuildByClass(saveManager and saveManager.run)
     local snapshot = saveManager and saveManager.takeSecondChance and saveManager:takeSecondChance()
     if not snapshot then
         defeatScreen = nil
@@ -11280,6 +11308,18 @@ function useSecondChance()
             continueSavedRun()
             if worldMapScreen and heartNodeId then
                 worldMapScreen.pendingAutoTravel = heartNodeId
+            end
+            -- Plansza cofniecia rozwoju nad mapa (mapa czeka zamrozona pod spodem).
+            if StageClearScreen then
+                local screen
+                screen = StageClearScreen(heroes,izzy,function()
+                    local function close()
+                        if newCardUnlockScreen == screen then newCardUnlockScreen = nil end
+                    end
+                    if not startScreenPixelTransition(close,{holdDuration=.18,revealDuration=.68}) then close() end
+                end,{},{teamDevelopment=true,rewindFrom=rewindFrom})
+                if screen.beginPostParade then screen:beginPostParade() end
+                newCardUnlockScreen = screen
             end
         end)
     end)
@@ -18062,6 +18102,8 @@ function touched(touch)
 
         touch = gameTouch(touch)
 
+        -- Nakladka nad mapa (np. cofniecie ROZWOJU EKIPY przy drugiej szansie).
+        if newCardUnlockScreen then newCardUnlockScreen:touched(touch); return end
         if runDeckScreen then runDeckScreen:touched(touch); return end
         if runPauseMenu and runPauseMenu:isActive() then runPauseMenu:touched(touch); return end
 

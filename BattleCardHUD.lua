@@ -1,5 +1,6 @@
 -- BattleCardHUD.lua | 2026-12-07
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- CARD UPGRADE LABELS | +30% size, white outline, labels fly to the screen center and finish fading there
 -- CARD UPGRADE FX | BUILD / blue arena / gold arena cards: all affected hand HERO cards hop at once with a sweep, label in the APTECZKA bonusBurst style colored by stat (DMG red, HP green, RESPECT blue, SPEED black, SUPPORT purple, BLEED red); sparks removed
 -- FREE PULSE | blue FREE cards in hand (after the 3 s lock): same glow + sweep as gold, in light blue
 -- LOCK DIM | 3 s draw lock overlay 210/255 (was 125), same as inactive cards
@@ -6669,8 +6670,9 @@ CARD_UPGRADE = {
     cardScale = 0.12,
     cardLift = 25,
     shineSweep = 0.45,
-    labelTime = 1.00,   -- jak APTECZKA (bonusBurst)
-    labelSize = 30
+    labelTime = 1.20,   -- lot od karty do srodka ekranu
+    labelSize = 39,     -- APTECZKA (30) +30%
+    labelOutline = 3    -- biala obwodka
 }
 
 CARD_UPGRADE_COLORS = {
@@ -6803,35 +6805,50 @@ function BattleCardHUD:findHandPoseByUID(uid)
     return nil
 end
 
--- Napisy nad kartami: dokladnie ruch bonusBurst z CombatText (APTECZKA).
+-- Napisy nad kartami: pop i wzrost jak bonusBurst z CombatText (APTECZKA),
+-- ale napis leci od karty do srodka ekranu i tam konczy swoj fade.
 function BattleCardHUD:drawCardUpgradeFx()
     local list = self.cardUpgradeFx
     if not list then return end
     pushStyle()
     font("VCROSDMono")
     textMode(CENTER)
+    local cx, cy = GAME_W * 0.5, GAME_H * 0.5
+    local o = CARD_UPGRADE.labelOutline or 3
     for _,fx in ipairs(list) do
         local lt = fx.t - fx.delay
         local tx, ty = self:findHandPoseByUID(fx.uid)
         if tx and lt >= 0 and lt <= CARD_UPGRADE.labelTime then
             local progress = lt / CARD_UPGRADE.labelTime
+            -- start nad karta zapamietany raz, potem lot do srodka ekranu
+            if not fx.startX then
+                fx.startX = tx
+                fx.startY = ty + (self.CARD_H or 372) * 0.5 + 20
+            end
             local easeOut = 1 - (1 - progress) * (1 - progress)
-            local rise = GAME_H * 0.082 * easeOut
+            local x = fx.startX + (cx - fx.startX) * easeOut
+            local y = fx.startY + (cy - fx.startY) * easeOut
             local popScale
             if progress < 0.12 then
                 popScale = 0.78 + 0.72 * (progress / 0.12)
             else
                 popScale = 1.50 + 0.65 * ((progress - 0.12) / 0.88)
             end
+            -- pelna widocznosc do polowy drogi, na srodku ekranu = 0
             local alpha = 255
             if progress > 0.50 then
-                alpha = 255 * (1 - 0.80 * ((progress - 0.50) / 0.50))
+                alpha = 255 * math.max(0, 1 - (progress - 0.50) / 0.50)
             end
             local c = fx.color
             pushMatrix()
-            translate(tx, ty + (self.CARD_H or 372) * 0.5 + 20 + rise)
+            translate(x, y)
             scale(popScale)
             fontSize(CARD_UPGRADE.labelSize)
+            fill(255, 255, 255, alpha)
+            text(fx.label, -o, 0); text(fx.label, o, 0)
+            text(fx.label, 0, -o); text(fx.label, 0, o)
+            text(fx.label, -o, -o); text(fx.label, -o, o)
+            text(fx.label, o, -o); text(fx.label, o, o)
             fill(c[1], c[2], c[3], alpha)
             text(fx.label, 0, 0)
             popMatrix()

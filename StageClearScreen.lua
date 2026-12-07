@@ -1,5 +1,6 @@
--- StageClearScreen.lua | 2026-12-05
+-- StageClearScreen.lua | 2026-12-07
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- SECOND CHANCE REWIND | battleInfo.rewindFrom: BUILD cells lost since arena 6 blink, then vanish back to the saved state; GO after the rewind
 -- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
 -- FREE FIGHT | team progress in FREE FIGHT ignores the story run card log
 -- TEAM DEV | title shows team BUILD percent (ROZWOJ EKIPY 85%)
@@ -34,6 +35,13 @@ function StageClearScreen:init(
     self.onContinue = onContinue
     self.buildCardIds = buildCardIds or {}
     self.battleInfo = battleInfo or {}
+
+    -- DRUGA SZANSA: liczby BUILD na klase sprzed cofniecia (stan "teraz").
+    -- Komorki ponad zapisanym stanem migaja, a potem znikaja.
+    self.rewindFrom = self.battleInfo.rewindFrom
+    self.rewindBlinkAt = 1.55
+    self.rewindAt = 2.85
+    self.rewindFadeTime = 0.35
 
     self.fontName = "VCROSDMono"
     self.timer = 0
@@ -371,6 +379,15 @@ function StageClearScreen:getPreviewClassData(className)
 end
 
 function StageClearScreen:getUsedBuildCount(className)
+    local base = self:getBaseUsedBuildCount(className)
+    local old = self.rewindFrom and tonumber(self.rewindFrom[className])
+    if old and old > base and self.timer < self.rewindAt then
+        return old
+    end
+    return base
+end
+
+function StageClearScreen:getBaseUsedBuildCount(className)
     local preview = self:getPreviewClassData(className)
     if preview and preview.used ~= nil then
         return math.max(0,math.floor(tonumber(preview.used) or 0))
@@ -630,7 +647,23 @@ function StageClearScreen:getRowProgress(index)
         )
 end
 
+function StageClearScreen:hasRewind()
+    if self._hasRewind == nil then
+        self._hasRewind = false
+        for _,className in ipairs(self.classOrder or {}) do
+            local old = self.rewindFrom and tonumber(self.rewindFrom[className])
+            if old and old > self:getBaseUsedBuildCount(className) then
+                self._hasRewind = true
+            end
+        end
+    end
+    return self._hasRewind
+end
+
 function StageClearScreen:getGoStartTime()
+    if self.rewindFrom and self:hasRewind() then
+        return self.rewindAt + self.rewindFadeTime + self.goDelay
+    end
     return
         self.titleDuration
         +
@@ -1005,6 +1038,9 @@ function StageClearScreen:drawBuildProgress(
             className
         )
 
+    local rewindBase = self:getBaseUsedBuildCount(className)
+    local rewindOld = self.rewindFrom and tonumber(self.rewindFrom[className]) or nil
+
     pushStyle()
 
     font(self.fontName)
@@ -1152,6 +1188,24 @@ function StageClearScreen:drawBuildProgress(
             )
         end
 
+        -- DRUGA SZANSA: komorki do zabrania migaja, potem gasna.
+        local removing = rewindOld and i > rewindBase and i <= rewindOld
+        local cellAlpha = 1
+        if removing then
+            if self.timer >= self.rewindBlinkAt and self.timer < self.rewindAt then
+                local on = math.sin((self.timer - self.rewindBlinkAt) * 18) > 0
+                cellAlpha = on and 1 or 0.25
+                stroke(255, 255, 255, 255 * alpha * cellAlpha)
+                strokeWidth(5)
+            elseif self.timer >= self.rewindAt then
+                local p = math.min(1, (self.timer - self.rewindAt) / self.rewindFadeTime)
+                if p < 1 then
+                    filled = true
+                    cellAlpha = 1 - p
+                end
+            end
+        end
+
         if filled then
             local c =
                 self.classColors[className]
@@ -1161,7 +1215,7 @@ function StageClearScreen:drawBuildProgress(
                 c.r,
                 c.g,
                 c.b,
-                220 * alpha
+                220 * alpha * cellAlpha
             )
         else
             fill(
@@ -1553,7 +1607,12 @@ function StageClearScreen:touched(touch)
     end
 
     if not self:isSequenceComplete() then
-        self.skipAnimations = true
+        if self.rewindFrom and self:hasRewind() then
+            -- Tap przewija od razu do stanu po cofnieciu.
+            self.timer = math.max(self.timer, self:getGoStartTime())
+        else
+            self.skipAnimations = true
+        end
         return true
     end
 
