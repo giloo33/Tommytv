@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-07
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- SECOND CHANCE FIX | with unlock cards after death the second curtain did not start, run was never restored and the defeat screen came back; now restores immediately under the active curtain
 -- SECOND CHANCE REWIND | after GRAJ OD 7. KOLUMNY: TEAM PROGRESS board shows BUILD lost since arena 6 blinking and vanishing, GO -> map
 -- SCREEN FLICKER | pixel curtain drawn on every screen (battle, card unlock, developer, card browser); last unlock card -> map (+ELITE reward) behind the curtain; final arena info -> menu with curtain
 -- FINAL MINIS | isArenaFinalMiniWavesActive(): last wave, last two minis (e.g. F4 m9-m10) -> StageHUD pulses the wave count
@@ -11303,7 +11304,7 @@ function useSecondChance()
 
     defeatScreen = nil
     openArenaUnlockReveals(function()
-        startScreenPixelTransition(function()
+        local function restoreRun()
             resetBattleRunForTeamSelect()
             continueSavedRun()
             if worldMapScreen and heartNodeId then
@@ -11321,7 +11322,11 @@ function useSecondChance()
                 if screen.beginPostParade then screen:beginPostParade() end
                 newCardUnlockScreen = screen
             end
-        end)
+        end
+        -- Po kartach odblokowan kurtyna juz trwa (jestesmy pod czernia):
+        -- wtedy przywracamy run od razu, zamiast czekac na druga kurtyne,
+        -- ktora by sie nie uruchomila (Izzy zostawal martwy na arenie).
+        if not startScreenPixelTransition(restoreRun) then restoreRun() end
     end)
 end
 
