@@ -1,5 +1,6 @@
--- Main.lua | 2026-12-06
+-- Main.lua | 2026-12-07
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- FINAL MINIS | isArenaFinalMiniWavesActive(): last wave, last two minis (e.g. F4 m9-m10) -> StageHUD pulses the wave count
 -- READIMAGE | readImageCompat(): image.read in modern (no deprecation warning), readImage on legacy
 -- EDGE SEAL | endGameViewport closes all 4 edges of the 16:9 board with a ~3 physical px black strip (thin light line on top/bottom edge in modern/Android)
 -- DT LIMIT | DeltaTime capped at 0.1 s per frame (legacy and modern): a frame hitch slows the game briefly instead of skipping timers
@@ -5530,6 +5531,8 @@ levelWaveGroupTrackedToken = nil
 levelWaveGroupTrackedThreshold = nil
 levelWaveCurrentGroupToken = nil
 levelWaveCurrentGroupSpawnIndex = 0
+-- Numer minifali (grupy z tabeli fali), ktora wlasnie wchodzi (tryb zwykly).
+levelWaveCurrentSourceGroup = 0
 
 -- Prosty scheduler 10 minifal dla nowych scenariuszy BREAKTHROUGH.
 -- Celowo omija legacy groupBreaks/groupStartConfigs.
@@ -5739,6 +5742,7 @@ function buildWaveQueue(wave)
         local cumulative = 0
         local groupCount = 0
         local currentGroupStart = 1
+        local currentSourceGroup = 0
 
         local function finishGroup(groupConfig)
             groupCount = groupCount + 1
@@ -5747,6 +5751,7 @@ function buildWaveQueue(wave)
             if type(groupConfig) == "table" and cumulative >= currentGroupStart then
                 wave.groupStartConfigs[currentGroupStart] = {
                     endIndex = cumulative,
+                    sourceGroup = currentSourceGroup,
                     burst = groupConfig._burst == true,
                     burningBins = math.max(0, math.floor(tonumber(groupConfig._burningBins) or 0)),
                     burningBinsRandom = groupConfig._burningBinsRandom == true,
@@ -5771,7 +5776,8 @@ function buildWaveQueue(wave)
             currentGroupStart = cumulative + 1
         end
 
-        for _,sourceGroup in ipairs(wave.groups or {}) do
+        for sourceIndex,sourceGroup in ipairs(wave.groups or {}) do
+            currentSourceGroup = sourceIndex
             local expandedGroups = expandEnemyTacticGroup(sourceGroup)
             for _,group in ipairs(expandedGroups) do
                 appendWaveCounts(queue,group)
@@ -7464,6 +7470,25 @@ function countLivingEnemiesInFullWave(waveIndex)
 end
 
 
+-- KONCOWKA ARENY: ostatnia fala i jej dwie ostatnie minifale (np. F4 m9-m10).
+-- StageHUD pulsuje wtedy liczba fal (04), zeby gracz wiedzial, ze to finisz.
+function isArenaFinalMiniWavesActive()
+    if FreeFight and FreeFight.active then return false end
+    if gateAssaultStarted == true then return false end
+    local waves = type(LEVEL_1_WAVES) == "table" and #LEVEL_1_WAVES or 0
+    if waves <= 0 or (levelWaveIndex or 0) ~= waves then return false end
+    local wave = LEVEL_1_WAVES[waves]
+    local groups = wave and wave.groups and #wave.groups or 0
+    if groups < 2 then return true end
+    local mini
+    if wave.strictMiniWaves == true then
+        mini = tonumber(levelWaveStrictMiniIndex) or 0
+    else
+        mini = tonumber(levelWaveCurrentSourceGroup) or 0
+    end
+    return mini >= groups - 1
+end
+
 function startLevelWave(index)
 
     local wave =
@@ -7511,6 +7536,7 @@ function startLevelWave(index)
     levelWaveGroupMaxWait = nil
     levelWaveCurrentGroupToken = nil
     levelWaveCurrentGroupSpawnIndex = 0
+    levelWaveCurrentSourceGroup = 0
     levelWaveTriggeredGroupStarts = {}
 
     if index == 10 then
@@ -8441,6 +8467,9 @@ function updateTestWaves(dt)
                     .. ":" ..
                     tostring(nextSpawnNumber)
                 levelWaveCurrentGroupSpawnIndex = 0
+                if (startCfg.sourceGroup or 0) > 0 then
+                    levelWaveCurrentSourceGroup = startCfg.sourceGroup
+                end
 
                 if (startCfg.burningBins or 0) > 0 then
                     if startCfg.burningBinsRandom == true then
