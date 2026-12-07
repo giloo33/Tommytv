@@ -1,5 +1,6 @@
--- BattleCardHUD.lua | 2026-12-06
+-- BattleCardHUD.lua | 2026-12-07
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- BUILD UPGRADE FX | played BUILD: class-colored pixel sparks fly to every hand HERO card of that class; each card hops (+12%, 25 px) with a class-colored sweep, then a +HP/+DMG label rises
 -- FREE PULSE | blue FREE cards in hand (after the 3 s lock): same glow + sweep as gold, in light blue
 -- LOCK DIM | 3 s draw lock overlay 210/255 (was 125), same as inactive cards
 -- GOLD PULSE | gold cards in hand (after the 3 s lock): pulsing pixel gold glow behind the card + faster, stronger golden light sweep every 2 s
@@ -2821,6 +2822,9 @@ function BattleCardHUD:beginHandTransition(slotIndex, playedCard, beforeHand)
 
     -- BUILD EXIT: zagrana karta BUILD wylatuje jak karta TACTICAL
     -- (zoom + obrot wokol wlasnej osi + odlot za lewa krawedz).
+    if self:isBuildCardRef(playedCard) then
+        self:startBuildUpgradeFx(playedCard, self.handTransition.playedX, self.handTransition.playedY)
+    end
     if self:isBuildCardRef(playedCard) and self.handTransition.discardPlayed then
         self.handTransition.discardPlayed = false
         table.insert(self.tacticalExitFx, {
@@ -3124,6 +3128,7 @@ function BattleCardHUD:update(dt)
     dt = dt or DeltaTime or 0
     self.tacticalPulseTime = (self.tacticalPulseTime or 0) + dt
     self:updateTacticalExitFx(realDt)
+    self:updateBuildUpgradeFx(realDt)
 
     for heroId,timer in pairs(self.heroHPPulseTimers or {}) do
         self.heroHPPulseTimers[heroId] = math.max(0,timer-dt)
@@ -6485,6 +6490,14 @@ function BattleCardHUD:drawSlot(slotIndex, x, y, scaleValue, angleValue)
         drawScale = drawScale * (1 + (self.buildPulseAmount or 0.035) * b)
     end
 
+    -- BUILD UPGRADE: karta tej samej klasy podskakuje po dolocie iskier.
+    local upgradeP, upgradeFx = self:getBuildUpgradeCardPhase(card)
+    if upgradeP then
+        local hop = math.sin(upgradeP * math.pi)
+        drawScale = drawScale * (1 + BUILD_UPGRADE.cardScale * hop)
+        y = (y or 0) + BUILD_UPGRADE.cardLift * hop
+    end
+
     -- GOLD: pulsujaca zlota poswiata pod karta + mocniejszy zloty blysk.
     -- FREE (niebieskie): to samo w jasnoniebieskim kolorze.
     local goldPulse = self:isGoldPulseCard(card)
@@ -6504,7 +6517,13 @@ function BattleCardHUD:drawSlot(slotIndex, x, y, scaleValue, angleValue)
         255
     )
 
-    if buildPulse then
+    if upgradeP then
+        local c = upgradeFx.color
+        self:drawBuildShine((x or 0) + shakeX, y, drawScale, angleValue,
+            upgradeP * BUILD_UPGRADE.shineSweep,
+            {period = 99, sweep = BUILD_UPGRADE.shineSweep, r = c[1], g = c[2], b = c[3],
+             layers = {{70, 120}, {34, 220}}})
+    elseif buildPulse then
         self:drawBuildShine((x or 0) + shakeX, y, drawScale, angleValue, t)
     elseif goldPulse then
         self:drawBuildShine((x or 0) + shakeX, y, drawScale, angleValue, t, self.goldShineStyle)
@@ -6625,6 +6644,178 @@ function BattleCardHUD:drawBuildShine(x, y, scaleValue, angleValue, t, style)
     end
     popStyle()
     popMatrix()
+end
+
+
+------------------------------------------------
+-- BUILD UPGRADE FX
+-- Zagrany BUILD: z miejsca zagrania leca pikselowe iskry w kolorze klasy
+-- do kazdej karty HERO tej klasy w rece. Po dolocie karta podskakuje,
+-- przelatuje przez nia blysk w kolorze klasy, a nad nia unosi sie +HP / +DMG.
+------------------------------------------------
+BUILD_UPGRADE = {
+    travel = 0.42,      -- lot iskier do karty
+    stagger = 0.08,     -- odstep miedzy kolejnymi kartami
+    sparks = 7,         -- iskry na karte
+    sparkSpread = 0.10, -- rozrzut startu iskier w czasie
+    cardTime = 0.45,    -- podskok karty
+    cardScale = 0.12,
+    cardLift = 25,
+    shineSweep = 0.45,
+    labelTime = 0.85
+}
+
+BUILD_UPGRADE_COLORS = {
+    RANGED = {255,225,80},
+    MELEE = {90,170,255},
+    TANK = {80,220,110},
+    BLEED = {255,75,75},
+    SUPPORT = {190,100,255}
+}
+
+function BattleCardHUD:getHeroCardClass(heroId)
+    if self:isRangedHeroId(heroId) then return "RANGED" end
+    if self:isMeleeHeroId(heroId) then return "MELEE" end
+    if self:isTankHeroId(heroId) then return "TANK" end
+    if self:isBleedHeroId(heroId) then return "BLEED" end
+    if self:isSupportHeroId(heroId) then return "SUPPORT" end
+    return nil
+end
+
+function BattleCardHUD:getBuildUpgradeLabel(def)
+    local en = Localization and Localization.currentLanguage == "EN"
+    local stat = def and def.buildStat
+    if stat == "damageMultiplier" then return "+DMG" end
+    if stat == "hpMultiplier" then return "+HP" end
+    if stat == "attackSpeedMultiplier" then return "+SPEED" end
+    if stat == "supportEffectMultiplier" then return "+SUPPORT" end
+    if stat == "bleedDamageMultiplier" then return "+BLEED" end
+    if stat == "respectCostReduction" then return "-1 RESPECT" end
+    if stat == "overkillEnabled" then return en and "OVERKILL" or "RYKOSZET" end
+    return "+"
+end
+
+function BattleCardHUD:startBuildUpgradeFx(playedCard, fromX, fromY)
+    local def = BlueCardTestData and BlueCardTestData.cards and BlueCardTestData.cards[playedCard and playedCard.id]
+    local cls = def and string.upper(tostring(def.buildClass or "")) or ""
+    local color = BUILD_UPGRADE_COLORS[cls]
+    if not color or not self.deckManager then return end
+    self.buildUpgradeFx = self.buildUpgradeFx or {}
+    local label = self:getBuildUpgradeLabel(def)
+    local order = 0
+    for slotIndex = 1, self:getHandSize() do
+        local card = self.deckManager:getHandCard(slotIndex)
+        if card and card.kind == "hero" and card.uid and self:getHeroCardClass(card.id) == cls then
+            local sparks = {}
+            for i = 1, BUILD_UPGRADE.sparks do
+                sparks[i] = {
+                    delay = math.random() * BUILD_UPGRADE.sparkSpread,
+                    arc = (math.random() * 2 - 1) * 140,
+                    size = 12 + math.random(0, 8)
+                }
+            end
+            table.insert(self.buildUpgradeFx, {
+                uid = card.uid,
+                color = color,
+                label = label,
+                fromX = fromX or GAME_W * 0.5,
+                fromY = fromY or GAME_H * 0.2,
+                delay = order * BUILD_UPGRADE.stagger,
+                sparks = sparks,
+                t = 0
+            })
+            order = order + 1
+        end
+    end
+end
+
+function BattleCardHUD:updateBuildUpgradeFx(dt)
+    local list = self.buildUpgradeFx
+    if not list then return end
+    local total = BUILD_UPGRADE.travel + BUILD_UPGRADE.sparkSpread
+        + math.max(BUILD_UPGRADE.cardTime, BUILD_UPGRADE.labelTime)
+    for i = #list, 1, -1 do
+        local fx = list[i]
+        fx.t = fx.t + (dt or 0)
+        if fx.t > fx.delay + total then table.remove(list, i) end
+    end
+    if #list == 0 then self.buildUpgradeFx = nil end
+end
+
+-- Czas od dolotu iskier (0..1) dla karty w rece albo nil.
+function BattleCardHUD:getBuildUpgradeCardPhase(card)
+    local list = self.buildUpgradeFx
+    if not list or not card or not card.uid then return nil end
+    for _,fx in ipairs(list) do
+        if fx.uid == card.uid then
+            local local_t = fx.t - fx.delay - BUILD_UPGRADE.travel - BUILD_UPGRADE.sparkSpread
+            if local_t >= 0 and local_t <= BUILD_UPGRADE.cardTime then
+                return local_t / BUILD_UPGRADE.cardTime, fx
+            end
+            return nil
+        end
+    end
+    return nil
+end
+
+function BattleCardHUD:findHandPoseByUID(uid)
+    if not uid or not self.deckManager then return nil end
+    for slotIndex = 1, self:getHandSize() do
+        local card = self.deckManager:getHandCard(slotIndex)
+        if card and card.uid == uid then
+            local vx, vy = self:getCardVisualPose(slotIndex)
+            return vx or self:getSlotX(slotIndex), vy or self:getFanY(slotIndex)
+        end
+    end
+    return nil
+end
+
+function BattleCardHUD:drawBuildUpgradeFx()
+    local list = self.buildUpgradeFx
+    if not list then return end
+    pushStyle()
+    rectMode(CENTER)
+    noStroke()
+    for _,fx in ipairs(list) do
+        local tx, ty = self:findHandPoseByUID(fx.uid)
+        if tx then
+            local c = fx.color
+            local t = fx.t - fx.delay
+            -- ISKRY
+            for _,sp in ipairs(fx.sparks) do
+                local p = (t - sp.delay) / BUILD_UPGRADE.travel
+                if p >= 0 and p <= 1 then
+                    local e = 1 - (1 - p) * (1 - p)
+                    local x = fx.fromX + (tx - fx.fromX) * e + math.sin(p * math.pi) * sp.arc
+                    local y = fx.fromY + (ty - fx.fromY) * e + math.sin(p * math.pi) * 90
+                    local size = sp.size * (1 - 0.4 * p)
+                    fill(0, 0, 0, 200)
+                    rect(x + 3, y - 3, size + 4, size + 4)
+                    fill(c[1], c[2], c[3], 255)
+                    rect(x, y, size, size)
+                    fill(255, 255, 255, 220)
+                    rect(x, y, size * 0.45, size * 0.45)
+                end
+            end
+            -- NAPIS +HP / +DMG nad karta
+            local lt = t - BUILD_UPGRADE.travel - BUILD_UPGRADE.sparkSpread
+            if lt >= 0 and lt <= BUILD_UPGRADE.labelTime then
+                local p = lt / BUILD_UPGRADE.labelTime
+                local e = 1 - (1 - p) * (1 - p)
+                local alpha = 255 * math.min(1, (1 - p) / 0.35)
+                local pop = p < 0.15 and (0.7 + 2 * p) or 1.0
+                local ly = ty + (self.CARD_H or 380) * 0.5 + 40 + 70 * e
+                font(self.fontName or "VCROSDMono")
+                textMode(CENTER)
+                fontSize(54 * pop)
+                fill(0, 0, 0, alpha)
+                text(fx.label, tx + 4, ly - 4)
+                fill(c[1], c[2], c[3], alpha)
+                text(fx.label, tx, ly)
+            end
+        end
+    end
+    popStyle()
 end
 
 
@@ -7466,6 +7657,7 @@ function BattleCardHUD:draw()
     self:drawCardsUsedPulse()
 
     if self:drawHandTransition() then
+        self:drawBuildUpgradeFx()
         self:drawFreeRespectBurst()
         return
     end
@@ -7686,6 +7878,7 @@ function BattleCardHUD:draw()
     end
 
     self:drawCooldownHitPixels()
+    self:drawBuildUpgradeFx()
     self:drawFreeRespectBurst()
 end
 
