@@ -1,5 +1,6 @@
--- BurningBin.lua | 2026-12-02
+-- BurningBin.lua | 2026-12-07
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- BIN RELEASE POSITION | carried units get up where they were carried (explosion spot) instead of jumping 125-260 px behind the bin; hero bin keeps enemies out of the gate
 -- BIN RELEASE FIX | carried heroes return to their previous state (Hanys froze in the non-existent "idle")
 -- BONK STOP | enemy ram bin explodes on contact with Szajba (Boniek), carries nobody further
 -- GOAT DEFLECT V2 | Sasha deflects enemy bins 75% (Wall 100%), every Sasha rolls, deflected bin hits like a hero bin
@@ -468,8 +469,17 @@ function BurningBin:releaseCarriedSurvivors()
                     enemy.state = "idle"
                 end
                 enemy.isMoving = false
-                enemy.x = self.x - self.direction * GAME_W * (0.025 + (i-1)*0.010)
-                enemy.y = self.y + ((i%2==0) and -1 or 1) * GAME_H * (0.015 + i*0.004)
+                -- Wstaja tam, gdzie jechali (miejsce wybuchu), bez teleportu.
+                -- Dawniej: ustawiani ZA koszem -> skok 125-260 px wstecz.
+                if self.direction >= 0 then
+                    -- HERO BIN przy bramie: nikt nie zostaje w bramie,
+                    -- najwyzej cofamy do linii uderzenia kosza.
+                    local gateLine = self:getGateImpactX() - GAME_W * 0.010 * (i - 1)
+                    enemy.x = math.min(enemy.x or gateLine, gateLine)
+                else
+                    -- ENEMY BIN: bohaterowie zostaja przed koszem, w polu gry.
+                    enemy.x = math.max(enemy.x or self.x, GAME_W * 0.04)
+                end
                 if StageLayout and StageLayout.clampMoveY then
                     enemy.y = StageLayout.clampMoveY(enemy.y)
                 end
