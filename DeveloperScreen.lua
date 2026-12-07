@@ -1,5 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-07
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- FILM 07 | Izzy pain sounds izzyalc1 (1.0 s) and izzyalc2 (1.9 s) after the fight starts; cut when the fight ends so they do not overlap Bolo
 -- FILM 01 | Angela line 3 re-recorded: PL rysiubalboa (OJ TY RYSIU... OWSIANA MATCHE), EN rickybalboaeng (RICKY BALBOA), captions timed to the new audio
 -- CREDITS | contact e-mail under ALL RIGHTS RESERVED; SUNO / ELEVENLABS marked as AI generated
 -- READIMAGE | uses readImageCompat() instead of deprecated readImage (modern warning)
@@ -4008,8 +4009,60 @@ function BoloFightPreview:init(onBack)
     self.index=2
 end
 
+-- Jeki bolu Izziego podczas bitki (sekundy od startu sceny "fight").
+local BOLO_FIGHT_PAIN = {
+    {at=1.0,name="izzyalc1"},
+    {at=1.9,name="izzyalc2"}
+}
+
+function BoloFightPreview:playPain(name)
+    if GameAudio and GameAudio.enabled==false then return end
+    local volume=GameAudio and GameAudio.sfxVolume or .8
+    local found=false
+    local ok,source=pcall(function()
+        local key=asset[name] or asset[name..".wav"]
+        if key then
+            found=true
+            return sound(key,volume,1,0,false)
+        end
+    end)
+    if ok and source then
+        self.painSources=self.painSources or {}
+        self.painSources[#self.painSources+1]=source
+    end
+    if not found then
+        self.diagnostics[name]="BRAK DZWIEKU: DODAJ "..name..".wav DO ASSETS"
+    end
+end
+
+function BoloFightPreview:stopPain()
+    for _,source in ipairs(self.painSources or {}) do
+        pcall(function() source:stop() end)
+    end
+    self.painSources=nil
+end
+
+function BoloFightPreview:close()
+    self:stopPain()
+    BlackArenaIntroPreview.close(self)
+end
+
 function BoloFightPreview:update(dt)
+    local wasFight=self.index==2
     BlackArenaIntroPreview.update(self,dt)
+    if self.closed then return end
+    if self.index==2 then
+        self.painPlayed=self.painPlayed or {}
+        for i,cue in ipairs(BOLO_FIGHT_PAIN) do
+            if not self.painPlayed[i] and self.time>=cue.at then
+                self.painPlayed[i]=true
+                self:playPain(cue.name)
+            end
+        end
+    elseif wasFight then
+        -- Koniec bitki: wycisz jeki, zeby nie wchodzily na kwestie Bolo.
+        self:stopPain()
+    end
     if self.index==3 then
         self.fight.iziUnconscious=true
         self.fight.downAt=0
