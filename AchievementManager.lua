@@ -1,5 +1,6 @@
--- AchievementManager.lua | 2026-12-04
+-- AchievementManager.lua | 2026-12-07
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- REQUIRES | achievements may need a second achievement first (def.requires); completing it re-checks the dependants
 -- NO MERCY LIVE | 33 kills in one arena with no hero death, checked on every kill (package enemies count too)
 -- PLAYTEST | enemy kills and hero deaths feed STATYSTYKI TESTU (story only)
 -- FREE FIGHT | reward label for MODE achievements
@@ -177,6 +178,14 @@ function AchievementManager:complete(id,skipSave)
         HeroRoster.unlock(def.rewardId)
     end
 
+    -- Osiagniecia czekajace na to jako drugi warunek (np. CALA HISTORIA
+    -- po UKONCZ GRE) sprawdzamy od razu jeszcze raz.
+    for _,other in ipairs(AchievementData.list or {}) do
+        if other.requires == id and other.metric then
+            self:refreshMetric(other.metric,true)
+        end
+    end
+
     if skipSave then self:markDirty() else self:save() end
     return true
 end
@@ -188,7 +197,8 @@ function AchievementManager:refreshMetric(metric,skipSave)
 
     for _,id in ipairs(ids) do
         local def = AchievementData.get(id)
-        if def and def.target and self:getCounter(metric) >= def.target then
+        if def and def.target and self:getCounter(metric) >= def.target
+            and (not def.requires or self.state.completed[def.requires] == true) then
             if self:complete(id,true) then changed = true end
         end
     end

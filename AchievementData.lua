@@ -1,5 +1,6 @@
--- AchievementData.lua | 2026-12-04
+-- AchievementData.lua | 2026-12-07
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- FINAL SCENE | CALA HISTORIA needs BOTH: all 12 story films AND beating the game (requires=game_completed)
 -- EN TITLES | UKONCZ GRE -> BEAT THE GAME, SMIETNIKI (TAKTYKA) -> BIN ATTACK (TACTIC) on the EN version
 -- EASIER ACHIEVEMENTS | +5 RESPECT 80, +8 RESPECT 40, NEXT HERO X2 80, NEXT HERO X3 40, +100 HP IZZY 75, +2 HERO 70, +3 HERO 33, HP X2 99, NO MERCY 33 kills, BINS 10 101 damage
 -- ALBERCIK | hero_alberto: 4000 melee kills (was 10 000)
@@ -258,10 +259,12 @@ AchievementData.list = {
     {
         id="story_all_films", category="FILMIKI", rewardType="FILM", rewardId="story_bonus",
         metric="story_films_unlocked", target=AchievementData.storyFilmCount,
+        -- Scena finalowa opowiada o zakonczeniu: wymaga tez ukonczenia gry.
+        requires="game_completed",
         title={PL="CALA HISTORIA", EN="THE WHOLE STORY"},
         rewardLabel={PL="SCENA SPECJALNA", EN="BONUS SCENE"},
-        PL={"ODKRYJ WSZYSTKIE 12 FILMIKOW FABULARNYCH"},
-        EN={"UNLOCK ALL 12 STORY FILMS"}
+        PL={"UKONCZ GRE + ODKRYJ","WSZYSTKIE 12 FILMIKOW FABULARNYCH"},
+        EN={"BEAT THE GAME +","UNLOCK ALL 12 STORY FILMS"}
     },
     {
         id="game_completed", category="FINAL", rewardType="MODE", rewardId="free_fight",

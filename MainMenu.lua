@@ -1,5 +1,6 @@
--- MainMenu.lua | 2026-12-06
+-- MainMenu.lua | 2026-12-07
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- FINAL SCENE | locked label: beat the game + unlock all 12 scenes
 -- READIMAGE | uses readImageCompat() instead of deprecated readImage (modern warning)
 -- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
 -- BONUS FILM | FILMIKI: 13th field SCENA FINALOWA under the two columns (red while locked)
@@ -597,7 +598,7 @@ function MainMenu:drawFilms()
         fill(255);fontSize(50)
         text(en and "FINAL SCENE" or "SCENA FINALOWA",b.x,b.y+16)
         fontSize(26)
-        text(en and "LOCKED - UNLOCK ALL 12 SCENES" or "ZABLOKOWANE - ODKRYJ 12 FILMIKOW",b.x,b.y-28)
+        text(en and "LOCKED - BEAT THE GAME + UNLOCK ALL 12 SCENES" or "ZABLOKOWANE - UKONCZ GRE + ODKRYJ 12 FILMIKOW",b.x,b.y-28)
     end
     popStyle()
     self:drawButton(self.backButton,L("back"),true)
