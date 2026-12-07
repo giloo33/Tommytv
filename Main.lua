@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-07
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- SCREEN FLICKER | pixel curtain drawn on every screen (battle, card unlock, developer, card browser); last unlock card -> map (+ELITE reward) behind the curtain; final arena info -> menu with curtain
 -- FINAL MINIS | isArenaFinalMiniWavesActive(): last wave, last two minis (e.g. F4 m9-m10) -> StageHUD pulses the wave count
 -- READIMAGE | readImageCompat(): image.read in modern (no deprecation warning), readImage on legacy
 -- EDGE SEAL | endGameViewport closes all 4 edges of the 16:9 board with a ~3 physical px black strip (thin light line on top/bottom edge in modern/Android)
@@ -10555,7 +10556,7 @@ function openFinalBossStoryFromArena(data)
                 resetRunDevelopment()
                 resetBattleRunForTeamSelect()
                 openMainMenu()
-            end)
+            end,true)
         end)
     end
     if not openCampaignScene(13,openCredits) then openCredits() end
@@ -10579,6 +10580,14 @@ function openArenaUnlockReveals(onFinished)
         index = index + 1
         local reward = rewards[index]
         if not reward then
+            -- Po ostatniej karcie: zmiana ekranu (mapa + ewentualna nagroda ELITE)
+            -- dzieje sie pod pelna czernia kurtyny, bez migniecia mapy.
+            if newCardUnlockScreen and startScreenPixelTransition(function()
+                newCardUnlockScreen = nil
+                if onFinished then onFinished() end
+            end,{holdDuration=.18,revealDuration=.68}) then
+                return
+            end
             newCardUnlockScreen = nil
             if onFinished then onFinished() end
             return
@@ -17122,6 +17131,7 @@ function draw()
         beginGameViewport()
         newCardUnlockScreen:update(dt or 0)
         newCardUnlockScreen:draw()
+        drawScreenPixelTransition()
         endGameViewport()
         return
     end
@@ -17211,6 +17221,7 @@ function draw()
             developerScreen:draw()
         end
 
+        drawScreenPixelTransition()
         endGameViewport()
 
         return
@@ -17257,6 +17268,7 @@ function draw()
             proceduralCardTestScreen:draw()
         end
 
+        drawScreenPixelTransition()
         endGameViewport()
 
         return
@@ -17275,6 +17287,7 @@ function draw()
             cardBrowserScreen:draw()
         end
 
+        drawScreenPixelTransition()
         endGameViewport()
 
         return
@@ -17775,7 +17788,6 @@ function drawBattleArenaFrame()
 
     if pendingStageClearData then
         drawPendingStageClearOverlay()
-        if pendingStageClearData.finalBoss then drawScreenPixelTransition() end
     end
 
     ------------------------------------------------
@@ -17808,6 +17820,10 @@ function drawBattleArenaFrame()
 
     if runPauseMenu and runPauseMenu:isActive() then runPauseMenu:draw() end
     if runDeckScreen then runDeckScreen:draw() end
+
+    -- Kurtyna pikselowa zawsze na wierzchu areny (wejscie na arene,
+    -- wyjscie po zwyciestwie, finał Bolo) - bez prześwitów.
+    drawScreenPixelTransition()
 
     endGameViewport()
 end
