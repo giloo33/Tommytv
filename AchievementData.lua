@@ -1,6 +1,6 @@
 -- AchievementData.lua | 2026-12-08
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- ACH TEXTS PL | HERO KLASY MELEE/RANGED MUSZA ZABIC X PRZECIWNIKOW; Boniek: ZABIJ 2000 PRZECIWNIKOW KOZIOLEM
+-- ACH TEXTS PL | HERO KLASY MELEE/RANGED MUSZA ZABIC X PRZECIWNIKOW; Boniek: ZABIJ 2000 PRZECIWNIKOW KOZIOLEM; RANGED HERO MUSZA ZADAC LACZNIE 250 000 / 666 666 DAMAGE
 -- FILM 13 | finalFilmId = 13 (Bolo defeat finale in FILMIKI, outside the 12-film count)
 -- FINAL SCENE | CALA HISTORIA needs BOTH: all 12 story films AND beating the game (requires=game_completed)
 -- EN TITLES | UKONCZ GRE -> BEAT THE GAME, SMIETNIKI (TAKTYKA) -> BIN ATTACK (TACTIC) on the EN version
@@ -178,7 +178,7 @@ AchievementData.list = {
     {
         id="gold_attack_speed_x125", category="GOLD", rewardType="CARD", rewardId="free_arena_attack_speed_x125",
         metric="ranged_damage", target=250000,
-        PL={"ZADAJ RANGED HERO LACZNIE","250 000 DAMAGE"},
+        PL={"RANGED HERO MUSZA ZADAC","LACZNIE 250 000 DAMAGE"},
         EN={"DEAL 250 000 DAMAGE","WITH RANGED HEROES"}
     },
     {
@@ -236,7 +236,7 @@ AchievementData.list = {
     {
         id="tactic_bombardment", category="TACTIC", rewardType="CARD", rewardId="tactical_bombardment",
         metric="ranged_damage", target=666666,
-        PL={"ZADAJ RANGED HERO LACZNIE","666 666 DAMAGE"},
+        PL={"RANGED HERO MUSZA ZADAC","LACZNIE 666 666 DAMAGE"},
         EN={"DEAL A TOTAL OF 666 666 DAMAGE","WITH RANGED HEROES"}
     },
     {
