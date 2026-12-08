@@ -1,6 +1,6 @@
 -- Main.lua | 2026-12-08
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- BLOOD FREEZE FIX | PNG blood bursts keep animating during the run behind the gate (were frozen on hero faces after STAGE CLEAR); ZOMO clear logs truck HP to console
+-- BLOOD FREEZE FIX | PNG blood bursts / hit flash keep animating for heroes queued at the gate or ZOMO truck (Main moves them without hero:update) and during the run behind the gate; ZOMO clear logs truck HP to console
 -- SECOND CHANCE MAP | after restore Izzy stays on the completed arena 6 field (no auto walk to the heart field), heart gone, player picks the path; console log of used TACTICAL at save and restore
 -- STAGE CLEAR FIX | after the last wave no new package / Franco counter / intervention (pending warning cancelled), wave bombards and projectiles cleared at gate assault/stage clear; all combat SFX + bin loops stopped under the curtain before the summary
 -- SECOND CHANCE FIX | with unlock cards after death the second curtain did not start, run was never restored and the defeat screen came back; now restores immediately under the active curtain
@@ -13401,6 +13401,20 @@ end
 -- STADIUM RUSH PO ZNISZCZENIU BRAMY
 ------------------------------------------------
 
+-- Krew z PNG (blood_01-04) i blysk trafienia animuja sie tylko w zwyklym
+-- update HERO. Gdy Main steruje HERO sam (kolejka do bramy / wozu ZOMO,
+-- bieg za brame), dogrywamy je tutaj, inaczej klatka krwi zostawala
+-- zamrozona na twarzy HERO. Klasy maja updateEffects (ktore samo
+-- odpala krew) albo tylko updateBloodBursts.
+function tickHeroBloodFx(hero, dt)
+    if not hero or (dt or 0) <= 0 then return end
+    if hero.updateEffects then
+        pcall(hero.updateEffects, hero, dt)
+    elseif hero.updateBloodBursts then
+        pcall(hero.updateBloodBursts, hero, dt)
+    end
+end
+
 function updateHeroStadiumRush(hero, dt)
     if not hero or hero.removed or not hero.isAlive or not hero:isAlive() then
         return
@@ -13428,14 +13442,8 @@ function updateHeroStadiumRush(hero, dt)
         hero:updateWalkAnimation(dt)
     end
 
-    -- Krew z PNG (blood_01-04) animuje sie tylko w zwyklym update HERO.
-    -- W biegu za brame musimy ja dograc do konca, inaczej klatka krwi
-    -- zostawala zamrozona na twarzy biegnacego HERO.
-    if hero.updateBloodBursts then
-        hero:updateBloodBursts(dt)
-    elseif hero.bloodBursts then
-        hero.bloodBursts = {}
-    end
+    -- W biegu za brame krew musi sie dograc do konca.
+    tickHeroBloodFx(hero, dt)
 
     if hero.x > GAME_W + GAME_W * 0.08 then
         hero.stadiumExited = true
@@ -14536,6 +14544,9 @@ function updateHeroes(dt)
                     gateAssignment.queueIndex,
                     dt
                 )
+                -- HERO w kolejce nie przechodzi przez swoje update():
+                -- krew / blysk trafienia musza sie dograc.
+                tickHeroBloodFx(hero, dt)
 
             else
 
