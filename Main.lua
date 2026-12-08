@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-08
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- COMBAT SOUND GATE | global sound() gate: from STAGE CLEAR (4.2 s win hold) no new combat sounds (only win sound + Izzy voices), playing combat sounds cut at the moment of STAGE CLEAR; sources kept only while they play (no 40 list), finished ones never stopped; films after the arena unaffected
 -- BLOOD FREEZE FIX | PNG blood bursts / hit flash keep animating for heroes queued at the gate or ZOMO truck (Main moves them without hero:update) and during the run behind the gate (ZOMO truck HP log removed)
 -- SECOND CHANCE MAP | after restore Izzy stays on the completed arena 6 field (no auto walk to the heart field), heart gone, player picks the path; console log of used TACTICAL at save and restore
 -- STAGE CLEAR FIX | after the last wave no new package / Franco counter / intervention (pending warning cancelled), wave bombards and projectiles cleared at gate assault/stage clear; all combat SFX + bin loops stopped under the curtain before the summary
@@ -10856,8 +10857,10 @@ function startStageClearIfNeeded()
 
     ------------------------------------------------
     -- WYGRANA ARENY
-    -- Jeden dzwiek dokladnie w chwili wejscia w STAGE CLEAR.
+    -- Najpierw ucinamy wszystkie dzwieki walki, ktore jeszcze graja,
+    -- potem jeden dzwiek wygranej dokladnie w chwili wejscia w STAGE CLEAR.
     ------------------------------------------------
+    stopAllCombatSfx()
     playGameSound("winsound_01")
 
     ------------------------------------------------
@@ -11408,6 +11411,8 @@ function setup()
     updateGameViewport()
     -- Wszystkie zakladki sa juz wczytane: owijamy endGameViewport.
     installViewportEdgeSeal()
+    -- Bramka dzwiekow walki (STAGE CLEAR = cisza walki).
+    installCombatSoundGate()
 
     ------------------------------------------------
     -- EKRAN LADOWANIA PRZY STARCIE
@@ -16383,7 +16388,7 @@ function playIzzyVoice(pool,priority)
     local ok,a,duration=pcall(izzyRecordedAsset,pool,index)
     if not ok or not a then return false end
     if priority then stopIzzyVoice() end
-    local played,source=pcall(sound,a,getGameSfxVolume(),1,0,false)
+    local played,source=playAllowedSound(sound,a,getGameSfxVolume(),1,0,false)
     if voiceDiagNote then voiceDiagNote(tostring(pool).."_"..tostring(index),played and source~=nil) end
     if not played then return false end
     if v.source and holdVoiceSource then holdVoiceSource(v.source) end
@@ -16524,33 +16529,81 @@ local function gameAudioRandomDifferent(key,minIndex,maxIndex)
     return value
 end
 
--- Zrodla SFX walki: po STAGE CLEAR zatrzymujemy je pod czarna kurtyna,
--- zeby odglosy walki nie grały na planszy podsumowania.
+------------------------------------------------
+-- DZWIEKI WALKI / STAGE CLEAR
+-- Kazdy dzwiek walki (rowniez z plikow HERO, ktore wolaja sound() wprost)
+-- przechodzi przez bramke na globalnym sound():
+--   * w walce zapamietujemy zrodlo TYLKO na czas grania (potem je puszczamy),
+--   * od wejscia w STAGE CLEAR (4.2 s wygranej) nowe dzwieki walki nie graja;
+--     przechodza tylko dzwiek wygranej (UI) i glosy Izziego,
+--   * w chwili STAGE CLEAR ucinamy tylko te dzwieki walki, ktore jeszcze graja.
+-- Filmik po arenie to inny gameState: jego dzwieki (takze bojki) graja normalnie.
+------------------------------------------------
 GameAudio = GameAudio or {}
 GameAudio.combatSources = {}
+GameAudio.allowSound = 0
+-- Gdy Codea nie poda dlugosci pliku: najdluzsze efekty / jeki walki to ok. 2-3 s.
+local COMBAT_SFX_FALLBACK_DURATION = 3.0
 
-local function trackCombatSource(source)
-    if not source then return end
+function isCombatSfxSilenced()
+    return gameState == "battle" and pendingStageClearData ~= nil
+end
+
+local function pruneCombatSources(now)
     local list = GameAudio.combatSources
-    local now = gameAudioNow and gameAudioNow() or 0
-    list[#list+1] = {source=source,at=now}
-    if #list > 40 then
-        local kept = {}
-        for _,e in ipairs(list) do
-            if now-(e.at or 0) < 8 then kept[#kept+1] = e end
-        end
-        while #kept > 40 do table.remove(kept,1) end
-        GameAudio.combatSources = kept
+    for i = #list,1,-1 do
+        if now >= (list[i].endAt or 0) then table.remove(list,i) end
     end
 end
 
+local function trackCombatSource(source)
+    local now = gameAudioNow and gameAudioNow() or 0
+    pruneCombatSources(now)
+    local okD,duration = pcall(function() return source.duration end)
+    duration = okD and tonumber(duration) or nil
+    if not duration or duration <= 0 then duration = COMBAT_SFX_FALLBACK_DURATION end
+    local list = GameAudio.combatSources
+    list[#list+1] = {source=source,endAt=now+duration+0.05}
+end
+
+-- Dzwiek dozwolony takze w ciszy STAGE CLEAR (UI wygranej, glos Izziego).
+function playAllowedSound(fn,...)
+    GameAudio.allowSound = (GameAudio.allowSound or 0)+1
+    local result = {pcall(fn,...)}
+    GameAudio.allowSound = math.max(0,(GameAudio.allowSound or 1)-1)
+    return table.unpack(result)
+end
+
+function installCombatSoundGate()
+    if COMBAT_SOUND_GATE_INSTALLED or not sound then return end
+    COMBAT_SOUND_GATE_INSTALLED = true
+    local rawSound = sound
+    sound = function(...)
+        local allowed = (GameAudio.allowSound or 0) > 0
+        if not allowed and isCombatSfxSilenced() then return nil end
+        local a,b,c = rawSound(...)
+        if a ~= nil and not allowed and gameState == "battle"
+            and (type(a) == "userdata" or type(a) == "table") then
+            trackCombatSource(a)
+        end
+        return a,b,c
+    end
+end
+
+-- Ucina dzwieki walki, ktore JESZCZE graja. Zakonczonych nie ruszamy:
+-- ich kanal mogl juz dostac inny dzwiek (np. wygrana / glos Izziego).
 function stopAllCombatSfx()
+    local now = gameAudioNow and gameAudioNow() or 0
     for _,e in ipairs(GameAudio.combatSources or {}) do
-        pcall(function() e.source.looping = false;e.source:stop() end)
+        if now < (e.endAt or 0) then
+            pcall(function() e.source.looping = false;e.source:stop() end)
+        end
     end
     GameAudio.combatSources = {}
     if GameAudio.batSource then
-        pcall(function() GameAudio.batSource.looping = false;GameAudio.batSource:stop() end)
+        if now < (GameAudio.batStopAt or -999) then
+            pcall(function() GameAudio.batSource.looping = false;GameAudio.batSource:stop() end)
+        end
         GameAudio.batSource = nil
         GameAudio.batStopAt = -999
     end
@@ -16562,14 +16615,19 @@ local function gameAudioSafeSound(soundAsset,volume,isUi)
 
     -- Wszystkie SFX sa one-shot. Jawnie wymuszamy brak petli,
     -- zeby zaden WAV nie mogl zostac potraktowany jako zapetlony.
-    local ok,source = pcall(
-        sound,
-        soundAsset,
-        volume,
-        1.0,   -- pitch
-        0.0,   -- pan
-        false  -- loop
-    )
+    local ok,source
+    if isUi then
+        ok,source = playAllowedSound(sound,soundAsset,volume,1.0,0.0,false)
+    else
+        ok,source = pcall(
+            sound,
+            soundAsset,
+            volume,
+            1.0,   -- pitch
+            0.0,   -- pan
+            false  -- loop
+        )
+    end
 
     if not ok then
         return false
@@ -16580,7 +16638,6 @@ local function gameAudioSafeSound(soundAsset,volume,isUi)
         pcall(function()
             source.looping = false
         end)
-        if not isUi and gameState == "battle" then trackCombatSource(source) end
     end
 
     return true
