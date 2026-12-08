@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-08
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- BLOOD FREEZE FIX | PNG blood bursts keep animating during the run behind the gate (were frozen on hero faces after STAGE CLEAR); ZOMO clear logs truck HP to console
 -- SECOND CHANCE MAP | after restore Izzy stays on the completed arena 6 field (no auto walk to the heart field), heart gone, player picks the path; console log of used TACTICAL at save and restore
 -- STAGE CLEAR FIX | after the last wave no new package / Franco counter / intervention (pending warning cancelled), wave bombards and projectiles cleared at gate assault/stage clear; all combat SFX + bin loops stopped under the curtain before the summary
 -- SECOND CHANCE FIX | with unlock cards after death the second curtain did not start, run was never restored and the defeat screen came back; now restores immediately under the active curtain
@@ -10834,6 +10835,10 @@ function startStageClearIfNeeded()
         or activeMapBattleNodeType == "developer_bolo_test"
 
     local isZomoClear = activeArenaKind == "ZOMO"
+    if isZomoClear then
+        print(string.format("ZOMO CLEAR: woz hp %s/%s destroyed %s",
+            tostring(gate.hp),tostring(gate.maxHP),tostring(gate.destroyed)))
+    end
 
     if not isBossClear and not isZomoClear then
         local expectedWaves = (type(LEVEL_1_WAVES) == "table") and #LEVEL_1_WAVES or 0
@@ -13421,6 +13426,15 @@ function updateHeroStadiumRush(hero, dt)
 
     if hero.updateWalkAnimation then
         hero:updateWalkAnimation(dt)
+    end
+
+    -- Krew z PNG (blood_01-04) animuje sie tylko w zwyklym update HERO.
+    -- W biegu za brame musimy ja dograc do konca, inaczej klatka krwi
+    -- zostawala zamrozona na twarzy biegnacego HERO.
+    if hero.updateBloodBursts then
+        hero:updateBloodBursts(dt)
+    elseif hero.bloodBursts then
+        hero.bloodBursts = {}
     end
 
     if hero.x > GAME_W + GAME_W * 0.08 then
