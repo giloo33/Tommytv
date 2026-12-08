@@ -1,5 +1,6 @@
 -- AchievementManager.lua | 2026-12-08
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- FILM REVEAL | CALA HISTORIA (FILM) is listed as a pending unlock reward until its after-arena screen is acknowledged (filmRevealScreens); the bonus scene still waits in FILMIKI
 -- FILM 13 | finale film (Bolo defeat) can be unlocked outside the 12-film count; also unlocked for players who already beat the game
 -- REQUIRES | achievements may need a second achievement first (def.requires); completing it re-checks the dependants
 -- NO MERCY LIVE | 33 kills in one arena with no hero death, checked on every kill (package enemies count too)
@@ -36,6 +37,9 @@ function AchievementManager:ensureState()
     state.counters = state.counters or {}
     state.completed = state.completed or {}
     state.storyFilms = state.storyFilms or {}
+    -- Plansza "ODKRYLES UKRYTY FILM" po arenie (osobno od revealedRewards,
+    -- ktore steruje jednorazowym odtworzeniem sceny w menu FILMIKI).
+    state.filmRevealScreens = state.filmRevealScreens or {}
     -- Existing progress predates the reveal screen integration. Mark only those
     -- historical unlocks seen once; new completions are shown after the arena.
     if type(state.revealedRewards) ~= "table" then
@@ -215,14 +219,16 @@ function AchievementManager:getPendingUnlockRewards()
     for _,def in ipairs(AchievementData and AchievementData.list or {}) do
         if self.state.completed[def.id] == true
             and self.state.revealedRewards[def.id] ~= true
-            and (def.rewardType == "CARD" or def.rewardType == "HERO")
+            and (def.rewardType == "CARD" or def.rewardType == "HERO"
+                or (def.rewardType == "FILM" and self.state.filmRevealScreens[def.id] ~= true))
             and def.rewardId ~= nil then
             local key = tostring(def.rewardType)..":"..tostring(def.rewardId)
             if not seen[key] then
                 result[#result+1] = {
                     achievementId=def.id,
                     rewardType=def.rewardType,
-                    rewardId=def.rewardId
+                    rewardId=def.rewardId,
+                    screenOnly=def.rewardType == "FILM" or nil
                 }
                 seen[key] = true
             end
@@ -234,6 +240,12 @@ end
 function AchievementManager:markUnlockRewardRevealed(item)
     if not item or not item.achievementId then return end
     self:ensureState()
+    -- FILM: tylko plansza po arenie; scena nadal czeka w menu FILMIKI.
+    if item.rewardType == "FILM" and item.screenOnly then
+        self.state.filmRevealScreens[item.achievementId] = true
+        self:save()
+        return
+    end
     self.state.revealedRewards[item.achievementId] = true
     -- Other achievements can theoretically give the same reward; mark them too.
     for _,def in ipairs(AchievementData and AchievementData.list or {}) do

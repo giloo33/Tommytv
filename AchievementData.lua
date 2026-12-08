@@ -1,5 +1,6 @@
 -- AchievementData.lua | 2026-12-08
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ACH TEXTS PL | HERO KLASY MELEE/RANGED MUSZA ZABIC X PRZECIWNIKOW; Boniek: ZABIJ 2000 PRZECIWNIKOW KOZIOLEM
 -- FILM 13 | finalFilmId = 13 (Bolo defeat finale in FILMIKI, outside the 12-film count)
 -- FINAL SCENE | CALA HISTORIA needs BOTH: all 12 story films AND beating the game (requires=game_completed)
 -- EN TITLES | UKONCZ GRE -> BEAT THE GAME, SMIETNIKI (TAKTYKA) -> BIN ATTACK (TACTIC) on the EN version
@@ -47,19 +48,19 @@ AchievementData.list = {
     {
         id="hero_alberto", category="HERO", rewardType="HERO", rewardId="alberto",
         metric="kills_melee", target=4000,
-        PL={"ZABIJ 4000 PRZECIWNIKOW","HERO KLASY MELEE"},
+        PL={"HERO KLASY MELEE MUSZA","ZABIC 4000 PRZECIWNIKOW"},
         EN={"KILL 4000 ENEMIES","WITH MELEE HEROES"}
     },
     {
         id="hero_franco", category="HERO", rewardType="HERO", rewardId="franco",
         metric="kills_ranged", target=5000,
-        PL={"ZABIJ 5000 PRZECIWNIKOW","HERO KLASY RANGED"},
+        PL={"HERO KLASY RANGED MUSZA","ZABIC 5000 PRZECIWNIKOW"},
         EN={"KILL 5000 ENEMIES","WITH RANGED HEROES"}
     },
     {
         id="hero_szajba", category="HERO", rewardType="HERO", rewardId="szajba",
         metric="kills_sasha", target=2000,
-        PL={"ZABIJ 2000 PRZECIWNIKOW","KOZIOL"},
+        PL={"ZABIJ 2000 PRZECIWNIKOW","KOZIOLEM"},
         EN={"KILL 2000 ENEMIES","WITH KOZIOL"}
     },
     {

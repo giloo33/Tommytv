@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-08
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- FILM REVEAL | after the arena that completes CALA HISTORIA: achievement screen with a 3-line 120 px ODKRYLES / UKRYTY / FILM. instead of a card (subclass of NewCardUnlockScreen)
 -- BOSS REVEAL | achievements earned in the Bolo fight show their card/HERO unlock right after the final arena summary (before main menu), not after the first arena of the next run
 -- FILM 13B | creator menu: temporary NOWA SCENA SPECJALNA route removed (SCENA SPECJALNA now plays the new scene)
 -- ZOMO TIER 3 | wave 4: m1-m6 +2 ZOMO shields, m7-m10 1 burning bin each (columns 9-12 only)
@@ -10605,6 +10606,54 @@ end
 -- STAGE CLEAR
 ------------------------------------------------
 
+-- NAGRODA FILM (achievement CALA HISTORIA): ta sama plansza co karta/HERO,
+-- ale zamiast karty duzy napis na 3 linie (120 px): ODKRYLES / UKRYTY / FILM.
+-- Podklasa budowana przy pierwszym uzyciu (NewCardUnlockScreen jest w innej zakladce).
+local FilmUnlockScreenClass
+local function createFilmUnlockScreen(reward,onContinue)
+    if not NewCardUnlockScreen then return nil end
+    if not FilmUnlockScreenClass then
+        local C = class(NewCardUnlockScreen)
+        function C:init(r,cb)
+            NewCardUnlockScreen.init(self,r,cb)
+            self.rewardType = "FILM"
+            self.reverseDuration = 0.90
+        end
+        function C:getTitle()
+            return self:isPL() and "SCENA SPECJALNA" or "BONUS SCENE"
+        end
+        function C:getAddedText()
+            return self:isPL() and "FILM CZEKA W MENU FILMIKI" or "WATCH IT IN THE FILMS MENU"
+        end
+        function C:drawFilmText(alpha,scaleX,scaleY,angle,xOff,yOff)
+            local lines = self:isPL() and {"ODKRYLES","UKRYTY","FILM."}
+                or {"YOU FOUND","A HIDDEN","FILM."}
+            pushStyle(); pushMatrix()
+            translate(self.cardX+(xOff or 0),self.cardY+(yOff or 0))
+            rotate(angle or 0)
+            scale(scaleX or 1,scaleY or 1)
+            font(self.fontName); textMode(CENTER); fontSize(120)
+            local step = 150
+            for i,line in ipairs(lines) do
+                local y = (2-i)*step
+                fill(0,0,0,alpha or 255)
+                for _,o in ipairs({{-4,0},{4,0},{0,-4},{0,4}}) do text(line,o[1],y+o[2]) end
+                fill(255,215,25,alpha or 255)
+                text(line,0,y)
+            end
+            popMatrix(); popStyle()
+        end
+        function C:drawReverse(alpha,scaleX,scaleY,angle,xOff,yOff)
+            self:drawFilmText(alpha,scaleX,scaleY,angle,xOff,yOff)
+        end
+        function C:drawFace(alpha,scaleX,scaleY,angle,xOff,yOff)
+            self:drawFilmText(alpha,scaleX,scaleY,angle,xOff,yOff)
+        end
+        FilmUnlockScreenClass = C
+    end
+    return FilmUnlockScreenClass(reward,onContinue)
+end
+
 -- Presentation occurs AFTER the result screen's button, on win AND defeat.
 -- GO acknowledges exactly one reward, then advances to the next.
 function openArenaUnlockReveals(onFinished)
@@ -10635,7 +10684,10 @@ function openArenaUnlockReveals(onFinished)
             end
             advance()
         end
-        if reward.rewardType=="HERO" and HeroUnlockFilm and HeroUnlockFilm.find(reward.rewardId) then
+        if reward.rewardType=="FILM" then
+            newCardUnlockScreen=createFilmUnlockScreen(reward,continueReward)
+            if not newCardUnlockScreen then continueReward() end
+        elseif reward.rewardType=="HERO" and HeroUnlockFilm and HeroUnlockFilm.find(reward.rewardId) then
             newCardUnlockScreen=HeroUnlockFilm(reward.rewardId,continueReward)
         elseif NewCardUnlockScreen then
             newCardUnlockScreen=NewCardUnlockScreen(reward,continueReward)
