@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-08
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- BREAK_T COL 12 | wave 4: extra walls/Szczur/London per mini (m1,m4-m9), bins m5-m9; finale m10 = unchanged part 1, 10 Ethan + 3 bins, assault 8 walls + 12 Ethan + 4 Szczur, final assault 30 Ethan + 2 bins
 -- FILM 13 | beating Bolo unlocks FILMIK 13 (finale) in the FILMIKI menu
 -- COMBAT SFX LIMIT | max 12 combat sounds at once (pain 3, hero voice 2, impact 4, gate/truck/shield/fence 2, deflect 2, explosion 2 above total); projectile deflect moved from UI to combat sounds (+0.10 s cooldown, silenced at STAGE CLEAR); shared 0.12 s cooldown for gate/ZOMO truck/ZOMO shield/fence hits
 -- COMBAT SOUND GATE | global sound() gate: from STAGE CLEAR (4.2 s win hold) no new combat sounds (only win sound + Izzy voices), playing combat sounds cut at the moment of STAGE CLEAR; sources kept only while they play (no 40 list), finished ones never stopped; films after the arena unaffected
@@ -19178,21 +19179,51 @@ function adjustArenaWavePacing(waves)
         end
     end
 
-    -- ETHAN (BREAK_T), KOLUMNA 12 (finalowa zwykla arena): fala 4 po 1 smietniku
-    -- w m5, m7, m8 i m10. Smietnik wyjezdza RAZEM z wrogami, gdy juz wbiegaja
-    -- (losowe opoznienie od startu minifali), a nie jako osobna fala.
+    -- ETHAN (BREAK_T), KOLUMNA 12 (finalowa zwykla arena), FALA 4.
+    -- Dodatki NA WIERZCH istniejacego skladu (sciany: nosiciel na przemian S/E).
+    -- Smietnik wyjezdza RAZEM z wrogami, gdy juz wbiegaja (losowe opoznienie
+    -- od startu minifali), a nie jako osobna fala.
+    -- Final m10: 1) bez zmian, 2) 10 Ethan + 3 smietniki,
+    -- 3) szturm 8 scian + 12 Ethan + 4 Szczur, 4) ostateczny szturm 30 Ethan + 2 smietniki.
     if normal and activeNormalFightScenarioFamily == "BREAK_T"
         and (tonumber(activeMapBattleColumn) or 1) == 12 then
-        for _,mi in ipairs({5,7,8,10}) do
-            local g = waves[4] and waves[4].groups and waves[4].groups[mi]
+        local function setBins(g,count)
+            g._burningBins = count
+            g._burningBinsRandom = true
+            g._burningBinsMinDelay = 0.60
+            g._burningBinsMaxDelay = 1.20
+            g._burningBinsLead = nil
+            g._burningBinsBetween = nil
+        end
+        -- {minifala, dodatki, smietniki w minifali po zmianie}
+        local plan = {
+            {1, {fence=1}},
+            {4, {fence=1,szczur=1}},
+            {5, {fence=1,london=1,ethan=1}, 1},
+            {6, {fence=1,szczur=3}, 1},
+            {7, {fence=1,szczur=1,london=3}, 2},
+            {8, {fence=2,szczur=2,london=2}, 2},
+            {9, {fence=2,szczur=2,london=2}, 1},
+            {10, {}, 1}
+        }
+        local groups = waves[4] and waves[4].groups or {}
+        for _,row in ipairs(plan) do
+            local g = groups[row[1]]
             if type(g) == "table" then
-                g._burningBins = 1
-                g._burningBinsRandom = true
-                g._burningBinsMinDelay = 0.60
-                g._burningBinsMaxDelay = 1.20
-                g._burningBinsLead = nil
-                g._burningBinsBetween = nil
+                for k,n in pairs(row[2]) do g[k] = (tonumber(g[k]) or 0)+n end
+                -- Sciana prowadzi: Ethan/reszta wchodza za nia.
+                if (tonumber(g.fence) or 0) > 0 then g._ethanAssault = true end
+                if row[3] then setBins(g,row[3]) end
             end
+        end
+        local final = groups[10]
+        if type(final) == "table" then
+            local part2 = {ethan=10}
+            setBins(part2,3)
+            local part3 = {fence=8,ethan=12,szczur=4,_ethanAssault=true}
+            local part4 = {ethan=30}
+            setBins(part4,2)
+            final._afterEnemyGroups = {part2,part3,part4}
         end
     end
 
