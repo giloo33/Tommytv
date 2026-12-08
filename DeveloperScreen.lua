@@ -1,5 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-08
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- HERO FILM VOICE | new-hero welcome/bio voice retried every 0.15 s for 1.2 s when it fails to start (no free channel); source kept referenced
 -- FILM 13B | SCENA SPECJALNA replaced by the new scene (Izzy face, solo run, crew talk, crew run, Franco + Angela), voices 13sc_01..06 pl/eng; old brawl scene and final_01..03 voices removed
 -- CREDITS | back arrow top-left (exits credits); bottom END button replaced by PRIVACY POLICY; privacy screen: PL top / EN bottom split by a dashed line
 -- FILM 07 | Izzy pain sounds izzyalc1 (1.0 s) and izzyalc2 (1.9 s) after the fight starts; cut when the fight ends so they do not overlap Bolo
@@ -2504,18 +2505,40 @@ function HeroUnlockFilm:update(dt)
     local arrived=start+HERO_FILM_ENTRANCE_SECONDS
     if self.elapsed>=start and not self.welcomeStarted then
         self.welcomeStarted=true
-        self.stage:playNamedVoice(self.welcomeVoice)
+        self:startVoice(self.welcomeVoice)
     end
     if self.elapsed>=arrived and not self.bioStarted then
         self.bioStarted=true
         self.stage:stopNarration()
-        self.stage:playNamedVoice(self.bio.voice)
+        self:startVoice(self.bio.voice)
+    end
+    -- Glos nie wystartowal (brak wolnego kanalu): ponawiamy co 0.15 s przez max. 1.2 s.
+    local r=self.voiceRetry
+    if r and not self.ready then
+        r.left=r.left-dt;r.wait=r.wait-dt
+        if r.left<=0 then
+            self.voiceRetry=nil
+        elseif r.wait<=0 then
+            r.wait=.15
+            self.stage:playNamedVoice(r.name)
+            if not self.stage.diagnostics[r.name] then
+                self.voiceRetry=nil
+                if self.stage.voiceSource and holdVoiceSource then holdVoiceSource(self.stage.voiceSource) end
+            end
+        end
     end
     if self.elapsed>=arrived+self.bio.duration and not self.ready then
         self.ready=true
         self.stage:stopNarration()
     end
     if self.stage.rain then self.stage.rain:update(dt) end
+end
+
+function HeroUnlockFilm:startVoice(name)
+    self.voiceRetry=nil
+    self.stage:playNamedVoice(name)
+    if self.stage.voiceSource and holdVoiceSource then holdVoiceSource(self.stage.voiceSource) end
+    if self.stage.diagnostics[name] then self.voiceRetry={name=name,left=1.2,wait=.15} end
 end
 
 function HeroUnlockFilm:draw()

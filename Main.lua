@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-08
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- SOUND GATE | sounds under reward / HERO film / arena summary / stage clear / story / defeat screens are not combat SFX (no limit, never rejected)
 -- FILM REVEAL | after the arena that completes CALA HISTORIA: achievement screen with a 3-line 120 px ODKRYLES / UKRYTY / FILM. instead of a card (subclass of NewCardUnlockScreen)
 -- BOSS REVEAL | achievements earned in the Bolo fight show their card/HERO unlock right after the final arena summary (before main menu), not after the first arena of the next run
 -- FILM 13B | creator menu: temporary NOWA SCENA SPECJALNA route removed (SCENA SPECJALNA now plays the new scene)
@@ -16689,7 +16690,11 @@ function installCombatSoundGate()
         local category = GameAudio.nextCategory or "other"
         GameAudio.nextCategory = nil
         if not allowed and isCombatSfxSilenced() then return nil end
-        local combat = not allowed and gameState == "battle"
+        -- Ekrany nad walka (nagrody, filmik HERO, podsumowanie, smierc Izzy)
+        -- to nie dzwieki walki: nie licza sie do limitu i nie sa odrzucane.
+        local overlay = newCardUnlockScreen or arenaInfoResultScreen
+            or stageClearScreen or storyIntroScreen or defeatScreen
+        local combat = not allowed and gameState == "battle" and not overlay
         if combat and not combatSfxHasRoom(category) then return nil end
         local a,b,c = rawSound(...)
         if a ~= nil and combat and (type(a) == "userdata" or type(a) == "table") then
