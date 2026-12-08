@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-08
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- S_RUN COL 12 | wave 4: extra walls m5-m9 and bins m6-m9; finale m10 = 10 walls + 20 Pavel, 10 Ethan + 10 Pavel, 8 walls + 10 Pavel + 2 bins
 -- BREAK_T COL 12 | wave 4: extra walls/Szczur/London per mini (m1,m4-m9), bins m5-m9; finale m10 = unchanged part 1, 10 Ethan + 3 bins, assault 8 walls + 12 Ethan + 4 Szczur, final assault 30 Ethan + 2 bins
 -- FILM 13 | beating Bolo unlocks FILMIK 13 (finale) in the FILMIKI menu
 -- COMBAT SFX LIMIT | max 12 combat sounds at once (pain 3, hero voice 2, impact 4, gate/truck/shield/fence 2, deflect 2, explosion 2 above total); projectile deflect moved from UI to combat sounds (+0.10 s cooldown, silenced at STAGE CLEAR); shared 0.12 s cooldown for gate/ZOMO truck/ZOMO shield/fence hits
@@ -19224,6 +19225,49 @@ function adjustArenaWavePacing(waves)
             local part4 = {ethan=30}
             setBins(part4,2)
             final._afterEnemyGroups = {part2,part3,part4}
+        end
+    end
+
+    -- PAVEL ZA SCIANA (S_RUN), KOLUMNA 12 (finalowa zwykla arena), FALA 4.
+    -- Dodatki NA WIERZCH istniejacego skladu: sciany (osloniete Pavele, nosiciel
+    -- na przemian S/E) i smietniki wyjezdzajace razem z wrogami.
+    -- Final m10 (podmieniony w calosci): 1) 10 scian + 20 Pavel,
+    -- 2) 10 Ethan + 10 Pavel, 3) 8 scian + 10 Pavel + 2 smietniki.
+    if normal and activeNormalFightScenarioFamily == "S_RUN"
+        and (tonumber(activeMapBattleColumn) or 1) == 12 then
+        local function setBins(g,count)
+            g._burningBins = count
+            g._burningBinsRandom = true
+            g._burningBinsMinDelay = 0.60
+            g._burningBinsMaxDelay = 1.20
+            g._burningBinsLead = nil
+            g._burningBinsBetween = nil
+        end
+        local plan = {
+            {5, 1},
+            {6, 1, 1},
+            {7, 2, 1},
+            {8, 3, 1},
+            {9, 3, 2}
+        }
+        local groups = waves[4] and waves[4].groups or {}
+        for _,row in ipairs(plan) do
+            local g = groups[row[1]]
+            if type(g) == "table" then
+                g.fence = (tonumber(g.fence) or 0)+row[2]
+                g._pavelCover = true
+                if row[3] then setBins(g,row[3]) end
+            end
+        end
+        local final = groups[10]
+        if type(final) == "table" then
+            for _,k in ipairs({"pala","szczur","ethan","london","pavel","byk","fence","_random","_ethanAssault"}) do
+                final[k] = nil
+            end
+            final.fence,final.pavel,final._pavelCover = 10,20,true
+            local part3 = {fence=8,pavel=10,_pavelCover=true}
+            setBins(part3,2)
+            final._afterEnemyGroups = {{ethan=10,pavel=10},part3}
         end
     end
 
