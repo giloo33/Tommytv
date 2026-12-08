@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-08
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- SECOND CHANCE MAP | after restore Izzy stays on the completed arena 6 field (no auto walk to the heart field), heart gone, player picks the path; console log of used TACTICAL at save and restore
 -- STAGE CLEAR FIX | after the last wave no new package / Franco counter / intervention (pending warning cancelled), wave bombards and projectiles cleared at gate assault/stage clear; all combat SFX + bin loops stopped under the curtain before the summary
 -- SECOND CHANCE FIX | with unlock cards after death the second curtain did not start, run was never restored and the defeat screen came back; now restores immediately under the active curtain
 -- SECOND CHANCE REWIND | after GRAJ OD 7. KOLUMNY: TEAM PROGRESS board shows BUILD lost since arena 6 blinking and vanishing, GO -> map
@@ -11261,11 +11262,22 @@ function onWorldMapExtraLifePlaced(nodeId)
     if FreeFight and FreeFight.active then return end
     local copy = saveManager:copy(saveManager.run)
     copy.mapState = copy.mapState or {}
+    print("SECOND CHANCE: zapis po 6. arenie, zuzyte TACTICAL: "..describeUsedTactical(copy))
     copy.mapState.extraLifeNodeId = nodeId
     copy.mapState.extraLifeUsed = false
     if not saveManager:saveSecondChance(copy) then
         print("SECOND CHANCE: zapis kopii nieudany")
     end
+end
+
+-- Lista zuzytych TACTICAL do konsoli (diagnostyka drugiej szansy).
+function describeUsedTactical(run)
+    local ids = {}
+    for id,used in pairs(run and run.usedTacticalCards or {}) do
+        if used then ids[#ids+1] = tostring(id) end
+    end
+    table.sort(ids)
+    return #ids > 0 and table.concat(ids,", ") or "brak"
 end
 
 -- nil przed 7. kolumna (linia w INFO ARENY sie nie pokazuje), potem true/false.
@@ -11308,7 +11320,7 @@ end
 
 -- GRAJ OD 7. KOLUMNY: przywracamy run po 6. arenie, serduszko jest zuzyte.
 -- Najpierw plansza ROZWOJ EKIPY: BUILD zdobyte po 6. arenie migaja i znikaja,
--- po GO mapa, na ktorej Izzy sam idzie na pole z serduszkiem.
+-- po GO mapa: Izzy stoi na zaliczonej 6. arenie i gracz sam wybiera droge.
 function useSecondChance()
     local rewindFrom = countRunBuildByClass(saveManager and saveManager.run)
     local snapshot = saveManager and saveManager.takeSecondChance and saveManager:takeSecondChance()
@@ -11320,8 +11332,8 @@ function useSecondChance()
     if PlaytestStats then PlaytestStats:add("secondChances") end
     snapshot.active = true
     snapshot.mapState = snapshot.mapState or {}
-    local heartNodeId = snapshot.mapState.extraLifeNodeId
     snapshot.mapState.extraLifeUsed = true
+    print("SECOND CHANCE: przywracam stan po 6. arenie, zuzyte TACTICAL: "..describeUsedTactical(snapshot))
     saveManager.run = snapshot
     saveManager:saveRun()
 
@@ -11330,9 +11342,8 @@ function useSecondChance()
         local function restoreRun()
             resetBattleRunForTeamSelect()
             continueSavedRun()
-            if worldMapScreen and heartNodeId then
-                worldMapScreen.pendingAutoTravel = heartNodeId
-            end
+            -- Izzy stoi na zaliczonej 6. arenie, serduszko znika,
+            -- gracz sam wybiera dalsza droge (rozgalezienie).
             -- Plansza cofniecia rozwoju nad mapa (mapa czeka zamrozona pod spodem).
             if StageClearScreen then
                 local screen
