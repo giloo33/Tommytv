@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-08
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- BULL_COVER COL 12 | wave 4: m1 = 8 plain Byk (no auto growth), m8 +1 bin, m9 +2 bins; finale m10 = 10 Byk + 5 fences, 3 bins, 10 Ethan + 5 fences + 12 Byk, 20 Byk + 2 bins then 10 Byk after 2 s
 -- S_RUN COL 12 | wave 4: extra walls m5-m9 and bins m6-m9; finale m10 = 10 walls + 20 Pavel, 10 Ethan + 10 Pavel, 8 walls + 10 Pavel + 2 bins
 -- BREAK_T COL 12 | wave 4: extra walls/Szczur/London per mini (m1,m4-m9), bins m5-m9; finale m10 = unchanged part 1, 10 Ethan + 3 bins, assault 8 walls + 12 Ethan + 4 Szczur, final assault 30 Ethan + 2 bins
 -- FILM 13 | beating Bolo unlocks FILMIK 13 (finale) in the FILMIKI menu
@@ -19271,6 +19272,51 @@ function adjustArenaWavePacing(waves)
         end
     end
 
+    -- BYKI (BULL_COVER), KOLUMNA 12 (finalowa zwykla arena), FALA 4.
+    -- m1: 8 zwyklych Bykow (bez automatycznego podbijania liczebnosci),
+    -- m8 +1 smietnik, m9 +2 smietniki.
+    -- Final m10 (podmieniony w calosci):
+    --   1) 10 Bykow + 5 plotow,
+    --   2) 3 smietniki (2.5 s samych smietnikow),
+    --   3) 10 Ethan + 5 plotow + 12 Bykow,
+    --   4) 20 Bykow + 2 smietniki, po chwili (2 s) kolejne 10 Bykow.
+    if normal and activeNormalFightScenarioFamily == "BULL_COVER"
+        and (tonumber(activeMapBattleColumn) or 1) == 12 then
+        local function setBins(g,count)
+            g._burningBins = count
+            g._burningBinsRandom = true
+            g._burningBinsMinDelay = 0.60
+            g._burningBinsMaxDelay = 1.20
+            g._burningBinsLead = nil
+            g._burningBinsBetween = nil
+        end
+        local function clearCounts(g)
+            for _,k in ipairs(WAVE_COUNT_KEYS) do g[k] = nil end
+            g._burningBins = nil
+            g._afterEnemyGroups = nil
+        end
+        local groups = waves[4] and waves[4].groups or {}
+        local m1 = groups[1]
+        if type(m1) == "table" then
+            clearCounts(m1)
+            m1.byk = 8
+            m1._noLateGrowth = true
+        end
+        if type(groups[8]) == "table" then setBins(groups[8],(tonumber(groups[8]._burningBins) or 0)+1) end
+        if type(groups[9]) == "table" then setBins(groups[9],(tonumber(groups[9]._burningBins) or 0)+2) end
+        local final = groups[10]
+        if type(final) == "table" then
+            clearCounts(final)
+            final.bullByk,final.bullFence = 10,5
+            local binsOnly = {_clearDelay=2.5}
+            setBins(binsOnly,3)
+            local assault = {bullEthan=10,bullFence=5,bullByk=12}
+            local stampede = {bullByk=20,_clearRatio=0,_clearDelay=2.0}
+            setBins(stampede,2)
+            final._afterEnemyGroups = {binsOnly,assault,stampede,{bullByk=10}}
+        end
+    end
+
     -- TIER 3: dodatkowe bombardowanie pakietowe w srodku F4 / m10.
     if normal and (tonumber(activeMapBattleTier) or 1) >= 3 then
         local g = waves[4] and waves[4].groups and waves[4].groups[10]
@@ -19285,7 +19331,7 @@ function adjustArenaWavePacing(waves)
                 local minimum = math.ceil(countWaveGroup(ref)*(cfg.lateWaveMinRatio or 0.75))
                 for mi = 1,3 do
                     local g = groups[mi]
-                    if type(g) == "table" then
+                    if type(g) == "table" and not g._noLateGrowth then
                         local n = countWaveGroup(g)
                         local target = math.min(minimum,n*(cfg.lateWaveMaxGrowth or 2))
                         if target > n then growWaveGroup(g,target-n) end
