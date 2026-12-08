@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-08
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- FILM 13 | beating Bolo unlocks FILMIK 13 (finale) in the FILMIKI menu
 -- COMBAT SFX LIMIT | max 12 combat sounds at once (pain 3, hero voice 2, impact 4, gate/truck/shield/fence 2, deflect 2, explosion 2 above total); projectile deflect moved from UI to combat sounds (+0.10 s cooldown, silenced at STAGE CLEAR); shared 0.12 s cooldown for gate/ZOMO truck/ZOMO shield/fence hits
 -- COMBAT SOUND GATE | global sound() gate: from STAGE CLEAR (4.2 s win hold) no new combat sounds (only win sound + Izzy voices), playing combat sounds cut at the moment of STAGE CLEAR; sources kept only while they play (no 40 list), finished ones never stopped; films after the arena unaffected
 -- BLOOD FREEZE FIX | PNG blood bursts / hit flash keep animating for heroes queued at the gate or ZOMO truck (Main moves them without hero:update) and during the run behind the gate (ZOMO truck HP log removed)
@@ -10567,6 +10568,10 @@ function openFinalBossStoryFromArena(data)
         or activeMapBattleNodeType == "developer_bolo_test"
     pendingStageClearData=nil
     stageClearScreen=nil
+    -- FILMIK 13 (pokonanie Bolo) trafia do menu FILMIKI.
+    if not previewOnly and achievementManager and AchievementData.finalFilmId then
+        achievementManager:unlockStoryFilm(AchievementData.finalFilmId)
+    end
 
     local function openCredits()
         openGameCredits(function()

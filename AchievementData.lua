@@ -1,5 +1,6 @@
--- AchievementData.lua | 2026-12-07
+-- AchievementData.lua | 2026-12-08
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- FILM 13 | finalFilmId = 13 (Bolo defeat finale in FILMIKI, outside the 12-film count)
 -- FINAL SCENE | CALA HISTORIA needs BOTH: all 12 story films AND beating the game (requires=game_completed)
 -- EN TITLES | UKONCZ GRE -> BEAT THE GAME, SMIETNIKI (TAKTYKA) -> BIN ATTACK (TACTIC) on the EN version
 -- EASIER ACHIEVEMENTS | +5 RESPECT 80, +8 RESPECT 40, NEXT HERO X2 80, NEXT HERO X3 40, +100 HP IZZY 75, +2 HERO 70, +3 HERO 33, HP X2 99, NO MERCY 33 kills, BINS 10 101 damage
@@ -13,6 +14,9 @@ AchievementData = {}
 -- byl rozpoznawany jako aktualna wersja.
 AchievementData.progressVersion = 8
 AchievementData.storyFilmCount = 12
+-- FILMIK 13 = final po pokonaniu Bolo. Poza licznikiem 12 filmikow
+-- (osiagniecie CALA HISTORIA nadal liczy 12 filmikow fabularnych).
+AchievementData.finalFilmId = 13
 
 AchievementData.startUnlockedHeroes = {
     chudy=true,

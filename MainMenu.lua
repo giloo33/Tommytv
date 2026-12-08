@@ -1,5 +1,6 @@
--- MainMenu.lua | 2026-12-07
+-- MainMenu.lua | 2026-12-08
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- FILM 13 | FILMIKI: FILMIK 13 (Bolo defeat finale) bottom-left, SCENA FINALOWA moved bottom-right
 -- FINAL SCENE | locked label: beat the game + unlock all 12 scenes
 -- READIMAGE | uses readImageCompat() instead of deprecated readImage (modern warning)
 -- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
@@ -108,8 +109,9 @@ function MainMenu:init(onStart,onContinue,onCards,onCreator,hasContinue,onFilm,o
         button.y=menuCenterY+(5-i)*118
     end
 
-    -- SCENA FINALOWA (nagroda za 12 filmikow) pod dwiema kolumnami.
-    self.bonusFilmButton={x=GAME_W*.5,y=GAME_H*.75-6*140,w=900,h=96}
+    -- Pod dwiema kolumnami: FILMIK 13 (pokonanie Bolo) z lewej,
+    -- SCENA FINALOWA (nagroda za 12 filmikow) z prawej.
+    self.bonusFilmButton={x=GAME_W*.5+390,y=GAME_H*.75-6*140,w=700,h=96}
     self.filmButtons={}
     for column=1,AchievementData.storyFilmCount do
         local side=column<=6 and -1 or 1
@@ -117,6 +119,8 @@ function MainMenu:init(onStart,onContinue,onCards,onCreator,hasContinue,onFilm,o
             x=GAME_W*.5+side*390,y=GAME_H*.75-((column-1)%6)*140,w=610,h=96
         }
     end
+    local finalFilm=AchievementData.finalFilmId or 13
+    self.filmButtons[finalFilm]={x=GAME_W*.5-390,y=GAME_H*.75-6*140,w=610,h=96}
 
     self.polishButton = {
         x=GAME_W*0.50,y=GAME_H*0.66,w=720,h=100
@@ -597,7 +601,7 @@ function MainMenu:drawFilms()
         fill(200,28,38,255);rect(b.x,b.y,b.w,b.h)
         fill(255);fontSize(50)
         text(en and "FINAL SCENE" or "SCENA FINALOWA",b.x,b.y+16)
-        fontSize(26)
+        fontSize(22)
         text(en and "LOCKED - BEAT THE GAME + UNLOCK ALL 12 SCENES" or "ZABLOKOWANE - UKONCZ GRE + ODKRYJ 12 FILMIKOW",b.x,b.y-28)
     end
     popStyle()

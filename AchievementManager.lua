@@ -1,5 +1,6 @@
--- AchievementManager.lua | 2026-12-07
+-- AchievementManager.lua | 2026-12-08
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- FILM 13 | finale film (Bolo defeat) can be unlocked outside the 12-film count; also unlocked for players who already beat the game
 -- REQUIRES | achievements may need a second achievement first (def.requires); completing it re-checks the dependants
 -- NO MERCY LIVE | 33 kills in one arena with no hero death, checked on every kill (package enemies count too)
 -- PLAYTEST | enemy kills and hero deaths feed STATYSTYKI TESTU (story only)
@@ -247,12 +248,18 @@ end
 
 function AchievementManager:isStoryFilmUnlocked(column)
     self:ensureState()
-    return self.state.storyFilms[tostring(column)] == true
+    if self.state.storyFilms[tostring(column)] == true then return true end
+    -- FILMIK 13 (pokonanie Bolo): odblokowany rowniez wstecz, jesli gra
+    -- zostala juz ukonczona przed dodaniem tego filmiku do menu.
+    if column == AchievementData.finalFilmId then
+        return self:getCounter("game_completed") >= 1
+    end
+    return false
 end
 
 function AchievementManager:unlockStoryFilm(column)
-    if type(column)~="number" or column%1~=0
-        or column<1 or column>AchievementData.storyFilmCount then return false end
+    if type(column)~="number" or column%1~=0 or column<1 then return false end
+    if column>AchievementData.storyFilmCount and column~=AchievementData.finalFilmId then return false end
     if self:isStoryFilmUnlocked(column) then return false end
     self.state.storyFilms[tostring(column)] = true
     local count = 0
