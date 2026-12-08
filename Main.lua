@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-08
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ZOMO TIER 3 | wave 4: m1-m6 +2 ZOMO shields, m7-m10 1 burning bin each (columns 9-12 only)
 -- BULL_COVER COL 12 | wave 4: m1 = 8 plain Byk (no auto growth), m8 +1 bin, m9 +2 bins; finale m10 = 10 Byk + 5 fences, 3 bins, 10 Ethan + 5 fences + 12 Byk, 20 Byk + 2 bins then 10 Byk after 2 s
 -- S_RUN COL 12 | wave 4: extra walls m5-m9 and bins m6-m9; finale m10 = 10 walls + 20 Pavel, 10 Ethan + 10 Pavel, 8 walls + 10 Pavel + 2 bins
 -- BREAK_T COL 12 | wave 4: extra walls/Szczur/London per mini (m1,m4-m9), bins m5-m9; finale m10 = unchanged part 1, 10 Ethan + 3 bins, assault 8 walls + 12 Ethan + 4 Szczur, final assault 30 Ethan + 2 bins
@@ -19314,6 +19315,27 @@ function adjustArenaWavePacing(waves)
             local stampede = {bullByk=20,_clearRatio=0,_clearDelay=2.0}
             setBins(stampede,2)
             final._afterEnemyGroups = {binsOnly,assault,stampede,{bullByk=10}}
+        end
+    end
+
+    -- ZOMO, TIER 3 (kolumny 9-12), FALA 4: m1-m6 +2 tarcze ZOMO,
+    -- m7-m10 po 1 smietniku (wyjezdza razem z wrogami, losowe opoznienie).
+    if activeArenaKind == "ZOMO" and (tonumber(activeMapBattleTier) or 1) >= 3 then
+        local groups = waves[4] and waves[4].groups or {}
+        for mi = 1,6 do
+            local g = groups[mi]
+            if type(g) == "table" then
+                g.zomo_tarcza = (tonumber(g.zomo_tarcza) or 0)+2
+            end
+        end
+        for mi = 7,10 do
+            local g = groups[mi]
+            if type(g) == "table" then
+                g._burningBins = (tonumber(g._burningBins) or 0)+1
+                g._burningBinsRandom = true
+                g._burningBinsMinDelay = 0.60
+                g._burningBinsMaxDelay = 1.20
+            end
         end
     end
 
