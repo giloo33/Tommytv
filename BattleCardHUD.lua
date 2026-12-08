@@ -1,5 +1,6 @@
--- BattleCardHUD.lua | 2026-12-07
+-- BattleCardHUD.lua | 2026-12-08
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- CARD PLAY CAPTION | one big label (e.g. "DAMAGE +5", "HP X2", "RESPECT -1") at the card drop point, mid-screen height, 120 px like NOT ENOUGH RESPECT +20%, grows while fading (1.65 s), stat colors, thin black outline; small labels over hand cards removed (hop stays)
 -- CARD UPGRADE LABELS | +30% size, white outline, labels fly to the screen center and finish fading there
 -- CARD UPGRADE FX | BUILD / blue arena / gold arena cards: all affected hand HERO cards hop at once with a sweep, label in the APTECZKA bonusBurst style colored by stat (DMG red, HP green, RESPECT blue, SPEED black, SUPPORT purple, BLEED red); sparks removed
 -- FREE PULSE | blue FREE cards in hand (after the 3 s lock): same glow + sweep as gold, in light blue
@@ -6675,6 +6676,23 @@ CARD_UPGRADE = {
     labelOutline = 3    -- biala obwodka
 }
 
+-- NAPIS ZAGRANEJ KARTY: jeden duzy napis w miejscu puszczenia karty
+-- (na wysokosci srodka ekranu). Start od razu w pelnym rozmiarze
+-- ("ZA MALO RESPEKTU" 100 px +20%), potem rosnie i jednoczesnie zanika.
+CARD_PLAY_CAPTION = {
+    size = 120,         -- rozmiar startowy
+    grow = 0.60,        -- koncowy rozmiar = size * (1 + grow)
+    time = 1.65,        -- jak caly napis ZA MALO RESPEKTU
+    fullAlpha = 0.25,   -- tyle sekund pelnej widocznosci, potem zanik
+    outline = 2         -- cienka czarna obwodka (przy 120 px)
+}
+
+-- Nazwy statystyk w napisie (oryginalne, bez tlumaczenia).
+CARD_PLAY_STAT_NAME = {
+    DMG = "DAMAGE", HP = "HP", SPEED = "SPEED", SUPPORT = "SUPPORT",
+    BLEED = "BLEED", RESPECT = "RESPECT"
+}
+
 CARD_UPGRADE_COLORS = {
     DMG = {235,25,35},
     HP = {80,255,120},
@@ -6750,6 +6768,13 @@ function BattleCardHUD:startCardUpgradeFx(playedCard)
     local kind, label, cls = self:getCardUpgradeInfo(playedCard)
     if not kind or not self.deckManager then return end
     local color = CARD_UPGRADE_COLORS[kind]
+    local name = CARD_PLAY_STAT_NAME[kind]
+    self.cardPlayCaption = {
+        text = name and (name.." "..tostring(label)) or tostring(label),
+        color = color,
+        x = self._playedReleaseX or (GAME_W or 2560) * 0.5,
+        startAt = ElapsedTime or 0
+    }
     -- Najpierw reka sie przesuwa (handTransition), potem wszystkie karty naraz.
     local delay = self.handTransitionDuration or 0.34
     self.cardUpgradeFx = self.cardUpgradeFx or {}
@@ -6805,55 +6830,42 @@ function BattleCardHUD:findHandPoseByUID(uid)
     return nil
 end
 
--- Napisy nad kartami: pop i wzrost jak bonusBurst z CombatText (APTECZKA),
--- ale napis leci od karty do srodka ekranu i tam konczy swoj fade.
+-- Napis zagranej karty (CARD_PLAY_CAPTION). Karty w rece nadal podskakuja
+-- (getCardUpgradePhase), ale bez osobnych napisow nad kazda karta.
 function BattleCardHUD:drawCardUpgradeFx()
-    local list = self.cardUpgradeFx
-    if not list then return end
+    local fx = self.cardPlayCaption
+    if not fx then return end
+    local c = CARD_PLAY_CAPTION
+    local age = (ElapsedTime or 0) - fx.startAt
+    if age < 0 or age >= c.time then
+        self.cardPlayCaption = nil
+        return
+    end
+    local w, h = GAME_W or 2560, GAME_H or 1440
+    local p = age / c.time
+    local growth = 1 + c.grow * (1 - (1 - p) * (1 - p))
+    local alpha = 255
+    if age > c.fullAlpha then
+        alpha = 255 * math.max(0, 1 - (age - c.fullAlpha) / (c.time - c.fullAlpha))
+    end
     pushStyle()
     font("VCROSDMono")
     textMode(CENTER)
-    local cx, cy = GAME_W * 0.5, GAME_H * 0.5
-    local o = CARD_UPGRADE.labelOutline or 3
-    for _,fx in ipairs(list) do
-        local lt = fx.t - fx.delay
-        local tx, ty = self:findHandPoseByUID(fx.uid)
-        if tx and lt >= 0 and lt <= CARD_UPGRADE.labelTime then
-            local progress = lt / CARD_UPGRADE.labelTime
-            -- start nad karta zapamietany raz, potem lot do srodka ekranu
-            if not fx.startX then
-                fx.startX = tx
-                fx.startY = ty + (self.CARD_H or 372) * 0.5 + 20
-            end
-            local easeOut = 1 - (1 - progress) * (1 - progress)
-            local x = fx.startX + (cx - fx.startX) * easeOut
-            local y = fx.startY + (cy - fx.startY) * easeOut
-            local popScale
-            if progress < 0.12 then
-                popScale = 0.78 + 0.72 * (progress / 0.12)
-            else
-                popScale = 1.50 + 0.65 * ((progress - 0.12) / 0.88)
-            end
-            -- pelna widocznosc do polowy drogi, na srodku ekranu = 0
-            local alpha = 255
-            if progress > 0.50 then
-                alpha = 255 * math.max(0, 1 - (progress - 0.50) / 0.50)
-            end
-            local c = fx.color
-            pushMatrix()
-            translate(x, y)
-            scale(popScale)
-            fontSize(CARD_UPGRADE.labelSize)
-            fill(255, 255, 255, alpha)
-            text(fx.label, -o, 0); text(fx.label, o, 0)
-            text(fx.label, 0, -o); text(fx.label, 0, o)
-            text(fx.label, -o, -o); text(fx.label, -o, o)
-            text(fx.label, o, -o); text(fx.label, o, o)
-            fill(c[1], c[2], c[3], alpha)
-            text(fx.label, 0, 0)
-            popMatrix()
-        end
-    end
+    -- Pozycja liczona dla rozmiaru startowego: caly napis miesci sie w ekranie.
+    local size = c.size
+    fontSize(size)
+    local width = textSize(fx.text)
+    if width > w * .9 then size = size * w * .9 / width; fontSize(size); width = textSize(fx.text) end
+    local x = math.max(width * .5 + 30, math.min(w - width * .5 - 30, fx.x))
+    local y = h * 0.5
+    size = size * growth
+    fontSize(size)
+    local o = math.max(1, c.outline * size / c.size)
+    fill(0, 0, 0, alpha)
+    for _,off in ipairs({{-o,0},{o,0},{0,-o},{0,o}}) do text(fx.text, x + off[1], y + off[2]) end
+    local col = fx.color or {255,255,255}
+    fill(col[1], col[2], col[3], alpha)
+    text(fx.text, x, y)
     popStyle()
 end
 
