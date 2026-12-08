@@ -1,5 +1,6 @@
 -- BattleCardHUD.lua | 2026-12-08
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- SPEED COLOR | card play caption and card hop color for SPEED: light blue (90,200,255) instead of black
 -- CARD PLAY CAPTION | one big label (e.g. "DAMAGE +5", "HP X2", "RESPECT -1") at the card drop point, mid-screen height, 120 px like NOT ENOUGH RESPECT +20%, grows while fading (1.65 s), stat colors, thin black outline; small labels over hand cards removed (hop stays)
 -- CARD UPGRADE LABELS | +30% size, white outline, labels fly to the screen center and finish fading there
 -- CARD UPGRADE FX | BUILD / blue arena / gold arena cards: all affected hand HERO cards hop at once with a sweep, label in the APTECZKA bonusBurst style colored by stat (DMG red, HP green, RESPECT blue, SPEED black, SUPPORT purple, BLEED red); sparks removed
@@ -6697,7 +6698,7 @@ CARD_UPGRADE_COLORS = {
     DMG = {235,25,35},
     HP = {80,255,120},
     RESPECT = {20,70,235},
-    SPEED = {0,0,0},
+    SPEED = {90,200,255},   -- jasny niebieski
     SUPPORT = {190,100,255},
     BLEED = {235,25,35},
     OVERKILL = {235,25,35}
