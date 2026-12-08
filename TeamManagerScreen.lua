@@ -1,5 +1,6 @@
--- TeamManagerScreen.lua | 2026-12-05
+-- TeamManagerScreen.lua | 2026-12-08
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ASSET WARNINGS | cancel_cl_x / cancel_cl_X read as asset["name"]: no Codea missing-asset warning
 -- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
 -- TEAM MANAGER V4 | no top BACK; GO same 75px style as RESET
 -- TEAM MANAGER V3 | TEAM MANAGER title; RESET; MAX feedback; branding +30%
@@ -519,8 +520,8 @@ function TeamManagerScreen:drawCancelIcon(info)
         asset
         and
         (
-            asset.cancel_cl_x
-            or asset.cancel_cl_X
+            asset["cancel_cl_x"]
+            or asset["cancel_cl_X"]
         )
         or nil
 

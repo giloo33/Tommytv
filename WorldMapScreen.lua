@@ -1,5 +1,6 @@
--- WorldMapScreen.lua | 2026-12-06
+-- WorldMapScreen.lua | 2026-12-08
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ASSET WARNINGS | legacy map icons (fight_ic, hp_ic, elite_ic, teammanager_ic, boss_ic, what_ic, lick_ic) read as asset["name"]: no Codea missing-asset warning
 -- READIMAGE | uses readImageCompat() instead of deprecated readImage (modern warning)
 -- SECOND CHANCE | heart placement calls onWorldMapExtraLifePlaced (run snapshot); pendingAutoTravel walks Izzy back to the heart field
 -- EXTRA LIFE SIZE | heart 20% smaller (336 px) and 15 px higher
@@ -74,14 +75,14 @@ function WorldMapScreen:init(onBack,onBoss,onRunStateChanged,savedState,onBattle
         -- Legacy legend zostaje bez zmian do kolejnego etapu.
         fight =
             asset
-            and asset.fight_ic
+            and asset["fight_ic"]
             or nil,
 
         hp =
             asset
             and (
                 asset.wm_izzyhp_icon
-                or asset.hp_ic
+                or asset["hp_ic"]
             )
             or nil,
 
@@ -89,7 +90,7 @@ function WorldMapScreen:init(onBack,onBoss,onRunStateChanged,savedState,onBattle
             asset
             and (
                 asset.wm_elite_icon
-                or asset.elite_ic
+                or asset["elite_ic"]
             )
             or nil,
 
@@ -97,7 +98,7 @@ function WorldMapScreen:init(onBack,onBoss,onRunStateChanged,savedState,onBattle
             asset
             and (
                 asset.wm_teamm_icon
-                or asset.teammanager_ic
+                or asset["teammanager_ic"]
             )
             or nil,
 
@@ -105,7 +106,7 @@ function WorldMapScreen:init(onBack,onBoss,onRunStateChanged,savedState,onBattle
             asset
             and (
                 asset.wm_boss_icon
-                or asset.boss_ic
+                or asset["boss_ic"]
             )
             or nil,
 
@@ -113,7 +114,7 @@ function WorldMapScreen:init(onBack,onBoss,onRunStateChanged,savedState,onBattle
             asset
             and (
                 asset.wm_random_icon
-                or asset.what_ic
+                or asset["what_ic"]
             )
             or nil,
 
@@ -121,7 +122,7 @@ function WorldMapScreen:init(onBack,onBoss,onRunStateChanged,savedState,onBattle
             asset
             and (
                 asset.wm_luck_icon
-                or asset.lick_ic
+                or asset["lick_ic"]
             )
             or nil,
 
