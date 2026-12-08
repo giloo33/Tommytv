@@ -1,5 +1,6 @@
--- Main.lua | 2026-12-07
+-- Main.lua | 2026-12-08
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- STAGE CLEAR FIX | after the last wave no new package / Franco counter / intervention (pending warning cancelled), wave bombards and projectiles cleared at gate assault/stage clear; all combat SFX + bin loops stopped under the curtain before the summary
 -- SECOND CHANCE FIX | with unlock cards after death the second curtain did not start, run was never restored and the defeat screen came back; now restores immediately under the active curtain
 -- SECOND CHANCE REWIND | after GRAJ OD 7. KOLUMNY: TEAM PROGRESS board shows BUILD lost since arena 6 blinking and vanishing, GO -> map
 -- SCREEN FLICKER | pixel curtain drawn on every screen (battle, card unlock, developer, card browser); last unlock card -> map (+ELITE reward) behind the curtain; final arena info -> menu with curtain
@@ -7492,6 +7493,18 @@ function isArenaFinalMiniWavesActive()
     return mini >= groups - 1
 end
 
+-- Zwykle fale skonczone: ostatnia fala w pelni wypuszczona (strict: wybita).
+-- Od tej chwili zaden pakiet / kontra Franco / interwencja nie moze juz wejsc,
+-- bo gra czeka tylko na otwarcie bramy i STAGE CLEAR.
+function areRegularWavesFinished()
+    if FreeFight and FreeFight.active then return false end
+    if gateAssaultStarted or stadiumRushStarted or pendingStageClearData or stageClearScreen then
+        return true
+    end
+    local waves = type(LEVEL_1_WAVES) == "table" and #LEVEL_1_WAVES or 0
+    return waves > 0 and (levelWaveIndex or 0) >= waves and not levelWaveSpawning
+end
+
 function startLevelWave(index)
 
     local wave =
@@ -10630,6 +10643,7 @@ local function openArenaStoryResult(data)
         openArenaVictoryResult(data)
     end
     pendingStageClearData=nil
+    stopAllCombatSfx()
     if achievementManager then achievementManager:unlockStoryFilm(column) end
     stopIzzyVoice()
     -- SCENA FINALOWA (po 12 filmikach) nie gra w trakcie runu:
@@ -10641,6 +10655,7 @@ end
 -- Shared live victory presentation. The arena result is frozen at STAGE CLEAR.
 function openArenaVictoryResult(data)
     pendingStageClearData = nil
+    stopAllCombatSfx()
     -- ZOMO/ELITE award GOLD before opening the results.
     if not data.finalBoss and not data.goldRewardHandled
         and (activeMapBattleNodeType=="zomo" or activeMapBattleNodeType=="elite") then
@@ -10936,6 +10951,14 @@ function startStageClearIfNeeded()
     if ArenaDirector then ArenaDirector:finishReport("victory") end
     if PackageDirector then PackageDirector:finish() end
     if BattleReport then BattleReport:finish("WYGRANA") end
+
+    -- Koniec walki: pociski w locie i bombardowania nie moga juz trafiac
+    -- (dawaly odglosy walki w trakcie zejscia do podsumowania).
+    bricks = {}
+    bottles = {}
+    bigBerthas = {}
+    gasGrenades = {}
+    if PackageDirector then PackageDirector.waveBombards = {};PackageDirector.waveBombardActive = false end
 
     ------------------------------------------------
     -- KONIEC ARENY = RESET GOLD / BLUE "TA ARENA".
@@ -16469,7 +16492,40 @@ local function gameAudioRandomDifferent(key,minIndex,maxIndex)
     return value
 end
 
-local function gameAudioSafeSound(soundAsset,volume)
+-- Zrodla SFX walki: po STAGE CLEAR zatrzymujemy je pod czarna kurtyna,
+-- zeby odglosy walki nie grały na planszy podsumowania.
+GameAudio = GameAudio or {}
+GameAudio.combatSources = {}
+
+local function trackCombatSource(source)
+    if not source then return end
+    local list = GameAudio.combatSources
+    local now = gameAudioNow and gameAudioNow() or 0
+    list[#list+1] = {source=source,at=now}
+    if #list > 40 then
+        local kept = {}
+        for _,e in ipairs(list) do
+            if now-(e.at or 0) < 8 then kept[#kept+1] = e end
+        end
+        while #kept > 40 do table.remove(kept,1) end
+        GameAudio.combatSources = kept
+    end
+end
+
+function stopAllCombatSfx()
+    for _,e in ipairs(GameAudio.combatSources or {}) do
+        pcall(function() e.source.looping = false;e.source:stop() end)
+    end
+    GameAudio.combatSources = {}
+    if GameAudio.batSource then
+        pcall(function() GameAudio.batSource.looping = false;GameAudio.batSource:stop() end)
+        GameAudio.batSource = nil
+        GameAudio.batStopAt = -999
+    end
+    stopAllBurningBinSounds()
+end
+
+local function gameAudioSafeSound(soundAsset,volume,isUi)
     if not soundAsset or not sound then return false end
 
     -- Wszystkie SFX sa one-shot. Jawnie wymuszamy brak petli,
@@ -16492,6 +16548,7 @@ local function gameAudioSafeSound(soundAsset,volume)
         pcall(function()
             source.looping = false
         end)
+        if not isUi and gameState == "battle" then trackCombatSource(source) end
     end
 
     return true
@@ -16519,7 +16576,7 @@ function playGameSound(id)
     local uiSoundFile = uiSoundFiles[id]
     if uiSoundFile then
         local resolved, clip = pcall(function() return asset .. uiSoundFile end)
-        return resolved and gameAudioSafeSound(clip,v)
+        return resolved and gameAudioSafeSound(clip,v,true)
     end
 
     if id == "izzyms_01" then return gameAudioSafeSound(asset.izzyms_01,v)
@@ -17074,12 +17131,14 @@ local function updateFrancoCounter(dt)
     if dt <= 0 or gameState ~= "battle"
         or defeatScreen or pendingIzzyDefeatHandExit or pendingStageClearData
         or stageClearScreen or boloBossDefeated or levelComplete
+        or gateAssaultStarted or stadiumRushStarted
         or not gate or gate.destroyed then
         return
     end
 
     if counter.phase == "waiting" then
-        if countFrancoForCounter() < FRANCO_COUNTER_THRESHOLD then
+        -- Po ostatniej fali kontra Franco juz nie startuje.
+        if areRegularWavesFinished() or countFrancoForCounter() < FRANCO_COUNTER_THRESHOLD then
             counter.delay = nil
             return
         end
@@ -17100,7 +17159,8 @@ local function updateFrancoCounter(dt)
 
     if counter.phase == "cooldown" then
         counter.delay = math.max(0,counter.delay-dt)
-        if counter.delay == 0 and countFrancoForCounter() >= FRANCO_COUNTER_THRESHOLD then
+        if counter.delay == 0 and not areRegularWavesFinished()
+            and countFrancoForCounter() >= FRANCO_COUNTER_THRESHOLD then
             spawnFrancoCounterReserve(counter)
         end
         return
@@ -18470,6 +18530,7 @@ function ArenaDirector:eligible()
         and not boloBossRef and not (wave and wave.bossEncounter)
         and not levelComplete and not gateAssaultStarted and not stadiumRushStarted
         and not pendingStageClearData and not stageClearScreen
+        and not areRegularWavesFinished()
 end
 local function directorAlive(u)
     return u and not u.removed and u.isAlive and u:isAlive()
@@ -19548,6 +19609,12 @@ end
 -- Rownolegle bombardowania z fal (nie blokuja harmonogramu fal).
 function PackageDirector:updateWaveBombards(dt)
     local list = self.waveBombards
+    if list and #list > 0 and (gateAssaultStarted or stadiumRushStarted or pendingStageClearData
+        or stageClearScreen or levelComplete or (gate and gate.destroyed)) then
+        self.waveBombards = {}
+        self.waveBombardActive = false
+        return
+    end
     if not list or #list == 0 or dt <= 0 then return end
     if (tacticalGlobalStunTimer or 0) > 0 then return end
     for i = #list,1,-1 do
@@ -19829,6 +19896,13 @@ function PackageDirector:update(dt)
     local ready = self:measure(dt)
     if self.active then return end
 
+    if self.pending and areRegularWavesFinished() then
+        -- Fale juz sie skonczyly: ostrzezony pakiet przepada (brama ma sie otworzyc).
+        packageLog("PKG t="..string.format("%.0f",self.clock or 0).."s CANCEL "..tostring(self.pending.kind).." (koniec fal)")
+        self.pending = nil
+        return
+    end
+
     if self.pending then
         -- Jesli warunek zlamal sie w trakcie ostrzezenia, pakiet odpada (Franco zawsze wchodzi).
         local k = self.pending.kind
@@ -19851,6 +19925,8 @@ function PackageDirector:update(dt)
 
     self.gapLeft = math.max(0,(self.gapLeft or 0)-dt)
     if self.gapLeft > 0 or not ready then return end
+    -- Po ostatniej fali zadnych nowych pakietow.
+    if areRegularWavesFinished() then return end
     -- Gesta minifala: pakiet (poza Franco) czeka, az sie przerzedzi.
     if ready ~= "franco" then
         local living = 0
