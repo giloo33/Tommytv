@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-08
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- BOSS REVEAL | achievements earned in the Bolo fight show their card/HERO unlock right after the final arena summary (before main menu), not after the first arena of the next run
 -- FILM 13B | creator menu: temporary NOWA SCENA SPECJALNA route removed (SCENA SPECJALNA now plays the new scene)
 -- ZOMO TIER 3 | wave 4: m1-m6 +2 ZOMO shields, m7-m10 1 burning bin each (columns 9-12 only)
 -- BULL_COVER COL 12 | wave 4: m1 = 8 plain Byk (no auto growth), m8 +1 bin, m9 +2 bins; finale m10 = 10 Byk + 5 fences, 3 bins, 10 Ethan + 5 fences + 12 Byk, 20 Byk + 2 bins then 10 Byk after 2 s
@@ -10582,9 +10583,16 @@ function openFinalBossStoryFromArena(data)
         openGameCredits(function()
             openArenaInfoResult(data,function()
                 if not previewOnly and saveManager then saveManager:clearRun() end
-                resetRunDevelopment()
-                resetBattleRunForTeamSelect()
-                openMainMenu()
+                local function toMenu()
+                    resetRunDevelopment()
+                    resetBattleRunForTeamSelect()
+                    openMainMenu()
+                end
+                -- Achievementy zdobyte w walce z Bolo: karta/HERO pokazane od razu,
+                -- a nie dopiero po pierwszej arenie nastepnego runu.
+                if previewOnly then toMenu();return end
+                gameState="battle"
+                openArenaUnlockReveals(toMenu)
             end,true)
         end)
     end
