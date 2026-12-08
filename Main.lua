@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-08
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- COMBAT SFX LIMIT | max 12 combat sounds at once (pain 3, hero voice 2, impact 4, gate/truck/shield/fence 2, deflect 2, explosion 2 above total); projectile deflect moved from UI to combat sounds (+0.10 s cooldown, silenced at STAGE CLEAR); shared 0.12 s cooldown for gate/ZOMO truck/ZOMO shield/fence hits
 -- COMBAT SOUND GATE | global sound() gate: from STAGE CLEAR (4.2 s win hold) no new combat sounds (only win sound + Izzy voices), playing combat sounds cut at the moment of STAGE CLEAR; sources kept only while they play (no 40 list), finished ones never stopped; films after the arena unaffected
 -- BLOOD FREEZE FIX | PNG blood bursts / hit flash keep animating for heroes queued at the gate or ZOMO truck (Main moves them without hero:update) and during the run behind the gate (ZOMO truck HP log removed)
 -- SECOND CHANCE MAP | after restore Izzy stays on the completed arena 6 field (no auto walk to the heart field), heart gone, player picks the path; console log of used TACTICAL at save and restore
@@ -16542,8 +16543,24 @@ end
 GameAudio = GameAudio or {}
 GameAudio.combatSources = {}
 GameAudio.allowSound = 0
--- Gdy Codea nie poda dlugosci pliku: najdluzsze efekty / jeki walki to ok. 2-3 s.
-local COMBAT_SFX_FALLBACK_DURATION = 3.0
+-- LIMIT DZWIEKOW WALKI (iOS i Android):
+-- total = ile dzwiekow walki moze grac naraz; ponizej limity na kategorie.
+-- Muzyka, glosy Izziego i UI nie wliczaja sie do limitu.
+-- Wybuch moze przekroczyc total (ale ma wlasny limit 2).
+COMBAT_SFX_LIMITS = {
+    total = 12,
+    pain = 3,       -- jeki obrazen
+    voice = 2,      -- okrzyki HERO przy ataku
+    impact = 4,     -- piesci, kopniecia, butelki, cegly, kij, odepchniecie, smietnik
+    barrier = 2,    -- brama, woz ZOMO, tarcze ZOMO, plot
+    deflect = 2,    -- odbicie pocisku
+    explosion = 2   -- Big Bertha, wybuch smietnika
+}
+-- Gdy Codea nie poda dlugosci pliku: szacunek dlugosci na kategorie (s).
+local COMBAT_SFX_FALLBACK_DURATION = {
+    pain = 1.3, voice = 1.2, impact = 0.8, barrier = 0.8,
+    deflect = 0.7, explosion = 1.8, other = 1.2
+}
 
 function isCombatSfxSilenced()
     return gameState == "battle" and pendingStageClearData ~= nil
@@ -16556,14 +16573,32 @@ local function pruneCombatSources(now)
     end
 end
 
-local function trackCombatSource(source)
+local function trackCombatSource(source,category)
     local now = gameAudioNow and gameAudioNow() or 0
     pruneCombatSources(now)
     local okD,duration = pcall(function() return source.duration end)
     duration = okD and tonumber(duration) or nil
-    if not duration or duration <= 0 then duration = COMBAT_SFX_FALLBACK_DURATION end
+    if not duration or duration <= 0 then
+        duration = COMBAT_SFX_FALLBACK_DURATION[category] or COMBAT_SFX_FALLBACK_DURATION.other
+    end
     local list = GameAudio.combatSources
-    list[#list+1] = {source=source,endAt=now+duration+0.05}
+    list[#list+1] = {source=source,endAt=now+duration+0.05,category=category}
+end
+
+-- Czy jest jeszcze miejsce na dzwiek walki tej kategorii.
+local function combatSfxHasRoom(category)
+    local now = gameAudioNow and gameAudioNow() or 0
+    pruneCombatSources(now)
+    local total,same = 0,0
+    for _,e in ipairs(GameAudio.combatSources) do
+        total = total+1
+        if e.category == category then same = same+1 end
+    end
+    local limits = COMBAT_SFX_LIMITS
+    if category ~= "explosion" and total >= (limits.total or 12) then return false end
+    local cap = limits[category]
+    if cap and same >= cap then return false end
+    return true
 end
 
 -- Dzwiek dozwolony takze w ciszy STAGE CLEAR (UI wygranej, glos Izziego).
@@ -16580,11 +16615,15 @@ function installCombatSoundGate()
     local rawSound = sound
     sound = function(...)
         local allowed = (GameAudio.allowSound or 0) > 0
+        -- Kategoria ustawiana przez funkcje gameAudio*; sound() wolany wprost = "other".
+        local category = GameAudio.nextCategory or "other"
+        GameAudio.nextCategory = nil
         if not allowed and isCombatSfxSilenced() then return nil end
+        local combat = not allowed and gameState == "battle"
+        if combat and not combatSfxHasRoom(category) then return nil end
         local a,b,c = rawSound(...)
-        if a ~= nil and not allowed and gameState == "battle"
-            and (type(a) == "userdata" or type(a) == "table") then
-            trackCombatSource(a)
+        if a ~= nil and combat and (type(a) == "userdata" or type(a) == "table") then
+            trackCombatSource(a,category)
         end
         return a,b,c
     end
@@ -16610,8 +16649,9 @@ function stopAllCombatSfx()
     stopAllBurningBinSounds()
 end
 
-local function gameAudioSafeSound(soundAsset,volume,isUi)
-    if not soundAsset or not sound then return false end
+local function gameAudioSafeSound(soundAsset,volume,isUi,category)
+    if not soundAsset or not sound then GameAudio.nextCategory = nil;return false end
+    if category then GameAudio.nextCategory = category end
 
     -- Wszystkie SFX sa one-shot. Jawnie wymuszamy brak petli,
     -- zeby zaden WAV nie mogl zostac potraktowany jako zapetlony.
@@ -16629,7 +16669,9 @@ local function gameAudioSafeSound(soundAsset,volume,isUi)
         )
     end
 
-    if not ok then
+    GameAudio.nextCategory = nil
+    -- Brak zrodla = limit dzwiekow walki pelny (albo cisza STAGE CLEAR).
+    if not ok or source == nil then
         return false
     end
 
@@ -16644,7 +16686,6 @@ local function gameAudioSafeSound(soundAsset,volume,isUi)
 end
 
 local uiSoundFiles = {
-    projectile_deflect = "SPRTField-Wooden_baseball_bat_-Elevenlabs.wav",
     winsound_01 = "GAMEVideo-8-bit_retro_video_ga-Elevenlabs.wav",
     ui_back_scroll_sound = "FOLYMisc-A_realistic_close-up-Elevenlabs.wav",
     levelchs_01 = "BELLMisc-The_sound_of_a_class-Elevenlabs.wav",
@@ -16658,9 +16699,24 @@ local uiSoundFiles = {
     card_play_04 = "playing_card_#3-1795728474020.wav",
 }
 
+-- Odbicie pocisku = dzwiek WALKI (limit + cisza STAGE CLEAR), z wlasna przerwa.
+local DEFLECT_SOUND_FILE = "SPRTField-Wooden_baseball_bat_-Elevenlabs.wav"
+local DEFLECT_SOUND_COOLDOWN = 0.10
+
 function playGameSound(id)
     if not sound or not asset or not id or not isGameAudioEnabled() then return false end
     local v = getGameSfxVolume()
+
+    if id == "projectile_deflect" then
+        local now = gameAudioNow()
+        if now - (GameAudio.lastDeflect or -999) < DEFLECT_SOUND_COOLDOWN then return false end
+        local resolved, clip = pcall(function() return asset .. DEFLECT_SOUND_FILE end)
+        local ok = resolved and gameAudioSafeSound(clip,v,false,"deflect")
+        if ok then GameAudio.lastDeflect = now end
+        return ok
+    end
+
+    -- Jeki obrazen / okrzyki Izziego z tej listy: kategoria limitu.
 
     local uiSoundFile = uiSoundFiles[id]
     if uiSoundFile then
@@ -16668,50 +16724,50 @@ function playGameSound(id)
         return resolved and gameAudioSafeSound(clip,v,true)
     end
 
-    if id == "izzyms_01" then return gameAudioSafeSound(asset.izzyms_01,v)
-    elseif id == "izzyms_02" then return gameAudioSafeSound(asset.izzyms_02,v)
-    elseif id == "izzyms_03" then return gameAudioSafeSound(asset.izzyms_03,v)
-    elseif id == "izzyms_04" then return gameAudioSafeSound(asset.izzyms_04,v)
-    elseif id == "painfm_01" then return gameAudioSafeSound(asset.painfm_01,v)
-    elseif id == "painfm_02" then return gameAudioSafeSound(asset.painfm_02,v)
-    elseif id == "painfm_03" then return gameAudioSafeSound(asset.painfm_03,v)
-    elseif id == "painlm_01" then return gameAudioSafeSound(asset.painlm_01,v)
-    elseif id == "painlm_02" then return gameAudioSafeSound(asset.painlm_02,v)
-    elseif id == "painlm_03" then return gameAudioSafeSound(asset.painlm_03,v)
-    elseif id == "painlm_04" then return gameAudioSafeSound(asset.painlm_04,v)
-    elseif id == "painlm_05" then return gameAudioSafeSound(asset.painlm_05,v)
-    elseif id == "painlm_06" then return gameAudioSafeSound(asset.painlm_06,v)
-    elseif id == "painlm_07" then return gameAudioSafeSound(asset.painlm_07,v)
-    elseif id == "painlm_08" then return gameAudioSafeSound(asset.painlm_08,v)
-    elseif id == "painlm_09" then return gameAudioSafeSound(asset.painlm_09,v)
-    elseif id == "painlm_10" then return gameAudioSafeSound(asset.painlm_10,v)
-    elseif id == "painlm_11" then return gameAudioSafeSound(asset.painlm_11,v)
-    elseif id == "painlm_12" then return gameAudioSafeSound(asset.painlm_12,v)
-    elseif id == "painlm_13" then return gameAudioSafeSound(asset.painlm_13,v)
-    elseif id == "painlm_14" then return gameAudioSafeSound(asset.painlm_14,v)
-    elseif id == "painlm_15" then return gameAudioSafeSound(asset.painlm_15,v)
-    elseif id == "painlm_16" then return gameAudioSafeSound(asset.painlm_16,v)
-    elseif id == "painlm_17" then return gameAudioSafeSound(asset.painlm_17,v)
-    elseif id == "painlm_18" then return gameAudioSafeSound(asset.painlm_18,v)
-    elseif id == "painlm_19" then return gameAudioSafeSound(asset.painlm_19,v)
-    elseif id == "painlm_20" then return gameAudioSafeSound(asset.painlm_20,v)
-    elseif id == "painlm_21" then return gameAudioSafeSound(asset.painlm_21,v)
-    elseif id == "painlm_22" then return gameAudioSafeSound(asset.painlm_22,v)
-    elseif id == "painlm_23" then return gameAudioSafeSound(asset.painlm_23,v)
-    elseif id == "painlm_24" then return gameAudioSafeSound(asset.painlm_24,v)
-    elseif id == "painlm_25" then return gameAudioSafeSound(asset.painlm_25,v)
-    elseif id == "painlm_26" then return gameAudioSafeSound(asset.painlm_26,v)
-    elseif id == "painlm_27" then return gameAudioSafeSound(asset.painlm_27,v)
-    elseif id == "painlm_28" then return gameAudioSafeSound(asset.painlm_28,v)
-    elseif id == "painlm_29" then return gameAudioSafeSound(asset.painlm_29,v)
-    elseif id == "painlm_30" then return gameAudioSafeSound(asset.painlm_30,v)
-    elseif id == "painlm_31" then return gameAudioSafeSound(asset.painlm_31,v)
-    elseif id == "painlm_32" then return gameAudioSafeSound(asset.painlm_32,v)
-    elseif id == "painlm_33" then return gameAudioSafeSound(asset.painlm_33,v)
-    elseif id == "painlm_34" then return gameAudioSafeSound(asset.painlm_34,v)
-    elseif id == "painlm_35" then return gameAudioSafeSound(asset.painlm_35,v)
-    elseif id == "painlm_36" then return gameAudioSafeSound(asset.painlm_36,v)
-    elseif id == "painlm_37" then return gameAudioSafeSound(asset.painlm_37,v)
+    if id == "izzyms_01" then return gameAudioSafeSound(asset.izzyms_01,v,false,"voice")
+    elseif id == "izzyms_02" then return gameAudioSafeSound(asset.izzyms_02,v,false,"voice")
+    elseif id == "izzyms_03" then return gameAudioSafeSound(asset.izzyms_03,v,false,"voice")
+    elseif id == "izzyms_04" then return gameAudioSafeSound(asset.izzyms_04,v,false,"voice")
+    elseif id == "painfm_01" then return gameAudioSafeSound(asset.painfm_01,v,false,"pain")
+    elseif id == "painfm_02" then return gameAudioSafeSound(asset.painfm_02,v,false,"pain")
+    elseif id == "painfm_03" then return gameAudioSafeSound(asset.painfm_03,v,false,"pain")
+    elseif id == "painlm_01" then return gameAudioSafeSound(asset.painlm_01,v,false,"pain")
+    elseif id == "painlm_02" then return gameAudioSafeSound(asset.painlm_02,v,false,"pain")
+    elseif id == "painlm_03" then return gameAudioSafeSound(asset.painlm_03,v,false,"pain")
+    elseif id == "painlm_04" then return gameAudioSafeSound(asset.painlm_04,v,false,"pain")
+    elseif id == "painlm_05" then return gameAudioSafeSound(asset.painlm_05,v,false,"pain")
+    elseif id == "painlm_06" then return gameAudioSafeSound(asset.painlm_06,v,false,"pain")
+    elseif id == "painlm_07" then return gameAudioSafeSound(asset.painlm_07,v,false,"pain")
+    elseif id == "painlm_08" then return gameAudioSafeSound(asset.painlm_08,v,false,"pain")
+    elseif id == "painlm_09" then return gameAudioSafeSound(asset.painlm_09,v,false,"pain")
+    elseif id == "painlm_10" then return gameAudioSafeSound(asset.painlm_10,v,false,"pain")
+    elseif id == "painlm_11" then return gameAudioSafeSound(asset.painlm_11,v,false,"pain")
+    elseif id == "painlm_12" then return gameAudioSafeSound(asset.painlm_12,v,false,"pain")
+    elseif id == "painlm_13" then return gameAudioSafeSound(asset.painlm_13,v,false,"pain")
+    elseif id == "painlm_14" then return gameAudioSafeSound(asset.painlm_14,v,false,"pain")
+    elseif id == "painlm_15" then return gameAudioSafeSound(asset.painlm_15,v,false,"pain")
+    elseif id == "painlm_16" then return gameAudioSafeSound(asset.painlm_16,v,false,"pain")
+    elseif id == "painlm_17" then return gameAudioSafeSound(asset.painlm_17,v,false,"pain")
+    elseif id == "painlm_18" then return gameAudioSafeSound(asset.painlm_18,v,false,"pain")
+    elseif id == "painlm_19" then return gameAudioSafeSound(asset.painlm_19,v,false,"pain")
+    elseif id == "painlm_20" then return gameAudioSafeSound(asset.painlm_20,v,false,"pain")
+    elseif id == "painlm_21" then return gameAudioSafeSound(asset.painlm_21,v,false,"pain")
+    elseif id == "painlm_22" then return gameAudioSafeSound(asset.painlm_22,v,false,"pain")
+    elseif id == "painlm_23" then return gameAudioSafeSound(asset.painlm_23,v,false,"pain")
+    elseif id == "painlm_24" then return gameAudioSafeSound(asset.painlm_24,v,false,"pain")
+    elseif id == "painlm_25" then return gameAudioSafeSound(asset.painlm_25,v,false,"pain")
+    elseif id == "painlm_26" then return gameAudioSafeSound(asset.painlm_26,v,false,"pain")
+    elseif id == "painlm_27" then return gameAudioSafeSound(asset.painlm_27,v,false,"pain")
+    elseif id == "painlm_28" then return gameAudioSafeSound(asset.painlm_28,v,false,"pain")
+    elseif id == "painlm_29" then return gameAudioSafeSound(asset.painlm_29,v,false,"pain")
+    elseif id == "painlm_30" then return gameAudioSafeSound(asset.painlm_30,v,false,"pain")
+    elseif id == "painlm_31" then return gameAudioSafeSound(asset.painlm_31,v,false,"pain")
+    elseif id == "painlm_32" then return gameAudioSafeSound(asset.painlm_32,v,false,"pain")
+    elseif id == "painlm_33" then return gameAudioSafeSound(asset.painlm_33,v,false,"pain")
+    elseif id == "painlm_34" then return gameAudioSafeSound(asset.painlm_34,v,false,"pain")
+    elseif id == "painlm_35" then return gameAudioSafeSound(asset.painlm_35,v,false,"pain")
+    elseif id == "painlm_36" then return gameAudioSafeSound(asset.painlm_36,v,false,"pain")
+    elseif id == "painlm_37" then return gameAudioSafeSound(asset.painlm_37,v,false,"pain")
     end
     return false
 end
@@ -16729,7 +16785,7 @@ function gameAudioSolidImpact()
     local resolved, soundAsset = pcall(function()
         return asset .. solidImpactFiles[index]
     end)
-    return resolved and gameAudioSafeSound(soundAsset,getGameSfxVolume())
+    return resolved and gameAudioSafeSound(soundAsset,getGameSfxVolume(),false,"impact")
 end
 
 local barrierImpactFiles = {
@@ -16739,13 +16795,20 @@ local barrierImpactFiles = {
     "WEAPSwrd-The_sharp,_metallic_-Elevenlabs.wav",
 }
 
+-- Brama, woz ZOMO, tarcze ZOMO i plot: wspolna przerwa (tarcze nie mialy zadnej).
+local BARRIER_SOUND_COOLDOWN = 0.12
+
 function playRandomGateHitSound()
     if not sound or not asset or not isGameAudioEnabled() then return false end
+    local now = gameAudioNow()
+    if now - (GameAudio.lastBarrier or -999) < BARRIER_SOUND_COOLDOWN then return false end
     local index = math.random(1,#barrierImpactFiles)
     local resolved, soundAsset = pcall(function()
         return asset .. barrierImpactFiles[index]
     end)
-    return resolved and gameAudioSafeSound(soundAsset,getGameSfxVolume())
+    local ok = resolved and gameAudioSafeSound(soundAsset,getGameSfxVolume(),false,"barrier")
+    if ok then GameAudio.lastBarrier = now end
+    return ok
 end
 
 function gameAudioMenuClick()
@@ -16779,7 +16842,7 @@ function gameAudioHeroHit(hero)
     local resolved, soundAsset = pcall(function()
         return asset .. files[index]
     end)
-    local ok = resolved and gameAudioSafeSound(soundAsset,getGameSfxVolume())
+    local ok = resolved and gameAudioSafeSound(soundAsset,getGameSfxVolume(),false,"voice")
     if ok then
         GameAudio.lastGlobalHero = now
         hero._lastHeroSoundTime = now
@@ -16859,7 +16922,7 @@ function gameAudioFightKick(hitData)
     local resolved, soundAsset = pcall(function()
         return asset .. fightImpactFiles[n]
     end)
-    local ok = resolved and gameAudioSafeSound(soundAsset,getGameSfxVolume())
+    local ok = resolved and gameAudioSafeSound(soundAsset,getGameSfxVolume(),false,"impact")
     if not ok then return false end
     if (GameAudio.fightKickBurstLeft or 0) > 0 then
         GameAudio.fightKickBurstLeft = GameAudio.fightKickBurstLeft - 1
@@ -16923,7 +16986,7 @@ function gameAudioProjectileImpact(kind)
         local resolved, soundAsset = pcall(function()
             return asset .. bottleImpactFiles[n]
         end)
-        local ok = resolved and gameAudioSafeSound(soundAsset,getGameSfxVolume())
+        local ok = resolved and gameAudioSafeSound(soundAsset,getGameSfxVolume(),false,"impact")
         if ok then GameAudio.lastGlass = now end
         return ok
 
@@ -16936,7 +16999,7 @@ function gameAudioProjectileImpact(kind)
         local resolved, soundAsset = pcall(function()
             return asset .. brickImpactFiles[n]
         end)
-        local ok = resolved and gameAudioSafeSound(soundAsset,getGameSfxVolume())
+        local ok = resolved and gameAudioSafeSound(soundAsset,getGameSfxVolume(),false,"impact")
         if ok then GameAudio.lastBrick = now end
         return ok
     end
@@ -16965,6 +17028,7 @@ function gameAudioBatHit()
     end)
     if not resolved or not batAsset then return false end
 
+    GameAudio.nextCategory = "impact"
     local ok,source = pcall(
         sound,
         batAsset,
@@ -16974,7 +17038,8 @@ function gameAudioBatHit()
         false
     )
 
-    if not ok then return false end
+    GameAudio.nextCategory = nil
+    if not ok or source == nil then return false end
 
     if source then
         pcall(function()
@@ -17016,7 +17081,7 @@ function gameAudioPush()
     local resolved, soundAsset = pcall(function()
         return asset .. "Leg_kick_impact_on_a_#3-1795720809656.wav"
     end)
-    local ok = resolved and gameAudioSafeSound(soundAsset,getGameSfxVolume())
+    local ok = resolved and gameAudioSafeSound(soundAsset,getGameSfxVolume(),false,"impact")
     if ok then GameAudio.lastPush = now end
     return ok
 end
@@ -17035,7 +17100,7 @@ function playCombatExplosionSound()
         if resolved and clip then available[#available+1] = clip end
     end
     if #available == 0 then return false end
-    return gameAudioSafeSound(available[math.random(1,#available)],getGameSfxVolume())
+    return gameAudioSafeSound(available[math.random(1,#available)],getGameSfxVolume(),false,"explosion")
 end
 
 local binImpactFiles = {
@@ -17049,7 +17114,7 @@ function gameAudioHardHit()
     if not sound or not asset or not isGameAudioEnabled() then return false end
     local n = gameAudioRandomDifferent("hard",1,#binImpactFiles)
     local resolved, clip = pcall(function() return asset .. binImpactFiles[n] end)
-    local ok = resolved and gameAudioSafeSound(clip,getGameSfxVolume())
+    local ok = resolved and gameAudioSafeSound(clip,getGameSfxVolume(),false,"impact")
     if ok then GameAudio.lastHard = now end
     return ok
 end
