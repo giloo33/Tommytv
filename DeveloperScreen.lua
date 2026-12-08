@@ -1,5 +1,6 @@
--- DeveloperScreen.lua | 2026-12-07
+-- DeveloperScreen.lua | 2026-12-08
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- FILM 13B | NOWA SCENA SPECJALNA (creator menu): Izzy face, solo run, talk with crew (cat story), crew run to Franco, Franco + Angela: "O nie..." / "No hejka, tygrysku..."; voices 13sc_01..06 pl/eng, captions timed to pauses
 -- CREDITS | back arrow top-left (exits credits); bottom END button replaced by PRIVACY POLICY; privacy screen: PL top / EN bottom split by a dashed line
 -- FILM 07 | Izzy pain sounds izzyalc1 (1.0 s) and izzyalc2 (1.9 s) after the fight starts; cut when the fight ends so they do not overlap Bolo
 -- FILM 01 | Angela line 3 re-recorded: PL rysiubalboa (OJ TY RYSIU... OWSIANA MATCHE), EN rickybalboaeng (RICKY BALBOA), captions timed to the new audio
@@ -190,6 +191,7 @@ function DeveloperScreen:init(saveManager,onBack,onZomoTest,onBoloTest,onCampaig
     self.campaignPreviewButton = {x=420,y=GAME_H*.72,w=620,h=80}
     self.finalePreviewButton = {x=420,y=GAME_H*.64,w=620,h=80}
     self.bonusFilmButton = {x=420,y=GAME_H*.56,w=620,h=80}
+    self.bonus2FilmButton = {x=420,y=GAME_H*.48,w=620,h=80}
     self.defeatTestButton = {x=GAME_W*.82,y=GAME_H*.72,w=620,h=80}
     self.randomTestButton = {x=GAME_W*.82,y=GAME_H*.80,w=620,h=80}
     self.testDefeatScreen = nil
@@ -814,6 +816,7 @@ function DeveloperScreen:draw()
         self:drawStoryMenuButton(self.campaignPreviewButton,"INTRO + 01-12")
         self:drawStoryMenuButton(self.finalePreviewButton,en and "BOLO FINALE (13)" or "FINAL PO BOLO (13)")
         self:drawStoryMenuButton(self.bonusFilmButton,en and "BONUS SCENE" or "SCENA SPECJALNA")
+        self:drawStoryMenuButton(self.bonus2FilmButton,en and "NEW BONUS SCENE" or "NOWA SCENA SPECJALNA")
     end
 
     pushStyle()
@@ -1022,6 +1025,11 @@ function DeveloperScreen:touched(touch)
         if self:isInside(touch,self.bonusFilmButton) then
             if gameAudioMenuClick then gameAudioMenuClick() end
             self.onCampaignPreview("bonus")
+            return true
+        end
+        if self:isInside(touch,self.bonus2FilmButton) then
+            if gameAudioMenuClick then gameAudioMenuClick() end
+            self.onCampaignPreview("bonus2")
             return true
         end
         local finaleOnly=self:isInside(touch,self.finalePreviewButton)
@@ -5692,6 +5700,310 @@ end
 
 CampaignFilms.bonus = function(onFinished) return BonusFilm(onFinished) end
 
+-- =========================================================
+-- NOWA SCENA SPECJALNA (test w menu TWORCA, pozniej podmienia "bonus")
+-- 1) twarz Izzy  2) Izzy biegnie sam  3) Izzy stoi i gada z ekipa
+-- 4) Izzy z ekipa biegna do Franco  5) Franco z Andzela, Izzy staje: "O nie..."
+-- 6) Andzela: "No hejka, tygrysku..." -> koniec.
+-- Nagrania: 13sc_0Xpl / 13sc_0Xeng (scena 5 i 6 takze pod nazwami z wgrania).
+-- Czasy napisow = start linii w sekundach od poczatku nagrania (pauzy w WAV).
+-- =========================================================
+local BONUS2_FILM_VOICES = {
+    PL = {
+        {name="13sc_01pl",seconds=4.441,captions={
+            {0,"TYLE NERWOW,"},
+            {.9,"CO MI ZJADLA"},
+            {1.62,"TA KOBIETA..."},
+            {2.88,"TO NIKT MI"},
+            {3.55,"NIE ZJADL."}
+        }},
+        {name="13sc_02pl",seconds=5.146,captions={
+            {.16,"KUP MI TO..."},
+            {1.39,"IZZY, KUP MI TAMTO..."},
+            {3.22,"IZZY, KUP MI SRAMTO..."}
+        }},
+        {name="13sc_03pl",seconds=7.967,captions={
+            {.08,"A NAJLEPSZE JAK..."},
+            {1.28,"POZYCZYLA ODE MNIE 100 ZLOTY"},
+            {3.2,"NA ZABIEG KOTA..."},
+            {4.48,"REKONSTRUKCJA OGONA..."},
+            {6.22,"A ONA NAWET KOTA NIE MIALA!"}
+        }},
+        {name="13sc_04pl",seconds=8.516,captions={
+            {.95,"LECIMY DO FRANCO..."},
+            {2.48,"W KONCU POZNAL JAKAS DZIEWUCHE..."},
+            {4.56,"NA INTERNETACH..."},
+            {5.87,"DALEJ,"},
+            {6.45,"BO ZABIERA JA ZARAZ NA IBIZE!"}
+        }},
+        {name="13sc_05pl",alt={"14sc_05pl","14_sc_05pl"},seconds=1.881,captions={
+            {.06,"O NIE..."}
+        }},
+        {name="13sc_06pl",alt={"15sc_01pl","15_sc_01pl"},seconds=2.586,angela=true,captions={
+            {.22,"NO HEJKA,"},
+            {1.41,"TYGRYSKU..."}
+        }}
+    },
+    EN = {
+        {name="13sc_01eng",seconds=5.251,captions={
+            {0,"THAT WOMAN"},
+            {.75,"PUT ME THROUGH"},
+            {1.4,"SO MUCH STRESS..."},
+            {2.83,"NOBODY'S EVER"},
+            {3.41,"MESSED WITH MY HEAD"},
+            {4.3,"LIKE THAT."}
+        }},
+        {name="13sc_02eng",seconds=5.486,captions={
+            {.6,"BUY ME THIS..."},
+            {1.94,"IZZY, BUY ME THAT..."},
+            {3.54,"IZZY, BUY ME THIS CRAP..."}
+        }},
+        {name="13sc_03eng",seconds=9.326,captions={
+            {.07,"AND GET THIS..."},
+            {1.74,"SHE BORROWED A HUNDRED BUCKS OFF ME"},
+            {3.95,"FOR HER CAT'S SURGERY..."},
+            {5.65,"A TAIL RECONSTRUCTION..."},
+            {7.45,"AND SHE DIDN'T EVEN HAVE A CAT!"}
+        }},
+        {name="13sc_04eng",seconds=8.829,captions={
+            {.96,"WE'RE HEADING TO FRANCO'S..."},
+            {2.7,"HE FINALLY MET SOME GIRL..."},
+            {4.54,"ONLINE..."},
+            {5.74,"COME ON, HE'S TAKING HER"},
+            {6.6,"TO IBIZA ANY MINUTE!"}
+        }},
+        {name="13sc_05eng",alt={"14_sc_05eng","14sc_05eng"},seconds=1.881,captions={
+            {.08,"OH NO..."}
+        }},
+        {name="13sc_06eng",alt={"15sc_01eng","15_sc_01eng"},seconds=2.429,angela=true,captions={
+            {.14,"WELL HEY THERE,"},
+            {1.2,"TIGER..."}
+        }}
+    }
+}
+local BONUS2_ENTER_SPEED = .30     -- wbieganie ekipy w scenie 5 (szerokosci ekranu / s)
+local BONUS2_IZZY_STOP = .46       -- gdzie Izzy staje przed Franco i Andzela
+local BONUS2_SILENCE = 1.0         -- chwila ciszy zanim Izzy powie "O nie..."
+local BONUS2_ANGELA_GAP = .45      -- przerwa miedzy "O nie..." a Andzela
+local BONUS2_END_HOLD = 1.1        -- po ostatniej kwestii, przed wyciemnieniem
+
+local Bonus2Film = class(BonusFilm)
+
+function Bonus2Film:init(onFinished)
+    self.onFinished=onFinished
+    self.width=GAME_W or 2560
+    self.height=GAME_H or 1440
+    self.en=Localization and Localization.currentLanguage=="EN"
+    self.voices=self.en and BONUS2_FILM_VOICES.EN or BONUS2_FILM_VOICES.PL
+    self.elapsed=0
+    self.tile=introImage("petla_bieg")
+    self.art=loadBoxingArt()
+    self:buildCrew()
+    self.franco={idle=introImage("franco_idle_01"),frames=boxingFrames("franco_idle",3)}
+    self.angela={idle=introImage("anga_idle_01")}
+    self:startShot(1)
+end
+
+-- Szostka z ekipy (bez Franco - on czeka z Andzela) w ukladzie jak w biegu ekipy.
+function Bonus2Film:buildCrew()
+    local choices={}
+    for _,hero in ipairs(StoryCrewHeroes) do
+        if hero.prefix~="franco" then choices[#choices+1]=hero end
+    end
+    self.crew={}
+    local pacePhase,paceRate
+    for index=1,math.min(6,#choices) do
+        local hero=table.remove(choices,math.random(#choices))
+        local row=(index-1)%2
+        local column=math.floor((index-1)/2)
+        if row==0 then
+            pacePhase=math.random()*math.pi*2
+            paceRate=1.4+math.random()*.55
+        end
+        self.crew[#self.crew+1]={
+            walk=boxingFrames(hero.prefix.."_walk",4),
+            idleFrames=boxingFrames(hero.prefix.."_idle",3),
+            idle=introImage(hero.prefix.."_idle_01"),
+            dx=-(.095+column*.12+row*.014),row=row,
+            phase=math.random()*.35,pacePhase=pacePhase+row*math.pi,paceRate=paceRate
+        }
+    end
+end
+
+function Bonus2Film:startShot(index)
+    self.shotIndex=index
+    self.shotTime=0
+    self.sub=nil
+    self.line=nil
+    if index==1 then
+        self.sub=self:portraitShot(1)
+    elseif index==2 then
+        self.shot="run"
+        self:playVoice(2)
+    elseif index==3 then
+        self.shot="talk"
+        self:playVoice(3)
+    elseif index==4 then
+        self.shot="crewrun"
+        self:playVoice(4)
+    elseif index==5 then
+        self.shot="arrival"
+        self.enterX=-self.width*.25
+        self.stopAt=nil
+        self.ohNoAt=nil
+        self.angelaAt=nil
+    else
+        self:finish()
+    end
+end
+
+function Bonus2Film:playVoice(index)
+    self:stopVoice()
+    local line=self.voices[index]
+    self.line=line
+    self.lineTime=0
+    if not line or (isGameAudioEnabled and not isGameAudioEnabled()) then return end
+    local volume=getGameSfxVolume and getGameSfxVolume() or 1
+    local names={line.name}
+    for _,n in ipairs(line.alt or {}) do names[#names+1]=n end
+    local ok,source
+    for _,n in ipairs(names) do
+        ok,source=pcall(function()
+            local clip=asset[n] or asset[n..".wav"]
+            if clip then return sound(clip,volume) end
+        end)
+        if ok and source then break end
+    end
+    voiceDiagNote(line.name,ok and source~=nil)
+    if ok and source then self.voiceSource=source;holdVoiceSource(source);self.missingVoice=nil
+    else self.missingVoice="BRAK WAV: "..line.name..".wav" end
+end
+
+function Bonus2Film:shotLength()
+    local v=self.voices
+    if self.shot=="run" then return (v[2] and v[2].seconds or 4)+.35 end
+    if self.shot=="talk" then return (v[3] and v[3].seconds or 6)+.6 end
+    if self.shot=="crewrun" then return (v[4] and v[4].seconds or 6)+.35 end
+    if self.angelaAt then return self.angelaAt+(v[6] and v[6].seconds or 2.5)+BONUS2_END_HOLD end
+    return math.huge
+end
+
+function Bonus2Film:updateArrival(dt)
+    local target=self.width*BONUS2_IZZY_STOP
+    if self.enterX<target then
+        self.enterX=math.min(target,self.enterX+self.width*BONUS2_ENTER_SPEED*dt)
+        return
+    end
+    if not self.stopAt then self.stopAt=self.shotTime end
+    if not self.ohNoAt and self.shotTime>=self.stopAt+BONUS2_SILENCE then
+        self.ohNoAt=self.shotTime
+        self:playVoice(5)
+    end
+    local ohNo=self.voices[5] and self.voices[5].seconds or 1.8
+    if self.ohNoAt and not self.angelaAt and self.shotTime>=self.ohNoAt+ohNo+BONUS2_ANGELA_GAP then
+        self.angelaAt=self.shotTime
+        self:playVoice(6)
+    end
+end
+
+function Bonus2Film:update(dt)
+    if self.closed then return end
+    dt=math.max(0,math.min(dt or 0,.12))
+    self.elapsed=self.elapsed+dt
+    if self.sub then
+        self.sub:update(dt)
+        return
+    end
+    self.shotTime=self.shotTime+dt
+    if self.line then self.lineTime=(self.lineTime or 0)+dt end
+    if self.shot=="arrival" then self:updateArrival(dt) end
+    if self.shotTime>=self:shotLength()+INTRO_FADE then
+        self:stopVoice()
+        self.line=nil
+        self:startShot(self.shotIndex+1)
+    end
+end
+
+local function bonus2Idle(frames,idle,t)
+    if frames and #frames>0 then return frames[math.floor(t/.3)%#frames+1] end
+    return idle
+end
+
+-- Ekipa za Izzy; mode: "run" (bieg w miejscu), "walk" (wbiega) albo "stand".
+function Bonus2Film:drawCrew(izzyX,mode,izzyFacing)
+    local t=self.shotTime
+    local actors={}
+    for _,c in ipairs(self.crew) do
+        local drift=(mode=="run" and c.paceRate) and 42*math.sin(t*c.paceRate+c.pacePhase) or 0
+        local img
+        if mode=="stand" then img=bonus2Idle(c.idleFrames,c.idle,t+c.phase)
+        else img=introWalk(c.walk,t*1.7+c.phase+drift*.004) or c.idle end
+        actors[#actors+1]={img=img,x=izzyX+self.width*c.dx+drift,y=INTRO_CREW_Y+2+c.row*38,facing=1}
+    end
+    local izzy
+    if mode=="stand" then
+        izzy=bonus2Idle(self.art.idle,self.art.stand,t)
+    else
+        izzy=introWalk(self.art.walk,t*1.7) or self.art.stand
+    end
+    actors[#actors+1]={img=izzy,x=izzyX,y=INTRO_CREW_Y+2,facing=izzyFacing or 1}
+    table.sort(actors,function(a,b) return a.y>b.y end)
+    for _,a in ipairs(actors) do
+        BlackArenaIntroPreview.drawActor(self,a.img,a.x,a.y,a.facing)
+    end
+end
+
+function Bonus2Film:drawShot()
+    if self.shot=="run" then
+        self:drawRun()
+    elseif self.shot=="talk" then
+        -- Stoja jak w biegu ekipy; Izzy odwrocony do ziomali.
+        EstateRunPreview.drawTiles(self,0)
+        drawStoryAtmosphere(self,true)
+        self:drawCrew(self.width*.5,"stand",-1)
+    elseif self.shot=="crewrun" then
+        EstateRunPreview.drawTiles(self,math.floor(self.shotTime*ESTATE_SCROLL_SPEED)%ESTATE_TILE_WIDTH)
+        drawStoryAtmosphere(self,true)
+        self:drawCrew(self.width*.5,"run",1)
+    else
+        EstateRunPreview.drawTiles(self,0)
+        drawStoryAtmosphere(self,true)
+        local t=self.shotTime
+        local y=INTRO_CREW_Y+2
+        BlackArenaIntroPreview.drawActor(self,
+            bonus2Idle(self.franco.frames,self.franco.idle,t),self.width*.70,y,-1)
+        BlackArenaIntroPreview.drawActor(self,self.angela.idle,self.width*.79,y,-1)
+        local walking=self.enterX<self.width*BONUS2_IZZY_STOP
+        self:drawCrew(self.enterX,walking and "walk" or "stand",1)
+    end
+end
+
+function Bonus2Film:draw()
+    clearScreenBlack()
+    if self.closed then return end
+    if self.sub then
+        self.sub:draw()
+    else
+        drawStoryBackground(self)
+        pushStyle()
+        noSmooth();noTint();spriteMode(CENTER)
+        self:drawShot()
+        self:drawLineCaption()
+        if self.missingVoice then
+            font("VCROSDMono");textMode(CENTER);fontSize(28);fill(255,140,115)
+            text(self.missingVoice,self.width*.5,self.height*.08)
+        end
+        self:drawFade(self:shotLength())
+        popStyle()
+    end
+    pushStyle()
+    CutsceneSkip:draw(self.elapsed,self.en)
+    popStyle()
+end
+
+CampaignFilms.bonus2 = function(onFinished) return Bonus2Film(onFinished) end
+
+
 function CampaignFilms.create(id,onFinished)
     if id=="opening" or id=="storyTeaser" then
         local en=Localization and Localization.currentLanguage=="EN"
@@ -5709,6 +6021,8 @@ function CampaignFilms.create(id,onFinished)
     elseif id=="bonus" then
         -- Assign the special scene constructor once its recording is ready.
         return CampaignFilms.bonus and CampaignFilms.bonus(onFinished)
+    elseif id=="bonus2" then
+        return CampaignFilms.bonus2 and CampaignFilms.bonus2(onFinished)
     end
     local constructor=STORY_SCENES[id]
     if not constructor then return end

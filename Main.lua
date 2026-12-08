@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-08
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- FILM 13B | creator menu: NOWA SCENA SPECJALNA opens CampaignFilms "bonus2"
 -- ZOMO TIER 3 | wave 4: m1-m6 +2 ZOMO shields, m7-m10 1 burning bin each (columns 9-12 only)
 -- BULL_COVER COL 12 | wave 4: m1 = 8 plain Byk (no auto growth), m8 +1 bin, m9 +2 bins; finale m10 = 10 Byk + 5 fences, 3 bins, 10 Ethan + 5 fences + 12 Byk, 20 Byk + 2 bins then 10 Byk after 2 s
 -- S_RUN COL 12 | wave 4: extra walls m5-m9 and bins m6-m9; finale m10 = 10 walls + 20 Pavel, 10 Ethan + 10 Pavel, 8 walls + 10 Pavel + 2 bins
@@ -10151,6 +10152,10 @@ local function openDeveloperCampaignPreview(finaleOnly)
     -- Scena specjalna (nagroda za 12 filmikow) - podglad bez achievementu.
     if finaleOnly=="bonus" then
         openCampaignScene("bonus",returnToDeveloper)
+        return
+    end
+    if finaleOnly=="bonus2" then
+        openCampaignScene("bonus2",returnToDeveloper)
         return
     end
     if finaleOnly then
