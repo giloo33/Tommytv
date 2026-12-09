@@ -1,5 +1,6 @@
--- Main.lua | 2026-12-08
+-- Main.lua | 2026-12-09
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- BONUS SCENE | no auto-play anywhere (openPendingStoryBonus removed); only SCENA FINALOWA in FILMIKI plays it
 -- SOUND GATE | sounds under reward / HERO film / arena summary / stage clear / story / defeat screens are not combat SFX (no limit, never rejected)
 -- FILM REVEAL | after the arena that completes CALA HISTORIA: achievement screen with a 3-line 120 px ODKRYLES / UKRYTY / FILM. instead of a card (subclass of NewCardUnlockScreen)
 -- BOSS REVEAL | achievements earned in the Bolo fight show their card/HERO unlock right after the final arena summary (before main menu), not after the first arena of the next run
@@ -9820,14 +9821,6 @@ local function openCampaignScene(id,onFinished,musicOverride)
     return true
 end
 
-local function openPendingStoryBonus(onFinished)
-    if not achievementManager or not achievementManager:hasPendingStoryBonus() then return false end
-    return openCampaignScene("bonus",function()
-        achievementManager:markStoryBonusRevealed()
-        onFinished()
-    end)
-end
-
 local CAMPAIGN_INTRO_SCENES={"opening",7,8,"8B","storyTeaser"}
 
 -- INTRO SKIP: zapamietane pelne obejrzenie intro (wszystkie sceny).
@@ -9883,7 +9876,8 @@ end
 
 local function openMenuFilm(id)
     local function returnToFilms() gameState="main_menu" end
-    if id=="bonus" then return openPendingStoryBonus(returnToFilms) end
+    -- SCENA SPECJALNA nie gra sama: tylko przycisk SCENA FINALOWA (bonusReplay).
+    if id=="bonus" then return false end
     -- SCENA FINALOWA z listy FILMIKI: ponowne obejrzenie po zdobyciu nagrody.
     if id=="bonusReplay" then
         if not achievementManager or not achievementManager:isCompleted("story_all_films") then return false end

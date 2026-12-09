@@ -1,5 +1,6 @@
--- MainMenu.lua | 2026-12-08
+-- MainMenu.lua | 2026-12-09
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- BONUS SCENE | entering FILMIKI no longer auto-plays the bonus scene; it plays only from the SCENA FINALOWA button
 -- FILM 13 | FILMIKI: FILMIK 13 (Bolo defeat finale) bottom-left, SCENA FINALOWA moved bottom-right
 -- FINAL SCENE | locked label: beat the game + unlock all 12 scenes
 -- READIMAGE | uses readImageCompat() instead of deprecated readImage (modern warning)
@@ -724,7 +725,6 @@ function MainMenu:touched(touch)
     if self:isInside(touch,self.filmsButton) then
         if gameAudioMenuClick then gameAudioMenuClick() end
         self.screen="films"
-        if self.onFilm then self.onFilm("bonus") end
         return true
     end
 
