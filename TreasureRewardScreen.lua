@@ -1,5 +1,6 @@
 -- TreasureRewardScreen.lua | 2026-12-09
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- NO DUPLICATE | free_cooldown_reset added to exclusion list
 -- NO DUPLICATE | TREASURE/ELITE/RANDOM skip TREASURE_NO_DUPLICATE cards already owned (permanent or this run); full pool fallback
 -- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
 -- MODERN FIX | LUCK reward card drawn directly (no setContext buffer) - card background was invisible in Codea modern
@@ -190,7 +191,8 @@ end
 -- Kolejne ID dopisujemy tutaj.
 ------------------------------------------------
 TREASURE_NO_DUPLICATE = TREASURE_NO_DUPLICATE or {
-    free_arena_overkill_all = true
+    free_arena_overkill_all = true,
+    free_cooldown_reset = true
 }
 
 function TreasureRewardScreen:isRewardAlreadyOwned(id)
