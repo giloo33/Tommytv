@@ -1,5 +1,6 @@
 -- MainMenu.lua | 2026-12-09
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- RELEASE | creator (TWORCA) button removed from main menu; DeveloperScreen.lua kept (holds the films)
 -- BONUS SCENE | entering FILMIKI no longer auto-plays the bonus scene; it plays only from the SCENA FINALOWA button
 -- FILM 13 | FILMIKI: FILMIK 13 (Bolo defeat finale) bottom-left, SCENA FINALOWA moved bottom-right
 -- FINAL SCENE | locked label: beat the game + unlock all 12 scenes
@@ -104,8 +105,11 @@ function MainMenu:init(onStart,onContinue,onCards,onCreator,hasContinue,onFilm,o
     -- WOLNA ARENA: ostatni przycisk (nagroda za ukonczenie gry).
     self.freeFightButton={x=x,y=0,w=w,h=h,floatPhase=0.9}
     self.freeFightHint=0
+    -- RELEASE | menu TWORCA usuniete z wersji sklepowej (przycisk poza ekranem,
+    -- bez rysowania i dotyku). DeveloperScreen.lua zostaje: trzyma filmiki.
+    self.creatorButton.y = -10000
     for i,button in ipairs({self.startButton,self.continueButton,self.cardsButton,self.filmsButton,
-        self.creatorButton,self.optionsButton,self.achievementsButton,self.creditsButton,
+        self.optionsButton,self.achievementsButton,self.creditsButton,
         self.freeFightButton}) do
         button.y=menuCenterY+(5-i)*118
     end
@@ -444,14 +448,6 @@ function MainMenu:drawMain()
     )
 
     self:drawButton(
-        self.creatorButton,
-        Localization.currentLanguage == "PL"
-        and "TWORCA"
-        or "DEVELOPER",
-        true
-    )
-
-    self:drawButton(
         self.optionsButton,
         L("options"),
         true
@@ -765,7 +761,7 @@ function MainMenu:touched(touch)
         return true
     end
 
-    if self:isInside(touch,self.creatorButton) then
+    if RELEASE_SHOW_CREATOR == true and self:isInside(touch,self.creatorButton) then
         if gameAudioMenuClick then gameAudioMenuClick() end
 
         if self.onCreator then
