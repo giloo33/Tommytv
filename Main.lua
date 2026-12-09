@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-09
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- RUN COPIES | deck physical limits follow battle pool, so a 2nd run copy of a FREE/GOLD card is drawable
 -- BONUS SCENE | no auto-play anywhere (openPendingStoryBonus removed); only SCENA FINALOWA in FILMIKI plays it
 -- SOUND GATE | sounds under reward / HERO film / arena summary / stage clear / story / defeat screens are not combat SFX (no limit, never rejected)
 -- FILM REVEAL | after the arena that completes CALA HISTORIA: achievement screen with a 3-line 120 px ODKRYLES / UKRYTY / FILM. instead of a card (subclass of NewCardUnlockScreen)
@@ -4879,6 +4880,22 @@ function setupBattleHeroButtons()
     -- Na obecnym etapie sluzy juz do wazenia losowania BUILD w tej arenie.
     battleBuildClassWeightInfo = buildWeightInfo
 
+    -- RUN COPIES | limity musza dzialac juz przy pierwszej rece (init).
+    RUN_ACTION_LIMITS_PENDING = {}
+    for _,id in ipairs(actionCardIds or {}) do
+        RUN_ACTION_LIMITS_PENDING[id] = (RUN_ACTION_LIMITS_PENDING[id] or 0) + 1
+    end
+    if DeckManager and DeckManager.getActionPhysicalLimit and not DeckManager._runCopiesPatched then
+        local originalLimit = DeckManager.getActionPhysicalLimit
+        DeckManager.getActionPhysicalLimit = function(self,cardId)
+            if not self.actionPhysicalLimits and RUN_ACTION_LIMITS_PENDING then
+                self.actionPhysicalLimits = RUN_ACTION_LIMITS_PENDING
+            end
+            return originalLimit(self,cardId)
+        end
+        DeckManager._runCopiesPatched = true
+    end
+
     battleDeckManager =
         DeckManager(
             heroDeck,
@@ -4887,6 +4904,19 @@ function setupBattleHeroButtons()
             actionCardIds,
             buildWeightInfo.raw
         )
+
+    -- RUN COPIES | limit fizycznych kopii = liczba kopii w puli tej walki.
+    -- Bez tego DeckManager bral limit z definicji karty (1), wiec druga
+    -- kopia ze SKARBU/ELITE (np. drugie ZLOTE DAMAGE X1.5) byla po cichu
+    -- odrzucana przy dobieraniu i nigdy nie trafiala do reki.
+    if battleDeckManager then
+        local limits = {}
+        for _,id in ipairs(actionCardIds or {}) do
+            limits[id] = (limits[id] or 0) + 1
+        end
+        battleDeckManager.actionPhysicalLimits = limits
+    end
+    RUN_ACTION_LIMITS_PENDING = nil
 
     -- TIER II / III: osmy slot reki jest teraz zasada systemowa,
     -- a nie efektem karty FREE. Tier I = 7 kart / 1 kanal SPECIAL.
