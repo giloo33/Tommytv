@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-09
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- FREE HERO FIX | nextHeroRespectFree reset with arena card upgrades (no 0 RESPECT carry-over to Team Manager / next arena)
 -- RUN COPIES | deck physical limits follow battle pool, so a 2nd run copy of a FREE/GOLD card is drawable
 -- BONUS SCENE | no auto-play anywhere (openPendingStoryBonus removed); only SCENA FINALOWA in FILMIKI plays it
 -- SOUND GATE | sounds under reward / HERO film / arena summary / stage clear / story / defeat screens are not combat SFX (no limit, never rejected)
@@ -605,6 +606,9 @@ local function multiplyArenaSequentialFlat(kind,className,multiplier)
 end
 
 function resetArenaCardUpgrades()
+    -- FREE HERO 0 RESPECT dziala tylko w arenie, w ktorej zagrano karte.
+    -- Niezuzyta flaga nie moze przejsc na TEAM MANAGER ani nastepna arene.
+    nextHeroRespectFree = false
     arenaCardUpgrades = {
         damageMultiplier = 1,
         hpMultiplier = 1,
