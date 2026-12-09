@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-09
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- FRANCO EARLY | columns 1-4 Franco counter scales by column (S 3+1 / 4+2 / 5+2, smaller reserve); ZOMO/Bolo unchanged
 -- FREE HERO FIX | nextHeroRespectFree reset with arena card upgrades (no 0 RESPECT carry-over to Team Manager / next arena)
 -- RUN COPIES | deck physical limits follow battle pool, so a 2nd run copy of a FREE/GOLD card is drawable
 -- BONUS SCENE | no auto-play anywhere (openPendingStoryBonus removed); only SCENA FINALOWA in FILMIKI plays it
@@ -17324,6 +17325,25 @@ local francoCounter
 -- (5 Pavel + 2 Pan Andrzej z gazem). Bylo 4.
 FRANCO_COUNTER_THRESHOLD = 3
 
+-- FRANCO EARLY | kolumny 1-4 nie licza sily druzyny, wiec sklad kontry
+-- rosnie z kolumna mapy (slaba druzyna na starcie runu).
+-- first = pierwsza kontra, reserve = powtarzana rezerwa (plot+Pavel).
+FRANCO_COUNTER_BY_COLUMN = {
+    [1] = {pavel=3, andrzej=1, reserve=2, reserveAndrzej=false},
+    [2] = {pavel=3, andrzej=1, reserve=2, reserveAndrzej=false},
+    [3] = {pavel=4, andrzej=2, reserve=3, reserveAndrzej=false},
+    [4] = {pavel=5, andrzej=2, reserve=3, reserveAndrzej=true}
+}
+local FRANCO_COUNTER_DEFAULT = {pavel=5, andrzej=2, reserve=3, reserveAndrzej=true}
+
+local function getFrancoCounterSetup()
+    if activeMapBattleNodeType == "boss" or activeArenaKind == "ZOMO"
+        or activeMapBattleNodeType == "zomo" or activeMapBattleNodeType == "zomo_intercept" then
+        return FRANCO_COUNTER_DEFAULT
+    end
+    return FRANCO_COUNTER_BY_COLUMN[tonumber(activeMapBattleColumn) or 0] or FRANCO_COUNTER_DEFAULT
+end
+
 local function countFrancoForCounter()
     local count = 0
     for _, hero in ipairs(heroes or {}) do
@@ -17356,15 +17376,17 @@ local function spawnFrancoCounterAndrzej(counter,index,slot)
 end
 
 local function spawnFrancoCounterReserve(counter)
+    local setup = getFrancoCounterSetup()
+    local n = setup.reserve or 3
     counter.phase = "active"
     counter.units = {}
-    counter.andrzejDelay = 2
+    counter.andrzejDelay = setup.reserveAndrzej and 2 or nil
 
-    local cover = {pavelCoverFenceCount=3}
+    local cover = {pavelCoverFenceCount=n}
     local rowX = GAME_W * 1.07
-    for i = 1,3 do
-        local carrier = spawnFenceCarrierForWave("ethan",i,3)
-        positionEthanEntryRowMember(carrier,i,3,32,rowX)
+    for i = 1,n do
+        local carrier = spawnFenceCarrierForWave("ethan",i,n)
+        positionEthanEntryRowMember(carrier,i,n,32,rowX)
         EnemyFence.registerPavelCover(carrier,cover,"fence")
         trackFrancoCounterUnit(counter,carrier)
 
@@ -17409,8 +17431,9 @@ local function updateFrancoCounter(dt)
 
         counter.phase = "active"
         counter.units = {}
-        for i = 1,5 do spawnFrancoCounterPavel(counter,i) end
-        for i = 1,2 do spawnFrancoCounterAndrzej(counter,i+2,i) end
+        local setup = getFrancoCounterSetup()
+        for i = 1,setup.pavel do spawnFrancoCounterPavel(counter,i) end
+        for i = 1,setup.andrzej do spawnFrancoCounterAndrzej(counter,i+2,i) end
         return
     end
 
