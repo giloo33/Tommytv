@@ -1,6 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-08
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- FILM 05 | dinner scene: table at the vertical screen centre, Izzy 105 px lower (feet on the chair-leg line)
+-- FILM 05 | dinner scene: table at the vertical screen centre, Izzy 205 px lower (feet on the chair-leg line)
 -- HERO FILM VOICE | new-hero welcome/bio voice retried every 0.15 s for 1.2 s when it fails to start (no free channel); source kept referenced
 -- FILM 13B | SCENA SPECJALNA replaced by the new scene (Izzy face, solo run, crew talk, crew run, Franco + Angela), voices 13sc_01..06 pl/eng; old brawl scene and final_01..03 voices removed
 -- CREDITS | back arrow top-left (exits credits); bottom END button replaced by PRIVACY POLICY; privacy screen: PL top / EN bottom split by a dashed line
@@ -3777,7 +3777,7 @@ DinnerPreview.drawCaption=FirstMeetingPreview.drawCaption
 DinnerPreview.close=FirstMeetingPreview.close
 
 local DINNER_PACING_PERIOD = 5
-local DINNER_IZZY_DROP = 105   -- Izzy nizej: stopy na linii nog krzesel (stol na srodku ekranu)
+local DINNER_IZZY_DROP = 205   -- Izzy nizej: stopy na linii nog krzesel (stol na srodku ekranu)
 local DINNER_VOICES = {
     {name="05_Izzy_01",seconds=2.429388,pauseAfter=.45,captions={{0,"ECH, ZNOW JEJ NIE MA!"}}},
     PHONE_RING,
