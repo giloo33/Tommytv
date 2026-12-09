@@ -1,5 +1,6 @@
--- Localization.lua | 2026-11-28 17:42
+-- Localization.lua | 2026-12-09
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- LANG DETECT | first launch picks PL for Polish system language, EN otherwise; saved player choice wins
 -- CENTRALNA LOKALIZACJA PL / EN
 -- POLSKI BEZ ZNAKOW DIAKRYTYCZNYCH - FONT VCROSDMono
 
@@ -142,11 +143,71 @@ Localization = {
 
 }
 
+------------------------------------------------
+-- LANG DETECT | pierwsze uruchomienie (brak zapisanego jezyka):
+-- probujemy odczytac jezyk systemu. Polski system -> PL,
+-- kazdy inny rozpoznany -> EN. Nierozpoznany -> EN (wersja sklepowa
+-- na swiat). Wybor gracza w ustawieniach zawsze ma pierwszenstwo.
+------------------------------------------------
+local function languageFromCode(code)
+    if type(code) ~= "string" or code == "" then return nil end
+    -- Rozpoznajemy tylko prawdziwe kody jezyka: "pl", "pl_PL", "pl-PL",
+    -- "en_US.UTF-8"... Locale "C"/"POSIX" (takze zlozone LC_*=C) = brak danych.
+    local lower = string.lower(code)
+    if string.match(lower,"^pl$") or string.match(lower,"%f[%a]pl[_%-]%a%a") then
+        return "PL"
+    end
+    local lang = string.match(lower,"^(%a%a%a?)$")
+        or string.match(lower,"%f[%a](%a%a%a?)[_%-]%a%a")
+    if lang and lang ~= "lc" then return "EN" end
+    return nil
+end
+
+function Localization:detectSystemLanguage()
+    local candidates = {}
+
+    -- Ewentualne globalne API srodowiska (iOS/Android), jesli istnieje.
+    for _,name in ipairs({"deviceLocale","deviceLanguage","systemLanguage","locale"}) do
+        local value = rawget(_G,name)
+        if type(value) == "function" then
+            local ok,result = pcall(value)
+            if ok then candidates[#candidates+1] = result end
+        elseif type(value) == "string" then
+            candidates[#candidates+1] = value
+        end
+    end
+
+    -- Zmienne srodowiskowe (Android / desktop).
+    if os and os.getenv then
+        for _,name in ipairs({"LC_ALL","LC_MESSAGES","LANG","LANGUAGE"}) do
+            local ok,result = pcall(os.getenv,name)
+            if ok then candidates[#candidates+1] = result end
+        end
+    end
+
+    -- Locale systemu przez Lua. Od razu przywracamy poprzednie,
+    -- bo np. pl_PL zmienilby zapis liczb (1,5 zamiast 1.5).
+    if os and os.setlocale then
+        local okPrev,previous = pcall(os.setlocale,nil)
+        local ok,result = pcall(os.setlocale,"")
+        if okPrev and previous then pcall(os.setlocale,previous) end
+        if ok then candidates[#candidates+1] = result end
+    end
+
+    for _,code in ipairs(candidates) do
+        local lang = languageFromCode(code)
+        if lang then return lang,code end
+    end
+    return nil
+end
+
 function Localization:load()
-    local saved = readLocalData("language", "PL")
+    local saved = readLocalData("language", nil)
 
     if saved ~= "PL" and saved ~= "EN" then
-        saved = "PL"
+        local detected = self:detectSystemLanguage()
+        saved = detected or "EN"
+        self.languageAutoDetected = detected ~= nil
     end
 
     self.currentLanguage = saved
