@@ -1,5 +1,6 @@
--- AchievementManager.lua | 2026-12-08
+-- AchievementManager.lua | 2026-12-09
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- RELEASE | removed status text file write to the shared iPad files pack (it made the Android export bundle a second copy of the project, +110 MB)
 -- FILM REVEAL | CALA HISTORIA (FILM) is listed as a pending unlock reward until its after-arena screen is acknowledged (filmRevealScreens); the bonus scene still waits in FILMIKI
 -- FILM 13 | finale film (Bolo defeat) can be unlocked outside the 12-film count; also unlocked for players who already beat the game
 -- REQUIRES | achievements may need a second achievement first (def.requires); completing it re-checks the dependants
@@ -758,13 +759,12 @@ function AchievementManager:exportStatusText()
     local text = self:buildStatusText()
     print(text)
 
+    -- RELEASE | bez zapisu pliku do wspolnego pakietu plikow iPada: samo odwolanie
+    -- sprawialo, ze eksport Android dolaczal caly ten pakiet
+    -- (druga kopia projektu, +110 MB).
     local saved = false
-    if saveText then
-        local ok = pcall(saveText,"Documents:achievement_status.txt",text)
-        saved = ok == true
-    end
 
-    if not saved and saveLocalData then
+    if saveLocalData then
         pcall(saveLocalData,"achievement_status_text",text)
     end
 
