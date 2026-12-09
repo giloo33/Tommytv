@@ -1,5 +1,6 @@
--- TreasureRewardScreen.lua | 2026-12-05
+-- TreasureRewardScreen.lua | 2026-12-09
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- NO DUPLICATE | TREASURE/ELITE/RANDOM skip TREASURE_NO_DUPLICATE cards already owned (permanent or this run); full pool fallback
 -- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
 -- MODERN FIX | LUCK reward card drawn directly (no setContext buffer) - card background was invisible in Codea modern
 -- TREASURE V11 | reveal-time shake ramps with fade; no static-to-shake jump
@@ -182,7 +183,46 @@ function TreasureRewardScreen:init(onContinue,rewardMode)
 end
 
 
+------------------------------------------------
+-- NO DUPLICATE | karty, ktorych druga kopia nic nie daje.
+-- Jesli gracz juz ma taka karte (odblokowana na stale albo zdobyta
+-- w tym runie), nie pojawia sie w losowaniu SKARB / ELITE / RANDOM.
+-- Kolejne ID dopisujemy tutaj.
+------------------------------------------------
+TREASURE_NO_DUPLICATE = TREASURE_NO_DUPLICATE or {
+    free_arena_overkill_all = true
+}
+
+function TreasureRewardScreen:isRewardAlreadyOwned(id)
+    -- Stala kopia w talii (karta odblokowana achievementem).
+    if achievementManager and achievementManager.isCardUnlocked
+        and achievementManager:isCardUnlocked(id) then
+        return true
+    end
+    -- Kopia zdobyta w biezacym runie.
+    local bonus =
+        (worldMapScreen and worldMapScreen.runBonusCards)
+        or (saveManager and saveManager.getRun and saveManager:getRun()
+            and saveManager:getRun().runBonusCards)
+        or {}
+    for _,owned in ipairs(bonus) do
+        if owned == id then return true end
+    end
+    return false
+end
+
+function TreasureRewardScreen:isRewardExcluded(id)
+    return TREASURE_NO_DUPLICATE[id] == true and self:isRewardAlreadyOwned(id)
+end
+
 function TreasureRewardScreen:buildRewardPool()
+    local pool = self:buildRewardPoolRaw(true)
+    -- Zabezpieczenie: gdyby wykluczenia oproznily pule, wracamy do pelnej.
+    if #pool <= 0 then pool = self:buildRewardPoolRaw(false) end
+    return pool
+end
+
+function TreasureRewardScreen:buildRewardPoolRaw(useExclusions)
     local pool = {}
 
     -- TREASURE/ELITE to nagrody tylko na biezacy run.
@@ -190,7 +230,7 @@ function TreasureRewardScreen:buildRewardPool()
     if BlueCardTestData and BlueCardTestData.freeGalleryIds then
         for _,id in ipairs(BlueCardTestData.freeGalleryIds) do
             local def = BlueCardTestData.cards and BlueCardTestData.cards[id] or nil
-            if def then
+            if def and not (useExclusions and self:isRewardExcluded(id)) then
                 if self.rewardMode == "ELITE_GOLD" then
                     if self:isGoldReward(id) then table.insert(pool,id) end
                 else

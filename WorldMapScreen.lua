@@ -1,5 +1,6 @@
--- WorldMapScreen.lua | 2026-12-08
+-- WorldMapScreen.lua | 2026-12-09
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- SKARB SAVE | regular treasure saves run on entry (like RANDOM); dead getUnknownOutcome removed
 -- ASSET WARNINGS | legacy map icons (fight_ic, hp_ic, elite_ic, teammanager_ic, boss_ic, what_ic, lick_ic) read as asset["name"]: no Codea missing-asset warning
 -- READIMAGE | uses readImageCompat() instead of deprecated readImage (modern warning)
 -- SECOND CHANCE | heart placement calls onWorldMapExtraLifePlaced (run snapshot); pendingAutoTravel walks Izzy back to the heart field
@@ -859,16 +860,8 @@ function WorldMapScreen:getOutgoing(nodeId)
 end
 
 
-function WorldMapScreen:getUnknownOutcome(node)
-    if not node then return "fight" end
-    local options = {"fight","fight","treasure"}
-    local value = (tonumber(self.seed) or 1) + (tonumber(node.column) or 0)*97 + (tonumber(node.lane) or 0)*193
-    return options[(math.abs(math.floor(value)) % #options) + 1]
-end
-
 function WorldMapScreen:getEffectiveNodeType(node)
     if not node then return nil end
-    if node.type == "unknown" then return self:getUnknownOutcome(node) end
     return node.type
 end
 
@@ -1175,6 +1168,9 @@ function WorldMapScreen:resolveNodeAfterIntro(selected,effectiveType)
 
     if effectiveType == "treasure" then
         self:updateReachable()
+        -- SKARB SAVE | zapis od razu po wejsciu (jak RANDOM -> SKARB):
+        -- wyjscie z gry w trakcie wyboru nie pozwala wylosowac kart ponownie.
+        self:notifyRunStateChanged()
         self:openTreasureReward()
         return true
     end
