@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-09
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ANDROID COMPAT | Codea modern (Android): VCROSDMono -> FSEX302 alias (VCR file bundled under that name), readImage/spriteSize/blendMode without deprecation warnings, music as looping sound() with the previous track always stopped
 -- FRANCO EARLY | columns 1-4 Franco counter scales by column (S 3+1 / 4+2 / 5+2, smaller reserve); ZOMO/Bolo unchanged
 -- FREE HERO FIX | nextHeroRespectFree reset with arena card upgrades (no 0 RESPECT carry-over to Team Manager / next arena)
 -- RUN COPIES | deck physical limits follow battle pool, so a 2nd run copy of a FREE/GOLD card is drawable
@@ -119,6 +120,50 @@
 
 -- Nakladka zgodnosci Legacy -> Modern
 pcall(function() require('codea.legacy'):export() end)
+
+-- ANDROID / MODERN COMPAT: Codea modern (silnik Carbide, eksport Android).
+-- Na legacy (iPad, Codea 3) "style" nie jest tabela, wiec nic sie nie zmienia.
+IS_MODERN_RUNTIME = type(style) == "table" and type(style.push) == "function"
+if IS_MODERN_RUNTIME then
+    -- Czcionka VCROSDMono nie istnieje w silniku Android: plik VCR jest
+    -- dolaczony w paczce pod nazwa wbudowanej czcionki FSEX302.
+    local rawFont = font
+    if rawFont ~= nil then
+        local FONT_ALIAS = {VCROSDMono = "FSEX302"}
+        font = setmetatable({}, {
+            __index = function(_, k) return rawFont[k] end,
+            __call = function(_, name, ...)
+                if type(name) == "string" and FONT_ALIAS[name] then
+                    name = FONT_ALIAS[name]
+                end
+                if name == nil then return rawFont() end
+                return rawFont(name, ...)
+            end
+        })
+    end
+    -- Bez ostrzezen "deprecated" przy kazdym wywolaniu (spowalnialy gre).
+    if type(image) == "table" and type(image.read) == "function" then
+        readImage = function(...) return image.read(...) end
+    end
+    local spriteSizeCache = setmetatable({}, {__mode = "k"})
+    spriteSize = function(first, ...)
+        if first == nil then return 0, 0 end
+        local cached = spriteSizeCache[first]
+        if cached then return cached[1], cached[2] end
+        local img = first
+        if type(first) ~= "userdata" or not pcall(function() return first.width end) then
+            local ok, r = pcall(image.read, first, ...)
+            img = ok and r or nil
+        end
+        if not img then return 0, 0 end
+        local w, h = img.width or 0, img.height or 0
+        pcall(function() spriteSizeCache[first] = {w, h} end)
+        return w, h
+    end
+    if type(style.blend) == "function" then
+        blendMode = function(...) return style.blend(...) end
+    end
+end
 
 if clip == nil then
     function clip(x, y, w, h)
@@ -16574,14 +16619,16 @@ end
 function setGameAudioEnabled(enabled)
     GameAudio.enabled = enabled == true
     if saveLocalData then saveLocalData("hooligans_audio_enabled",GameAudio.enabled) end
-    if music then music.muted = not GameAudio.enabled end
+    if music then pcall(function() music.muted = not GameAudio.enabled end) end
+    if modernMusicApplyVolume then modernMusicApplyVolume() end
     return GameAudio.enabled
 end
 
 function setGameMusicVolume(volume)
     GameAudio.musicVolume = gameAudioClamp(tonumber(volume) or 0.55,0,1)
     if saveLocalData then saveLocalData("hooligans_music_volume",GameAudio.musicVolume) end
-    if music then music.volume = gameAudioPlaybackMusicVolume() end
+    if music then pcall(function() music.volume = gameAudioPlaybackMusicVolume() end) end
+    if modernMusicApplyVolume then modernMusicApplyVolume() end
     return GameAudio.musicVolume
 end
 
@@ -16713,6 +16760,7 @@ function installCombatSoundGate()
     if COMBAT_SOUND_GATE_INSTALLED or not sound then return end
     COMBAT_SOUND_GATE_INSTALLED = true
     local rawSound = sound
+    GameAudio.rawSound = rawSound
     sound = function(...)
         local allowed = (GameAudio.allowSound or 0) > 0
         -- Kategoria ustawiana przez funkcje gameAudio*; sound() wolany wprost = "other".
@@ -17278,10 +17326,45 @@ local function gameAudioDesiredMusic()
     return "menutheme"
 end
 
+-- MODERN MUSIC: w Codea modern (Android) nie ma legacy music(). Muzyka gra
+-- jako zapetlony sound(); poprzedni utwor jest zawsze zatrzymywany.
+function modernMusicApplyVolume()
+    local inst = GameAudio.musicInst
+    if not inst then return end
+    local v = isGameAudioEnabled() and gameAudioPlaybackMusicVolume() or 0
+    pcall(function() inst.volume = v end)
+end
+
+local function modernMusicStop()
+    if GameAudio.musicInst then
+        local inst = GameAudio.musicInst
+        pcall(function() inst.loop = false end)
+        pcall(function() inst:stop() end)
+    end
+    GameAudio.musicInst = nil
+end
+
+local function playGameMusicModern(id,musicAsset,v)
+    modernMusicStop()
+    local play = GameAudio.rawSound or sound
+    if not play then return false end
+    local ok,inst = pcall(play,musicAsset,v,1.0,0.0,true)
+    if not ok or inst == nil then return false end
+    GameAudio.musicInst = inst
+    pcall(function() inst.loop = true end)
+    pcall(function() inst.volume = isGameAudioEnabled() and v or 0 end)
+    return true
+end
+
 function playGameMusic(id)
-    if not music or not asset or not id then return false end
+    if not asset or not id then return false end
+    if not IS_MODERN_RUNTIME and not music then return false end
 
     if GameAudio.currentMusic == id then
+        if IS_MODERN_RUNTIME then
+            modernMusicApplyVolume()
+            return true
+        end
         music.volume = gameAudioPlaybackMusicVolume()
         music.muted = not isGameAudioEnabled()
         return true
@@ -17300,6 +17383,12 @@ function playGameMusic(id)
     if not musicAsset then return false end
 
     local v = id == "gametheme" and 0 or getGameMusicVolume()
+    if IS_MODERN_RUNTIME then
+        if not playGameMusicModern(id,musicAsset,v) then return false end
+        GameAudio.currentMusic = id
+        GameAudio.battleMusicStartedAt = id == "gametheme" and gameAudioNow() or nil
+        return true
+    end
     local ok = pcall(music,musicAsset,true,v)
     if not ok then return false end
 
