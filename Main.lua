@@ -1,5 +1,6 @@
--- Main.lua | 2026-12-09
+-- Main.lua | 2026-12-10
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ANDROID V9 | kopie z marginesem + wybor sposobu kopiowania, ladowanie grafik na ekranie startu, gotowe napisy, licznik FPS
 -- SPRITE BAKE | Android: pomniejszane obrazki przepisywane do bufora bez mipmap (silnik psul pomniejszone tekstury)
 -- ANDROID DIAG | plansza testowa po starcie (tylko Android), przelacznik kolorow wylaczony
 -- ANDROID GAMMA | kolory liczone w GAMMA jak na iPadzie (bylo LINEAR: blade kolory i napisy); testowy napis CS: w rogu
@@ -172,20 +173,55 @@ end
 
 -- SPRITE BAKE (Android): silnik Android psuje pomniejszone wersje tekstur
 -- (mipmapy) - im mocniej obrazek pomniejszony, tym bledszy, az znika.
--- Ekran telefonu ma ~800x374, gra 2560x1440, wiec prawie wszystko jest
--- pomniejszone. Obrazek przepisujemy raz do bufora (image + setContext, bez
--- mipmap), w razie potrzeby zmniejszajac go po 2x, i rysujemy z bufora.
+-- Obrazek przepisujemy do bufora (image + setContext, bez mipmap), z
+-- przezroczystym marginesem (bez linii na krawedziach), w razie potrzeby
+-- zmniejszajac po 2x. Wariant kopiowania wybierany na planszy testowej.
 SPRITE_BAKE_ENABLED = IS_MODERN_RUNTIME and true or false
 SPRITE_BAKE_STATS = {baked = 0, failed = 0, queued = 0}
+BAKE_VARIANT = 3
+BAKE_VARIANT_NAMES = {"1 STARY", "2 MARGINES", "3 MARGINES+1:1", "4 PREMULT", "5 BEZ KOPII"}
+BAKE_SCALE_OVERRIDE = nil
 if SPRITE_BAKE_ENABLED then
     local rawSprite = sprite
     local rawSetContext, rawBackground = setContext, background
-    local rawPushStyle, rawPopStyle = pushStyle, popStyle
+    local rawPushStyle, rawPopStyle, rawResetStyle = pushStyle, popStyle, resetStyle
     local rawPushMatrix, rawPopMatrix, rawResetMatrix = pushMatrix, popMatrix, resetMatrix
     local rawSpriteMode, rawNoTint = spriteMode, noTint
     local byObject = setmetatable({}, {__mode = "k"})
     local byName = {}
     local queue = {}
+    local PAD = 2
+    local LEVEL_BIAS = 1 -- kopia o poziom ostrzejsza (ekran telefonu ma gesto pikseli)
+
+    -- Biezacy spriteMode (potrzebny do przesuniecia o margines).
+    local SM = {mode = CENTER}
+    local smStack = {}
+    spriteMode = function(...)
+        if select("#", ...) == 0 then return SM.mode end
+        SM.mode = ...
+        return rawSpriteMode(...)
+    end
+    pushStyle = function(...)
+        smStack[#smStack + 1] = SM.mode
+        return rawPushStyle(...)
+    end
+    popStyle = function(...)
+        local m = table.remove(smStack)
+        if m ~= nil then SM.mode = m end
+        return rawPopStyle(...)
+    end
+    resetStyle = function(...)
+        SM.mode = CENTER
+        if rawResetStyle then return rawResetStyle(...) end
+    end
+
+    local function setBlend(name)
+        if type(style) ~= "table" or type(style.blend) ~= "function" then return end
+        local v = rawget(_G, name)
+        if v ~= nil and pcall(style.blend, v) then return end
+        pcall(style.blend, string.lower(name))
+    end
+    BAKE_SET_BLEND = setBlend
 
     local function isImage(src)
         if type(src) ~= "userdata" then return false end
@@ -222,15 +258,27 @@ if SPRITE_BAKE_ENABLED then
             if im and im.width and im.width > 0 then
                 local str = tostring(im)
                 local mips = not string.find(str, "hasMips = false", 1, true)
-                i = {img = im, w = im.width, h = im.height, mips = mips, levels = {}, pending = {}}
+                i = {img = im, w = im.width, h = im.height, mips = mips, v = {}}
             end
         end)
         store[key] = i
         return i
     end
+    SPRITE_BAKE_INFO = getInfo
 
-    local function copyInto(src, dw, dh)
-        local rt = image(dw, dh)
+    local function varState(i, var)
+        local vs = i.v[var]
+        if not vs then
+            vs = {levels = {}, pending = {}, cur = nil}
+            i.v[var] = vs
+        end
+        return vs
+    end
+
+    -- Kopia zrodla (src: obrazek albo poprzedni poziom z marginesem) do
+    -- nowego bufora o tresci dw x dh i marginesie pad.
+    local function copyInto(src, srcFullW, srcFullH, srcPad, srcW, srcH, dw, dh, pad, blendName)
+        local rt = image(dw + 2 * pad, dh + 2 * pad)
         rawSetContext(rt)
         rawBackground(0, 0, 0, 0)
         rawPushMatrix()
@@ -238,62 +286,143 @@ if SPRITE_BAKE_ENABLED then
         rawPushStyle()
         rawSpriteMode(CORNER)
         if rawNoTint then rawNoTint() end
-        rawSprite(src, 0, 0, dw, dh)
+        if blendName then setBlend(blendName) end
+        local sx, sy = dw / srcW, dh / srcH
+        rawSprite(src, pad - srcPad * sx, pad - srcPad * sy, srcFullW * sx, srcFullH * sy)
         rawPopStyle()
         rawPopMatrix()
         rawSetContext()
         return rt
     end
 
-    local function bake(i, L)
-        local w, h = i.w, i.h
-        local rt = copyInto(i.img, w, h)
-        for _ = 1, L do
-            local nw, nh = math.max(1, math.floor(w / 2)), math.max(1, math.floor(h / 2))
-            if nw == w and nh == h then break end
-            rt = copyInto(rt, nw, nh)
-            w, h = nw, nh
+    -- Buduje poziomy 0..L (kazdy kolejny o polowe mniejszy) dla wariantu.
+    local function bake(i, var, L)
+        local vs = varState(i, var)
+        local pad = (var == 1) and 0 or PAD
+        local first = (var == 3) and "DISABLED" or nil
+        local next = (var == 3) and "DISABLED" or ((var == 4) and "PREMULTIPLIED" or nil)
+        local lev = vs.levels[0]
+        if not lev then
+            local rt = copyInto(i.img, i.w, i.h, 0, i.w, i.h, i.w, i.h, pad, first)
+            lev = {rt = rt, w = i.w, h = i.h, pad = pad, premult = (var == 4)}
+            vs.levels[0] = lev
+            SPRITE_BAKE_STATS.baked = SPRITE_BAKE_STATS.baked + 1
         end
-        return rt
+        for k = 1, L do
+            local nxt = vs.levels[k]
+            if not nxt then
+                local nw, nh = math.max(1, math.floor(lev.w / 2)), math.max(1, math.floor(lev.h / 2))
+                if nw == lev.w and nh == lev.h then break end
+                local rt = copyInto(lev.rt, lev.w + 2 * lev.pad, lev.h + 2 * lev.pad, lev.pad,
+                    lev.w, lev.h, nw, nh, pad, next)
+                nxt = {rt = rt, w = nw, h = nh, pad = pad, premult = (var == 4)}
+                vs.levels[k] = nxt
+                SPRITE_BAKE_STATS.baked = SPRITE_BAKE_STATS.baked + 1
+            end
+            lev = nxt
+        end
+    end
+
+    local function enqueue(i, var, L)
+        local vs = varState(i, var)
+        if vs.levels[L] or vs.pending[L] then return end
+        vs.pending[L] = true
+        queue[#queue + 1] = {i, var, L}
+        SPRITE_BAKE_STATS.queued = SPRITE_BAKE_STATS.queued + 1
+    end
+
+    function spriteBakeQueueSize() return #queue end
+    SPRITE_RAW = rawSprite
+
+    -- Gotowy bufor (np. zlozony napis) jako poziom 0: dalsze poziomy z niego.
+    function spriteBakeSeed(rt)
+        local i = getInfo(rt)
+        if not i then return end
+        i.mips = true
+        local vs = varState(i, BAKE_VARIANT)
+        vs.levels[0] = vs.levels[0] or {rt = rt, w = i.w, h = i.h, pad = 0}
     end
 
     -- Wywolywane na poczatku klatki (bez clip i bez macierzy gry).
-    function processSpriteBakeQueue(limit)
+    -- limit = liczba zadan, budget = maks. czas w sekundach.
+    function processSpriteBakeQueue(limit, budget)
         local n = 0
+        local t0 = os.clock()
         while #queue > 0 and n < (limit or 10) do
             local job = table.remove(queue, 1)
-            local i, L = job[1], job[2]
-            local ok, rt = pcall(bake, i, L)
-            if ok and rt then
-                i.levels[L] = rt
-                SPRITE_BAKE_STATS.baked = SPRITE_BAKE_STATS.baked + 1
-            else
-                i.levels[L] = false
+            local i, var, L = job[1], job[2], job[3]
+            local ok = pcall(bake, i, var, L)
+            if not ok then
+                varState(i, var).levels[L] = false
                 SPRITE_BAKE_STATS.failed = SPRITE_BAKE_STATS.failed + 1
             end
-            i.pending[L] = nil
+            varState(i, var).pending[L] = nil
             n = n + 1
+            if budget and os.clock() - t0 > budget then break end
         end
     end
 
+    -- Ekran ladowania: przygotuj kopie wszystkich obrazkow z listy.
+    function spriteBakePreload(names)
+        local count = 0
+        for _, name in ipairs(names or {}) do
+            local ok, key = pcall(function() return asset[name] end)
+            if ok and key then
+                local i = getInfo(key)
+                if i and i.mips then
+                    local L, m = 0, math.min(i.w, i.h)
+                    while m >= 32 and L < 4 do m = m / 2; L = L + 1 end
+                    enqueue(i, BAKE_VARIANT, L)
+                    count = count + 1
+                end
+            end
+        end
+        return count
+    end
+
+    local function drawLevel(lev, x, y, fw, fh, ...)
+        local p = lev.pad
+        local sx, sy = fw / lev.w, fh / lev.h
+        local tw, th = fw + 2 * p * sx, fh + 2 * p * sy
+        if SM.mode == CORNER then x, y = x - p * sx, y - p * sy end
+        if lev.premult then
+            rawPushStyle()
+            setBlend("PREMULTIPLIED")
+            rawSprite(lev.rt, x, y, tw, th, ...)
+            return rawPopStyle()
+        end
+        return rawSprite(lev.rt, x, y, tw, th, ...)
+    end
+
     sprite = function(src, x, y, w, h, ...)
-        if src == nil or not SPRITE_BAKE_ENABLED then return rawSprite(src, x, y, w, h, ...) end
+        if src == nil or not SPRITE_BAKE_ENABLED or BAKE_VARIANT == 5 or x == nil then
+            return rawSprite(src, x, y, w, h, ...)
+        end
+        if SM.mode ~= CENTER and SM.mode ~= CORNER then return rawSprite(src, x, y, w, h, ...) end
         local i = getInfo(src)
         if not i or not i.mips then return rawSprite(src, x, y, w, h, ...) end
-        local sc = (GAME_SCALE and GAME_SCALE > 0) and GAME_SCALE or 1
-        local dw = math.abs((w or i.w) * sc)
-        local dh = math.abs((h or (w and i.h * w / i.w) or i.h) * sc)
+        local sc = BAKE_SCALE_OVERRIDE or ((GAME_SCALE and GAME_SCALE > 0) and GAME_SCALE or 1)
+        local fw = w or i.w
+        local fh = h or (w and i.h * w / i.w) or i.h
+        local dw, dh = math.abs(fw * sc), math.abs(fh * sc)
         if dw >= i.w * 0.98 and dh >= i.h * 0.98 then return rawSprite(src, x, y, w, h, ...) end
         local ratio = math.max(i.w / math.max(dw, 1), i.h / math.max(dh, 1))
-        local L = math.max(0, math.floor(math.log(ratio, 2)))
-        local rt = i.levels[L]
-        if rt then
-            return rawSprite(rt, x, y, w or i.w, h or (w and i.h * w / i.w) or i.h, ...)
+        local lv = math.max(0, math.log(ratio, 2) - LEVEL_BIAS)
+        local var = BAKE_VARIANT
+        local vs = varState(i, var)
+        local L = vs.cur
+        -- histereza: pulsujace napisy nie przeskakuja miedzy poziomami
+        if L == nil or lv < L - 0.3 or lv > L + 1.3 then
+            L = math.floor(lv)
+            vs.cur = L
         end
-        if rt == nil and not i.pending[L] then
-            i.pending[L] = true
-            queue[#queue + 1] = {i, L}
-            SPRITE_BAKE_STATS.queued = SPRITE_BAKE_STATS.queued + 1
+        local lev = vs.levels[L]
+        if lev then return drawLevel(lev, x, y, fw, fh, ...) end
+        if lev == nil then enqueue(i, var, L) end
+        -- poziom jeszcze nie gotowy: najblizszy gotowy zamiast oryginalu
+        for d = 1, 4 do
+            local alt = vs.levels[L - d] or vs.levels[L + d]
+            if alt then return drawLevel(alt, x, y, fw, fh, ...) end
         end
         return rawSprite(src, x, y, w, h, ...)
     end
@@ -310,6 +439,8 @@ if BITMAP_TEXT_ENABLED then
     local rawFontSize, rawTextMode, rawTextAlign = fontSize, textMode, textAlign
     local rawFill, rawPushStyle, rawPopStyle, rawResetStyle = fill, pushStyle, popStyle, resetStyle
     local rawSprite, rawSpriteMode, rawTint = sprite, spriteMode, tint
+    local rawSpriteRaw = SPRITE_RAW or sprite
+    local rawPushMatrix, rawPopMatrix, rawResetMatrix = pushMatrix, popMatrix, resetMatrix
     local TS = {size = 17, mode = nil, align = nil, fill = {255, 255, 255, 255}, n = 4}
     local stack = {}
     local glyphCache = {}
@@ -403,6 +534,68 @@ if BITMAP_TEXT_ENABLED then
         return maxLen * cw, #lines * ch
     end
 
+    -- GOTOWE NAPISY: kazdy napis skladany raz do bufora (biale litery),
+    -- potem rysowany jednym obrazkiem zabarwionym kolorem fill().
+    local strCache, strCount, strQueue = {}, 0, {}
+    local STR_MAX = 160
+    local strTick = 0
+    local function composeString(job)
+        local lines, maxLen, align = job.lines, job.maxLen, job.align
+        local adv, gh = GLYPH_ADV, GLYPH_H
+        local W = math.max(1, math.ceil(maxLen * adv)) + 4
+        local H = math.max(1, math.ceil(#lines * gh)) + 4
+        local rt = image(W, H)
+        setContext(rt)
+        background(255, 255, 255, 0)
+        rawPushMatrix()
+        if rawResetMatrix then rawResetMatrix() end
+        rawPushStyle()
+        rawSpriteMode(CORNER)
+        rawTint(255, 255, 255, 255)
+        for li, cps in ipairs(lines) do
+            local lw = #cps * adv
+            local lx = 2
+            if align == CENTER then lx = 2 + (maxLen * adv - lw) * 0.5
+            elseif RIGHT ~= nil and align == RIGHT then lx = 2 + maxLen * adv - lw end
+            local ly = 2 + (#lines - li) * gh
+            for _, cp in ipairs(cps) do
+                if cp ~= 32 then
+                    local g = glyph(cp) or glyph(63)
+                    if g then rawSpriteRaw(g, lx, ly, adv, gh) end
+                end
+                lx = lx + adv
+            end
+        end
+        rawPopStyle()
+        rawPopMatrix()
+        setContext()
+        return rt
+    end
+    function processTextBakeQueue(limit)
+        local n = 0
+        while #strQueue > 0 and n < (limit or 8) do
+            local key = table.remove(strQueue, 1)
+            local e = strCache[key]
+            if e and not e.rt and not e.failed then
+                local ok, rt = pcall(composeString, e)
+                if ok and rt then
+                    e.rt = rt; e.lines = nil
+                    if spriteBakeSeed then pcall(spriteBakeSeed, rt) end
+                else
+                    e.failed = true
+                end
+            end
+            n = n + 1
+        end
+    end
+    local function dropOld()
+        -- usun najdawniej uzywane napisy
+        local list = {}
+        for k, e in pairs(strCache) do list[#list + 1] = {k, e.used or 0} end
+        table.sort(list, function(a, b) return a[2] < b[2] end)
+        for j = 1, math.floor(#list / 3) do strCache[list[j][1]] = nil; strCount = strCount - 1 end
+    end
+
     text = function(str, x, y)
         if str == nil then return end
         str = tostring(str)
@@ -416,6 +609,27 @@ if BITMAP_TEXT_ENABLED then
             left, top = x - boxW * 0.5, y + boxH * 0.5
         else
             left, top = x, y + boxH
+        end
+        strTick = strTick + 1
+        local align = (#lines > 1) and TS.align or nil
+        local key = str .. "\1" .. tostring(align)
+        local e = strCache[key]
+        if e and e.rt then
+            e.used = strTick
+            local s = (TS.size or 17) / GLYPH_PX
+            local W, H = e.rt.width, e.rt.height
+            rawPushStyle()
+            rawSpriteMode(CORNER)
+            rawTint(table.unpack(TS.fill, 1, TS.n))
+            rawSprite(e.rt, left - 2 * s, top - boxH - 2 * s, W * s, H * s)
+            rawPopStyle()
+            return
+        end
+        if not e then
+            if strCount >= STR_MAX then dropOld() end
+            strCache[key] = {lines = lines, maxLen = maxLen, align = align, used = strTick}
+            strCount = strCount + 1
+            strQueue[#strQueue + 1] = key
         end
         rawPushStyle()
         rawSpriteMode(CORNER)
@@ -460,79 +674,84 @@ function forceGammaColorspace()
     GAMMA_TARGET = found or "none"
 end
 
--- ANDROID DIAG: plansza testowa po starcie (tylko Android). Dotkniecie = gra.
--- Kazde pole: lewa polowa czarna, prawa biala, przez srodek paski czerwono-niebieskie
--- (zeby bylo widac przezroczystosc). Numer pola u gory.
-local diagCtxImg = nil
-local function diagSamples()
+-- ANDROID DIAG: plansza testowa po starcie (tylko Android).
+-- Wiersze = sposoby kopiowania obrazkow (BAKE_VARIANT). Dotkniecie wiersza
+-- wybiera sposob i uruchamia gre. Kazde pole ma tlo czarno-biale z paskami,
+-- zeby bylo widac obwodki i przezroczystosc.
+local function diagCols()
     local A = function(n) local ok, k = pcall(function() return asset[n] end) return ok and k or nil end
     return {
-        {"1 BOARD", function(x, y, w, h) spriteMode(CENTER); sprite(A("universal_board"), x, y, w * .8, h * .6) end},
-        {"2 BOARD TINT", function(x, y, w, h) spriteMode(CENTER); tint(255, 255, 255, 255); sprite(A("universal_board"), x, y, w * .8, h * .6) end},
-        {"3 BOARD READ", function(x, y, w, h) spriteMode(CENTER); sprite(readImage(A("universal_board")), x, y, w * .8, h * .6) end},
-        {"4 HERO PNG", function(x, y, w, h) spriteMode(CENTER); sprite(A("chudy_pc_card"), x, y, h * .6, h * .6) end},
-        {"5 MAP ICON", function(x, y, w, h) spriteMode(CENTER); sprite(A("wm_boss_icon"), x, y, h * .6, h * .6) end},
-        {"6 RECT RED", function(x, y, w, h) rectMode(CENTER); fill(255, 0, 0); rect(x, y, w * .8, h * .4) end},
-        {"7 RED A128", function(x, y, w, h) rectMode(CENTER); fill(255, 0, 0, 128); rect(x, y, w * .8, h * .4) end},
-        {"8 WHITE A128", function(x, y, w, h) rectMode(CENTER); fill(255, 255, 255, 128); rect(x, y, w * .8, h * .4) end},
-        {"9 BLACK A128", function(x, y, w, h) rectMode(CENTER); fill(0, 0, 0, 128); rect(x, y, w * .8, h * .4) end},
-        {"10 TXT BLACK", function(x, y, w, h) fill(0); fontSize(44); textMode(CENTER); text("AB12", x, y + h * .12); fontSize(20); text("AB12 small", x, y - h * .18) end},
-        {"11 TXT RED", function(x, y, w, h) fill(220, 30, 30); fontSize(44); textMode(CENTER); text("AB12", x, y + h * .12); fontSize(20); text("AB12 small", x, y - h * .18) end},
-        {"12 TXT WHITE", function(x, y, w, h) fill(255); fontSize(44); textMode(CENTER); text("AB12", x, y + h * .12); fontSize(20); text("AB12 small", x, y - h * .18) end},
-        {"13 TXT COLOR()", function(x, y, w, h) fill(color(30, 60, 220)); fontSize(44); textMode(CENTER); text("AB12", x, y) end},
-        {"14 CONTEXT", function(x, y, w, h)
-            if diagCtxImg == nil then
-                diagCtxImg = image(200, 120)
-                setContext(diagCtxImg)
-                background(0, 0, 0, 0)
-                spriteMode(CORNER); sprite(A("universal_board"), 0, 0, 200, 120)
-                fill(0); fontSize(40); textMode(CENTER); text("CTX", 100, 60)
-                setContext()
-            end
-            spriteMode(CENTER); sprite(diagCtxImg, x, y, w * .8, h * .6)
-        end},
-        {"15 ELLIPSE", function(x, y, w, h) ellipseMode(CENTER); fill(30, 180, 60); strokeWidth(6); stroke(0); ellipse(x, y, h * .5) end},
+        {"TABLICA", function(x, y, w, h) spriteMode(CENTER); sprite(A("universal_board"), x, y, w * .8, h * .7) end},
+        {"NAPIS CZARNY", function(x, y, w, h) fill(0); fontSize(30); textMode(CENTER); text("CARDS S", x, y + h * .15); fontSize(16); text("RESPECT WAVE", x, y - h * .2) end},
+        {"NAPIS KOLOR", function(x, y, w, h) fill(220, 30, 30); fontSize(30); textMode(CENTER); text("06 15", x, y + h * .15); fill(40, 90, 230); fontSize(16); text("03 08", x, y - h * .2) end},
+        {"HERO", function(x, y, w, h) spriteMode(CENTER); sprite(A("chudy_pc_card"), x, y, h * .8, h * .8) end},
+        {"IKONA MAPY", function(x, y, w, h) spriteMode(CENTER); sprite(A("wm_boss_icon"), x, y, h * .8, h * .8) end},
+        {"IZZY", function(x, y, w, h) spriteMode(CORNER); sprite(A("izzy_talk_01"), x - h * .45, y - h * .45, h * .9, h * .9) end},
     }
 end
 
-local diagList = nil
+local diagColsList = nil
+local diagRowsY = {}
 function drawAndroidDiag()
     background(60, 60, 60)
-    diagList = diagList or diagSamples()
-    local cols, rows = 5, 3
-    local top = 70
-    local cw, ch = WIDTH / cols, (HEIGHT - top) / rows
-    for i, smp in ipairs(diagList) do
-        local c = (i - 1) % cols
-        local r = math.floor((i - 1) / cols)
-        local x0 = c * cw
-        local y0 = HEIGHT - top - (r + 1) * ch
-        local cx, cy = x0 + cw * .5, y0 + (ch - 30) * .5
+    diagColsList = diagColsList or diagCols()
+    BAKE_SCALE_OVERRIDE = 1
+    local cols, rows = #diagColsList, 5
+    local top, left = 62, 110
+    local cw, ch = (WIDTH - left) / cols, (HEIGHT - top) / rows
+    local saved = BAKE_VARIANT
+    for r = 1, rows do
+        local y0 = HEIGHT - top - r * ch
+        diagRowsY[r] = {y0, y0 + ch}
+        BAKE_VARIANT = r
         pushStyle()
-        rectMode(CORNER); noStroke()
-        fill(0); rect(x0 + 2, y0 + 2, cw * .5 - 2, ch - 34)
-        fill(255); rect(x0 + cw * .5, y0 + 2, cw * .5 - 2, ch - 34)
-        fill(220, 0, 0); rect(x0 + 2, cy - 8, cw - 4, 8)
-        fill(0, 0, 220); rect(x0 + 2, cy, cw - 4, 8)
+        fill(r == saved and 255 or 200, 255, r == saved and 0 or 200); fontSize(15); textMode(CENTER)
+        text(BAKE_VARIANT_NAMES[r] or tostring(r), left * .5, y0 + ch * .5)
         popStyle()
-        pushStyle()
-        local ok, err = pcall(smp[2], cx, cy, cw, ch - 30)
-        popStyle()
-        pushStyle()
-        fill(255, 255, 0); fontSize(22); textMode(CENTER)
-        text(smp[1] .. (ok and "" or " ERR"), cx, y0 + ch - 15)
-        popStyle()
+        for c, smp in ipairs(diagColsList) do
+            local x0 = left + (c - 1) * cw
+            local cx, cy = x0 + cw * .5, y0 + ch * .5
+            pushStyle()
+            rectMode(CORNER); noStroke()
+            fill(0); rect(x0 + 1, y0 + 1, cw * .5 - 1, ch - 2)
+            fill(255); rect(x0 + cw * .5, y0 + 1, cw * .5 - 1, ch - 2)
+            fill(220, 0, 0); rect(x0 + 1, cy - 5, cw - 2, 5)
+            fill(0, 0, 220); rect(x0 + 1, cy, cw - 2, 5)
+            popStyle()
+            pushStyle()
+            pcall(smp[2], cx, cy, cw, ch - 4)
+            popStyle()
+        end
+    end
+    BAKE_VARIANT = saved
+    BAKE_SCALE_OVERRIDE = nil
+    pushStyle()
+    fill(255, 255, 0); fontSize(17); textMode(CENTER)
+    text("TEST ANDROID v9 - ZROB ZRZUT, POTEM DOTKNIJ NAJLEPSZY WIERSZ", WIDTH * .5, HEIGHT - 14)
+    local st = SPRITE_BAKE_STATS or {}
+    fontSize(12)
+    text("KOPIE ok=" .. tostring(st.baked) .. " err=" .. tostring(st.failed) .. " kolejka=" .. tostring(spriteBakeQueueSize and spriteBakeQueueSize() or 0)
+        .. "   W=" .. math.floor(WIDTH) .. " H=" .. math.floor(HEIGHT), WIDTH * .5, HEIGHT - 32)
+    for c, smp in ipairs(diagColsList) do
+        text(smp[1], left + (c - .5) * cw, HEIGHT - 50)
+    end
+    popStyle()
+end
+
+-- Licznik klatek (Android, na czas testow).
+local fpsAcc, fpsFrames, fpsShown = 0, 0, 0
+local function drawFpsCounter()
+    local dt = DeltaTime or 0
+    fpsAcc = fpsAcc + dt
+    fpsFrames = fpsFrames + 1
+    if fpsAcc >= 0.5 then
+        fpsShown = math.floor(fpsFrames / fpsAcc + 0.5)
+        fpsAcc, fpsFrames = 0, 0
     end
     pushStyle()
-    fill(255, 255, 0); fontSize(24); textMode(CENTER)
-    text("TEST ANDROID - ZROB ZRZUT I DOTKNIJ EKRANU   W=" .. math.floor(WIDTH) .. " H=" .. math.floor(HEIGHT)
-        .. " GAMMA=" .. tostring(GAMMA ~= nil) .. " CS=" .. type(style and style.colorspace), WIDTH * .5, HEIGHT - 30)
-    local st = SPRITE_BAKE_STATS or {}
-    local info = ""
-    pcall(function() info = tostring(image.read(asset.universal_board)) end)
-    pcall(function() info = info .. "  path=" .. tostring(asset.universal_board.path) end)
-    fontSize(14)
-    text("BAKE ok=" .. tostring(st.baked) .. " err=" .. tostring(st.failed) .. " q=" .. tostring(st.queued) .. "  " .. info, WIDTH * .5, HEIGHT - 55)
+    resetMatrix()
+    fill(255, 255, 0); fontSize(14); textMode(CORNER)
+    text("FPS " .. fpsShown, 4, HEIGHT - 18)
     popStyle()
 end
 
@@ -542,17 +761,28 @@ function installAndroidDiag()
     local active = true
     local gameDraw, gameTouched = draw, touched
     draw = function(...)
-        if processSpriteBakeQueue then pcall(processSpriteBakeQueue, 12) end
+        local loading = (gameState == "startup_loading")
+        if processSpriteBakeQueue then
+            if loading then pcall(processSpriteBakeQueue, 400, 0.045)
+            else pcall(processSpriteBakeQueue, 12, 0.012) end
+        end
+        if processTextBakeQueue then pcall(processTextBakeQueue, 10) end
         if active then
             local ok = pcall(drawAndroidDiag)
             if not ok then active = false end
             return
         end
-        return gameDraw(...)
+        gameDraw(...)
+        pcall(drawFpsCounter)
     end
     touched = function(t, ...)
         if active then
-            if t and t.state == ENDED then active = false end
+            if t and t.state == ENDED then
+                for r, yy in ipairs(diagRowsY) do
+                    if t.y >= yy[1] and t.y < yy[2] then BAKE_VARIANT = r end
+                end
+                active = false
+            end
             return
         end
         if gameTouched then return gameTouched(t, ...) end
@@ -12185,6 +12415,22 @@ function setup()
             )
         end
     }
+
+    -- ANDROID: na ekranie ladowania przygotowujemy kopie wszystkich grafik
+    -- (lista ANDROID_PNG_LIST dopisywana przy budowaniu paczki Android).
+    if SPRITE_BAKE_ENABLED and spriteBakePreload and ANDROID_PNG_LIST then
+        steps[#steps + 1] = function()
+            pcall(spriteBakePreload, ANDROID_PNG_LIST)
+        end
+        local waitStart = nil
+        local function waitBake()
+            waitStart = waitStart or (ElapsedTime or 0)
+            if spriteBakeQueueSize() > 0 and (ElapsedTime or 0) - waitStart < 25 then
+                steps[#steps + 1] = waitBake
+            end
+        end
+        steps[#steps + 1] = waitBake
+    end
 
     if StartupLoadingScreen then
         gameState = "startup_loading"
