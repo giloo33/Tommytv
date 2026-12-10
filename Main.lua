@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-10
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ANDROID V10 | jedna kopia na obrazek + limit i sprzatanie pamieci, napisy tylko stale, bez ladowania wszystkiego, prostokaty bez kopii
 -- ANDROID V9 | kopie z marginesem + wybor sposobu kopiowania, ladowanie grafik na ekranie startu, gotowe napisy, licznik FPS
 -- SPRITE BAKE | Android: pomniejszane obrazki przepisywane do bufora bez mipmap (silnik psul pomniejszone tekstury)
 -- ANDROID DIAG | plansza testowa po starcie (tylko Android), przelacznik kolorow wylaczony
@@ -192,6 +193,11 @@ if SPRITE_BAKE_ENABLED then
     local queue = {}
     local PAD = 2
     local LEVEL_BIAS = 1 -- kopia o poziom ostrzejsza (ekran telefonu ma gesto pikseli)
+    -- Limit kopii w pamieci: najdawniej uzywane sa usuwane, potem sprzatanie
+    -- pamieci (Lua nie wie, ze bufor zajmuje duzo pamieci grafiki).
+    local live, liveCount, frameNo, sinceGC = {}, 0, 0, 0
+    local LIVE_MAX = 260
+    SPRITE_BAKE_STATS.live = 0
 
     -- Biezacy spriteMode (potrzebny do przesuniecia o margines).
     local SM = {mode = CENTER}
@@ -295,32 +301,46 @@ if SPRITE_BAKE_ENABLED then
         return rt
     end
 
-    -- Buduje poziomy 0..L (kazdy kolejny o polowe mniejszy) dla wariantu.
+    local function evictOld()
+        local list = {}
+        for lev in pairs(live) do list[#list + 1] = lev end
+        table.sort(list, function(x, y) return (x.used or 0) < (y.used or 0) end)
+        for k = 1, math.floor(#list / 4) do
+            local lev = list[k]
+            live[lev] = nil
+            liveCount = liveCount - 1
+            local vs = lev.i.v[lev.var]
+            if vs and vs.levels[lev.L] == lev then vs.levels[lev.L] = nil end
+            if vs and vs.cur == lev.L then vs.cur = nil end
+        end
+        SPRITE_BAKE_STATS.live = liveCount
+        sinceGC = 999
+    end
+
+    -- Kopia jednego poziomu L (L razy o polowe mniejsza). Kopie posrednie
+    -- sa od razu porzucane - w pamieci zostaje tylko jedna.
     local function bake(i, var, L)
         local vs = varState(i, var)
         local pad = (var == 1) and 0 or PAD
         local first = (var == 3) and "DISABLED" or nil
         local next = (var == 3) and "DISABLED" or ((var == 4) and "PREMULTIPLIED" or nil)
-        local lev = vs.levels[0]
-        if not lev then
-            local rt = copyInto(i.img, i.w, i.h, 0, i.w, i.h, i.w, i.h, pad, first)
-            lev = {rt = rt, w = i.w, h = i.h, pad = pad, premult = (var == 4)}
-            vs.levels[0] = lev
-            SPRITE_BAKE_STATS.baked = SPRITE_BAKE_STATS.baked + 1
+        local cur = copyInto(i.img, i.w, i.h, 0, i.w, i.h, i.w, i.h, pad, first)
+        local cw, ch = i.w, i.h
+        for _ = 1, L do
+            local nw, nh = math.max(1, math.floor(cw / 2)), math.max(1, math.floor(ch / 2))
+            if nw == cw and nh == ch then break end
+            cur = copyInto(cur, cw + 2 * pad, ch + 2 * pad, pad, cw, ch, nw, nh, pad, next)
+            cw, ch = nw, nh
+            sinceGC = sinceGC + 1
         end
-        for k = 1, L do
-            local nxt = vs.levels[k]
-            if not nxt then
-                local nw, nh = math.max(1, math.floor(lev.w / 2)), math.max(1, math.floor(lev.h / 2))
-                if nw == lev.w and nh == lev.h then break end
-                local rt = copyInto(lev.rt, lev.w + 2 * lev.pad, lev.h + 2 * lev.pad, lev.pad,
-                    lev.w, lev.h, nw, nh, pad, next)
-                nxt = {rt = rt, w = nw, h = nh, pad = pad, premult = (var == 4)}
-                vs.levels[k] = nxt
-                SPRITE_BAKE_STATS.baked = SPRITE_BAKE_STATS.baked + 1
-            end
-            lev = nxt
-        end
+        local lev = {rt = cur, w = cw, h = ch, pad = pad, premult = (var == 4),
+            i = i, var = var, L = L, used = frameNo}
+        vs.levels[L] = lev
+        live[lev] = true
+        liveCount = liveCount + 1
+        SPRITE_BAKE_STATS.live = liveCount
+        SPRITE_BAKE_STATS.baked = SPRITE_BAKE_STATS.baked + 1
+        if liveCount > LIVE_MAX then evictOld() end
     end
 
     local function enqueue(i, var, L)
@@ -334,18 +354,14 @@ if SPRITE_BAKE_ENABLED then
     function spriteBakeQueueSize() return #queue end
     SPRITE_RAW = rawSprite
 
-    -- Gotowy bufor (np. zlozony napis) jako poziom 0: dalsze poziomy z niego.
-    function spriteBakeSeed(rt)
-        local i = getInfo(rt)
-        if not i then return end
-        i.mips = true
-        local vs = varState(i, BAKE_VARIANT)
-        vs.levels[0] = vs.levels[0] or {rt = rt, w = i.w, h = i.h, pad = 0}
-    end
-
     -- Wywolywane na poczatku klatki (bez clip i bez macierzy gry).
     -- limit = liczba zadan, budget = maks. czas w sekundach.
     function processSpriteBakeQueue(limit, budget)
+        frameNo = frameNo + 1
+        if sinceGC >= 24 then
+            sinceGC = 0
+            collectgarbage()
+        end
         local n = 0
         local t0 = os.clock()
         while #queue > 0 and n < (limit or 10) do
@@ -381,6 +397,7 @@ if SPRITE_BAKE_ENABLED then
     end
 
     local function drawLevel(lev, x, y, fw, fh, ...)
+        lev.used = frameNo
         local p = lev.pad
         local sx, sy = fw / lev.w, fh / lev.h
         local tw, th = fw + 2 * p * sx, fh + 2 * p * sy
@@ -405,7 +422,9 @@ if SPRITE_BAKE_ENABLED then
         local fw = w or i.w
         local fh = h or (w and i.h * w / i.w) or i.h
         local dw, dh = math.abs(fw * sc), math.abs(fh * sc)
-        if dw >= i.w * 0.98 and dh >= i.h * 0.98 then return rawSprite(src, x, y, w, h, ...) end
+        -- kopia tylko gdy obrazek zmniejszony w obu kierunkach (rozciagniete
+        -- prostokaty z px_white rysujemy wprost - bez smug na koncach)
+        if dw >= i.w * 0.98 or dh >= i.h * 0.98 then return rawSprite(src, x, y, w, h, ...) end
         local ratio = math.max(i.w / math.max(dw, 1), i.h / math.max(dh, 1))
         local lv = math.max(0, math.log(ratio, 2) - LEVEL_BIAS)
         local var = BAKE_VARIANT
@@ -534,16 +553,36 @@ if BITMAP_TEXT_ENABLED then
         return maxLen * cw, #lines * ch
     end
 
-    -- GOTOWE NAPISY: kazdy napis skladany raz do bufora (biale litery),
-    -- potem rysowany jednym obrazkiem zabarwionym kolorem fill().
+    -- GOTOWE NAPISY: napis, ktory jest na ekranie bez zmian przez kilkanascie
+    -- klatek (nazwy, przyciski), skladany raz do jednego bufora w potrzebnym
+    -- rozmiarze. Zmieniajace sie liczby rysowane literka po literce.
     local strCache, strCount, strQueue = {}, 0, {}
-    local STR_MAX = 160
-    local strTick = 0
-    local function composeString(job)
-        local lines, maxLen, align = job.lines, job.maxLen, job.align
+    local STR_MAX = 120
+    local STR_STABLE = 15
+    local strFrame, strDirty = 0, false
+    TEXT_CACHE_STATS = {count = 0}
+    local function halveRT(src, W, H)
+        local nw, nh = math.max(1, math.floor(W / 2)), math.max(1, math.floor(H / 2))
+        local rt = image(nw, nh)
+        setContext(rt)
+        background(255, 255, 255, 0)
+        rawPushMatrix()
+        if rawResetMatrix then rawResetMatrix() end
+        rawPushStyle()
+        rawSpriteMode(CORNER)
+        rawTint(255, 255, 255, 255)
+        if BAKE_SET_BLEND then BAKE_SET_BLEND("DISABLED") end
+        rawSpriteRaw(src, 0, 0, nw, nh)
+        rawPopStyle()
+        rawPopMatrix()
+        setContext()
+        return rt, nw, nh
+    end
+    local function composeString(e)
+        local lines, maxLen, align = e.lines, e.maxLen, e.align
         local adv, gh = GLYPH_ADV, GLYPH_H
-        local W = math.max(1, math.ceil(maxLen * adv)) + 4
-        local H = math.max(1, math.ceil(#lines * gh)) + 4
+        local W = math.max(1, math.ceil(maxLen * adv)) + 8
+        local H = math.max(1, math.ceil(#lines * gh)) + 8
         local rt = image(W, H)
         setContext(rt)
         background(255, 255, 255, 0)
@@ -554,10 +593,10 @@ if BITMAP_TEXT_ENABLED then
         rawTint(255, 255, 255, 255)
         for li, cps in ipairs(lines) do
             local lw = #cps * adv
-            local lx = 2
-            if align == CENTER then lx = 2 + (maxLen * adv - lw) * 0.5
-            elseif RIGHT ~= nil and align == RIGHT then lx = 2 + maxLen * adv - lw end
-            local ly = 2 + (#lines - li) * gh
+            local lx = 4
+            if align == CENTER then lx = 4 + (maxLen * adv - lw) * 0.5
+            elseif RIGHT ~= nil and align == RIGHT then lx = 4 + maxLen * adv - lw end
+            local ly = 4 + (#lines - li) * gh
             for _, cp in ipairs(cps) do
                 if cp ~= 32 then
                     local g = glyph(cp) or glyph(63)
@@ -569,31 +608,47 @@ if BITMAP_TEXT_ENABLED then
         rawPopStyle()
         rawPopMatrix()
         setContext()
-        return rt
+        -- zmniejszenie do potrzebnego rozmiaru (kopie posrednie porzucane)
+        local f = 1
+        for _ = 1, (e.wantL or 0) do
+            if W < 16 or H < 16 then break end
+            rt, W, H = halveRT(rt, W, H)
+            f = f * 2
+        end
+        return rt, f
+    end
+    local function dropOld()
+        local list = {}
+        for k, e in pairs(strCache) do list[#list + 1] = {k, e.last or 0} end
+        table.sort(list, function(a, b) return a[2] < b[2] end)
+        for j = 1, math.max(1, math.floor(#list / 3)) do
+            strCache[list[j][1]] = nil
+            strCount = strCount - 1
+        end
+        strDirty = true
     end
     function processTextBakeQueue(limit)
+        strFrame = strFrame + 1
         local n = 0
-        while #strQueue > 0 and n < (limit or 8) do
+        while #strQueue > 0 and n < (limit or 6) do
             local key = table.remove(strQueue, 1)
             local e = strCache[key]
             if e and not e.rt and not e.failed then
-                local ok, rt = pcall(composeString, e)
+                local ok, rt, f = pcall(composeString, e)
                 if ok and rt then
-                    e.rt = rt; e.lines = nil
-                    if spriteBakeSeed then pcall(spriteBakeSeed, rt) end
+                    e.rt, e.f = rt, f
+                    e.lines = nil
+                    TEXT_CACHE_STATS.count = TEXT_CACHE_STATS.count + 1
                 else
                     e.failed = true
                 end
             end
             n = n + 1
         end
-    end
-    local function dropOld()
-        -- usun najdawniej uzywane napisy
-        local list = {}
-        for k, e in pairs(strCache) do list[#list + 1] = {k, e.used or 0} end
-        table.sort(list, function(a, b) return a[2] < b[2] end)
-        for j = 1, math.floor(#list / 3) do strCache[list[j][1]] = nil; strCount = strCount - 1 end
+        if strDirty then
+            strDirty = false
+            collectgarbage()
+        end
     end
 
     text = function(str, x, y)
@@ -610,25 +665,37 @@ if BITMAP_TEXT_ENABLED then
         else
             left, top = x, y + boxH
         end
-        strTick = strTick + 1
         local align = (#lines > 1) and TS.align or nil
         local key = str .. "\1" .. tostring(align)
         local e = strCache[key]
         if e and e.rt then
-            e.used = strTick
+            e.last = strFrame
             local s = (TS.size or 17) / GLYPH_PX
-            local W, H = e.rt.width, e.rt.height
+            local f = e.f or 1
             rawPushStyle()
             rawSpriteMode(CORNER)
             rawTint(table.unpack(TS.fill, 1, TS.n))
-            rawSprite(e.rt, left - 2 * s, top - boxH - 2 * s, W * s, H * s)
+            rawSpriteRaw(e.rt, left - 4 * s, top - boxH - 4 * s, e.rt.width * f * s, e.rt.height * f * s)
             rawPopStyle()
             return
         end
         if not e then
             if strCount >= STR_MAX then dropOld() end
-            strCache[key] = {lines = lines, maxLen = maxLen, align = align, used = strTick}
+            e = {seen = 0, last = strFrame}
+            strCache[key] = e
             strCount = strCount + 1
+        end
+        if e.last ~= strFrame then
+            e.seen = (e.last == strFrame - 1) and (e.seen + 1) or 1
+            e.last = strFrame
+        end
+        if e.seen >= STR_STABLE and not e.queued and not e.failed then
+            e.queued = true
+            e.lines, e.maxLen, e.align = lines, maxLen, align
+            local sc = (GAME_SCALE and GAME_SCALE > 0) and GAME_SCALE or 1
+            if BAKE_SCALE_OVERRIDE then sc = BAKE_SCALE_OVERRIDE end
+            local ratio = 1 / math.max(0.001, ((TS.size or 17) / GLYPH_PX) * sc)
+            e.wantL = math.max(0, math.floor(math.log(ratio, 2)) - 1)
             strQueue[#strQueue + 1] = key
         end
         rawPushStyle()
@@ -727,10 +794,11 @@ function drawAndroidDiag()
     BAKE_SCALE_OVERRIDE = nil
     pushStyle()
     fill(255, 255, 0); fontSize(17); textMode(CENTER)
-    text("TEST ANDROID v9 - ZROB ZRZUT, POTEM DOTKNIJ NAJLEPSZY WIERSZ", WIDTH * .5, HEIGHT - 14)
+    text("TEST ANDROID v10 - ZROB ZRZUT, POTEM DOTKNIJ NAJLEPSZY WIERSZ", WIDTH * .5, HEIGHT - 14)
     local st = SPRITE_BAKE_STATS or {}
     fontSize(12)
-    text("KOPIE ok=" .. tostring(st.baked) .. " err=" .. tostring(st.failed) .. " kolejka=" .. tostring(spriteBakeQueueSize and spriteBakeQueueSize() or 0)
+    text("KOPIE zrobione=" .. tostring(st.baked) .. " w pamieci=" .. tostring(st.live) .. " err=" .. tostring(st.failed)
+        .. " napisy=" .. tostring(TEXT_CACHE_STATS and TEXT_CACHE_STATS.count or 0)
         .. "   W=" .. math.floor(WIDTH) .. " H=" .. math.floor(HEIGHT), WIDTH * .5, HEIGHT - 32)
     for c, smp in ipairs(diagColsList) do
         text(smp[1], left + (c - .5) * cw, HEIGHT - 50)
@@ -12415,22 +12483,6 @@ function setup()
             )
         end
     }
-
-    -- ANDROID: na ekranie ladowania przygotowujemy kopie wszystkich grafik
-    -- (lista ANDROID_PNG_LIST dopisywana przy budowaniu paczki Android).
-    if SPRITE_BAKE_ENABLED and spriteBakePreload and ANDROID_PNG_LIST then
-        steps[#steps + 1] = function()
-            pcall(spriteBakePreload, ANDROID_PNG_LIST)
-        end
-        local waitStart = nil
-        local function waitBake()
-            waitStart = waitStart or (ElapsedTime or 0)
-            if spriteBakeQueueSize() > 0 and (ElapsedTime or 0) - waitStart < 25 then
-                steps[#steps + 1] = waitBake
-            end
-        end
-        steps[#steps + 1] = waitBake
-    end
 
     if StartupLoadingScreen then
         gameState = "startup_loading"
