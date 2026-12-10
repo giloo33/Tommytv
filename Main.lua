@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-09
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- SHAPES | Android: rect/ellipse/line rysowane z obrazkow px_white/px_circle/px_ring
 -- BITMAP TEXT | Android: text()/textSize() draw VCR letters from vcr_XXXX glyph images (engine ignored font() and rasterized every string); colour from fill() via tint, CENTER/CORNER + textAlign, Polish letters fall back to ASCII
 -- ANDROID COMPAT | Codea modern (Android): VCROSDMono -> FSEX302 alias (VCR file bundled under that name), readImage/spriteSize/blendMode without deprecation warnings, music as looping sound() with the previous track always stopped
 -- FRANCO EARLY | columns 1-4 Franco counter scales by column (S 3+1 / 4+2 / 5+2, smaller reserve); ZOMO/Bolo unchanged
@@ -235,26 +236,34 @@ if BITMAP_TEXT_ENABLED then
         TS.align = ...
         if rawTextAlign then return rawTextAlign(...) end
     end
+    local function defaults()
+        TS.size, TS.mode, TS.align, TS.fill, TS.n = 17, nil, nil, {255, 255, 255, 255}, 4
+        TS.noFill, TS.stroke, TS.sn, TS.strokeW = false, {255, 255, 255, 255}, 4, 0
+        TS.rectMode, TS.ellipseMode = CORNER, CENTER
+    end
+    defaults()
     fill = function(...)
         local n = select("#", ...)
         if n == 0 then return rawFill() end
-        TS.fill = {...}; TS.n = n
+        TS.fill = {...}; TS.n = n; TS.noFill = false
         return rawFill(...)
     end
     pushStyle = function(...)
-        stack[#stack + 1] = {size = TS.size, mode = TS.mode, align = TS.align, fill = TS.fill, n = TS.n}
+        local copy = {}
+        for k, v in pairs(TS) do copy[k] = v end
+        stack[#stack + 1] = copy
         return rawPushStyle(...)
     end
     popStyle = function(...)
         local s = table.remove(stack)
-        if s then TS.size, TS.mode, TS.align, TS.fill, TS.n = s.size, s.mode, s.align, s.fill, s.n end
+        if s then for k, v in pairs(s) do TS[k] = v end end
         return rawPopStyle(...)
     end
     resetStyle = function(...)
-        TS.size, TS.mode, TS.align, TS.fill, TS.n = 17, nil, nil, {255, 255, 255, 255}, 4
+        defaults()
         if rawResetStyle then return rawResetStyle(...) end
     end
-
+    BITMAP_STYLE = TS
     textSize = function(str)
         if str == nil then return 0, 0 end
         local lines, maxLen = layout(tostring(str))
@@ -294,6 +303,130 @@ if BITMAP_TEXT_ENABLED then
             end
         end
         rawPopStyle()
+    end
+end
+
+-- BITMAP SHAPES (Android): silnik Android nie rysuje rect/ellipse/line
+-- (widac tylko obrazki). Ksztalty rysujemy z bialych obrazkow px_white /
+-- px_circle / px_ring zabarwionych przez tint() kolorem fill/stroke.
+if BITMAP_TEXT_ENABLED and BITMAP_STYLE then
+    local TS = BITMAP_STYLE
+    local rawSprite, rawSpriteMode, rawTint = sprite, spriteMode, tint
+    local rawPushStyle, rawPopStyle = pushStyle, popStyle
+    local rawStroke, rawStrokeWidth, rawNoStroke, rawNoFill = stroke, strokeWidth, noStroke, noFill
+    local rawRectMode, rawEllipseMode = rectMode, ellipseMode
+    local rawPushMatrix, rawPopMatrix, rawTranslate, rawRotate = pushMatrix, popMatrix, translate, rotate
+    local shapeImgs = {}
+    local function shapeImg(name)
+        local v = shapeImgs[name]
+        if v == nil then
+            local ok, key = pcall(function() return asset[name] end)
+            v = ok and key or false
+            shapeImgs[name] = v
+        end
+        return v or nil
+    end
+    -- rawPushStyle/rawPopStyle to oryginalne funkcje silnika (bez stosu TS).
+    local function paint(img, x, y, w, h, args, n, mode)
+        if not img or not args then return end
+        rawPushStyle()
+        rawSpriteMode(mode or CORNER)
+        rawTint(table.unpack(args, 1, n))
+        rawSprite(img, x, y, w, h)
+        rawPopStyle()
+    end
+
+    stroke = function(...)
+        local n = select("#", ...)
+        if n == 0 then return rawStroke and rawStroke() end
+        TS.stroke = {...}; TS.sn = n
+        if rawStroke then return rawStroke(...) end
+    end
+    strokeWidth = function(...)
+        if select("#", ...) == 0 then return TS.strokeW end
+        TS.strokeW = tonumber((...)) or 0
+        if rawStrokeWidth then return rawStrokeWidth(...) end
+    end
+    noStroke = function(...)
+        TS.strokeW = 0
+        if rawNoStroke then return rawNoStroke(...) end
+    end
+    noFill = function(...)
+        TS.noFill = true
+        if rawNoFill then return rawNoFill(...) end
+    end
+    rectMode = function(...)
+        if select("#", ...) == 0 then return TS.rectMode end
+        TS.rectMode = ...
+        if rawRectMode then return rawRectMode(...) end
+    end
+    ellipseMode = function(...)
+        if select("#", ...) == 0 then return TS.ellipseMode end
+        TS.ellipseMode = ...
+        if rawEllipseMode then return rawEllipseMode(...) end
+    end
+
+    local function box(mode, x, y, w, h)
+        if mode == CENTER then return x - w * 0.5, y - h * 0.5, w, h
+        elseif CORNERS ~= nil and mode == CORNERS then return x, y, w - x, h - y
+        elseif RADIUS ~= nil and mode == RADIUS then return x - w, y - h, w * 2, h * 2 end
+        return x, y, w, h
+    end
+
+    rect = function(x, y, w, h)
+        if x == nil or y == nil then return end
+        w, h = w or 0, h or w or 0
+        x, y, w, h = box(TS.rectMode, x, y, w, h)
+        if w < 0 then x, w = x + w, -w end
+        if h < 0 then y, h = y + h, -h end
+        local px = shapeImg("px_white")
+        if not TS.noFill then paint(px, x, y, w, h, TS.fill, TS.n) end
+        local sw = TS.strokeW or 0
+        if sw > 0 then
+            sw = math.min(sw, w * 0.5, h * 0.5)
+            paint(px, x, y, w, sw, TS.stroke, TS.sn)
+            paint(px, x, y + h - sw, w, sw, TS.stroke, TS.sn)
+            paint(px, x, y + sw, sw, h - 2 * sw, TS.stroke, TS.sn)
+            paint(px, x + w - sw, y + sw, sw, h - 2 * sw, TS.stroke, TS.sn)
+        end
+    end
+
+    ellipse = function(x, y, w, h)
+        if x == nil or y == nil then return end
+        w = w or 0; h = h or w
+        local mode = TS.ellipseMode or CENTER
+        if mode == CENTER then
+            -- juz srodek
+        elseif RADIUS ~= nil and mode == RADIUS then w, h = w * 2, h * 2
+        elseif CORNERS ~= nil and mode == CORNERS then
+            x, y, w, h = (x + w) * 0.5, (y + h) * 0.5, math.abs(w - x), math.abs(h - y)
+        else x, y = x + w * 0.5, y + h * 0.5 end
+        w, h = math.abs(w), math.abs(h)
+        local sw = TS.strokeW or 0
+        local circle = shapeImg("px_circle")
+        if sw > 0 then
+            if TS.noFill then
+                paint(shapeImg("px_ring"), x, y, w, h, TS.stroke, TS.sn, CENTER)
+            else
+                paint(circle, x, y, w, h, TS.stroke, TS.sn, CENTER)
+                paint(circle, x, y, math.max(0, w - 2 * sw), math.max(0, h - 2 * sw), TS.fill, TS.n, CENTER)
+            end
+        elseif not TS.noFill then
+            paint(circle, x, y, w, h, TS.fill, TS.n, CENTER)
+        end
+    end
+
+    line = function(x1, y1, x2, y2)
+        local sw = TS.strokeW or 0
+        if sw <= 0 or x1 == nil or y2 == nil then return end
+        local dx, dy = x2 - x1, y2 - y1
+        local len = math.sqrt(dx * dx + dy * dy)
+        if len <= 0 then return end
+        rawPushMatrix()
+        rawTranslate(x1, y1)
+        rawRotate(math.deg(math.atan(dy, dx)))
+        paint(shapeImg("px_white"), 0, -sw * 0.5, len, sw, TS.stroke, TS.sn)
+        rawPopMatrix()
     end
 end
 
