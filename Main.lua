@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-09
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ANDROID DIAG | plansza testowa po starcie (tylko Android), przelacznik kolorow wylaczony
 -- ANDROID GAMMA | kolory liczone w GAMMA jak na iPadzie (bylo LINEAR: blade kolory i napisy); testowy napis CS: w rogu
 -- SHAPES | Android: rect/ellipse/line rysowane z obrazkow px_white/px_circle/px_ring
 -- BITMAP TEXT | Android: text()/textSize() draw VCR letters from vcr_XXXX glyph images (engine ignored font() and rasterized every string); colour from fill() via tint, CENTER/CORNER + textAlign, Polish letters fall back to ASCII
@@ -329,22 +330,97 @@ function forceGammaColorspace()
     GAMMA_TARGET = found or "none"
 end
 
--- Wersja testowa Android: maly napis w rogu pokazuje, czy udalo sie przelaczyc kolory.
-function installGammaDebugOverlay()
-    if not IS_MODERN_RUNTIME or _G.__gammaOverlay or type(draw) ~= "function" then return end
-    _G.__gammaOverlay = true
-    local gameDraw = draw
-    draw = function(...)
-        gameDraw(...)
+-- ANDROID DIAG: plansza testowa po starcie (tylko Android). Dotkniecie = gra.
+-- Kazde pole: lewa polowa czarna, prawa biala, przez srodek paski czerwono-niebieskie
+-- (zeby bylo widac przezroczystosc). Numer pola u gory.
+local diagCtxImg = nil
+local function diagSamples()
+    local A = function(n) local ok, k = pcall(function() return asset[n] end) return ok and k or nil end
+    return {
+        {"1 BOARD", function(x, y, w, h) spriteMode(CENTER); sprite(A("universal_board"), x, y, w * .8, h * .6) end},
+        {"2 BOARD TINT", function(x, y, w, h) spriteMode(CENTER); tint(255, 255, 255, 255); sprite(A("universal_board"), x, y, w * .8, h * .6) end},
+        {"3 BOARD READ", function(x, y, w, h) spriteMode(CENTER); sprite(readImage(A("universal_board")), x, y, w * .8, h * .6) end},
+        {"4 HERO PNG", function(x, y, w, h) spriteMode(CENTER); sprite(A("chudy_pc_card"), x, y, h * .6, h * .6) end},
+        {"5 MAP ICON", function(x, y, w, h) spriteMode(CENTER); sprite(A("wm_boss_icon"), x, y, h * .6, h * .6) end},
+        {"6 RECT RED", function(x, y, w, h) rectMode(CENTER); fill(255, 0, 0); rect(x, y, w * .8, h * .4) end},
+        {"7 RED A128", function(x, y, w, h) rectMode(CENTER); fill(255, 0, 0, 128); rect(x, y, w * .8, h * .4) end},
+        {"8 WHITE A128", function(x, y, w, h) rectMode(CENTER); fill(255, 255, 255, 128); rect(x, y, w * .8, h * .4) end},
+        {"9 BLACK A128", function(x, y, w, h) rectMode(CENTER); fill(0, 0, 0, 128); rect(x, y, w * .8, h * .4) end},
+        {"10 TXT BLACK", function(x, y, w, h) fill(0); fontSize(44); textMode(CENTER); text("AB12", x, y + h * .12); fontSize(20); text("AB12 small", x, y - h * .18) end},
+        {"11 TXT RED", function(x, y, w, h) fill(220, 30, 30); fontSize(44); textMode(CENTER); text("AB12", x, y + h * .12); fontSize(20); text("AB12 small", x, y - h * .18) end},
+        {"12 TXT WHITE", function(x, y, w, h) fill(255); fontSize(44); textMode(CENTER); text("AB12", x, y + h * .12); fontSize(20); text("AB12 small", x, y - h * .18) end},
+        {"13 TXT COLOR()", function(x, y, w, h) fill(color(30, 60, 220)); fontSize(44); textMode(CENTER); text("AB12", x, y) end},
+        {"14 CONTEXT", function(x, y, w, h)
+            if diagCtxImg == nil then
+                diagCtxImg = image(200, 120)
+                setContext(diagCtxImg)
+                background(0, 0, 0, 0)
+                spriteMode(CORNER); sprite(A("universal_board"), 0, 0, 200, 120)
+                fill(0); fontSize(40); textMode(CENTER); text("CTX", 100, 60)
+                setContext()
+            end
+            spriteMode(CENTER); sprite(diagCtxImg, x, y, w * .8, h * .6)
+        end},
+        {"15 ELLIPSE", function(x, y, w, h) ellipseMode(CENTER); fill(30, 180, 60); strokeWidth(6); stroke(0); ellipse(x, y, h * .5) end},
+    }
+end
+
+local diagList = nil
+function drawAndroidDiag()
+    background(60, 60, 60)
+    diagList = diagList or diagSamples()
+    local cols, rows = 5, 3
+    local top = 70
+    local cw, ch = WIDTH / cols, (HEIGHT - top) / rows
+    for i, smp in ipairs(diagList) do
+        local c = (i - 1) % cols
+        local r = math.floor((i - 1) / cols)
+        local x0 = c * cw
+        local y0 = HEIGHT - top - (r + 1) * ch
+        local cx, cy = x0 + cw * .5, y0 + (ch - 30) * .5
         pushStyle()
-        fill(255, 255, 0)
-        fontSize(14)
-        textMode(CORNER)
-        text("CS:" .. tostring(GAMMA_TARGET), 6, 6)
+        rectMode(CORNER); noStroke()
+        fill(0); rect(x0 + 2, y0 + 2, cw * .5 - 2, ch - 34)
+        fill(255); rect(x0 + cw * .5, y0 + 2, cw * .5 - 2, ch - 34)
+        fill(220, 0, 0); rect(x0 + 2, cy - 8, cw - 4, 8)
+        fill(0, 0, 220); rect(x0 + 2, cy, cw - 4, 8)
+        popStyle()
+        pushStyle()
+        local ok, err = pcall(smp[2], cx, cy, cw, ch - 30)
+        popStyle()
+        pushStyle()
+        fill(255, 255, 0); fontSize(22); textMode(CENTER)
+        text(smp[1] .. (ok and "" or " ERR"), cx, y0 + ch - 15)
         popStyle()
     end
+    pushStyle()
+    fill(255, 255, 0); fontSize(24); textMode(CENTER)
+    text("TEST ANDROID - ZROB ZRZUT I DOTKNIJ EKRANU   W=" .. math.floor(WIDTH) .. " H=" .. math.floor(HEIGHT)
+        .. " GAMMA=" .. tostring(GAMMA ~= nil) .. " CS=" .. type(style and style.colorspace), WIDTH * .5, HEIGHT - 30)
+    popStyle()
 end
-forceGammaColorspace()
+
+function installAndroidDiag()
+    if not IS_MODERN_RUNTIME or _G.__androidDiag then return end
+    _G.__androidDiag = true
+    local active = true
+    local gameDraw, gameTouched = draw, touched
+    draw = function(...)
+        if active then
+            local ok = pcall(drawAndroidDiag)
+            if not ok then active = false end
+            return
+        end
+        return gameDraw(...)
+    end
+    touched = function(t, ...)
+        if active then
+            if t and t.state == ENDED then active = false end
+            return
+        end
+        if gameTouched then return gameTouched(t, ...) end
+    end
+end
 
 -- BITMAP SHAPES (Android): silnik Android nie rysuje rect/ellipse/line
 -- (widac tylko obrazki). Ksztalty rysujemy z bialych obrazkow px_white /
@@ -11858,8 +11934,7 @@ function installViewportEdgeSeal()
 end
 
 function setup()
-    forceGammaColorspace()
-    installGammaDebugOverlay()
+    installAndroidDiag()
     Localization:load()
     updateGameViewport()
     -- Wszystkie zakladki sa juz wczytane: owijamy endGameViewport.
@@ -17860,7 +17935,6 @@ local function updateFrancoCounter(dt)
 end
 
 function draw()
-    forceGammaColorspace()
     aktualizujCzas()
 
     local dt =
