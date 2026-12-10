@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-09
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- SPRITE BAKE | Android: pomniejszane obrazki przepisywane do bufora bez mipmap (silnik psul pomniejszone tekstury)
 -- ANDROID DIAG | plansza testowa po starcie (tylko Android), przelacznik kolorow wylaczony
 -- ANDROID GAMMA | kolory liczone w GAMMA jak na iPadzie (bylo LINEAR: blade kolory i napisy); testowy napis CS: w rogu
 -- SHAPES | Android: rect/ellipse/line rysowane z obrazkow px_white/px_circle/px_ring
@@ -166,6 +167,135 @@ if IS_MODERN_RUNTIME then
     end
     if type(style.blend) == "function" then
         blendMode = function(...) return style.blend(...) end
+    end
+end
+
+-- SPRITE BAKE (Android): silnik Android psuje pomniejszone wersje tekstur
+-- (mipmapy) - im mocniej obrazek pomniejszony, tym bledszy, az znika.
+-- Ekran telefonu ma ~800x374, gra 2560x1440, wiec prawie wszystko jest
+-- pomniejszone. Obrazek przepisujemy raz do bufora (image + setContext, bez
+-- mipmap), w razie potrzeby zmniejszajac go po 2x, i rysujemy z bufora.
+SPRITE_BAKE_ENABLED = IS_MODERN_RUNTIME and true or false
+SPRITE_BAKE_STATS = {baked = 0, failed = 0, queued = 0}
+if SPRITE_BAKE_ENABLED then
+    local rawSprite = sprite
+    local rawSetContext, rawBackground = setContext, background
+    local rawPushStyle, rawPopStyle = pushStyle, popStyle
+    local rawPushMatrix, rawPopMatrix, rawResetMatrix = pushMatrix, popMatrix, resetMatrix
+    local rawSpriteMode, rawNoTint = spriteMode, noTint
+    local byObject = setmetatable({}, {__mode = "k"})
+    local byName = {}
+    local queue = {}
+
+    local function isImage(src)
+        if type(src) ~= "userdata" then return false end
+        local ok, w = pcall(function() return src.width end)
+        return ok and type(w) == "number"
+    end
+
+    local function getInfo(src)
+        local img = isImage(src)
+        local store, key = byObject, src
+        if not img then
+            store = byName
+            if type(src) == "string" then
+                key = src
+            else
+                local okP, p = pcall(function() return src.path end)
+                if okP and p ~= nil and tostring(p) ~= "" then
+                    key = "p:" .. tostring(p)
+                else
+                    local okN, nm = pcall(function() return src.name end)
+                    if okN and nm ~= nil and tostring(nm) ~= "" then
+                        key = "n:" .. tostring(nm)
+                    else
+                        return false -- brak pewnego klucza: nie przepisujemy
+                    end
+                end
+            end
+        end
+        local i = store[key]
+        if i ~= nil then return i end
+        i = false
+        pcall(function()
+            local im = img and src or image.read(src)
+            if im and im.width and im.width > 0 then
+                local str = tostring(im)
+                local mips = not string.find(str, "hasMips = false", 1, true)
+                i = {img = im, w = im.width, h = im.height, mips = mips, levels = {}, pending = {}}
+            end
+        end)
+        store[key] = i
+        return i
+    end
+
+    local function copyInto(src, dw, dh)
+        local rt = image(dw, dh)
+        rawSetContext(rt)
+        rawBackground(0, 0, 0, 0)
+        rawPushMatrix()
+        if rawResetMatrix then rawResetMatrix() end
+        rawPushStyle()
+        rawSpriteMode(CORNER)
+        if rawNoTint then rawNoTint() end
+        rawSprite(src, 0, 0, dw, dh)
+        rawPopStyle()
+        rawPopMatrix()
+        rawSetContext()
+        return rt
+    end
+
+    local function bake(i, L)
+        local w, h = i.w, i.h
+        local rt = copyInto(i.img, w, h)
+        for _ = 1, L do
+            local nw, nh = math.max(1, math.floor(w / 2)), math.max(1, math.floor(h / 2))
+            if nw == w and nh == h then break end
+            rt = copyInto(rt, nw, nh)
+            w, h = nw, nh
+        end
+        return rt
+    end
+
+    -- Wywolywane na poczatku klatki (bez clip i bez macierzy gry).
+    function processSpriteBakeQueue(limit)
+        local n = 0
+        while #queue > 0 and n < (limit or 10) do
+            local job = table.remove(queue, 1)
+            local i, L = job[1], job[2]
+            local ok, rt = pcall(bake, i, L)
+            if ok and rt then
+                i.levels[L] = rt
+                SPRITE_BAKE_STATS.baked = SPRITE_BAKE_STATS.baked + 1
+            else
+                i.levels[L] = false
+                SPRITE_BAKE_STATS.failed = SPRITE_BAKE_STATS.failed + 1
+            end
+            i.pending[L] = nil
+            n = n + 1
+        end
+    end
+
+    sprite = function(src, x, y, w, h, ...)
+        if src == nil or not SPRITE_BAKE_ENABLED then return rawSprite(src, x, y, w, h, ...) end
+        local i = getInfo(src)
+        if not i or not i.mips then return rawSprite(src, x, y, w, h, ...) end
+        local sc = (GAME_SCALE and GAME_SCALE > 0) and GAME_SCALE or 1
+        local dw = math.abs((w or i.w) * sc)
+        local dh = math.abs((h or (w and i.h * w / i.w) or i.h) * sc)
+        if dw >= i.w * 0.98 and dh >= i.h * 0.98 then return rawSprite(src, x, y, w, h, ...) end
+        local ratio = math.max(i.w / math.max(dw, 1), i.h / math.max(dh, 1))
+        local L = math.max(0, math.floor(math.log(ratio, 2)))
+        local rt = i.levels[L]
+        if rt then
+            return rawSprite(rt, x, y, w or i.w, h or (w and i.h * w / i.w) or i.h, ...)
+        end
+        if rt == nil and not i.pending[L] then
+            i.pending[L] = true
+            queue[#queue + 1] = {i, L}
+            SPRITE_BAKE_STATS.queued = SPRITE_BAKE_STATS.queued + 1
+        end
+        return rawSprite(src, x, y, w, h, ...)
     end
 end
 
@@ -397,6 +527,12 @@ function drawAndroidDiag()
     fill(255, 255, 0); fontSize(24); textMode(CENTER)
     text("TEST ANDROID - ZROB ZRZUT I DOTKNIJ EKRANU   W=" .. math.floor(WIDTH) .. " H=" .. math.floor(HEIGHT)
         .. " GAMMA=" .. tostring(GAMMA ~= nil) .. " CS=" .. type(style and style.colorspace), WIDTH * .5, HEIGHT - 30)
+    local st = SPRITE_BAKE_STATS or {}
+    local info = ""
+    pcall(function() info = tostring(image.read(asset.universal_board)) end)
+    pcall(function() info = info .. "  path=" .. tostring(asset.universal_board.path) end)
+    fontSize(14)
+    text("BAKE ok=" .. tostring(st.baked) .. " err=" .. tostring(st.failed) .. " q=" .. tostring(st.queued) .. "  " .. info, WIDTH * .5, HEIGHT - 55)
     popStyle()
 end
 
@@ -406,6 +542,7 @@ function installAndroidDiag()
     local active = true
     local gameDraw, gameTouched = draw, touched
     draw = function(...)
+        if processSpriteBakeQueue then pcall(processSpriteBakeQueue, 12) end
         if active then
             local ok = pcall(drawAndroidDiag)
             if not ok then active = false end
