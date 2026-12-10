@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-10
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ANDROID V15 | wszystkie obrazki z czystych kopii (bez zepsutych mipmap, opoznione usuwanie), napisy czcionka silnika (atlas FSEX302), licznik goracych funkcji, gladkie tla wszystkich kart
 -- ANDROID V14 | gladkie tla kart (zlota 242,184,48), kopie z marginesem dla obrazkow o nierownym rozmiarze (linie), pamiec asset[], ikony kart jako obrazek, licznik LOG/HERO, test czcionki style.atlas
 -- ANDROID V13 | tla kart w kratke rysowane raz do obrazka (setki prostokatow mniej), warianty linii: bez obrysu / bez wypelnienia, ruchome probki na planszy
 -- ANDROID V12 | test czcionki z pliku (silnik), szybsze napisy/ksztalty/obrazki, licznik czasu przy FPS, nowe warianty linii (bez wygladzania, ostre kopie)
@@ -145,8 +146,8 @@ if IS_MODERN_RUNTIME then
         font = setmetatable({}, {
             __index = function(_, k) return rawFont[k] end,
             __call = function(_, name, ...)
-                if type(name) == "string" and FONT_ALIAS[name] then
-                    name = FONT_ALIAS[name]
+                if type(name) == "string" then
+                    name = FONT_ALIAS[name] or "FSEX302"
                 end
                 if name == nil then return rawFont() end
                 return rawFont(name, ...)
@@ -240,7 +241,10 @@ if SPRITE_BAKE_ENABLED then
     -- Limit kopii w pamieci: najdawniej uzywane sa usuwane, potem sprzatanie
     -- pamieci (Lua nie wie, ze bufor zajmuje duzo pamieci grafiki).
     local live, liveCount, frameNo, sinceGC = {}, 0, 0, 0
-    local LIVE_MAX = 900
+    local LIVE_MAX = 1500
+    -- usuniete kopie trzymane jeszcze kilka klatek (silnik rysuje z
+    -- opoznieniem; wczesniejsze zwolnienie dawalo bialy szum)
+    local grave, graveFrames = {}, 6
     SPRITE_BAKE_STATS.live = 0
 
     -- Biezacy spriteMode (potrzebny do przesuniecia o margines).
@@ -407,14 +411,15 @@ if SPRITE_BAKE_ENABLED then
         table.sort(list, function(x, y) return (x.used or 0) < (y.used or 0) end)
         for k = 1, math.floor(#list / 4) do
             local lev = list[k]
+            if (lev.used or 0) >= frameNo - graveFrames then break end
             live[lev] = nil
             liveCount = liveCount - 1
             local vs = lev.i.v[lev.var]
             if vs and vs.levels[lev.L] == lev then vs.levels[lev.L] = nil end
             if vs and vs.cur == lev.L then vs.cur = nil end
+            grave[#grave + 1] = {lev.rt, frameNo}
         end
         SPRITE_BAKE_STATS.live = liveCount
-        collectgarbage()
     end
 
     -- Kopia jednego poziomu L (L razy o polowe mniejsza). Kopie posrednie
@@ -461,6 +466,14 @@ if SPRITE_BAKE_ENABLED then
     -- limit = liczba zadan, budget = maks. czas w sekundach.
     function processSpriteBakeQueue(limit, budget)
         frameNo = frameNo + 1
+        if #grave > 0 then
+            local keep = {}
+            for _, g in ipairs(grave) do
+                if frameNo - g[2] < graveFrames then keep[#keep + 1] = g end
+            end
+            if #keep < #grave then sinceGC = sinceGC + (#grave - #keep) end
+            grave = keep
+        end
         if sinceGC >= 60 then
             sinceGC = 0
             collectgarbage("step", 2048)
@@ -529,10 +542,9 @@ if SPRITE_BAKE_ENABLED then
         -- kopia tylko gdy obrazek zmniejszony w obu kierunkach (rozciagniete
         -- prostokaty z px_white rysujemy wprost - bez smug na koncach)
         if dw >= i.w * 0.98 or dh >= i.h * 0.98 then
-            -- obrazek o nierownym rozmiarze (nie potega 2): silnik dopisuje z
-            -- prawej i z dolu smieci -> linie na brzegach. Rysujemy z kopii 1:1
-            -- z przezroczystym marginesem.
-            if not i.npot then return rawSprite(src, x, y, w, h, ...) end
+            -- oryginal ma zepsute mipmapy: na krawedziach karta graficzna
+            -- siega po zepsuta mala wersje -> przerywane linie. Rysujemy z
+            -- czystej kopii 1:1 (bez mipmap) z przezroczystym marginesem.
             local vs0 = varState(i, BAKE_VARIANT)
             local lev0 = vs0.levels[0]
             if lev0 then return drawLevel(lev0, x, y, fw, fh, ...) end
@@ -828,7 +840,40 @@ if BITMAP_TEXT_ENABLED then
         end
     end
 
-    text = function(str, x, y)
+    -- CZCIONKA SILNIKA: modul atlas z wbudowana czcionka FSEX302 (plik VCR).
+    ENGINE_TEXT = false
+    local atlasOk = nil
+    function applyEngineText()
+        if atlasOk == false then return false end
+        local ok = pcall(function()
+            if type(style.textRenderer) ~= "function" or style.atlas == nil then error("brak") end
+            style.textRenderer(style.atlas)
+            if ENGINE_FONT then ENGINE_FONT("FSEX302") end
+        end)
+        if atlasOk == nil then atlasOk = ok end
+        ENGINE_TEXT = ok
+        return ok
+    end
+    local wrappedReset = resetStyle
+    resetStyle = function(...)
+        local r = wrappedReset(...)
+        if ENGINE_TEXT then applyEngineText() end
+        return r
+    end
+    local bitmapTextSize = textSize
+    textSize = function(str, ...)
+        if ENGINE_TEXT then
+            if str == nil then return 0, 0 end
+            return rawTextSize(str, ...)
+        end
+        return bitmapTextSize(str)
+    end
+    text = function(str, x, y, ...)
+        if ENGINE_TEXT then
+            if str == nil then return end
+            PROF.txt = PROF.txt + 1
+            return rawText(str, x, y, ...)
+        end
         if str == nil then return end
         str = tostring(str)
         if str == "" then return end
@@ -1068,7 +1113,7 @@ function drawAndroidDiag()
     pcall(drawFontTests, 0, bottom)
     pushStyle()
     fill(255, 255, 0); fontSize(16); textMode(CENTER)
-    text("TEST v14 - ZROB ZRZUT (DOL: CZCIONKA), POTEM DOTKNIJ EKRANU", WIDTH * .5, HEIGHT - 14)
+    text("TEST v15 - DOTKNIJ EKRANU", WIDTH * .5, HEIGHT - 14)
     local st = SPRITE_BAKE_STATS or {}
     fontSize(12)
     local tr = (type(style) == "table") and type(style.textRenderer) or "?"
@@ -1101,6 +1146,55 @@ function profAddFrame(drawT)
     profAcc.miss = (profAcc.miss or 0) + (ASSET_STATS and ASSET_STATS.miss or 0)
     PROF.spr, PROF.txt, PROF.shp, PROF.txtT = 0, 0, 0, 0
 end
+-- GORACE FUNKCJE: co 400 instrukcji Lua sprawdzamy, ktora funkcja pracuje,
+-- i doliczamy jej czas od poprzedniego sprawdzenia. Co 2 s: 5 najciezszych.
+local hotAcc, hotNames, hotLast, hotOn = {}, {}, 0, false
+local hotShown, hotTimer = "", 0
+local dbg = rawget(_G, "debug")
+local function hotHook()
+    local now = os.clock()
+    local info = dbg.getinfo(2, "S")
+    local k = "?"
+    if info then
+        local src = tostring(info.short_src or "?"):gsub("^%[string \"", ""):gsub("\"%]$", "")
+        k = src:sub(-16) .. ":" .. tostring(info.linedefined or 0)
+        if hotNames[k] == nil then
+            local ni = dbg.getinfo(2, "n")
+            hotNames[k] = (ni and ni.name) or false
+        end
+    end
+    hotAcc[k] = (hotAcc[k] or 0) + (now - hotLast)
+    hotLast = now
+end
+function hotStart()
+    if not dbg or type(dbg.sethook) ~= "function" then return end
+    hotLast = os.clock()
+    hotOn = pcall(dbg.sethook, hotHook, "", 400)
+end
+function hotStop()
+    if not hotOn then return end
+    pcall(dbg.sethook)
+    local now = os.clock()
+    hotAcc["(silnik po klatce)"] = (hotAcc["(silnik po klatce)"] or 0) + (now - hotLast)
+    hotOn = false
+end
+local function hotUpdate(dt)
+    hotTimer = hotTimer + dt
+    if hotTimer < 2 then return end
+    hotTimer = 0
+    local list, total = {}, 0
+    for k, v in pairs(hotAcc) do list[#list + 1] = {k, v}; total = total + v end
+    table.sort(list, function(a, b) return a[2] > b[2] end)
+    local parts = {}
+    for j = 1, math.min(5, #list) do
+        local k = list[j][1]
+        local nm = hotNames[k]
+        parts[#parts + 1] = (nm and (nm .. " ") or "") .. k .. " " .. math.floor(list[j][2] / math.max(total, 1e-9) * 100 + .5) .. "%"
+    end
+    hotShown = table.concat(parts, " | ")
+    hotAcc = {}
+end
+
 local function drawFpsCounter()
     local dt = DeltaTime or 0
     fpsAcc = fpsAcc + dt
@@ -1110,10 +1204,11 @@ local function drawFpsCounter()
         fpsShown = math.floor(f / fpsAcc + 0.5)
         local function ms(v) return math.floor((v or 0) / f * 1000 + .5) end
         local function per(v) return math.floor((v or 0) / f + .5) end
-        profShown = string.format("RYS %d LOG %d HERO %d NAP %d ms | OBR %d NAP %d KSZ %d | AS %d WOL %d | MB %d",
-            ms(profAcc.draw), ms(profAcc.upd), ms(profAcc.hero), ms(profAcc.txtT),
+        profShown = string.format("RYS %d NAP %d ms | OBR %d NAP %d KSZ %d | AS %d WOL %d | KOP %s | MB %d%s",
+            ms(profAcc.draw), ms(profAcc.txtT),
             per(profAcc.spr), per(profAcc.txt), per(profAcc.shp), per(profAcc.miss), per(profAcc.slow),
-            math.floor(collectgarbage("count") / 1024))
+            tostring(SPRITE_BAKE_STATS and SPRITE_BAKE_STATS.live or 0),
+            math.floor(collectgarbage("count") / 1024), ENGINE_TEXT and " ATLAS" or " LITERY")
         profAcc.draw, profAcc.spr, profAcc.txt, profAcc.shp, profAcc.txtT = 0, 0, 0, 0, 0
         profAcc.upd, profAcc.hero, profAcc.slow, profAcc.miss = 0, 0, 0, 0
         fpsAcc, fpsFrames = 0, 0
@@ -1122,6 +1217,9 @@ local function drawFpsCounter()
     resetMatrix()
     fill(255, 255, 0); fontSize(14); textMode(CORNER)
     text("FPS " .. fpsShown .. "  " .. profShown, 4, HEIGHT - 18)
+    pcall(hotUpdate, dt)
+    fill(0, 255, 255); fontSize(11)
+    text(hotShown, 4, HEIGHT - 34)
     popStyle()
 end
 
@@ -1137,11 +1235,15 @@ function installAndroidDiag()
             if loading then pcall(processSpriteBakeQueue, 400, 0.045)
             else pcall(processSpriteBakeQueue, 6, 0.006) end
         end
-        if processGlyphPadQueue then pcall(processGlyphPadQueue, loading and 100 or 20) end
-        if processTextBakeQueue then pcall(processTextBakeQueue, 10) end
+        if applyEngineText then pcall(applyEngineText) end
+        if not ENGINE_TEXT then
+            if processGlyphPadQueue then pcall(processGlyphPadQueue, loading and 100 or 20) end
+            if processTextBakeQueue then pcall(processTextBakeQueue, 10) end
+        end
         if not cardBgInstalled then cardBgInstalled = true; pcall(installCardBgCache) end
         if processCardBgQueue then pcall(processCardBgQueue, 2) end
         if processIconQueue then pcall(processIconQueue, 3) end
+        if ENGINE_TEXT == false and applyEngineText then pcall(applyEngineText) end
         if active then
             local ok = pcall(drawAndroidDiag)
             if not ok then active = false end
@@ -1151,7 +1253,9 @@ function installAndroidDiag()
         PROF.spr, PROF.txt, PROF.shp, PROF.txtT = 0, 0, 0, 0
         PROF.upd, PROF.hero, PROF.slow = 0, 0, 0
         if ASSET_STATS then ASSET_STATS.miss = 0 end
+        hotStart()
         gameDraw(...)
+        hotStop()
         profAddFrame(os.clock() - t0)
         pcall(drawFpsCounter)
     end
@@ -12738,7 +12842,7 @@ function installCardBgCache()
             n = n + 1
         end
     end
-    local names = {"drawProceduralHeroBackground", "drawTacticalProceduralBackground",
+    local names = {"drawProceduralHeroBackground", "drawTacticalProceduralBackground", "drawBuildProceduralBackground",
         "drawFreeProceduralBackground", "drawArenaRareBackground", "drawLockedCardBack"}
     for _, name in ipairs(names) do
         local orig = BattleCardHUD[name]
@@ -12764,7 +12868,6 @@ function installCardBgCache()
         end
     end
     pcall(installIconCache)
-    pcall(installProfTimers)
 end
 
 -- IKONY KART (DMG, serce, zegar, BUILD...) rysowane z setek kwadracikow:

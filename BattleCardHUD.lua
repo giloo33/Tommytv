@@ -1,6 +1,6 @@
 -- BattleCardHUD.lua | 2026-12-10
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- ANDROID PLAIN CARDS | na Androidzie (ANDROID_PLAIN_CARDS) tla kart gladkie, bez kratki; zlota karta 242,184,48. iPad bez zmian
+-- ANDROID PLAIN CARDS | na Androidzie (ANDROID_PLAIN_CARDS) tla kart gladkie, bez kratki i paskow: HERO kremowe 246,238,214, BUILD bez kratki, zlota 242,184,48. iPad bez zmian
 -- SPEED COLOR | card play caption and card hop color for SPEED: light blue (90,200,255) instead of black
 -- CARD PLAY CAPTION | one big label (e.g. "DAMAGE +5", "HP X2", "RESPECT -1") at the card drop point, mid-screen height, 120 px like NOT ENOUGH RESPECT +20%, grows while fading (1.65 s), stat colors, thin black outline; small labels over hand cards removed (hop stays)
 -- CARD UPGRADE LABELS | +30% size, white outline, labels fly to the screen center and finish fading there
@@ -3357,7 +3357,7 @@ function BattleCardHUD:drawProceduralHeroBackground(bandColor)
     noStroke()
 
     -- Jasna baza / stabilny pixel pattern.
-    fill(239,239,239,255)
+    if ANDROID_PLAIN_CARDS then fill(246,238,214,255) else fill(239,239,239,255) end
     rect(2,2,cardW-4,cardH-4)  -- EDGE FIX: base inset 2 px, so it never shows as a white fringe outside the tiles/band
 
     local bodyTop = cardH - bandH
@@ -3383,11 +3383,13 @@ function BattleCardHUD:drawProceduralHeroBackground(bandColor)
     end
 
     -- Delikatne pionowe refleksy z zaakceptowanego prototypu.
-    fill(255,255,255,92)
-    rect(72.8 - 12.5, 2, 25, cardH-4)
+    if not ANDROID_PLAIN_CARDS then
+        fill(255,255,255,92)
+        rect(72.8 - 12.5, 2, 25, cardH-4)
 
-    fill(255,255,255,64)
-    rect(131 - 34, 2, 68, cardH-4)
+        fill(255,255,255,64)
+        rect(131 - 34, 2, 68, cardH-4)
+    end
 
     font(self.fontName or "VCROSDMono")
     textMode(CENTER)
@@ -5766,7 +5768,7 @@ function BattleCardHUD:drawBuildProceduralBackground(def)
         color(234,237,239,255)
     }
     local y,row=0,0
-    while y<bodyTop do
+    while (not ANDROID_PLAIN_CARDS) and y<bodyTop do
         local tileH=math.min(pixel,bodyTop-y)
         local x,col=0,0
         while x<w do
