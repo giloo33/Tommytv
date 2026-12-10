@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-10
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ANDROID V13 | tla kart w kratke rysowane raz do obrazka (setki prostokatow mniej), warianty linii: bez obrysu / bez wypelnienia, ruchome probki na planszy
 -- ANDROID V12 | test czcionki z pliku (silnik), szybsze napisy/ksztalty/obrazki, licznik czasu przy FPS, nowe warianty linii (bez wygladzania, ostre kopie)
 -- ANDROID V11 | plansza wariantow rysowania (linie na brzegach), limit kopii 600, lzejsze sprzatanie pamieci
 -- ANDROID V10 | jedna kopia na obrazek + limit i sprzatanie pamieci, napisy tylko stale, bez ladowania wszystkiego, prostokaty bez kopii
@@ -187,7 +188,7 @@ BAKE_VARIANT_NAMES = {"1 STARY", "2 MARGINES", "3 MARGINES+1:1", "4 PREMULT", "5
 BAKE_SCALE_OVERRIDE = nil
 -- Sposob rysowania (test linii na brzegach obrazkow), wybierany na planszy.
 EDGE_VARIANT = 1
-EDGE_VARIANT_NAMES = {"1 ZWYKLE", "2 BEZ WYGLADZANIA", "3 OSTRE KOPIE", "4 OBA"}
+EDGE_VARIANT_NAMES = {"1 ZWYKLE", "2 BEZ OBRYSU", "3 BEZ WYPELN.", "4 OBA"}
 -- Licznik czasu (Android, na czas testow): wywolania i czas w milisekundach.
 PROF = {spr = 0, txt = 0, shp = 0, txtT = 0}
 if SPRITE_BAKE_ENABLED then
@@ -239,6 +240,13 @@ if SPRITE_BAKE_ENABLED then
 
     local pointFilter = nil
     pcall(function() pointFilter = image.filter.point end)
+    local ePushS, ePopS = rawPushStyle, rawPopStyle
+    local sStrokeW, sNoFill = nil, nil
+    pcall(function()
+        if type(style.push) == "function" and type(style.pop) == "function" then ePushS, ePopS = style.push, style.pop end
+        if type(style.strokeWidth) == "function" then sStrokeW = style.strokeWidth end
+        if type(style.noFill) == "function" then sNoFill = style.noFill end
+    end)
     local noSmoothFn = nil
     pcall(function() if type(style.noSmooth) == "function" then noSmoothFn = style.noSmooth end end)
     local function snap(v, q)
@@ -248,11 +256,12 @@ if SPRITE_BAKE_ENABLED then
     -- Wszystkie obrazki trafiaja na ekran tedy (wariant linii na brzegach).
     local function rawSprite(img, x, y, w, h, ...)
         local ev = EDGE_VARIANT
-        if (ev ~= 2 and ev ~= 4) or x == nil or noSmoothFn == nil then return engineSprite(img, x, y, w, h, ...) end
-        rawPushStyle()
-        noSmoothFn()
+        if ev == 1 or x == nil then return engineSprite(img, x, y, w, h, ...) end
+        ePushS()
+        if (ev == 2 or ev == 4) and sStrokeW then sStrokeW(0) end
+        if (ev == 3 or ev == 4) and sNoFill then sNoFill() end
         engineSprite(img, x, y, w, h, ...)
-        return rawPopStyle()
+        return ePopS()
     end
 
     local function fWidth(o) return o.width end
@@ -485,7 +494,6 @@ if SPRITE_BAKE_ENABLED then
         local ratio = math.max(i.w / math.max(dw, 1), i.h / math.max(dh, 1))
         local lv = math.max(0, math.log(ratio, 2) - LEVEL_BIAS)
         local var = BAKE_VARIANT
-        if EDGE_VARIANT == 3 or EDGE_VARIANT == 4 then var = var + 100 end
         local vs = varState(i, var)
         local L = vs.cur
         -- histereza: pulsujace napisy nie przeskakuja miedzy poziomami
@@ -935,7 +943,8 @@ function drawAndroidDiag()
             fill(255); rect(x0 + cw * .5, y0 + 1, cw * .5 - 1, ch - 2)
             popStyle()
             pushStyle()
-            pcall(smp[2], cx, cy, cw, ch - 4)
+            local mv = math.sin((ElapsedTime or 0) * 0.7 + c) * cw * 0.12
+            pcall(smp[2], cx + mv, cy, cw, ch - 4)
             popStyle()
         end
     end
@@ -944,12 +953,13 @@ function drawAndroidDiag()
     pcall(drawFontTests, 0, bottom)
     pushStyle()
     fill(255, 255, 0); fontSize(16); textMode(CENTER)
-    text("TEST v12 - ZROB ZRZUT, DOTKNIJ WIERSZ BEZ LINII", WIDTH * .5, HEIGHT - 14)
+    text("TEST v13 - PROBKI SIE RUSZAJA: DOTKNIJ WIERSZ BEZ LINII", WIDTH * .5, HEIGHT - 14)
     local st = SPRITE_BAKE_STATS or {}
     fontSize(12)
     local tr = (type(style) == "table") and type(style.textRenderer) or "?"
     text("KOPIE=" .. tostring(st.live) .. " err=" .. tostring(st.failed)
         .. " napisy=" .. tostring(TEXT_CACHE_STATS and TEXT_CACHE_STATS.live or 0)
+        .. " tla=" .. tostring(CARD_BG_STATS and CARD_BG_STATS.made) .. "/" .. tostring(CARD_BG_STATS and CARD_BG_STATS.failed)
         .. " textRenderer=" .. tr .. " ttf=" .. tostring(fontAsset() ~= nil), WIDTH * .5, HEIGHT - 32)
     for c, smp in ipairs(diagColsList) do
         text(smp[1], left + (c - .5) * cw, HEIGHT - 50)
@@ -996,6 +1006,7 @@ function installAndroidDiag()
     if not IS_MODERN_RUNTIME or _G.__androidDiag then return end
     _G.__androidDiag = true
     local active = true
+    local cardBgInstalled = false
     local gameDraw, gameTouched = draw, touched
     draw = function(...)
         local loading = (gameState == "startup_loading")
@@ -1004,6 +1015,8 @@ function installAndroidDiag()
             else pcall(processSpriteBakeQueue, 6, 0.006) end
         end
         if processTextBakeQueue then pcall(processTextBakeQueue, 10) end
+        if not cardBgInstalled then cardBgInstalled = true; pcall(installCardBgCache) end
+        if processCardBgQueue then pcall(processCardBgQueue, 2) end
         if active then
             local ok = pcall(drawAndroidDiag)
             if not ok then active = false end
@@ -12541,6 +12554,87 @@ function installViewportEdgeSeal()
     endGameViewport = function(...)
         drawViewportEdgeSeal()
         return originalEnd(...)
+    end
+end
+
+-- TLA KART (Android): tlo karty w kratke to ok. 150 prostokatow na karte w
+-- kazdej klatce. Na Androidzie rysujemy je raz do obrazka i potem wklejamy.
+CARD_BG_STATS = {made = 0, failed = 0}
+function installCardBgCache()
+    if not IS_MODERN_RUNTIME or type(BattleCardHUD) ~= "table" then return end
+    local cache, pending, jobs = {}, {}, {}
+    local function keyOf(name, self, a)
+        local k = name .. "|" .. tostring(self.CARD_W) .. "x" .. tostring(self.CARD_H)
+        if type(a) == "userdata" or type(a) == "table" then
+            local ok, r = pcall(function() return a.r .. "," .. a.g .. "," .. a.b .. "," .. a.a end)
+            k = k .. "|" .. (ok and r or tostring(a))
+        else
+            k = k .. "|" .. tostring(a)
+        end
+        if name == "drawLockedCardBack" then
+            k = k .. "|" .. tostring(Localization and Localization.currentLanguage)
+        end
+        return k
+    end
+    local function render(job)
+        local self, orig, a = job.self, job.orig, job.a
+        local W, H = math.floor(self.CARD_W or 260), math.floor(self.CARD_H or 372)
+        local rt = image(W, H)
+        local prevOv = BAKE_SCALE_OVERRIDE
+        setContext(rt)
+        background(0, 0, 0, 0)
+        pushMatrix()
+        resetMatrix()
+        pushStyle()
+        BAKE_SCALE_OVERRIDE = 1
+        local ok, err = pcall(orig, self, a)
+        BAKE_SCALE_OVERRIDE = prevOv
+        popStyle()
+        popMatrix()
+        setContext()
+        if not ok then error(err) end
+        return rt, W, H
+    end
+    function processCardBgQueue(limit)
+        local n = 0
+        while #jobs > 0 and n < (limit or 2) do
+            local job = table.remove(jobs, 1)
+            local ok, rt, W, H = pcall(render, job)
+            if ok and rt then
+                cache[job.key] = {rt = rt, w = W, h = H}
+                CARD_BG_STATS.made = CARD_BG_STATS.made + 1
+            else
+                cache[job.key] = false
+                CARD_BG_STATS.failed = CARD_BG_STATS.failed + 1
+            end
+            pending[job.key] = nil
+            n = n + 1
+        end
+    end
+    local names = {"drawProceduralHeroBackground", "drawTacticalProceduralBackground",
+        "drawFreeProceduralBackground", "drawArenaRareBackground", "drawLockedCardBack"}
+    for _, name in ipairs(names) do
+        local orig = BattleCardHUD[name]
+        if type(orig) == "function" then
+            BattleCardHUD[name] = function(self, a, ...)
+                local key = keyOf(name, self, a)
+                local e = cache[key]
+                if e then
+                    pushStyle()
+                    spriteMode(CORNER)
+                    tint(255, 255, 255, 255)
+                    local draw = SPRITE_RAW or sprite
+                    draw(e.rt, 0, 0, self.CARD_W or e.w, self.CARD_H or e.h)
+                    popStyle()
+                    return
+                end
+                if e == nil and not pending[key] then
+                    pending[key] = true
+                    jobs[#jobs + 1] = {key = key, self = self, orig = orig, a = a}
+                end
+                return orig(self, a, ...)
+            end
+        end
     end
 end
 
