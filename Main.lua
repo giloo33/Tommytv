@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-10
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ANDROID V11 | plansza wariantow rysowania (linie na brzegach), limit kopii 600, lzejsze sprzatanie pamieci
 -- ANDROID V10 | jedna kopia na obrazek + limit i sprzatanie pamieci, napisy tylko stale, bez ladowania wszystkiego, prostokaty bez kopii
 -- ANDROID V9 | kopie z marginesem + wybor sposobu kopiowania, ladowanie grafik na ekranie startu, gotowe napisy, licznik FPS
 -- SPRITE BAKE | Android: pomniejszane obrazki przepisywane do bufora bez mipmap (silnik psul pomniejszone tekstury)
@@ -182,8 +183,11 @@ SPRITE_BAKE_STATS = {baked = 0, failed = 0, queued = 0}
 BAKE_VARIANT = 3
 BAKE_VARIANT_NAMES = {"1 STARY", "2 MARGINES", "3 MARGINES+1:1", "4 PREMULT", "5 BEZ KOPII"}
 BAKE_SCALE_OVERRIDE = nil
+-- Sposob rysowania (test linii na brzegach obrazkow), wybierany na planszy.
+EDGE_VARIANT = 1
+EDGE_VARIANT_NAMES = {"1 ZWYKLE", "2 OSTRE PIKSELE", "3 PREMULT", "4 DO PIKSELA", "5 OSTRE+PREMULT"}
 if SPRITE_BAKE_ENABLED then
-    local rawSprite = sprite
+    local engineSprite = sprite
     local rawSetContext, rawBackground = setContext, background
     local rawPushStyle, rawPopStyle, rawResetStyle = pushStyle, popStyle, resetStyle
     local rawPushMatrix, rawPopMatrix, rawResetMatrix = pushMatrix, popMatrix, resetMatrix
@@ -196,7 +200,7 @@ if SPRITE_BAKE_ENABLED then
     -- Limit kopii w pamieci: najdawniej uzywane sa usuwane, potem sprzatanie
     -- pamieci (Lua nie wie, ze bufor zajmuje duzo pamieci grafiki).
     local live, liveCount, frameNo, sinceGC = {}, 0, 0, 0
-    local LIVE_MAX = 260
+    local LIVE_MAX = 600
     SPRITE_BAKE_STATS.live = 0
 
     -- Biezacy spriteMode (potrzebny do przesuniecia o margines).
@@ -228,6 +232,28 @@ if SPRITE_BAKE_ENABLED then
         pcall(style.blend, string.lower(name))
     end
     BAKE_SET_BLEND = setBlend
+
+    local pointFilter = nil
+    pcall(function() pointFilter = image.filter.point end)
+    local function snap(v, q)
+        if v == nil then return nil end
+        return math.floor(v / q + 0.5) * q
+    end
+    -- Wszystkie obrazki trafiaja na ekran tedy (wariant linii na brzegach).
+    local function rawSprite(img, x, y, w, h, ...)
+        local ev = EDGE_VARIANT
+        if ev == 1 or x == nil then return engineSprite(img, x, y, w, h, ...) end
+        if ev == 4 then
+            local sc = BAKE_SCALE_OVERRIDE or ((GAME_SCALE and GAME_SCALE > 0) and GAME_SCALE or 1)
+            local q = 1 / sc
+            return engineSprite(img, snap(x, q), snap(y, q), snap(w, q), snap(h, q), ...)
+        end
+        rawPushStyle()
+        if (ev == 2 or ev == 5) and pointFilter ~= nil then pcall(style.filter, pointFilter) end
+        if ev == 3 or ev == 5 then setBlend("PREMULTIPLIED") end
+        engineSprite(img, x, y, w, h, ...)
+        return rawPopStyle()
+    end
 
     local function isImage(src)
         if type(src) ~= "userdata" then return false end
@@ -294,7 +320,7 @@ if SPRITE_BAKE_ENABLED then
         if rawNoTint then rawNoTint() end
         if blendName then setBlend(blendName) end
         local sx, sy = dw / srcW, dh / srcH
-        rawSprite(src, pad - srcPad * sx, pad - srcPad * sy, srcFullW * sx, srcFullH * sy)
+        engineSprite(src, pad - srcPad * sx, pad - srcPad * sy, srcFullW * sx, srcFullH * sy)
         rawPopStyle()
         rawPopMatrix()
         rawSetContext()
@@ -314,7 +340,7 @@ if SPRITE_BAKE_ENABLED then
             if vs and vs.cur == lev.L then vs.cur = nil end
         end
         SPRITE_BAKE_STATS.live = liveCount
-        sinceGC = 999
+        collectgarbage()
     end
 
     -- Kopia jednego poziomu L (L razy o polowe mniejsza). Kopie posrednie
@@ -353,14 +379,15 @@ if SPRITE_BAKE_ENABLED then
 
     function spriteBakeQueueSize() return #queue end
     SPRITE_RAW = rawSprite
+    SPRITE_ENGINE = engineSprite
 
     -- Wywolywane na poczatku klatki (bez clip i bez macierzy gry).
     -- limit = liczba zadan, budget = maks. czas w sekundach.
     function processSpriteBakeQueue(limit, budget)
         frameNo = frameNo + 1
-        if sinceGC >= 24 then
+        if sinceGC >= 60 then
             sinceGC = 0
-            collectgarbage()
+            collectgarbage("step", 2048)
         end
         local n = 0
         local t0 = os.clock()
@@ -459,6 +486,7 @@ if BITMAP_TEXT_ENABLED then
     local rawFill, rawPushStyle, rawPopStyle, rawResetStyle = fill, pushStyle, popStyle, resetStyle
     local rawSprite, rawSpriteMode, rawTint = sprite, spriteMode, tint
     local rawSpriteRaw = SPRITE_RAW or sprite
+    local engineSprite = SPRITE_ENGINE or sprite
     local rawPushMatrix, rawPopMatrix, rawResetMatrix = pushMatrix, popMatrix, resetMatrix
     local TS = {size = 17, mode = nil, align = nil, fill = {255, 255, 255, 255}, n = 4}
     local stack = {}
@@ -557,10 +585,10 @@ if BITMAP_TEXT_ENABLED then
     -- klatek (nazwy, przyciski), skladany raz do jednego bufora w potrzebnym
     -- rozmiarze. Zmieniajace sie liczby rysowane literka po literce.
     local strCache, strCount, strQueue = {}, 0, {}
-    local STR_MAX = 120
+    local STR_MAX = 300
     local STR_STABLE = 15
     local strFrame, strDirty = 0, false
-    TEXT_CACHE_STATS = {count = 0}
+    TEXT_CACHE_STATS = {count = 0, live = 0}
     local function halveRT(src, W, H)
         local nw, nh = math.max(1, math.floor(W / 2)), math.max(1, math.floor(H / 2))
         local rt = image(nw, nh)
@@ -572,7 +600,7 @@ if BITMAP_TEXT_ENABLED then
         rawSpriteMode(CORNER)
         rawTint(255, 255, 255, 255)
         if BAKE_SET_BLEND then BAKE_SET_BLEND("DISABLED") end
-        rawSpriteRaw(src, 0, 0, nw, nh)
+        engineSprite(src, 0, 0, nw, nh)
         rawPopStyle()
         rawPopMatrix()
         setContext()
@@ -600,7 +628,7 @@ if BITMAP_TEXT_ENABLED then
             for _, cp in ipairs(cps) do
                 if cp ~= 32 then
                     local g = glyph(cp) or glyph(63)
-                    if g then rawSpriteRaw(g, lx, ly, adv, gh) end
+                    if g then engineSprite(g, lx, ly, adv, gh) end
                 end
                 lx = lx + adv
             end
@@ -622,6 +650,8 @@ if BITMAP_TEXT_ENABLED then
         for k, e in pairs(strCache) do list[#list + 1] = {k, e.last or 0} end
         table.sort(list, function(a, b) return a[2] < b[2] end)
         for j = 1, math.max(1, math.floor(#list / 3)) do
+            local e = strCache[list[j][1]]
+            if e and e.rt then TEXT_CACHE_STATS.live = TEXT_CACHE_STATS.live - 1 end
             strCache[list[j][1]] = nil
             strCount = strCount - 1
         end
@@ -639,6 +669,7 @@ if BITMAP_TEXT_ENABLED then
                     e.rt, e.f = rt, f
                     e.lines = nil
                     TEXT_CACHE_STATS.count = TEXT_CACHE_STATS.count + 1
+                    TEXT_CACHE_STATS.live = TEXT_CACHE_STATS.live + 1
                 else
                     e.failed = true
                 end
@@ -647,7 +678,7 @@ if BITMAP_TEXT_ENABLED then
         end
         if strDirty then
             strDirty = false
-            collectgarbage()
+            collectgarbage("step", 2048)
         end
     end
 
@@ -748,12 +779,12 @@ end
 local function diagCols()
     local A = function(n) local ok, k = pcall(function() return asset[n] end) return ok and k or nil end
     return {
-        {"TABLICA", function(x, y, w, h) spriteMode(CENTER); sprite(A("universal_board"), x, y, w * .8, h * .7) end},
-        {"NAPIS CZARNY", function(x, y, w, h) fill(0); fontSize(30); textMode(CENTER); text("CARDS S", x, y + h * .15); fontSize(16); text("RESPECT WAVE", x, y - h * .2) end},
-        {"NAPIS KOLOR", function(x, y, w, h) fill(220, 30, 30); fontSize(30); textMode(CENTER); text("06 15", x, y + h * .15); fill(40, 90, 230); fontSize(16); text("03 08", x, y - h * .2) end},
-        {"HERO", function(x, y, w, h) spriteMode(CENTER); sprite(A("chudy_pc_card"), x, y, h * .8, h * .8) end},
-        {"IKONA MAPY", function(x, y, w, h) spriteMode(CENTER); sprite(A("wm_boss_icon"), x, y, h * .8, h * .8) end},
+        {"NAPIS NA BIALYM", function(x, y, w, h) fill(0); fontSize(24); textMode(CENTER); text("WAVE", x + w * .25, y + h * .15); fontSize(14); text("RESPECT", x + w * .25, y - h * .2) end},
+        {"NAPIS NA CZARNYM", function(x, y, w, h) fill(255); fontSize(24); textMode(CENTER); text("WAVE", x - w * .25, y + h * .15); fill(255, 255, 0); fontSize(14); text("RESPECT", x - w * .25, y - h * .2) end},
+        {"LOGO", function(x, y, w, h) spriteMode(CENTER); sprite(A("logo_gry_uk"), x, y, w * .9, w * .3) end},
         {"IZZY", function(x, y, w, h) spriteMode(CORNER); sprite(A("izzy_talk_01"), x - h * .45, y - h * .45, h * .9, h * .9) end},
+        {"HERO", function(x, y, w, h) spriteMode(CENTER); sprite(A("chudy_pc_card"), x, y, h * .8, h * .8) end},
+        {"TABLICA", function(x, y, w, h) spriteMode(CENTER); sprite(A("universal_board"), x, y, w * .8, h * .7) end},
     }
 end
 
@@ -766,14 +797,14 @@ function drawAndroidDiag()
     local cols, rows = #diagColsList, 5
     local top, left = 62, 110
     local cw, ch = (WIDTH - left) / cols, (HEIGHT - top) / rows
-    local saved = BAKE_VARIANT
+    local saved = EDGE_VARIANT
     for r = 1, rows do
         local y0 = HEIGHT - top - r * ch
         diagRowsY[r] = {y0, y0 + ch}
-        BAKE_VARIANT = r
+        EDGE_VARIANT = r
         pushStyle()
-        fill(r == saved and 255 or 200, 255, r == saved and 0 or 200); fontSize(15); textMode(CENTER)
-        text(BAKE_VARIANT_NAMES[r] or tostring(r), left * .5, y0 + ch * .5)
+        fill(r == saved and 255 or 200, 255, r == saved and 0 or 200); fontSize(13); textMode(CENTER)
+        text(EDGE_VARIANT_NAMES[r] or tostring(r), left * .5, y0 + ch * .5)
         popStyle()
         for c, smp in ipairs(diagColsList) do
             local x0 = left + (c - 1) * cw
@@ -782,23 +813,21 @@ function drawAndroidDiag()
             rectMode(CORNER); noStroke()
             fill(0); rect(x0 + 1, y0 + 1, cw * .5 - 1, ch - 2)
             fill(255); rect(x0 + cw * .5, y0 + 1, cw * .5 - 1, ch - 2)
-            fill(220, 0, 0); rect(x0 + 1, cy - 5, cw - 2, 5)
-            fill(0, 0, 220); rect(x0 + 1, cy, cw - 2, 5)
             popStyle()
             pushStyle()
             pcall(smp[2], cx, cy, cw, ch - 4)
             popStyle()
         end
     end
-    BAKE_VARIANT = saved
+    EDGE_VARIANT = saved
     BAKE_SCALE_OVERRIDE = nil
     pushStyle()
     fill(255, 255, 0); fontSize(17); textMode(CENTER)
-    text("TEST ANDROID v10 - ZROB ZRZUT, POTEM DOTKNIJ NAJLEPSZY WIERSZ", WIDTH * .5, HEIGHT - 14)
+    text("TEST v11 LINIE NA BRZEGACH - ZROB ZRZUT, DOTKNIJ WIERSZ BEZ LINII", WIDTH * .5, HEIGHT - 14)
     local st = SPRITE_BAKE_STATS or {}
     fontSize(12)
     text("KOPIE zrobione=" .. tostring(st.baked) .. " w pamieci=" .. tostring(st.live) .. " err=" .. tostring(st.failed)
-        .. " napisy=" .. tostring(TEXT_CACHE_STATS and TEXT_CACHE_STATS.count or 0)
+        .. " napisy w pamieci=" .. tostring(TEXT_CACHE_STATS and TEXT_CACHE_STATS.live or 0)
         .. "   W=" .. math.floor(WIDTH) .. " H=" .. math.floor(HEIGHT), WIDTH * .5, HEIGHT - 32)
     for c, smp in ipairs(diagColsList) do
         text(smp[1], left + (c - .5) * cw, HEIGHT - 50)
@@ -832,7 +861,7 @@ function installAndroidDiag()
         local loading = (gameState == "startup_loading")
         if processSpriteBakeQueue then
             if loading then pcall(processSpriteBakeQueue, 400, 0.045)
-            else pcall(processSpriteBakeQueue, 12, 0.012) end
+            else pcall(processSpriteBakeQueue, 6, 0.006) end
         end
         if processTextBakeQueue then pcall(processTextBakeQueue, 10) end
         if active then
@@ -847,7 +876,7 @@ function installAndroidDiag()
         if active then
             if t and t.state == ENDED then
                 for r, yy in ipairs(diagRowsY) do
-                    if t.y >= yy[1] and t.y < yy[2] then BAKE_VARIANT = r end
+                    if t.y >= yy[1] and t.y < yy[2] then EDGE_VARIANT = r end
                 end
                 active = false
             end
