@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-10
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ANDROID V12 | test czcionki z pliku (silnik), szybsze napisy/ksztalty/obrazki, licznik czasu przy FPS, nowe warianty linii (bez wygladzania, ostre kopie)
 -- ANDROID V11 | plansza wariantow rysowania (linie na brzegach), limit kopii 600, lzejsze sprzatanie pamieci
 -- ANDROID V10 | jedna kopia na obrazek + limit i sprzatanie pamieci, napisy tylko stale, bez ladowania wszystkiego, prostokaty bez kopii
 -- ANDROID V9 | kopie z marginesem + wybor sposobu kopiowania, ladowanie grafik na ekranie startu, gotowe napisy, licznik FPS
@@ -136,6 +137,7 @@ if IS_MODERN_RUNTIME then
     -- Czcionka VCROSDMono nie istnieje w silniku Android: plik VCR jest
     -- dolaczony w paczce pod nazwa wbudowanej czcionki FSEX302.
     local rawFont = font
+    ENGINE_FONT = rawFont
     if rawFont ~= nil then
         local FONT_ALIAS = {VCROSDMono = "FSEX302"}
         font = setmetatable({}, {
@@ -185,7 +187,9 @@ BAKE_VARIANT_NAMES = {"1 STARY", "2 MARGINES", "3 MARGINES+1:1", "4 PREMULT", "5
 BAKE_SCALE_OVERRIDE = nil
 -- Sposob rysowania (test linii na brzegach obrazkow), wybierany na planszy.
 EDGE_VARIANT = 1
-EDGE_VARIANT_NAMES = {"1 ZWYKLE", "2 OSTRE PIKSELE", "3 PREMULT", "4 DO PIKSELA", "5 OSTRE+PREMULT"}
+EDGE_VARIANT_NAMES = {"1 ZWYKLE", "2 BEZ WYGLADZANIA", "3 OSTRE KOPIE", "4 OBA"}
+-- Licznik czasu (Android, na czas testow): wywolania i czas w milisekundach.
+PROF = {spr = 0, txt = 0, shp = 0, txtT = 0}
 if SPRITE_BAKE_ENABLED then
     local engineSprite = sprite
     local rawSetContext, rawBackground = setContext, background
@@ -235,6 +239,8 @@ if SPRITE_BAKE_ENABLED then
 
     local pointFilter = nil
     pcall(function() pointFilter = image.filter.point end)
+    local noSmoothFn = nil
+    pcall(function() if type(style.noSmooth) == "function" then noSmoothFn = style.noSmooth end end)
     local function snap(v, q)
         if v == nil then return nil end
         return math.floor(v / q + 0.5) * q
@@ -242,26 +248,39 @@ if SPRITE_BAKE_ENABLED then
     -- Wszystkie obrazki trafiaja na ekran tedy (wariant linii na brzegach).
     local function rawSprite(img, x, y, w, h, ...)
         local ev = EDGE_VARIANT
-        if ev == 1 or x == nil then return engineSprite(img, x, y, w, h, ...) end
-        if ev == 4 then
-            local sc = BAKE_SCALE_OVERRIDE or ((GAME_SCALE and GAME_SCALE > 0) and GAME_SCALE or 1)
-            local q = 1 / sc
-            return engineSprite(img, snap(x, q), snap(y, q), snap(w, q), snap(h, q), ...)
-        end
+        if (ev ~= 2 and ev ~= 4) or x == nil or noSmoothFn == nil then return engineSprite(img, x, y, w, h, ...) end
         rawPushStyle()
-        if (ev == 2 or ev == 5) and pointFilter ~= nil then pcall(style.filter, pointFilter) end
-        if ev == 3 or ev == 5 then setBlend("PREMULTIPLIED") end
+        noSmoothFn()
         engineSprite(img, x, y, w, h, ...)
         return rawPopStyle()
     end
 
+    local function fWidth(o) return o.width end
+    local function fPath(o) return o.path end
+    local function fName(o) return o.name end
     local function isImage(src)
         if type(src) ~= "userdata" then return false end
-        local ok, w = pcall(function() return src.width end)
+        local ok, w = pcall(fWidth, src)
         return ok and type(w) == "number"
     end
+    -- szybka pamiec: ten sam obiekt -> od razu wynik (bez pcall i napisow)
+    local fast = setmetatable({}, {__mode = "k"})
 
+    local getInfoSlow
     local function getInfo(src)
+        local t = type(src)
+        if t == "string" then
+            local i = byName[src]
+            if i ~= nil then return i end
+            return getInfoSlow(src)
+        end
+        local i = fast[src]
+        if i ~= nil then return i end
+        i = getInfoSlow(src)
+        if t == "userdata" or t == "table" then fast[src] = i end
+        return i
+    end
+    getInfoSlow = function(src)
         local img = isImage(src)
         local store, key = byObject, src
         if not img then
@@ -269,11 +288,11 @@ if SPRITE_BAKE_ENABLED then
             if type(src) == "string" then
                 key = src
             else
-                local okP, p = pcall(function() return src.path end)
+                local okP, p = pcall(fPath, src)
                 if okP and p ~= nil and tostring(p) ~= "" then
                     key = "p:" .. tostring(p)
                 else
-                    local okN, nm = pcall(function() return src.name end)
+                    local okN, nm = pcall(fName, src)
                     if okN and nm ~= nil and tostring(nm) ~= "" then
                         key = "n:" .. tostring(nm)
                     else
@@ -309,8 +328,16 @@ if SPRITE_BAKE_ENABLED then
 
     -- Kopia zrodla (src: obrazek albo poprzedni poziom z marginesem) do
     -- nowego bufora o tresci dw x dh i marginesie pad.
-    local function copyInto(src, srcFullW, srcFullH, srcPad, srcW, srcH, dw, dh, pad, blendName)
-        local rt = image(dw + 2 * pad, dh + 2 * pad)
+    local function copyInto(src, srcFullW, srcFullH, srcPad, srcW, srcH, dw, dh, pad, blendName, point)
+        local rt
+        if point and pointFilter ~= nil then
+            rawPushStyle()
+            pcall(style.filter, pointFilter)
+            rt = image(dw + 2 * pad, dh + 2 * pad)
+            rawPopStyle()
+        else
+            rt = image(dw + 2 * pad, dh + 2 * pad)
+        end
         rawSetContext(rt)
         rawBackground(0, 0, 0, 0)
         rawPushMatrix()
@@ -345,22 +372,24 @@ if SPRITE_BAKE_ENABLED then
 
     -- Kopia jednego poziomu L (L razy o polowe mniejsza). Kopie posrednie
     -- sa od razu porzucane - w pamieci zostaje tylko jedna.
-    local function bake(i, var, L)
-        local vs = varState(i, var)
+    local function bake(i, varKey, L)
+        local vs = varState(i, varKey)
+        local point = varKey >= 100
+        local var = varKey % 100
         local pad = (var == 1) and 0 or PAD
         local first = (var == 3) and "DISABLED" or nil
         local next = (var == 3) and "DISABLED" or ((var == 4) and "PREMULTIPLIED" or nil)
-        local cur = copyInto(i.img, i.w, i.h, 0, i.w, i.h, i.w, i.h, pad, first)
+        local cur = copyInto(i.img, i.w, i.h, 0, i.w, i.h, i.w, i.h, pad, first, point)
         local cw, ch = i.w, i.h
         for _ = 1, L do
             local nw, nh = math.max(1, math.floor(cw / 2)), math.max(1, math.floor(ch / 2))
             if nw == cw and nh == ch then break end
-            cur = copyInto(cur, cw + 2 * pad, ch + 2 * pad, pad, cw, ch, nw, nh, pad, next)
+            cur = copyInto(cur, cw + 2 * pad, ch + 2 * pad, pad, cw, ch, nw, nh, pad, next, point)
             cw, ch = nw, nh
             sinceGC = sinceGC + 1
         end
         local lev = {rt = cur, w = cw, h = ch, pad = pad, premult = (var == 4),
-            i = i, var = var, L = L, used = frameNo}
+            i = i, var = varKey, L = L, used = frameNo}
         vs.levels[L] = lev
         live[lev] = true
         liveCount = liveCount + 1
@@ -439,6 +468,7 @@ if SPRITE_BAKE_ENABLED then
     end
 
     sprite = function(src, x, y, w, h, ...)
+        PROF.spr = PROF.spr + 1
         if src == nil or not SPRITE_BAKE_ENABLED or BAKE_VARIANT == 5 or x == nil then
             return rawSprite(src, x, y, w, h, ...)
         end
@@ -455,6 +485,7 @@ if SPRITE_BAKE_ENABLED then
         local ratio = math.max(i.w / math.max(dw, 1), i.h / math.max(dh, 1))
         local lv = math.max(0, math.log(ratio, 2) - LEVEL_BIAS)
         local var = BAKE_VARIANT
+        if EDGE_VARIANT == 3 or EDGE_VARIANT == 4 then var = var + 100 end
         local vs = varState(i, var)
         local L = vs.cur
         -- histereza: pulsujace napisy nie przeskakuja miedzy poziomami
@@ -488,6 +519,11 @@ if BITMAP_TEXT_ENABLED then
     local rawSpriteRaw = SPRITE_RAW or sprite
     local engineSprite = SPRITE_ENGINE or sprite
     local rawPushMatrix, rawPopMatrix, rawResetMatrix = pushMatrix, popMatrix, resetMatrix
+    RAW_TEXT, RAW_FONTSIZE, RAW_TEXTMODE = rawText, rawFontSize, rawTextMode
+    -- styl silnika bez kopii stanu (szybciej); tryb sprite odtwarzany recznie
+    local ePush, ePop = pushStyle, popStyle
+    pcall(function() if type(style.push) == "function" and type(style.pop) == "function" then ePush, ePop = style.push, style.pop end end)
+    STYLE_EPUSH, STYLE_EPOP = ePush, ePop
     local TS = {size = 17, mode = nil, align = nil, fill = {255, 255, 255, 255}, n = 4}
     local stack = {}
     local glyphCache = {}
@@ -667,6 +703,7 @@ if BITMAP_TEXT_ENABLED then
                 local ok, rt, f = pcall(composeString, e)
                 if ok and rt then
                     e.rt, e.f = rt, f
+                    e.rtW, e.rtH = rt.width, rt.height
                     e.lines = nil
                     TEXT_CACHE_STATS.count = TEXT_CACHE_STATS.count + 1
                     TEXT_CACHE_STATS.live = TEXT_CACHE_STATS.live + 1
@@ -687,28 +724,38 @@ if BITMAP_TEXT_ENABLED then
         str = tostring(str)
         if str == "" then return end
         x, y = x or 0, y or 0
-        local lines, maxLen = layout(str)
+        local t0 = os.clock()
+        PROF.txt = PROF.txt + 1
+        local multi = string.find(str, "\n", 1, true) ~= nil
+        local align = multi and TS.align or nil
+        local key = multi and (str .. "\1" .. tostring(align)) or str
+        local e = strCache[key]
         local cw, ch = metrics()
+        if e and e.rt then
+            e.last = strFrame
+            local boxW, boxH = e.maxLen * cw, e.nLines * ch
+            local left, bottom
+            if TS.mode == CENTER then left, bottom = x - boxW * 0.5, y - boxH * 0.5
+            else left, bottom = x, y end
+            local s = (TS.size or 17) / GLYPH_PX
+            local f = e.f or 1
+            local prevMode = rawSpriteMode()
+            ePush()
+            rawSpriteMode(CORNER)
+            rawTint(table.unpack(TS.fill, 1, TS.n))
+            rawSpriteRaw(e.rt, left - 4 * s, bottom - 4 * s, e.rtW * f * s, e.rtH * f * s)
+            ePop()
+            rawSpriteMode(prevMode)
+            PROF.txtT = PROF.txtT + (os.clock() - t0)
+            return
+        end
+        local lines, maxLen = layout(str)
         local boxW, boxH = maxLen * cw, #lines * ch
         local left, top
         if TS.mode == CENTER then
             left, top = x - boxW * 0.5, y + boxH * 0.5
         else
             left, top = x, y + boxH
-        end
-        local align = (#lines > 1) and TS.align or nil
-        local key = str .. "\1" .. tostring(align)
-        local e = strCache[key]
-        if e and e.rt then
-            e.last = strFrame
-            local s = (TS.size or 17) / GLYPH_PX
-            local f = e.f or 1
-            rawPushStyle()
-            rawSpriteMode(CORNER)
-            rawTint(table.unpack(TS.fill, 1, TS.n))
-            rawSpriteRaw(e.rt, left - 4 * s, top - boxH - 4 * s, e.rt.width * f * s, e.rt.height * f * s)
-            rawPopStyle()
-            return
         end
         if not e then
             if strCount >= STR_MAX then dropOld() end
@@ -722,14 +769,15 @@ if BITMAP_TEXT_ENABLED then
         end
         if e.seen >= STR_STABLE and not e.queued and not e.failed then
             e.queued = true
-            e.lines, e.maxLen, e.align = lines, maxLen, align
+            e.lines, e.maxLen, e.align, e.nLines = lines, maxLen, align, #lines
             local sc = (GAME_SCALE and GAME_SCALE > 0) and GAME_SCALE or 1
             if BAKE_SCALE_OVERRIDE then sc = BAKE_SCALE_OVERRIDE end
             local ratio = 1 / math.max(0.001, ((TS.size or 17) / GLYPH_PX) * sc)
             e.wantL = math.max(0, math.floor(math.log(ratio, 2)) - 1)
             strQueue[#strQueue + 1] = key
         end
-        rawPushStyle()
+        local prevMode = rawSpriteMode()
+        ePush()
         rawSpriteMode(CORNER)
         rawTint(table.unpack(TS.fill, 1, TS.n))
         for i, cps in ipairs(lines) do
@@ -746,7 +794,9 @@ if BITMAP_TEXT_ENABLED then
                 lx = lx + cw
             end
         end
-        rawPopStyle()
+        ePop()
+        rawSpriteMode(prevMode)
+        PROF.txtT = PROF.txtT + (os.clock() - t0)
     end
 end
 
@@ -790,20 +840,90 @@ end
 
 local diagColsList = nil
 local diagRowsY = {}
+
+-- TEST CZCIONKI Z PLIKU: proby wlaczenia w silniku czcionki VCR z pliku
+-- vcrfont.ttf (zamiast rysowania liter z obrazkow).
+local fontTests = nil
+local function fontAsset()
+    local cands = {}
+    pcall(function() cands[#cands + 1] = asset.vcrfont end)
+    pcall(function() cands[#cands + 1] = asset["vcrfont.ttf"] end)
+    for _, c in ipairs(cands) do if c ~= nil then return c end end
+    return nil
+end
+local function shortErr(e)
+    e = tostring(e or "")
+    e = e:gsub("^.-:%d+: ", "")
+    return e:sub(1, 34)
+end
+local function buildFontTests()
+    local fa = fontAsset()
+    local function renderer(v)
+        return function()
+            if type(style.textRenderer) ~= "function" then error("brak textRenderer") end
+            style.textRenderer(v)
+        end
+    end
+    local function setFont(v)
+        return function()
+            if v == nil then error("brak pliku ttf") end
+            local ok = pcall(style.font, v)
+            if not ok and ENGINE_FONT then ENGINE_FONT(v) end
+        end
+    end
+    return {
+        {"A SYSTEM", {}},
+        {"B FONT PLIK", {setFont(fa)}},
+        {"C BUILTIN+PLIK", {renderer("builtin"), setFont(fa)}},
+        {"D BUILTIN+FSEX", {renderer("builtin"), setFont("FSEX302")}},
+        {"E RENDERER 1+PLIK", {renderer(1), setFont(fa)}},
+    }
+end
+local function drawFontTests(y0, h)
+    fontTests = fontTests or buildFontTests()
+    local n = #fontTests
+    local cw = WIDTH / n
+    for k, t in ipairs(fontTests) do
+        local cx = (k - .5) * cw
+        local msg = "ok"
+        local ePush, ePop = STYLE_EPUSH or pushStyle, STYLE_EPOP or popStyle
+        ePush()
+        for _, step in ipairs(t[2]) do
+            local ok, err = pcall(step)
+            if not ok then msg = shortErr(err) end
+        end
+        if RAW_TEXT then
+            pcall(function()
+                if RAW_FONTSIZE then RAW_FONTSIZE(26) end
+                if RAW_TEXTMODE then RAW_TEXTMODE(CENTER) end
+                fill(255, 255, 0)
+                RAW_TEXT("WAVE 123 Abc", cx, y0 + h * .55)
+            end)
+        end
+        ePop()
+        pushStyle()
+        fill(255); fontSize(11); textMode(CENTER)
+        text(t[1], cx, y0 + h * .9)
+        fill(255, 150, 150)
+        text(msg, cx, y0 + h * .15)
+        popStyle()
+    end
+end
+
 function drawAndroidDiag()
     background(60, 60, 60)
     diagColsList = diagColsList or diagCols()
     BAKE_SCALE_OVERRIDE = 1
-    local cols, rows = #diagColsList, 5
-    local top, left = 62, 110
-    local cw, ch = (WIDTH - left) / cols, (HEIGHT - top) / rows
+    local cols, rows = #diagColsList, #EDGE_VARIANT_NAMES
+    local top, left, bottom = 62, 110, 70
+    local cw, ch = (WIDTH - left) / cols, (HEIGHT - top - bottom) / rows
     local saved = EDGE_VARIANT
     for r = 1, rows do
         local y0 = HEIGHT - top - r * ch
         diagRowsY[r] = {y0, y0 + ch}
         EDGE_VARIANT = r
         pushStyle()
-        fill(r == saved and 255 or 200, 255, r == saved and 0 or 200); fontSize(13); textMode(CENTER)
+        fill(r == saved and 255 or 200, 255, r == saved and 0 or 200); fontSize(12); textMode(CENTER)
         text(EDGE_VARIANT_NAMES[r] or tostring(r), left * .5, y0 + ch * .5)
         popStyle()
         for c, smp in ipairs(diagColsList) do
@@ -821,34 +941,54 @@ function drawAndroidDiag()
     end
     EDGE_VARIANT = saved
     BAKE_SCALE_OVERRIDE = nil
+    pcall(drawFontTests, 0, bottom)
     pushStyle()
-    fill(255, 255, 0); fontSize(17); textMode(CENTER)
-    text("TEST v11 LINIE NA BRZEGACH - ZROB ZRZUT, DOTKNIJ WIERSZ BEZ LINII", WIDTH * .5, HEIGHT - 14)
+    fill(255, 255, 0); fontSize(16); textMode(CENTER)
+    text("TEST v12 - ZROB ZRZUT, DOTKNIJ WIERSZ BEZ LINII", WIDTH * .5, HEIGHT - 14)
     local st = SPRITE_BAKE_STATS or {}
     fontSize(12)
-    text("KOPIE zrobione=" .. tostring(st.baked) .. " w pamieci=" .. tostring(st.live) .. " err=" .. tostring(st.failed)
-        .. " napisy w pamieci=" .. tostring(TEXT_CACHE_STATS and TEXT_CACHE_STATS.live or 0)
-        .. "   W=" .. math.floor(WIDTH) .. " H=" .. math.floor(HEIGHT), WIDTH * .5, HEIGHT - 32)
+    local tr = (type(style) == "table") and type(style.textRenderer) or "?"
+    text("KOPIE=" .. tostring(st.live) .. " err=" .. tostring(st.failed)
+        .. " napisy=" .. tostring(TEXT_CACHE_STATS and TEXT_CACHE_STATS.live or 0)
+        .. " textRenderer=" .. tr .. " ttf=" .. tostring(fontAsset() ~= nil), WIDTH * .5, HEIGHT - 32)
     for c, smp in ipairs(diagColsList) do
         text(smp[1], left + (c - .5) * cw, HEIGHT - 50)
     end
     popStyle()
 end
 
--- Licznik klatek (Android, na czas testow).
+-- Licznik klatek + licznik czasu (Android, na czas testow).
+-- RYS = ms rysowania klatki w Lua, NAP = ms w napisach, OBR/NAP/KSZ = liczba
+-- wywolan na klatke, MB = pamiec Lua.
 local fpsAcc, fpsFrames, fpsShown = 0, 0, 0
+local profAcc = {draw = 0, spr = 0, txt = 0, shp = 0, txtT = 0}
+local profShown = ""
+function profAddFrame(drawT)
+    profAcc.draw = profAcc.draw + drawT
+    profAcc.spr = profAcc.spr + PROF.spr
+    profAcc.txt = profAcc.txt + PROF.txt
+    profAcc.shp = profAcc.shp + PROF.shp
+    profAcc.txtT = profAcc.txtT + PROF.txtT
+    PROF.spr, PROF.txt, PROF.shp, PROF.txtT = 0, 0, 0, 0
+end
 local function drawFpsCounter()
     local dt = DeltaTime or 0
     fpsAcc = fpsAcc + dt
     fpsFrames = fpsFrames + 1
     if fpsAcc >= 0.5 then
-        fpsShown = math.floor(fpsFrames / fpsAcc + 0.5)
+        local f = fpsFrames
+        fpsShown = math.floor(f / fpsAcc + 0.5)
+        profShown = string.format("RYS %dms NAP %dms | OBR %d NAP %d KSZ %d | MB %d",
+            math.floor(profAcc.draw / f * 1000 + .5), math.floor(profAcc.txtT / f * 1000 + .5),
+            math.floor(profAcc.spr / f), math.floor(profAcc.txt / f), math.floor(profAcc.shp / f),
+            math.floor(collectgarbage("count") / 1024))
+        profAcc.draw, profAcc.spr, profAcc.txt, profAcc.shp, profAcc.txtT = 0, 0, 0, 0, 0
         fpsAcc, fpsFrames = 0, 0
     end
     pushStyle()
     resetMatrix()
     fill(255, 255, 0); fontSize(14); textMode(CORNER)
-    text("FPS " .. fpsShown, 4, HEIGHT - 18)
+    text("FPS " .. fpsShown .. "  " .. profShown, 4, HEIGHT - 18)
     popStyle()
 end
 
@@ -869,7 +1009,10 @@ function installAndroidDiag()
             if not ok then active = false end
             return
         end
+        local t0 = os.clock()
+        PROF.spr, PROF.txt, PROF.shp, PROF.txtT = 0, 0, 0, 0
         gameDraw(...)
+        profAddFrame(os.clock() - t0)
         pcall(drawFpsCounter)
     end
     touched = function(t, ...)
@@ -907,13 +1050,17 @@ if BITMAP_TEXT_ENABLED and BITMAP_STYLE then
         return v or nil
     end
     -- rawPushStyle/rawPopStyle to oryginalne funkcje silnika (bez stosu TS).
+    local ePush, ePop = STYLE_EPUSH or rawPushStyle, STYLE_EPOP or rawPopStyle
     local function paint(img, x, y, w, h, args, n, mode)
         if not img or not args then return end
-        rawPushStyle()
+        PROF.shp = PROF.shp + 1
+        local prevMode = rawSpriteMode()
+        ePush()
         rawSpriteMode(mode or CORNER)
         rawTint(table.unpack(args, 1, n))
         rawSprite(img, x, y, w, h)
-        rawPopStyle()
+        ePop()
+        rawSpriteMode(prevMode)
     end
 
     stroke = function(...)
