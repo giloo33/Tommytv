@@ -1,6 +1,6 @@
 -- BattleCardHUD.lua | 2026-12-10
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- ANDROID PLAIN CARDS | na Androidzie (ANDROID_PLAIN_CARDS) tla kart gladkie, bez kratki i paskow: HERO kremowe 246,238,214, BUILD bez kratki, zlota 242,184,48. iPad bez zmian
+-- ANDROID PLAIN CARDS | na Androidzie (ANDROID_PLAIN_CARDS) tla kart gladkie, bez kratki i paskow: HERO kremowe 246,238,214, BUILD bez kratki, zlota 242,184,48. V16: bez nazwy klasy na kartach HERO, dobrany rozmiar napisow zapamietany. iPad bez zmian
 -- SPEED COLOR | card play caption and card hop color for SPEED: light blue (90,200,255) instead of black
 -- CARD PLAY CAPTION | one big label (e.g. "DAMAGE +5", "HP X2", "RESPECT -1") at the card drop point, mid-screen height, 120 px like NOT ENOUGH RESPECT +20%, grows while fading (1.65 s), stat colors, thin black outline; small labels over hand cards removed (hop stays)
 -- CARD UPGRADE LABELS | +30% size, white outline, labels fly to the screen center and finish fading there
@@ -3253,20 +3253,36 @@ function BattleCardHUD:getRectFromAffinity(x1, y1, x2, y2)
     return x1, self.CARD_H - y2, x2 - x1, y2 - y1
 end
 
+-- Android: dobrany rozmiar napisu zapamietany (szukanie w kazdej klatce
+-- zjadalo ~60% czasu na kartach HERO).
+local FIT_CACHE, FIT_COUNT = {}, 0
+
 function BattleCardHUD:drawCenteredTextFitted(txt, cx, cy, maxW, maxH, startSize, minSize, col)
     pushStyle()
     font(self.fontName)
     textMode(CENTER)
 
-    local chosen = minSize
+    local chosen, key = nil, nil
+    if ANDROID_PLAIN_CARDS then
+        key = tostring(txt) .. "|" .. maxW .. "|" .. maxH .. "|" .. startSize .. "|" .. minSize .. "|" .. tostring(self.fontName)
+        chosen = FIT_CACHE[key]
+    end
 
-    for size = startSize, minSize, -1 do
-        fontSize(size)
-        local w, h = textSize(txt)
+    if not chosen then
+        chosen = minSize
+        for size = startSize, minSize, -1 do
+            fontSize(size)
+            local w, h = textSize(txt)
 
-        if w <= maxW and h <= maxH then
-            chosen = size
-            break
+            if w <= maxW and h <= maxH then
+                chosen = size
+                break
+            end
+        end
+        if key then
+            if FIT_COUNT > 4000 then FIT_CACHE, FIT_COUNT = {}, 0 end
+            FIT_CACHE[key] = chosen
+            FIT_COUNT = FIT_COUNT + 1
         end
     end
 
@@ -4425,6 +4441,7 @@ function BattleCardHUD:drawHeroSprite(hero)
 end
 
 function BattleCardHUD:drawClassLabel(hero)
+    if ANDROID_PLAIN_CARDS then return end
     local label = string.upper(hero.className or "HERO")
     self:drawCenteredTextFitted(
         label, 125.0, self:affinityToLocalY(294.2),

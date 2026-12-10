@@ -1,6 +1,6 @@
 -- Main.lua | 2026-12-10
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- ANDROID V15 | wszystkie obrazki z czystych kopii (bez zepsutych mipmap, opoznione usuwanie), napisy czcionka silnika (atlas FSEX302), licznik goracych funkcji, gladkie tla wszystkich kart
+-- ANDROID V16 | korekta kolorow (silnik rozjasnial fill/tint), dopasowane napisy kart zapamietane, ostre prostokaty, bez kwadratow ikon i kopii tel kart, test rysowania przez siatke (mesh) z przycietymi brzegami, "<" ">" w napisach
 -- ANDROID V14 | gladkie tla kart (zlota 242,184,48), kopie z marginesem dla obrazkow o nierownym rozmiarze (linie), pamiec asset[], ikony kart jako obrazek, licznik LOG/HERO, test czcionki style.atlas
 -- ANDROID V13 | tla kart w kratke rysowane raz do obrazka (setki prostokatow mniej), warianty linii: bez obrysu / bez wypelnienia, ruchome probki na planszy
 -- ANDROID V12 | test czcionki z pliku (silnik), szybsze napisy/ksztalty/obrazki, licznik czasu przy FPS, nowe warianty linii (bez wygladzania, ostre kopie)
@@ -224,7 +224,63 @@ BAKE_VARIANT_NAMES = {"1 STARY", "2 MARGINES", "3 MARGINES+1:1", "4 PREMULT", "5
 BAKE_SCALE_OVERRIDE = nil
 -- Sposob rysowania (test linii na brzegach obrazkow), wybierany na planszy.
 EDGE_VARIANT = 1
-EDGE_VARIANT_NAMES = {"1 ZWYKLE", "2 BEZ OBRYSU", "3 BEZ WYPELN.", "4 OBA"}
+EDGE_VARIANT_NAMES = {"1 ZWYKLE", "2 SIATKA", "3 SIATKA ODWR."}
+MESH_STATS = {ok = 0, err = nil}
+
+-- KOLORY (Android): silnik koduje kolory z kodu jak liniowe i je rozjasnia
+-- (fill 200,28,38 wychodzilo 229,93,107). Odwracamy to przed podaniem
+-- koloru silnikowi. Biel, czern i przezroczystosc bez zmian.
+TINT_C = nil
+if IS_MODERN_RUNTIME then
+    local function dec(v)
+        if type(v) ~= "number" then return v end
+        local c = v / 255
+        if c <= 0 or c >= 1 then return v end
+        local l = (c <= 0.04045) and (c / 12.92) or (((c + 0.055) / 1.055) ^ 2.4)
+        return l * 255
+    end
+    local function conv(...)
+        local n = select("#", ...)
+        local a, b, c, d = ...
+        if n == 1 then
+            if type(a) == "number" then return dec(a) end
+            local ok, r, g, bb, al = pcall(function() return a.r, a.g, a.b, a.a end)
+            if ok and type(r) == "number" and type(g) == "number" and type(bb) == "number" then
+                if type(al) == "number" then return dec(r), dec(g), dec(bb), al end
+                return dec(r), dec(g), dec(bb)
+            end
+            return ...
+        elseif n == 2 and type(a) == "number" then return dec(a), b
+        elseif n == 3 and type(a) == "number" then return dec(a), dec(b), dec(c)
+        elseif n >= 4 and type(a) == "number" then return dec(a), dec(b), dec(c), d end
+        return ...
+    end
+    COLOR_CONV = conv
+    for _, name in ipairs({"fill", "stroke", "background"}) do
+        local raw = _G[name]
+        if type(raw) == "function" then
+            _G[name] = function(...)
+                if select("#", ...) == 0 then return raw() end
+                return raw(conv(...))
+            end
+        end
+    end
+    local rawT, rawNT = tint, noTint
+    if type(rawT) == "function" then
+        tint = function(...)
+            if select("#", ...) == 0 then return rawT() end
+            local ok, cc = pcall(color, conv(...))
+            TINT_C = ok and cc or nil
+            return rawT(conv(...))
+        end
+    end
+    if type(rawNT) == "function" then
+        noTint = function(...)
+            TINT_C = nil
+            return rawNT(...)
+        end
+    end
+end
 -- Licznik czasu (Android, na czas testow): wywolania i czas w milisekundach.
 PROF = {spr = 0, txt = 0, shp = 0, txtT = 0, upd = 0, hero = 0, slow = 0}
 if SPRITE_BAKE_ENABLED then
@@ -255,17 +311,22 @@ if SPRITE_BAKE_ENABLED then
         SM.mode = ...
         return rawSpriteMode(...)
     end
+    local tintStack = {}
     pushStyle = function(...)
         smStack[#smStack + 1] = SM.mode
+        tintStack[#tintStack + 1] = TINT_C or false
         return rawPushStyle(...)
     end
     popStyle = function(...)
         local m = table.remove(smStack)
         if m ~= nil then SM.mode = m end
+        local tc = table.remove(tintStack)
+        if tc ~= nil then TINT_C = tc or nil end
         return rawPopStyle(...)
     end
     resetStyle = function(...)
         SM.mode = CENTER
+        TINT_C = nil
         if rawResetStyle then return rawResetStyle(...) end
     end
 
@@ -292,15 +353,39 @@ if SPRITE_BAKE_ENABLED then
         if v == nil then return nil end
         return math.floor(v / q + 0.5) * q
     end
-    -- Wszystkie obrazki trafiaja na ekran tedy (wariant linii na brzegach).
+    -- SIATKA (test linii na brzegach): obrazek rysowany jako mesh, z
+    -- brzegami tekstury przycietymi o pol piksela - karta graficzna nie
+    -- siega poza obrazek, nawet przy ruchu, odbiciu i przechyleniu.
+    local sm, WHITE = nil, nil
+    local function meshSprite(img, x, y, w, h, flipV)
+        local ok, tw, th = pcall(function() return img.width, img.height end)
+        if not ok or type(tw) ~= "number" or tw <= 0 then return false end
+        if w == nil then w, h = tw, th
+        elseif h == nil then h = th * w / tw end
+        local x0, y0 = x, y
+        if SM.mode == CENTER then x0, y0 = x - w * 0.5, y - h * 0.5 end
+        local x1, y1 = x0 + w, y0 + h
+        local u0, u1 = 0.5 / tw, 1 - 0.5 / tw
+        local v0, v1 = 0.5 / th, 1 - 0.5 / th
+        if flipV then v0, v1 = v1, v0 end
+        if not sm then sm = mesh() end
+        if not WHITE then WHITE = color(255, 255, 255, 255) end
+        sm.texture = img
+        sm.vertices = {vec2(x0, y0), vec2(x1, y0), vec2(x1, y1), vec2(x0, y0), vec2(x1, y1), vec2(x0, y1)}
+        sm.texCoords = {vec2(u0, v0), vec2(u1, v0), vec2(u1, v1), vec2(u0, v0), vec2(u1, v1), vec2(u0, v1)}
+        local c = TINT_C or WHITE
+        sm.colors = {c, c, c, c, c, c}
+        sm:draw()
+        return true
+    end
+    -- Wszystkie obrazki trafiaja na ekran tedy (wariant rysowania).
     local function rawSprite(img, x, y, w, h, ...)
         local ev = EDGE_VARIANT
         if ev == 1 or x == nil then return engineSprite(img, x, y, w, h, ...) end
-        ePushS()
-        if (ev == 2 or ev == 4) and sStrokeW then sStrokeW(0) end
-        if (ev == 3 or ev == 4) and sNoFill then sNoFill() end
-        engineSprite(img, x, y, w, h, ...)
-        return ePopS()
+        local ok, res = pcall(meshSprite, img, x, y, w, h, ev == 3)
+        if ok and res then MESH_STATS.ok = MESH_STATS.ok + 1; return end
+        if not ok then MESH_STATS.err = tostring(res):gsub("^.-:%d+: ", ""):sub(1, 40) end
+        return engineSprite(img, x, y, w, h, ...)
     end
 
     local function fWidth(o) return o.width end
@@ -864,6 +949,9 @@ if BITMAP_TEXT_ENABLED then
     textSize = function(str, ...)
         if ENGINE_TEXT then
             if str == nil then return 0, 0 end
+            if type(str) == "string" and str:find("[<>]") then
+                str = str:gsub("[<>]", {[">"] = "[", ["<"] = "]"})
+            end
             return rawTextSize(str, ...)
         end
         return bitmapTextSize(str)
@@ -872,6 +960,10 @@ if BITMAP_TEXT_ENABLED then
         if ENGINE_TEXT then
             if str == nil then return end
             PROF.txt = PROF.txt + 1
+            -- silnik traktuje "<" jak znacznik i gubi caly napis
+            if type(str) == "string" and str:find("[<>]") then
+                str = str:gsub("[<>]", {[">"] = "[", ["<"] = "]"})
+            end
             return rawText(str, x, y, ...)
         end
         if str == nil then return end
@@ -983,12 +1075,12 @@ end
 local function diagCols()
     local A = function(n) local ok, k = pcall(function() return asset[n] end) return ok and k or nil end
     return {
-        {"NAPIS NA BIALYM", function(x, y, w, h) fill(0); fontSize(24); textMode(CENTER); text("WAVE", x + w * .25, y + h * .15); fontSize(14); text("RESPECT", x + w * .25, y - h * .2) end},
-        {"NAPIS NA CZARNYM", function(x, y, w, h) fill(255); fontSize(24); textMode(CENTER); text("WAVE", x - w * .25, y + h * .15); fill(255, 255, 0); fontSize(14); text("RESPECT", x - w * .25, y - h * .2) end},
+        {"NAPIS <OK>", function(x, y, w, h) fill(200, 28, 38); fontSize(24); textMode(CENTER); text("WAVE", x + w * .25, y + h * .15); fill(0); fontSize(14); text("> EN <", x + w * .25, y - h * .2) end},
         {"LOGO", function(x, y, w, h) spriteMode(CENTER); sprite(A("logo_gry_uk"), x, y, w * .9, w * .3) end},
         {"IZZY", function(x, y, w, h) spriteMode(CORNER); sprite(A("izzy_talk_01"), x - h * .45, y - h * .45, h * .9, h * .9) end},
-        {"HERO", function(x, y, w, h) spriteMode(CENTER); sprite(A("chudy_pc_card"), x, y, h * .8, h * .8) end},
-        {"TABLICA", function(x, y, w, h) spriteMode(CENTER); sprite(A("universal_board"), x, y, w * .8, h * .7) end},
+        {"ANGELA ODBITA", function(x, y, w, h) spriteMode(CENTER); pushMatrix(); translate(x, y); scale(-1, 1); sprite(A("anga_walk_01"), 0, 0, h * .9, h * .9); popMatrix() end},
+        {"KARTA PRZECHYL.", function(x, y, w, h) spriteMode(CENTER); pushMatrix(); translate(x, y); rotate(7 + math.sin((ElapsedTime or 0) * 1.3) * 4); sprite(A("chudy_pc_card"), 0, 0, h * .8, h * .8); popMatrix() end},
+        {"CZERWONY", function(x, y, w, h) rectMode(CENTER); noStroke(); fill(200, 28, 38); rect(x, y, w * .7, h * .6); fill(255); fontSize(12); textMode(CENTER); text("FREE FIGHT", x, y) end},
     }
 end
 
@@ -1113,7 +1205,7 @@ function drawAndroidDiag()
     pcall(drawFontTests, 0, bottom)
     pushStyle()
     fill(255, 255, 0); fontSize(16); textMode(CENTER)
-    text("TEST v15 - DOTKNIJ EKRANU", WIDTH * .5, HEIGHT - 14)
+    text("TEST v16 - DOTKNIJ WIERSZA (bez linii, obraz nieodwrocony)", WIDTH * .5, HEIGHT - 14)
     local st = SPRITE_BAKE_STATS or {}
     fontSize(12)
     local tr = (type(style) == "table") and type(style.textRenderer) or "?"
@@ -1121,7 +1213,7 @@ function drawAndroidDiag()
         .. " napisy=" .. tostring(TEXT_CACHE_STATS and TEXT_CACHE_STATS.live or 0)
         .. " litery=" .. tostring(GLYPH_PAD_STATS and GLYPH_PAD_STATS.done) .. "/" .. tostring(GLYPH_PAD_STATS and GLYPH_PAD_STATS.total)
         .. " tla=" .. tostring(CARD_BG_STATS and CARD_BG_STATS.made) .. "/" .. tostring(CARD_BG_STATS and CARD_BG_STATS.failed)
-        .. " textRenderer=" .. tr .. " ttf=" .. tostring(fontAsset() ~= nil), WIDTH * .5, HEIGHT - 32)
+        .. " SIATKA ok=" .. tostring(MESH_STATS.ok) .. " blad=" .. tostring(MESH_STATS.err or "-"), WIDTH * .5, HEIGHT - 32)
     for c, smp in ipairs(diagColsList) do
         text(smp[1], left + (c - .5) * cw, HEIGHT - 50)
     end
@@ -1240,7 +1332,8 @@ function installAndroidDiag()
             if processGlyphPadQueue then pcall(processGlyphPadQueue, loading and 100 or 20) end
             if processTextBakeQueue then pcall(processTextBakeQueue, 10) end
         end
-        if not cardBgInstalled then cardBgInstalled = true; pcall(installCardBgCache) end
+        -- v16: bez kopii tel kart i kwadratow ikon (ich brzegi dawaly linie)
+        cardBgInstalled = true
         if processCardBgQueue then pcall(processCardBgQueue, 2) end
         if processIconQueue then pcall(processIconQueue, 3) end
         if ENGINE_TEXT == false and applyEngineText then pcall(applyEngineText) end
@@ -1278,7 +1371,9 @@ end
 -- px_circle / px_ring zabarwionych przez tint() kolorem fill/stroke.
 if BITMAP_TEXT_ENABLED and BITMAP_STYLE then
     local TS = BITMAP_STYLE
-    local rawSprite, rawSpriteMode, rawTint = sprite, spriteMode, tint
+    -- prostokaty/kola rysujemy wprost silnikiem: bez kopii z marginesem
+    -- (biala kostka 8x8 rozciagnieta z marginesem dawala rozmyte brzegi)
+    local rawSprite, rawSpriteMode, rawTint = SPRITE_ENGINE or sprite, spriteMode, tint
     local rawPushStyle, rawPopStyle = pushStyle, popStyle
     local rawStroke, rawStrokeWidth, rawNoStroke, rawNoFill = stroke, strokeWidth, noStroke, noFill
     local rawRectMode, rawEllipseMode = rectMode, ellipseMode
@@ -1299,11 +1394,13 @@ if BITMAP_TEXT_ENABLED and BITMAP_STYLE then
         if not img or not args then return end
         PROF.shp = PROF.shp + 1
         local prevMode = rawSpriteMode()
+        local savedTint = TINT_C
         ePush()
         rawSpriteMode(mode or CORNER)
         rawTint(table.unpack(args, 1, n))
         rawSprite(img, x, y, w, h)
         ePop()
+        TINT_C = savedTint
         rawSpriteMode(prevMode)
     end
 
