@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-10
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ANDROID V14 | gladkie tla kart (zlota 242,184,48), kopie z marginesem dla obrazkow o nierownym rozmiarze (linie), pamiec asset[], ikony kart jako obrazek, licznik LOG/HERO, test czcionki style.atlas
 -- ANDROID V13 | tla kart w kratke rysowane raz do obrazka (setki prostokatow mniej), warianty linii: bez obrysu / bez wypelnienia, ruchome probki na planszy
 -- ANDROID V12 | test czcionki z pliku (silnik), szybsze napisy/ksztalty/obrazki, licznik czasu przy FPS, nowe warianty linii (bez wygladzania, ostre kopie)
 -- ANDROID V11 | plansza wariantow rysowania (linie na brzegach), limit kopii 600, lzejsze sprzatanie pamieci
@@ -174,6 +175,40 @@ if IS_MODERN_RUNTIME then
     if type(style.blend) == "function" then
         blendMode = function(...) return style.blend(...) end
     end
+    -- Tla kart bez kratki (prosciej i czytelniej na malym ekranie).
+    ANDROID_PLAIN_CARDS = true
+    -- PAMIEC ASSET: asset[nazwa] / asset .. "plik" za kazdym razem tworzy
+    -- nowy klucz (i siega do pliku). Zapamietujemy klucz po nazwie.
+    ASSET_STATS = {miss = 0}
+    local realAsset = asset
+    if realAsset ~= nil and type(realAsset) ~= "table" then
+        local byKey, byCat = {}, {}
+        local proxy
+        proxy = setmetatable({}, {
+            __index = function(_, k)
+                local v = byKey[k]
+                if v ~= nil then return v end
+                v = realAsset[k]
+                if v ~= nil then byKey[k] = v end
+                ASSET_STATS.miss = ASSET_STATS.miss + 1
+                return v
+            end,
+            __concat = function(a, b)
+                if rawequal(a, proxy) then
+                    local v = byCat[b]
+                    if v ~= nil then return v end
+                    v = realAsset .. b
+                    if v ~= nil and type(b) == "string" then byCat[b] = v end
+                    ASSET_STATS.miss = ASSET_STATS.miss + 1
+                    return v
+                end
+                return a .. realAsset
+            end,
+            __tostring = function() return tostring(realAsset) end,
+        })
+        asset = proxy
+        REAL_ASSET = realAsset
+    end
 end
 
 -- SPRITE BAKE (Android): silnik Android psuje pomniejszone wersje tekstur
@@ -190,7 +225,7 @@ BAKE_SCALE_OVERRIDE = nil
 EDGE_VARIANT = 1
 EDGE_VARIANT_NAMES = {"1 ZWYKLE", "2 BEZ OBRYSU", "3 BEZ WYPELN.", "4 OBA"}
 -- Licznik czasu (Android, na czas testow): wywolania i czas w milisekundach.
-PROF = {spr = 0, txt = 0, shp = 0, txtT = 0}
+PROF = {spr = 0, txt = 0, shp = 0, txtT = 0, upd = 0, hero = 0, slow = 0}
 if SPRITE_BAKE_ENABLED then
     local engineSprite = sprite
     local rawSetContext, rawBackground = setContext, background
@@ -205,7 +240,7 @@ if SPRITE_BAKE_ENABLED then
     -- Limit kopii w pamieci: najdawniej uzywane sa usuwane, potem sprzatanie
     -- pamieci (Lua nie wie, ze bufor zajmuje duzo pamieci grafiki).
     local live, liveCount, frameNo, sinceGC = {}, 0, 0, 0
-    local LIVE_MAX = 600
+    local LIVE_MAX = 900
     SPRITE_BAKE_STATS.live = 0
 
     -- Biezacy spriteMode (potrzebny do przesuniecia o margines).
@@ -290,6 +325,7 @@ if SPRITE_BAKE_ENABLED then
         return i
     end
     getInfoSlow = function(src)
+        PROF.slow = (PROF.slow or 0) + 1
         local img = isImage(src)
         local store, key = byObject, src
         if not img then
@@ -318,7 +354,9 @@ if SPRITE_BAKE_ENABLED then
             if im and im.width and im.width > 0 then
                 local str = tostring(im)
                 local mips = not string.find(str, "hasMips = false", 1, true)
-                i = {img = im, w = im.width, h = im.height, mips = mips, v = {}}
+                local function pot(n) return n > 0 and math.floor(2 ^ math.floor(math.log(n, 2) + 0.5)) == n end
+                i = {img = im, w = im.width, h = im.height, mips = mips, v = {},
+                    npot = mips and not (pot(im.width) and pot(im.height))}
             end
         end)
         store[key] = i
@@ -490,7 +528,17 @@ if SPRITE_BAKE_ENABLED then
         local dw, dh = math.abs(fw * sc), math.abs(fh * sc)
         -- kopia tylko gdy obrazek zmniejszony w obu kierunkach (rozciagniete
         -- prostokaty z px_white rysujemy wprost - bez smug na koncach)
-        if dw >= i.w * 0.98 or dh >= i.h * 0.98 then return rawSprite(src, x, y, w, h, ...) end
+        if dw >= i.w * 0.98 or dh >= i.h * 0.98 then
+            -- obrazek o nierownym rozmiarze (nie potega 2): silnik dopisuje z
+            -- prawej i z dolu smieci -> linie na brzegach. Rysujemy z kopii 1:1
+            -- z przezroczystym marginesem.
+            if not i.npot then return rawSprite(src, x, y, w, h, ...) end
+            local vs0 = varState(i, BAKE_VARIANT)
+            local lev0 = vs0.levels[0]
+            if lev0 then return drawLevel(lev0, x, y, fw, fh, ...) end
+            if lev0 == nil then enqueue(i, BAKE_VARIANT, 0) end
+            return rawSprite(src, x, y, w, h, ...)
+        end
         local ratio = math.max(i.w / math.max(dw, 1), i.h / math.max(dh, 1))
         local lv = math.max(0, math.log(ratio, 2) - LEVEL_BIAS)
         local var = BAKE_VARIANT
@@ -548,6 +596,59 @@ if BITMAP_TEXT_ENABLED then
         if not g and FALLBACK[cp] then g = glyph(string.byte(FALLBACK[cp])) or false end
         glyphCache[cp] = g
         return g or nil
+    end
+    -- Litery z przezroczystym marginesem (obrazek 56x85 ma z prawej i z dolu
+    -- smieci silnika -> kreski pod napisami). Robione na poczatku klatek.
+    local GP = 2
+    local padded = {}
+    local padList, padPos = nil, 1
+    GLYPH_PAD_STATS = {done = 0, total = 0}
+    function processGlyphPadQueue(limit)
+        if not padList then
+            padList = {}
+            for cp = 33, 126 do padList[#padList + 1] = cp end
+            padList[#padList + 1] = 0xD3
+            padList[#padList + 1] = 0xF3
+            GLYPH_PAD_STATS.total = #padList
+        end
+        local n = 0
+        while padPos <= #padList and n < (limit or 20) do
+            local cp = padList[padPos]
+            padPos = padPos + 1
+            n = n + 1
+            local g = glyph(cp)
+            if g and padded[g] == nil then
+                local ok, rt = pcall(function()
+                    local im = image.read(g)
+                    local gw, gh = im.width, im.height
+                    local r = image(gw + 2 * GP, gh + 2 * GP)
+                    setContext(r)
+                    background(255, 255, 255, 0)
+                    rawPushMatrix()
+                    if rawResetMatrix then rawResetMatrix() end
+                    rawPushStyle()
+                    rawSpriteMode(CORNER)
+                    rawTint(255, 255, 255, 255)
+                    if BAKE_SET_BLEND then BAKE_SET_BLEND("DISABLED") end
+                    engineSprite(g, GP, GP, gw, gh)
+                    rawPopStyle()
+                    rawPopMatrix()
+                    setContext()
+                    return {rt = r, gw = gw, gh = gh}
+                end)
+                padded[g] = ok and rt or false
+                if ok then GLYPH_PAD_STATS.done = GLYPH_PAD_STATS.done + 1 end
+            end
+        end
+    end
+    -- rysuje litere (z kopii z marginesem, jesli gotowa)
+    local function drawGlyph(fn, g, x, y, w, h)
+        local p = padded[g]
+        if p then
+            local sx, sy = w / p.gw, h / p.gh
+            return fn(p.rt, x - GP * sx, y - GP * sy, w + 2 * GP * sx, h + 2 * GP * sy)
+        end
+        return fn(g, x, y, w, h)
     end
     local function codepoints(line)
         local list = {}
@@ -672,7 +773,7 @@ if BITMAP_TEXT_ENABLED then
             for _, cp in ipairs(cps) do
                 if cp ~= 32 then
                     local g = glyph(cp) or glyph(63)
-                    if g then engineSprite(g, lx, ly, adv, gh) end
+                    if g then drawGlyph(engineSprite, g, lx, ly, adv, gh) end
                 end
                 lx = lx + adv
             end
@@ -879,12 +980,26 @@ local function buildFontTests()
             if not ok and ENGINE_FONT then ENGINE_FONT(v) end
         end
     end
+    local function atlas()
+        return function()
+            if type(style.textRenderer) ~= "function" then error("brak textRenderer") end
+            local v = style.atlas
+            if v == nil then error("brak style.atlas") end
+            style.textRenderer(v)
+        end
+    end
+    local function setName(nm)
+        return function()
+            local ok = pcall(style.font, nm)
+            if not ok and ENGINE_FONT then ENGINE_FONT(nm) end
+        end
+    end
     return {
         {"A SYSTEM", {}},
-        {"B FONT PLIK", {setFont(fa)}},
-        {"C BUILTIN+PLIK", {renderer("builtin"), setFont(fa)}},
-        {"D BUILTIN+FSEX", {renderer("builtin"), setFont("FSEX302")}},
-        {"E RENDERER 1+PLIK", {renderer(1), setFont(fa)}},
+        {"B ATLAS", {atlas()}},
+        {"C ATLAS+FSEX302", {atlas(), setName("FSEX302")}},
+        {"D ATLAS+VCROSDMono", {atlas(), setName("VCROSDMono")}},
+        {"E ATLAS+PLIK", {atlas(), setFont(fa)}},
     }
 end
 local function drawFontTests(y0, h)
@@ -953,12 +1068,13 @@ function drawAndroidDiag()
     pcall(drawFontTests, 0, bottom)
     pushStyle()
     fill(255, 255, 0); fontSize(16); textMode(CENTER)
-    text("TEST v13 - PROBKI SIE RUSZAJA: DOTKNIJ WIERSZ BEZ LINII", WIDTH * .5, HEIGHT - 14)
+    text("TEST v14 - ZROB ZRZUT (DOL: CZCIONKA), POTEM DOTKNIJ EKRANU", WIDTH * .5, HEIGHT - 14)
     local st = SPRITE_BAKE_STATS or {}
     fontSize(12)
     local tr = (type(style) == "table") and type(style.textRenderer) or "?"
     text("KOPIE=" .. tostring(st.live) .. " err=" .. tostring(st.failed)
         .. " napisy=" .. tostring(TEXT_CACHE_STATS and TEXT_CACHE_STATS.live or 0)
+        .. " litery=" .. tostring(GLYPH_PAD_STATS and GLYPH_PAD_STATS.done) .. "/" .. tostring(GLYPH_PAD_STATS and GLYPH_PAD_STATS.total)
         .. " tla=" .. tostring(CARD_BG_STATS and CARD_BG_STATS.made) .. "/" .. tostring(CARD_BG_STATS and CARD_BG_STATS.failed)
         .. " textRenderer=" .. tr .. " ttf=" .. tostring(fontAsset() ~= nil), WIDTH * .5, HEIGHT - 32)
     for c, smp in ipairs(diagColsList) do
@@ -971,7 +1087,7 @@ end
 -- RYS = ms rysowania klatki w Lua, NAP = ms w napisach, OBR/NAP/KSZ = liczba
 -- wywolan na klatke, MB = pamiec Lua.
 local fpsAcc, fpsFrames, fpsShown = 0, 0, 0
-local profAcc = {draw = 0, spr = 0, txt = 0, shp = 0, txtT = 0}
+local profAcc = {draw = 0, spr = 0, txt = 0, shp = 0, txtT = 0, upd = 0, hero = 0, slow = 0, miss = 0}
 local profShown = ""
 function profAddFrame(drawT)
     profAcc.draw = profAcc.draw + drawT
@@ -979,6 +1095,10 @@ function profAddFrame(drawT)
     profAcc.txt = profAcc.txt + PROF.txt
     profAcc.shp = profAcc.shp + PROF.shp
     profAcc.txtT = profAcc.txtT + PROF.txtT
+    profAcc.upd = (profAcc.upd or 0) + (PROF.upd or 0)
+    profAcc.hero = (profAcc.hero or 0) + (PROF.hero or 0)
+    profAcc.slow = (profAcc.slow or 0) + (PROF.slow or 0)
+    profAcc.miss = (profAcc.miss or 0) + (ASSET_STATS and ASSET_STATS.miss or 0)
     PROF.spr, PROF.txt, PROF.shp, PROF.txtT = 0, 0, 0, 0
 end
 local function drawFpsCounter()
@@ -988,11 +1108,14 @@ local function drawFpsCounter()
     if fpsAcc >= 0.5 then
         local f = fpsFrames
         fpsShown = math.floor(f / fpsAcc + 0.5)
-        profShown = string.format("RYS %dms NAP %dms | OBR %d NAP %d KSZ %d | MB %d",
-            math.floor(profAcc.draw / f * 1000 + .5), math.floor(profAcc.txtT / f * 1000 + .5),
-            math.floor(profAcc.spr / f), math.floor(profAcc.txt / f), math.floor(profAcc.shp / f),
+        local function ms(v) return math.floor((v or 0) / f * 1000 + .5) end
+        local function per(v) return math.floor((v or 0) / f + .5) end
+        profShown = string.format("RYS %d LOG %d HERO %d NAP %d ms | OBR %d NAP %d KSZ %d | AS %d WOL %d | MB %d",
+            ms(profAcc.draw), ms(profAcc.upd), ms(profAcc.hero), ms(profAcc.txtT),
+            per(profAcc.spr), per(profAcc.txt), per(profAcc.shp), per(profAcc.miss), per(profAcc.slow),
             math.floor(collectgarbage("count") / 1024))
         profAcc.draw, profAcc.spr, profAcc.txt, profAcc.shp, profAcc.txtT = 0, 0, 0, 0, 0
+        profAcc.upd, profAcc.hero, profAcc.slow, profAcc.miss = 0, 0, 0, 0
         fpsAcc, fpsFrames = 0, 0
     end
     pushStyle()
@@ -1014,9 +1137,11 @@ function installAndroidDiag()
             if loading then pcall(processSpriteBakeQueue, 400, 0.045)
             else pcall(processSpriteBakeQueue, 6, 0.006) end
         end
+        if processGlyphPadQueue then pcall(processGlyphPadQueue, loading and 100 or 20) end
         if processTextBakeQueue then pcall(processTextBakeQueue, 10) end
         if not cardBgInstalled then cardBgInstalled = true; pcall(installCardBgCache) end
         if processCardBgQueue then pcall(processCardBgQueue, 2) end
+        if processIconQueue then pcall(processIconQueue, 3) end
         if active then
             local ok = pcall(drawAndroidDiag)
             if not ok then active = false end
@@ -1024,6 +1149,8 @@ function installAndroidDiag()
         end
         local t0 = os.clock()
         PROF.spr, PROF.txt, PROF.shp, PROF.txtT = 0, 0, 0, 0
+        PROF.upd, PROF.hero, PROF.slow = 0, 0, 0
+        if ASSET_STATS then ASSET_STATS.miss = 0 end
         gameDraw(...)
         profAddFrame(os.clock() - t0)
         pcall(drawFpsCounter)
@@ -12633,6 +12760,142 @@ function installCardBgCache()
                     jobs[#jobs + 1] = {key = key, self = self, orig = orig, a = a}
                 end
                 return orig(self, a, ...)
+            end
+        end
+    end
+    pcall(installIconCache)
+    pcall(installProfTimers)
+end
+
+-- IKONY KART (DMG, serce, zegar, BUILD...) rysowane z setek kwadracikow:
+-- rysujemy raz do obrazka, potem wklejamy.
+ICON_STATS = {made = 0, failed = 0}
+function installIconCache()
+    if type(BattleCardHUD) ~= "table" then return end
+    local cache, pending, jobs = {}, {}, {}
+    local function argKey(v)
+        if type(v) == "userdata" or type(v) == "table" then
+            local ok, r = pcall(function() return v.r .. "," .. v.g .. "," .. v.b .. "," .. v.a end)
+            if ok then return r end
+        end
+        return tostring(v)
+    end
+    -- nazwa, pozycja cx w argumentach, pozycja skali
+    local specs = {
+        {"drawArenaDmgIcon", 1, 3}, {"drawArenaTimerIcon", 1, 3}, {"drawArenaSupportIcon", 1, 3},
+        {"drawArenaHeartIcon", 1, 3}, {"drawFreeLetterIcon", 2, 5}, {"drawFreeBinIcon", 1, 3},
+        {"drawFreeCardIcon", 1, 3}, {"drawBuildBleedIcon", 1, 3}, {"drawBuildRespectIcon", 1, 3},
+        {"drawBuildOverkillIcon", 1, 3},
+    }
+    function processIconQueue(limit)
+        local n = 0
+        while #jobs > 0 and n < (limit or 3) do
+            local job = table.remove(jobs, 1)
+            local ok, rt = pcall(function()
+                local B = job.B
+                local rt = image(B, B)
+                local args = {}
+                for k = 1, job.n do args[k] = job.args[k] end
+                args[job.ci], args[job.ci + 1] = B * 0.5, B * 0.5
+                local prevOv = BAKE_SCALE_OVERRIDE
+                setContext(rt)
+                background(0, 0, 0, 0)
+                pushMatrix()
+                resetMatrix()
+                pushStyle()
+                BAKE_SCALE_OVERRIDE = 1
+                local ok2, err = pcall(job.orig, job.self, table.unpack(args, 1, job.n))
+                BAKE_SCALE_OVERRIDE = prevOv
+                popStyle()
+                popMatrix()
+                setContext()
+                if not ok2 then error(err) end
+                return rt
+            end)
+            if ok and rt then
+                cache[job.key] = {rt = rt, B = job.B}
+                ICON_STATS.made = ICON_STATS.made + 1
+            else
+                cache[job.key] = false
+                ICON_STATS.failed = ICON_STATS.failed + 1
+            end
+            pending[job.key] = nil
+            n = n + 1
+        end
+    end
+    for _, sp in ipairs(specs) do
+        local name, ci, si = sp[1], sp[2], sp[3]
+        local orig = BattleCardHUD[name]
+        if type(orig) == "function" then
+            BattleCardHUD[name] = function(self, ...)
+                local n = select("#", ...)
+                local args = {...}
+                local cx, cy = args[ci], args[ci + 1]
+                if type(cx) ~= "number" or type(cy) ~= "number" then return orig(self, ...) end
+                local parts = {name}
+                for k = 1, math.max(n, si) do
+                    if k ~= ci and k ~= ci + 1 then parts[#parts + 1] = argKey(args[k]) end
+                end
+                local key = table.concat(parts, "|")
+                local e = cache[key]
+                if e then
+                    pushStyle()
+                    spriteMode(CORNER)
+                    tint(255, 255, 255, 255)
+                    local draw = SPRITE_RAW or sprite
+                    draw(e.rt, cx - e.B * 0.5, cy - e.B * 0.5, e.B, e.B)
+                    popStyle()
+                    return
+                end
+                if e == nil and not pending[key] then
+                    pending[key] = true
+                    local s = tonumber(args[si]) or 1
+                    jobs[#jobs + 1] = {key = key, self = self, orig = orig, args = args,
+                        n = math.max(n, si), ci = ci, B = math.max(16, math.ceil(300 * s))}
+                end
+                return orig(self, ...)
+            end
+        end
+    end
+end
+
+-- LICZNIK: czas logiki (wszystkie :update) i rysowania kart HERO.
+function installProfTimers()
+    local clock = os.clock
+    local depthU, depthH = 0, 0
+    local function wrapUpd(t, k)
+        local f = rawget(t, k)
+        if type(f) ~= "function" then return end
+        rawset(t, k, function(...)
+            if depthU > 0 then return f(...) end
+            depthU = 1
+            local t0 = clock()
+            local r = table.pack(pcall(f, ...))
+            PROF.upd = PROF.upd + (clock() - t0)
+            depthU = 0
+            if not r[1] then error(r[2], 0) end
+            return table.unpack(r, 2, r.n)
+        end)
+    end
+    for name, t in pairs(_G) do
+        if type(t) == "table" and type(name) == "string" and name:match("^%u") and rawget(t, "update")
+            and t ~= _G and name ~= "PROF" then
+            wrapUpd(t, "update")
+        end
+    end
+    if type(BattleCardHUD) == "table" then
+        for k, f in pairs(BattleCardHUD) do
+            if type(k) == "string" and type(f) == "function" and k:match("^draw%u%a*HeroCard$") then
+                BattleCardHUD[k] = function(...)
+                    if depthH > 0 then return f(...) end
+                    depthH = 1
+                    local t0 = clock()
+                    local r = table.pack(pcall(f, ...))
+                    PROF.hero = PROF.hero + (clock() - t0)
+                    depthH = 0
+                    if not r[1] then error(r[2], 0) end
+                    return table.unpack(r, 2, r.n)
+                end
             end
         end
     end

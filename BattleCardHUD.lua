@@ -1,5 +1,6 @@
--- BattleCardHUD.lua | 2026-12-08
+-- BattleCardHUD.lua | 2026-12-10
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ANDROID PLAIN CARDS | na Androidzie (ANDROID_PLAIN_CARDS) tla kart gladkie, bez kratki; zlota karta 242,184,48. iPad bez zmian
 -- SPEED COLOR | card play caption and card hop color for SPEED: light blue (90,200,255) instead of black
 -- CARD PLAY CAPTION | one big label (e.g. "DAMAGE +5", "HP X2", "RESPECT -1") at the card drop point, mid-screen height, 120 px like NOT ENOUGH RESPECT +20%, grows while fading (1.65 s), stat colors, thin black outline; small labels over hand cards removed (hop stays)
 -- CARD UPGRADE LABELS | +30% size, white outline, labels fly to the screen center and finish fading there
@@ -3363,7 +3364,7 @@ function BattleCardHUD:drawProceduralHeroBackground(bandColor)
     local shades = {214,219,223,228,233,238,242}
     local y,row = 0,0
 
-    while y < bodyTop do
+    while (not ANDROID_PLAIN_CARDS) and y < bodyTop do
         local tileH = math.min(pixelSize, bodyTop-y)
         local x,col = 0,0
 
@@ -4965,7 +4966,7 @@ function BattleCardHUD:drawTacticalProceduralBackground()
     }
 
     local y,row = 0,0
-    while y < bodyTop do
+    while (not ANDROID_PLAIN_CARDS) and y < bodyTop do
         local tileH = math.min(pixel,bodyTop-y)
         local x,col = 0,0
         while x < w do
@@ -5089,7 +5090,7 @@ function BattleCardHUD:drawFreeProceduralBackground()
     }
 
     local y,row = 0,0
-    while y < bodyTop do
+    while (not ANDROID_PLAIN_CARDS) and y < bodyTop do
         local tileH = math.min(pixel,bodyTop-y)
         local x,col = 0,0
         while x < w do
@@ -5155,7 +5156,7 @@ function BattleCardHUD:drawArenaRareBackground(isBlue)
     if isBlue then
         fill(120,175,255,255)
     else
-        fill(255,228,56,255)
+        if ANDROID_PLAIN_CARDS then fill(242,184,48,255) else fill(255,228,56,255) end
     end
     rect(2,2,w-4,h-4)  -- EDGE FIX: base inset 2 px, so it never shows as a white fringe outside the tiles/band
 
@@ -5183,7 +5184,7 @@ function BattleCardHUD:drawArenaRareBackground(isBlue)
     end
 
     local y,row=0,0
-    while y<bodyTop do
+    while (not ANDROID_PLAIN_CARDS) and y<bodyTop do
         local tileH=math.min(pixel,bodyTop-y)
         local x,col=0,0
         while x<w do
@@ -5974,10 +5975,10 @@ function BattleCardHUD:drawLockedCardBack(showLogo)
         color(40,40,46,255)
     }
 
-    fill(9,9,10,255)
+    if ANDROID_PLAIN_CARDS then fill(34,34,38,255) else fill(9,9,10,255) end
     rect(0,0,w,h)
 
-    for r=1,rows do
+    for r=1,(ANDROID_PLAIN_CARDS and 0 or rows) do
         for c=1,cols do
             local seed =
                 r*41
