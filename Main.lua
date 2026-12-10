@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-09
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ANDROID GAMMA | kolory liczone w GAMMA jak na iPadzie (bylo LINEAR: blade kolory i napisy); testowy napis CS: w rogu
 -- SHAPES | Android: rect/ellipse/line rysowane z obrazkow px_white/px_circle/px_ring
 -- BITMAP TEXT | Android: text()/textSize() draw VCR letters from vcr_XXXX glyph images (engine ignored font() and rasterized every string); colour from fill() via tint, CENTER/CORNER + textAlign, Polish letters fall back to ASCII
 -- ANDROID COMPAT | Codea modern (Android): VCROSDMono -> FSEX302 alias (VCR file bundled under that name), readImage/spriteSize/blendMode without deprecation warnings, music as looping sound() with the previous track always stopped
@@ -305,6 +306,45 @@ if BITMAP_TEXT_ENABLED then
         rawPopStyle()
     end
 end
+
+-- ANDROID GAMMA: silnik Android domyslnie liczy kolory w przestrzeni LINEAR
+-- (kolory jasnieja, polprzezroczyste i ciemne elementy blakna). iPad liczy w GAMMA.
+function forceGammaColorspace()
+    if not IS_MODERN_RUNTIME or GAMMA == nil then return end
+    local targets = {style, rawget(_G, "graphics"), rawget(_G, "render"),
+        rawget(_G, "renderer"), rawget(_G, "viewer"), rawget(_G, "scene"),
+        rawget(_G, "context"), rawget(_G, "device")}
+    local names = {"style", "graphics", "render", "renderer", "viewer", "scene", "context", "device"}
+    local found = nil
+    for i = 1, #names do
+        local t = targets[i]
+        if t ~= nil then
+            pcall(function()
+                local f = t.colorspace
+                if type(f) == "function" then f(GAMMA); found = found or names[i] end
+            end)
+        end
+    end
+    pcall(function() if type(colorspace) == "function" then colorspace(GAMMA); found = found or "global" end end)
+    GAMMA_TARGET = found or "none"
+end
+
+-- Wersja testowa Android: maly napis w rogu pokazuje, czy udalo sie przelaczyc kolory.
+function installGammaDebugOverlay()
+    if not IS_MODERN_RUNTIME or _G.__gammaOverlay or type(draw) ~= "function" then return end
+    _G.__gammaOverlay = true
+    local gameDraw = draw
+    draw = function(...)
+        gameDraw(...)
+        pushStyle()
+        fill(255, 255, 0)
+        fontSize(14)
+        textMode(CORNER)
+        text("CS:" .. tostring(GAMMA_TARGET), 6, 6)
+        popStyle()
+    end
+end
+forceGammaColorspace()
 
 -- BITMAP SHAPES (Android): silnik Android nie rysuje rect/ellipse/line
 -- (widac tylko obrazki). Ksztalty rysujemy z bialych obrazkow px_white /
@@ -11818,6 +11858,8 @@ function installViewportEdgeSeal()
 end
 
 function setup()
+    forceGammaColorspace()
+    installGammaDebugOverlay()
     Localization:load()
     updateGameViewport()
     -- Wszystkie zakladki sa juz wczytane: owijamy endGameViewport.
@@ -17818,6 +17860,7 @@ local function updateFrancoCounter(dt)
 end
 
 function draw()
+    forceGammaColorspace()
     aktualizujCzas()
 
     local dt =
