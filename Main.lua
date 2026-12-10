@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-09
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- BITMAP TEXT | Android: text()/textSize() draw VCR letters from vcr_XXXX glyph images (engine ignored font() and rasterized every string); colour from fill() via tint, CENTER/CORNER + textAlign, Polish letters fall back to ASCII
 -- ANDROID COMPAT | Codea modern (Android): VCROSDMono -> FSEX302 alias (VCR file bundled under that name), readImage/spriteSize/blendMode without deprecation warnings, music as looping sound() with the previous track always stopped
 -- FRANCO EARLY | columns 1-4 Franco counter scales by column (S 3+1 / 4+2 / 5+2, smaller reserve); ZOMO/Bolo unchanged
 -- FREE HERO FIX | nextHeroRespectFree reset with arena card upgrades (no 0 RESPECT carry-over to Team Manager / next arena)
@@ -162,6 +163,137 @@ if IS_MODERN_RUNTIME then
     end
     if type(style.blend) == "function" then
         blendMode = function(...) return style.blend(...) end
+    end
+end
+
+-- BITMAP TEXT (Android): silnik Android rysuje text() zawsze czcionka
+-- systemu (ignoruje font()) i dla kazdego napisu tworzy nowa bitmape.
+-- Tu text()/textSize() rysuja litery VCR z obrazkow vcr_XXXX (kod znaku hex,
+-- biale litery 96 px, dolaczone w paczce Android). Kolor = fill() przez tint().
+BITMAP_TEXT_ENABLED = IS_MODERN_RUNTIME and true or false
+if BITMAP_TEXT_ENABLED then
+    local GLYPH_PX, GLYPH_ADV, GLYPH_H = 96, 56.25, 85
+    local rawText, rawTextSize = text, textSize
+    local rawFontSize, rawTextMode, rawTextAlign = fontSize, textMode, textAlign
+    local rawFill, rawPushStyle, rawPopStyle, rawResetStyle = fill, pushStyle, popStyle, resetStyle
+    local rawSprite, rawSpriteMode, rawTint = sprite, spriteMode, tint
+    local TS = {size = 17, mode = nil, align = nil, fill = {255, 255, 255, 255}, n = 4}
+    local stack = {}
+    local glyphCache = {}
+    local FALLBACK = {
+        [0x104]="A",[0x106]="C",[0x118]="E",[0x141]="L",[0x143]="N",[0x15A]="S",[0x179]="Z",[0x17B]="Z",
+        [0x105]="a",[0x107]="c",[0x119]="e",[0x142]="l",[0x144]="n",[0x15B]="s",[0x17A]="z",[0x17C]="z",
+        [0xD7]="x",[0xB7]=".",[0x201E]='"',[0x2013]="-",[0x2014]="-"
+    }
+    local function glyph(cp)
+        local g = glyphCache[cp]
+        if g ~= nil then return g or nil end
+        local ok, key = pcall(function() return asset[string.format("vcr_%04x", cp)] end)
+        g = ok and key or false
+        if not g and FALLBACK[cp] then g = glyph(string.byte(FALLBACK[cp])) or false end
+        glyphCache[cp] = g
+        return g or nil
+    end
+    local function codepoints(line)
+        local list = {}
+        local ok = pcall(function()
+            for _, c in utf8.codes(line) do list[#list + 1] = c end
+        end)
+        if not ok then
+            list = {}
+            for i = 1, #line do list[#list + 1] = string.byte(line, i) end
+        end
+        return list
+    end
+    local function layout(str)
+        local lines, maxLen = {}, 0
+        for line in (str .. "\n"):gmatch("(.-)\n") do
+            local cps = codepoints(line)
+            lines[#lines + 1] = cps
+            if #cps > maxLen then maxLen = #cps end
+        end
+        return lines, maxLen
+    end
+    local function metrics()
+        local s = (TS.size or 17) / GLYPH_PX
+        return GLYPH_ADV * s, GLYPH_H * s
+    end
+
+    fontSize = function(...)
+        if select("#", ...) == 0 then return TS.size end
+        local v = ...
+        TS.size = tonumber(v) or TS.size
+        return rawFontSize(...)
+    end
+    textMode = function(...)
+        if select("#", ...) == 0 then return TS.mode end
+        TS.mode = ...
+        return rawTextMode(...)
+    end
+    textAlign = function(...)
+        if select("#", ...) == 0 then return TS.align end
+        TS.align = ...
+        if rawTextAlign then return rawTextAlign(...) end
+    end
+    fill = function(...)
+        local n = select("#", ...)
+        if n == 0 then return rawFill() end
+        TS.fill = {...}; TS.n = n
+        return rawFill(...)
+    end
+    pushStyle = function(...)
+        stack[#stack + 1] = {size = TS.size, mode = TS.mode, align = TS.align, fill = TS.fill, n = TS.n}
+        return rawPushStyle(...)
+    end
+    popStyle = function(...)
+        local s = table.remove(stack)
+        if s then TS.size, TS.mode, TS.align, TS.fill, TS.n = s.size, s.mode, s.align, s.fill, s.n end
+        return rawPopStyle(...)
+    end
+    resetStyle = function(...)
+        TS.size, TS.mode, TS.align, TS.fill, TS.n = 17, nil, nil, {255, 255, 255, 255}, 4
+        if rawResetStyle then return rawResetStyle(...) end
+    end
+
+    textSize = function(str)
+        if str == nil then return 0, 0 end
+        local lines, maxLen = layout(tostring(str))
+        local cw, ch = metrics()
+        return maxLen * cw, #lines * ch
+    end
+
+    text = function(str, x, y)
+        if str == nil then return end
+        str = tostring(str)
+        if str == "" then return end
+        x, y = x or 0, y or 0
+        local lines, maxLen = layout(str)
+        local cw, ch = metrics()
+        local boxW, boxH = maxLen * cw, #lines * ch
+        local left, top
+        if TS.mode == CENTER then
+            left, top = x - boxW * 0.5, y + boxH * 0.5
+        else
+            left, top = x, y + boxH
+        end
+        rawPushStyle()
+        rawSpriteMode(CORNER)
+        rawTint(table.unpack(TS.fill, 1, TS.n))
+        for i, cps in ipairs(lines) do
+            local lx = left
+            local lw = #cps * cw
+            if TS.align == CENTER then lx = left + (boxW - lw) * 0.5
+            elseif RIGHT ~= nil and TS.align == RIGHT then lx = left + boxW - lw end
+            local ly = top - i * ch
+            for _, cp in ipairs(cps) do
+                if cp ~= 32 then
+                    local g = glyph(cp) or glyph(63)
+                    if g then rawSprite(g, lx, ly, cw, ch) end
+                end
+                lx = lx + cw
+            end
+        end
+        rawPopStyle()
     end
 end
 
