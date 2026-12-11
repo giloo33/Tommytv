@@ -1,5 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-11
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- STARTUP V20 | Izzy z workiem o 8% nizej (sznurek nie wchodzi na logo), napis KREATYWNY TOMEK o 10% wiekszy (88)
 -- STARTUP SCREEN | ekran startowy 4 s: logo 30% mniejsze u gory, Izzy z workiem na srodku, na dole KREATYWNY TOMEK PREZENTUJE (czerwony), potem menu
 -- FILM 05 | dinner scene: table at the vertical screen centre, Izzy 205 px lower (feet on the chair-leg line)
 -- HERO FILM VOICE | new-hero welcome/bio voice retried every 0.15 s for 1.2 s when it fails to start (no free channel); source kept referenced
@@ -2974,14 +2975,14 @@ function StartupLoadingScreen:drawStartupScene()
         sprite(logo,x,h*.80,logo.width*size,logo.height*size)
     end
     popStyle()
-    self:drawScene(x,h*.44,z)
+    self:drawScene(x,h*.36,z)
     pushStyle()
     font("VCROSDMono")
     textMode(CENTER)
-    fontSize(80)
+    fontSize(88)
     fill(230,35,40,255)
     local en=Localization and Localization.currentLanguage=="EN"
-    text(en and "KREATYWNY TOMEK PRESENTS" or "KREATYWNY TOMEK PREZENTUJE",x,h*.12)
+    text(en and "KREATYWNY TOMEK PRESENTS" or "KREATYWNY TOMEK PREZENTUJE",x,h*.11)
     popStyle()
 end
 function StartupLoadingScreen:draw()

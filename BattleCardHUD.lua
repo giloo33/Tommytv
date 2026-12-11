@@ -1,5 +1,6 @@
 -- BattleCardHUD.lua | 2026-12-11
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ANDROID V20 | FREE / ARENA o 20% mniejsze (35 / 40), bez obrysu
 -- ANDROID PLAIN CARDS | gladkie tla kart (HERO kremowe, TACTICAL czerwone, BUILD bez kratki, zlota 242,184,48). V16: bez nazwy klasy na kartach HERO, dobrany rozmiar napisow zapamietany. V19: wiekszy prosty napis FREE / TA ARENA, prosty rewers bez ramy, L-ek i obwodek. iPad bez zmian
 -- SPEED COLOR | card play caption and card hop color for SPEED: light blue (90,200,255) instead of black
 -- CARD PLAY CAPTION | one big label (e.g. "DAMAGE +5", "HP X2", "RESPECT -1") at the card drop point, mid-screen height, 120 px like NOT ENOUGH RESPECT +20%, grows while fading (1.65 s), stat colors, thin black outline; small labels over hand cards removed (hop stays)
@@ -5148,7 +5149,8 @@ function BattleCardHUD:drawFreeProceduralBackground()
     font("VCROSDMono")
     textMode(CENTER)
     -- Android (maly ekran): wiekszy, prosty czarny napis (przy 27 litery zlewaly sie w kleks)
-    fontSize(ANDROID_PLAIN_CARDS and 44 or 27)
+    fontSize(ANDROID_PLAIN_CARDS and 35 or 27)
+    if ANDROID_PLAIN_CARDS then noStroke() end
     fill(0,0,0,255)
     text("FREE",w*0.5,h-bandH*0.5-1)
     popStyle()
@@ -5264,7 +5266,8 @@ function BattleCardHUD:drawArenaRareBackground(isBlue)
     fill(0,0,0,255)
     local label = Localization and Localization.currentLanguage == "EN" and "ARENA" or "TA ARENA"
     if ANDROID_PLAIN_CARDS then
-        local sz = 50
+        noStroke()
+        local sz = 40
         fontSize(sz)
         local tw = textSize(label)
         if tw > w*0.9 then sz = sz*w*0.9/tw end

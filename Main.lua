@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-11
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ANDROID V20 | jedna warstwa stylu (push/pop), ksztalty bez push/pop silnika, napisy bez obrysu, karty jako gotowe obrazki (reka, CARDS, wybor druzyny), LOG mierzony wprost w logice walki, plamy krwi: rozmiar z obrazka, licznik KAR/KREW
 -- ANDROID V19 | siatka z przycietymi brzegami na stale (bez linii), lzejszy styl (bez tabel), kolory w jednej warstwie, licznik LOG + 8 funkcji, bez planszy testowej; pauza przy wyjsciu z gry (appWillPause/appDidResume), zabezpieczenie runu: zamkniecie gry w walce = run przerwany
 -- ANDROID V14 | gladkie tla kart (zlota 242,184,48), kopie z marginesem dla obrazkow o nierownym rozmiarze (linie), pamiec asset[], ikony kart jako obrazek, licznik LOG/HERO, test czcionki style.atlas
 -- ANDROID V13 | tla kart w kratke rysowane raz do obrazka (setki prostokatow mniej), warianty linii: bez obrysu / bez wypelnienia, ruchome probki na planszy
@@ -168,6 +169,14 @@ if IS_MODERN_RUNTIME then
             local ok, r = pcall(image.read, first, ...)
             img = ok and r or nil
         end
+        if not img and SPRITE_BAKE_INFO then
+            -- v20: zapas - rozmiar z informacji o obrazku (plamy krwi itp.)
+            local okI, inf = pcall(SPRITE_BAKE_INFO, first)
+            if okI and inf and inf.w then
+                pcall(function() spriteSizeCache[first] = {inf.w, inf.h} end)
+                return inf.w, inf.h
+            end
+        end
         if not img then return 0, 0 end
         local w, h = img.width or 0, img.height or 0
         pcall(function() spriteSizeCache[first] = {w, h} end)
@@ -287,6 +296,7 @@ if IS_MODERN_RUNTIME then
         end
     end
     local rawT, rawNT = tint, noTint
+    TINT_RAW = rawT
     local T = TINTV
     if type(rawT) == "function" then
         tint = function(...)
@@ -338,6 +348,7 @@ if SPRITE_BAKE_ENABLED then
 
     -- Biezacy spriteMode (potrzebny do przesuniecia o margines).
     local SM = {mode = CENTER}
+    BAKE_SM = SM
     local smStack = {}
     spriteMode = function(...)
         if select("#", ...) == 0 then return SM.mode end
@@ -875,6 +886,11 @@ if BITMAP_TEXT_ENABLED then
         return rawFill(...)
     end
     local depth = 0
+    -- v20: jedna warstwa stylu - tryb sprite i zabarwienie zapamietywane tu,
+    -- wprost silnik (style.push), bez drugiego opakowania pod spodem.
+    local SMb, TVb = BAKE_SM, TINTV
+    local sPush, sPop = rawPushStyle, rawPopStyle
+    if SMb then sPush, sPop = ePush, ePop end
     pushStyle = function(...)
         depth = depth + 1
         local c = stack[depth]
@@ -883,7 +899,9 @@ if BITMAP_TEXT_ENABLED then
         c.sn, c.strokeW, c.rectMode, c.ellipseMode = TS.sn, TS.strokeW, TS.rectMode, TS.ellipseMode
         c.f1, c.f2, c.f3, c.f4 = FILLT[1], FILLT[2], FILLT[3], FILLT[4]
         c.s1, c.s2, c.s3, c.s4 = STROKET[1], STROKET[2], STROKET[3], STROKET[4]
-        return rawPushStyle(...)
+        if SMb then c.sm = SMb.mode end
+        c.ton, c.tr, c.tg, c.tb, c.ta = TVb.on, TVb.r, TVb.g, TVb.b, TVb.a
+        return sPush(...)
     end
     popStyle = function(...)
         local c = stack[depth]
@@ -892,9 +910,11 @@ if BITMAP_TEXT_ENABLED then
             TS.sn, TS.strokeW, TS.rectMode, TS.ellipseMode = c.sn, c.strokeW, c.rectMode, c.ellipseMode
             FILLT[1], FILLT[2], FILLT[3], FILLT[4] = c.f1, c.f2, c.f3, c.f4
             STROKET[1], STROKET[2], STROKET[3], STROKET[4] = c.s1, c.s2, c.s3, c.s4
+            if SMb then SMb.mode = c.sm or CENTER end
+            TVb.on, TVb.r, TVb.g, TVb.b, TVb.a = c.ton, c.tr, c.tg, c.tb, c.ta
             depth = depth - 1
         end
-        return rawPopStyle(...)
+        return sPop(...)
     end
     resetStyle = function(...)
         defaults()
@@ -1030,6 +1050,10 @@ if BITMAP_TEXT_ENABLED then
         if ENGINE_TEXT then applyEngineText() end
         return r
     end
+    -- v20: silnik Androida obrysowuje napisy biezacym strokeWidth (na iPadzie
+    -- napisy bez obrysu) - na czas napisu obrys wylaczany.
+    local SW0 = nil
+    pcall(function() if type(style.strokeWidth) == "function" then SW0 = style.strokeWidth end end)
     local bitmapTextSize = textSize
     textSize = function(str, ...)
         if ENGINE_TEXT then
@@ -1048,6 +1072,13 @@ if BITMAP_TEXT_ENABLED then
             -- silnik traktuje "<" jak znacznik i gubi caly napis
             if type(str) == "string" and str:find("[<>]") then
                 str = str:gsub("[<>]", {[">"] = "[", ["<"] = "]"})
+            end
+            local sw = TS.strokeW
+            if SW0 and sw and sw > 0 then
+                SW0(0)
+                rawText(str, x, y, ...)
+                SW0(sw)
+                return
             end
             return rawText(str, x, y, ...)
         end
@@ -1383,9 +1414,12 @@ local function drawFpsCounter()
         fpsShown = math.floor(f / fpsAcc + 0.5)
         local function ms(v) return math.floor((v or 0) / f * 1000 + .5) end
         local function per(v) return math.floor((v or 0) / f + .5) end
-        profShown = string.format("RYS %d LOG %d NAP %d ms | OBR %d NAP %d KSZ %d | AS %d WOL %d | KOP %s | MB %d%s",
+        local CF, BS = CARD_FACE_STATS or {}, BLOOD_STATS or {}
+        profShown = string.format("RYS %d LOG %d NAP %d ms | OBR %d NAP %d KSZ %d | KAR %d/%d %s%s | KREW %d %dx%d | KOP %s | MB %d%s",
             ms(profAcc.draw), ms(profAcc.upd), ms(profAcc.txtT),
-            per(profAcc.spr), per(profAcc.txt), per(profAcc.shp), per(profAcc.miss), per(profAcc.slow),
+            per(profAcc.spr), per(profAcc.txt), per(profAcc.shp),
+            CF.live or 0, CF.made or 0, tostring(CF.test), (CF.failed or 0) > 0 and (" E" .. tostring(CF.failed)) or "",
+            BS.n or 0, BS.w or 0, BS.h or 0,
             tostring(SPRITE_BAKE_STATS and SPRITE_BAKE_STATS.live or 0),
             math.floor(collectgarbage("count") / 1024), ENGINE_TEXT and " ATLAS" or " LITERY")
         profAcc.draw, profAcc.spr, profAcc.txt, profAcc.shp, profAcc.txtT = 0, 0, 0, 0, 0
@@ -1431,10 +1465,17 @@ function installAndroidDiag()
         end
         lastFrameT = nowT
         -- v17: kwadraty ikon z powrotem (szybkosc FREE/BUILD); tla kart gladkie, bez kopii
-        if not cardBgInstalled then cardBgInstalled = true; pcall(installIconCache) end
+        if not cardBgInstalled then
+            cardBgInstalled = true
+            pcall(installIconCache)
+            pcall(installCardFaceCache)
+        end
+        if not _G.__bloodFix and GroundBlood then pcall(installGroundBloodFix) end
         if not profTimersOn and not loading then profTimersOn = true; pcall(installProfTimers) end
         if processCardBgQueue then pcall(processCardBgQueue, 2) end
         if processIconQueue then pcall(processIconQueue, 3) end
+        if processCardFaceQueue then pcall(processCardFaceQueue, loading and 0 or 2) end
+        if groundBlood and groundBlood.stains then BLOOD_STATS.n = #groundBlood.stains end
         if ENGINE_TEXT == false and applyEngineText then pcall(applyEngineText) end
         if active then
             local ok = pcall(drawAndroidDiag)
@@ -1495,13 +1536,19 @@ if BITMAP_TEXT_ENABLED and BITMAP_STYLE then
         local prevMode = rawSpriteMode()
         local TVp = TINTV
         local sOn, sR, sG, sB, sA = TVp.on, TVp.r, TVp.g, TVp.b, TVp.a
-        ePush()
+        -- v20: bez push/pop silnika - zabarwienie i tryb odtwarzane recznie
+        local TR = TINT_RAW
+        if not TR then ePush() end
         rawSpriteMode(mode or CORNER)
         rawTint(table.unpack(args, 1, n))
         -- v17: prostokaty (px_white) wprost silnikiem, kola przez kopie
         if img == shapeImg("px_white") then engSprite(img, x, y, w, h)
         else wrapSprite(img, x, y, w, h) end
-        ePop()
+        if TR then
+            if sOn then TR(sR, sG, sB, sA) else TR(255, 255, 255, 255) end
+        else
+            ePop()
+        end
         TVp.on, TVp.r, TVp.g, TVp.b, TVp.a = sOn, sR, sG, sB, sA
         rawSpriteMode(prevMode)
     end
@@ -13163,6 +13210,172 @@ function installIconCache()
     end
 end
 
+-- KARTY JAKO GOTOWE OBRAZKI (Android, v20): twarz karty (tlo, postac,
+-- liczby, napisy, ikony) rysowana raz do obrazka i potem wklejana jednym
+-- rysowaniem. Klucz: karta + koszt RESPECT + jezyk + statystyki HERO.
+-- Obrazek odswiezany co kilka sekund (bez zmiany klucza) - zapas na
+-- zmiany, ktorych klucz nie widzi. Przygaszenie, odliczanie i blokada
+-- rysuje gra nad obrazkiem, jak dotad.
+CARD_FACE_STATS = {made = 0, failed = 0, live = 0, hit = 0, on = true, err = nil, test = "-"}
+function installCardFaceCache()
+    if not IS_MODERN_RUNTIME or type(BattleCardHUD) ~= "table" or _G.__cardFaceCache then return end
+    _G.__cardFaceCache = true
+    local W0, H0 = BattleCardHUD.CARD_W or 260, BattleCardHUD.CARD_H or 372
+    local PADC = 24
+    local MAX, REFRESH = 80, 240
+    local cache, pending, jobs, grave = {}, {}, {}, {}
+    local count, frame, tested = 0, 0, false
+    local function lang() return (Localization and Localization.currentLanguage) or "PL" end
+    local function heroKey(heroId)
+        local h = HeroCardTestData and HeroCardTestData.getHero and HeroCardTestData.getHero(heroId)
+        if not h then return nil end
+        local cost = getHeroRespectCost and getHeroRespectCost(heroId) or h.respect
+        return "H|" .. tostring(heroId) .. "|" .. tostring(cost) .. "|" .. lang() .. "|" .. tostring(h.damage)
+            .. "|" .. tostring(h.damageText) .. "|" .. tostring(h.maxHP) .. "|" .. tostring(h.health)
+            .. "|" .. tostring(h.displayName)
+    end
+    local function blueKey(cardId)
+        if type(cardId) == "table" then cardId = cardId.id end
+        if cardId == nil then return nil end
+        return "B|" .. tostring(cardId) .. "|" .. lang()
+    end
+    local function textTest()
+        -- czy napis silnika trafia do obrazka (tylko informacja w liczniku)
+        local ok, res = pcall(function()
+            local t = image(64, 32)
+            setContext(t)
+            background(0, 0, 0, 0)
+            pushStyle()
+            fill(255, 255, 255, 255); fontSize(26); textMode(CENTER)
+            text("88", 32, 16)
+            popStyle()
+            setContext()
+            for xx = 6, 58, 4 do
+                for yy = 4, 28, 3 do
+                    local _, _, _, a = t:get(xx, yy)
+                    if a and a > 0 then return "ok" end
+                end
+            end
+            return "pusty"
+        end)
+        CARD_FACE_STATS.test = ok and res or "?"
+    end
+    function processCardFaceQueue(limit)
+        frame = frame + 1
+        if not tested then tested = true; textTest() end
+        local n = 0
+        while #jobs > 0 and n < (limit or 2) do
+            local job = table.remove(jobs, 1)
+            pending[job.key] = nil
+            local Wp, Hp = W0 + 2 * PADC, H0 + 2 * PADC
+            local prevOv = BAKE_SCALE_OVERRIDE
+            local ok, rt = pcall(function()
+                local rt = image(Wp, Hp)
+                setContext(rt)
+                background(0, 0, 0, 0)
+                pushMatrix()
+                resetMatrix()
+                pushStyle()
+                translate(PADC, PADC)
+                BAKE_SCALE_OVERRIDE = 1
+                CARD_FACE_RENDERING = true
+                local ok2, err = pcall(job.orig, job.self, job.id, table.unpack(job.args, 1, job.n))
+                CARD_FACE_RENDERING = false
+                BAKE_SCALE_OVERRIDE = prevOv
+                popStyle()
+                popMatrix()
+                setContext()
+                if not ok2 then error(err) end
+                return rt
+            end)
+            CARD_FACE_RENDERING = false
+            BAKE_SCALE_OVERRIDE = prevOv
+            if ok and rt then
+                local old = cache[job.key]
+                if old and old.rt then grave[#grave + 1] = {rt = old.rt, f = frame}
+                else count = count + 1 end
+                cache[job.key] = {rt = rt, made = frame, last = frame}
+                CARD_FACE_STATS.made = CARD_FACE_STATS.made + 1
+            else
+                if not (cache[job.key] and cache[job.key].rt) then cache[job.key] = false end
+                CARD_FACE_STATS.failed = CARD_FACE_STATS.failed + 1
+                CARD_FACE_STATS.err = tostring(rt):gsub("^.-:%d+: ", ""):sub(1, 40)
+            end
+            n = n + 1
+        end
+        -- limit: najdawniej uzywane karty usuwane (zwolnienie po kilku klatkach)
+        if count > MAX then
+            local list = {}
+            for k, e in pairs(cache) do if e and e.rt then list[#list + 1] = {k, e.last} end end
+            table.sort(list, function(a, b) return a[2] < b[2] end)
+            for j = 1, math.min(#list, count - MAX + 10) do
+                local k = list[j][1]
+                grave[#grave + 1] = {rt = cache[k].rt, f = frame}
+                cache[k] = nil
+                count = count - 1
+            end
+        end
+        local keep = {}
+        for _, g in ipairs(grave) do if frame - g.f < 8 then keep[#keep + 1] = g end end
+        grave = keep
+        CARD_FACE_STATS.live = count
+    end
+    local function wrap(name, keyFn)
+        local orig = BattleCardHUD[name]
+        if type(orig) ~= "function" then return end
+        BattleCardHUD[name] = function(self, id, ...)
+            if not CARD_FACE_STATS.on or CARD_FACE_RENDERING then return orig(self, id, ...) end
+            local okK, key = pcall(keyFn, id)
+            if not okK or not key then return orig(self, id, ...) end
+            local e = cache[key]
+            if e and e.rt then
+                e.last = frame
+                if frame - e.made > REFRESH and not pending[key] then
+                    pending[key] = true
+                    jobs[#jobs + 1] = {key = key, self = self, orig = orig, id = id, args = {...}, n = select("#", ...)}
+                end
+                local pm = spriteMode()
+                spriteMode(CORNER)
+                local draw = SPRITE_RAW or sprite
+                draw(e.rt, -PADC, -PADC, W0 + 2 * PADC, H0 + 2 * PADC)
+                spriteMode(pm)
+                CARD_FACE_STATS.hit = CARD_FACE_STATS.hit + 1
+                return
+            end
+            if e == nil and not pending[key] then
+                pending[key] = true
+                jobs[#jobs + 1] = {key = key, self = self, orig = orig, id = id, args = {...}, n = select("#", ...)}
+            end
+            return orig(self, id, ...)
+        end
+    end
+    wrap("drawHeroCardFace", heroKey)
+    wrap("drawBlueCardFace", blueKey)
+end
+
+-- PLAMY KRWI (Android, v20): rozmiar plamy z informacji o obrazku, gdy
+-- spriteSize nie poda rozmiaru (inaczej plama ma 0x0 i jej nie widac).
+-- Skala bez zmian: PNG x EFFECT_VISUAL_SCALE (2.0) jak w oryginale.
+BLOOD_STATS = {n = 0, w = 0, h = 0}
+function installGroundBloodFix()
+    if not IS_MODERN_RUNTIME or type(GroundBlood) ~= "table" or _G.__bloodFix then return end
+    _G.__bloodFix = true
+    local orig = GroundBlood.getRenderedSize
+    GroundBlood.getRenderedSize = function(self, img)
+        local w, h = 0, 0
+        if orig then w, h = orig(self, img) end
+        if (not w or w <= 0) and img and SPRITE_BAKE_INFO then
+            local ok, inf = pcall(SPRITE_BAKE_INFO, img)
+            if ok and inf and inf.w then
+                local sc = self.visualScale or 2.00
+                w, h = inf.w * sc, inf.h * sc
+            end
+        end
+        BLOOD_STATS.w, BLOOD_STATS.h = math.floor(w or 0), math.floor(h or 0)
+        return w or 0, h or 0
+    end
+end
+
 -- LICZNIK: czas logiki (wszystkie :update) i rysowania kart HERO.
 function installProfTimers()
     local clock = os.clock
@@ -13183,12 +13396,6 @@ function installProfTimers()
             local t0 = clock()
             return finishU(t0, pcall(f, ...))
         end)
-    end
-    for name, t in pairs(_G) do
-        if type(t) == "table" and type(name) == "string" and name:match("^%u") and rawget(t, "update")
-            and t ~= _G and name ~= "PROF" and name ~= "GameAudio" then
-            wrapUpd(t, "update")
-        end
     end
     local function finishH(t0, ok, ...)
         PROF.hero = PROF.hero + (clock() - t0)
@@ -19616,6 +19823,9 @@ function draw()
         if PlaytestStats and not (FreeFight and FreeFight.active) then PlaytestStats:add("battleTime",dt or 0,true) end
     end
 
+    -- Licznik LOG (Android): czas logiki walki w tej klatce.
+    PROF_T0 = os.clock()
+
     -- Timer TACTICAL STUN odliczamy raz na klatke, niezaleznie od liczby ENEMY.
     updateTacticalGlobalStunWindow(dt)
     updateTacticalBombardment(dt)
@@ -19767,6 +19977,8 @@ function draw()
 
 
     cleanupRemoved()
+
+    if PROF and PROF_T0 then PROF.upd = (PROF.upd or 0) + (os.clock() - PROF_T0); PROF_T0 = nil end
 
     ------------------------------------------------
     -- RENDER STAŁEGO ŚWIATA 2560 x 1440
