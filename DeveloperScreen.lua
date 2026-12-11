@@ -1,5 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-11
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- STARTUP V21 | logo na ekranie startowym o 30% wieksze (srodek na 81% wysokosci)
 -- STARTUP V20 | Izzy z workiem o 8% nizej (sznurek nie wchodzi na logo), napis KREATYWNY TOMEK o 10% wiekszy (88)
 -- STARTUP SCREEN | ekran startowy 4 s: logo 30% mniejsze u gory, Izzy z workiem na srodku, na dole KREATYWNY TOMEK PREZENTUJE (czerwony), potem menu
 -- FILM 05 | dinner scene: table at the vertical screen centre, Izzy 205 px lower (feet on the chair-leg line)
@@ -2971,8 +2972,8 @@ function StartupLoadingScreen:drawStartupScene()
     if self.logo then
         local logo=self.logo
         local fit=math.min(w*.40/logo.width,h*.21/logo.height)
-        local size=fit*1.10*.70*(1+.025*math.sin(self.elapsed*3))
-        sprite(logo,x,h*.80,logo.width*size,logo.height*size)
+        local size=fit*1.10*.70*1.30*(1+.025*math.sin(self.elapsed*3))
+        sprite(logo,x,h*.81,logo.width*size,logo.height*size)
     end
     popStyle()
     self:drawScene(x,h*.36,z)

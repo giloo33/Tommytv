@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-11
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ANDROID V21 | gotowe karty w rozmiarze ekranowym (skala z pushMatrix/scale), zapas 10, klucz z obrazen/HP na zywo, bez obrazka w czasie pulsowania; szybsze klasy (podklasy bez funkcji wyszukiwania); mapa swiata: kopie obrazkow robione od razu, niegotowa klatka zakryta
 -- ANDROID V20 | jedna warstwa stylu (push/pop), ksztalty bez push/pop silnika, napisy bez obrysu, karty jako gotowe obrazki (reka, CARDS, wybor druzyny), LOG mierzony wprost w logice walki, plamy krwi: rozmiar z obrazka, licznik KAR/KREW
 -- ANDROID V19 | siatka z przycietymi brzegami na stale (bez linii), lzejszy styl (bez tabel), kolory w jednej warstwie, licznik LOG + 8 funkcji, bez planszy testowej; pauza przy wyjsciu z gry (appWillPause/appDidResume), zabezpieczenie runu: zamkniecie gry w walce = run przerwany
 -- ANDROID V14 | gladkie tla kart (zlota 242,184,48), kopie z marginesem dla obrazkow o nierownym rozmiarze (linie), pamiec asset[], ikony kart jako obrazek, licznik LOG/HERO, test czcionki style.atlas
@@ -1457,6 +1458,8 @@ function installAndroidDiag()
             if processTextBakeQueue then pcall(processTextBakeQueue, 10) end
         end
         if resetMeshPool then resetMeshPool() end
+        if resetMatrixScaleTracker then resetMatrixScaleTracker() end
+        ANDROID_FRAME_NO = (ANDROID_FRAME_NO or 0) + 1
         -- v19: dluga przerwa miedzy klatkami = gra byla w tle -> pauza
         local nowT = os.time()
         if lastFrameT and nowT - lastFrameT >= 3 and not loading then
@@ -1468,6 +1471,8 @@ function installAndroidDiag()
         if not cardBgInstalled then
             cardBgInstalled = true
             pcall(installIconCache)
+            pcall(installMatrixScaleTracker)
+            pcall(installClassFlatten)
             pcall(installCardFaceCache)
         end
         if not _G.__bloodFix and GroundBlood then pcall(installGroundBloodFix) end
@@ -1489,6 +1494,31 @@ function installAndroidDiag()
         hotStart()
         gameDraw(...)
         hotStop()
+        -- v21: wejscie na mape swiata - brakujace kopie obrazkow robione od
+        -- razu (wiekszy budzet), a niegotowa klatka zakryta na czarno,
+        -- zamiast pokazywac mape bez ikon i z bladym tlem.
+        if gameState ~= mapWarmState then
+            mapWarmState = gameState
+            if gameState == "world_map_test" then mapWarmFrames = 24 end
+        end
+        if (mapWarmFrames or 0) > 0 then
+            mapWarmFrames = mapWarmFrames - 1
+            local q = spriteBakeQueueSize and spriteBakeQueueSize() or 0
+            if q > 0 then
+                if processSpriteBakeQueue then pcall(processSpriteBakeQueue, 200, 0.06) end
+                pcall(function()
+                    pushStyle()
+                    resetMatrix()
+                    noStroke()
+                    fill(0, 0, 0, 255)
+                    rectMode(CORNER)
+                    rect(-10, -10, WIDTH + 20, HEIGHT + 20)
+                    popStyle()
+                end)
+            else
+                mapWarmFrames = 0
+            end
+        end
         profAddFrame(os.clock() - t0)
         pcall(drawFpsCounter)
     end
@@ -13210,31 +13240,89 @@ function installIconCache()
     end
 end
 
--- KARTY JAKO GOTOWE OBRAZKI (Android, v20): twarz karty (tlo, postac,
+-- SKALA RYSOWANIA (Android, v21): gra sledzi biezaca skale z pushMatrix /
+-- popMatrix / resetMatrix / scale, zeby gotowe karty powstawaly w takim
+-- rozmiarze, w jakim karta jest na ekranie (bez zmniejszania = bez
+-- schodkow i kresek na brzegach).
+MATRIX_SCALE = 1
+local MST_STACK, MST_N = {}, 0
+function resetMatrixScaleTracker() MATRIX_SCALE = 1; MST_N = 0 end
+function installMatrixScaleTracker()
+    if not IS_MODERN_RUNTIME or _G.__matrixScaleTracker then return end
+    _G.__matrixScaleTracker = true
+    local rPush, rPop, rReset, rScale = pushMatrix, popMatrix, resetMatrix, scale
+    pushMatrix = function(...)
+        MST_N = MST_N + 1
+        MST_STACK[MST_N] = MATRIX_SCALE
+        return rPush(...)
+    end
+    popMatrix = function(...)
+        if MST_N > 0 then
+            MATRIX_SCALE = MST_STACK[MST_N]
+            MST_N = MST_N - 1
+        end
+        return rPop(...)
+    end
+    resetMatrix = function(...)
+        MATRIX_SCALE = 1
+        return rReset(...)
+    end
+    scale = function(...)
+        local x, y = ...
+        if type(x) == "number" then
+            local s = x
+            if type(y) == "number" then s = math.sqrt(math.abs(x * y)) end
+            MATRIX_SCALE = MATRIX_SCALE * math.abs(s)
+        end
+        return rScale(...)
+    end
+end
+
+-- KARTY JAKO GOTOWE OBRAZKI (Android, v20/v21): twarz karty (tlo, postac,
 -- liczby, napisy, ikony) rysowana raz do obrazka i potem wklejana jednym
--- rysowaniem. Klucz: karta + koszt RESPECT + jezyk + statystyki HERO.
--- Obrazek odswiezany co kilka sekund (bez zmiany klucza) - zapas na
--- zmiany, ktorych klucz nie widzi. Przygaszenie, odliczanie i blokada
+-- rysowaniem. Klucz: karta + koszt RESPECT + jezyk + statystyki HERO
+-- na zywo (po wzmocnieniach) + rozmiar na ekranie.
+-- v21: obrazek w rozmiarze ekranowym (2 tekstele na punkt ekranu),
+-- zapas wokol karty 10 zamiast 24, w czasie pulsowania liczb karta
+-- rysowana normalnie (bez obrazka). Przygaszenie, odliczanie i blokada
 -- rysuje gra nad obrazkiem, jak dotad.
 CARD_FACE_STATS = {made = 0, failed = 0, live = 0, hit = 0, on = true, err = nil, test = "-"}
 function installCardFaceCache()
     if not IS_MODERN_RUNTIME or type(BattleCardHUD) ~= "table" or _G.__cardFaceCache then return end
     _G.__cardFaceCache = true
     local W0, H0 = BattleCardHUD.CARD_W or 260, BattleCardHUD.CARD_H or 372
-    local PADC = 24
-    local MAX, REFRESH = 80, 240
-    local cache, pending, jobs, grave = {}, {}, {}, {}
+    local PADC = 10
+    local MAX, REFRESH = 90, 240
+    local cache, pending, jobs, grave, lastOf = {}, {}, {}, {}, {}
     local count, frame, tested = 0, 0, false
+    local log2 = math.log(2)
     local function lang() return (Localization and Localization.currentLanguage) or "PL" end
-    local function heroKey(heroId)
+    -- rozmiar obrazka: tekstele na jednostke karty, schodkami co ok. 26%
+    local function bucket()
+        local k = (MATRIX_SCALE or 1) * 2
+        if k ~= k or k <= 0 then k = 1 end
+        k = math.max(0.12, math.min(1.0, k))
+        local e = math.ceil(math.log(k) / log2 * 3) / 3
+        return math.min(1.0, 2 ^ e)
+    end
+    local function pulsing(self, heroId)
+        local a = self.heroHPPulseTimers and self.heroHPPulseTimers[heroId]
+        local b = self.heroDamagePulseTimers and self.heroDamagePulseTimers[heroId]
+        return (a and a > 0) or (b and b > 0)
+    end
+    local function heroKey(self, heroId)
         local h = HeroCardTestData and HeroCardTestData.getHero and HeroCardTestData.getHero(heroId)
         if not h then return nil end
+        if pulsing(self, h.id or heroId) then return nil end
         local cost = getHeroRespectCost and getHeroRespectCost(heroId) or h.respect
-        return "H|" .. tostring(heroId) .. "|" .. tostring(cost) .. "|" .. lang() .. "|" .. tostring(h.damage)
-            .. "|" .. tostring(h.damageText) .. "|" .. tostring(h.maxHP) .. "|" .. tostring(h.health)
+        local dmg, hp = h.damage, h.maxHP
+        if self.getLiveHeroTotalDamageDisplay then dmg = self:getLiveHeroTotalDamageDisplay(h) end
+        if self.getLiveHeroMaxHPDisplay then hp = self:getLiveHeroMaxHPDisplay(h) end
+        return "H|" .. tostring(heroId) .. "|" .. tostring(cost) .. "|" .. lang() .. "|" .. tostring(dmg)
+            .. "|" .. tostring(h.damageText) .. "|" .. tostring(hp) .. "|" .. tostring(h.health)
             .. "|" .. tostring(h.displayName)
     end
-    local function blueKey(cardId)
+    local function blueKey(self, cardId)
         if type(cardId) == "table" then cardId = cardId.id end
         if cardId == nil then return nil end
         return "B|" .. tostring(cardId) .. "|" .. lang()
@@ -13267,41 +13355,51 @@ function installCardFaceCache()
         while #jobs > 0 and n < (limit or 2) do
             local job = table.remove(jobs, 1)
             pending[job.key] = nil
-            local Wp, Hp = W0 + 2 * PADC, H0 + 2 * PADC
-            local prevOv = BAKE_SCALE_OVERRIDE
-            local ok, rt = pcall(function()
-                local rt = image(Wp, Hp)
-                setContext(rt)
-                background(0, 0, 0, 0)
-                pushMatrix()
-                resetMatrix()
-                pushStyle()
-                translate(PADC, PADC)
-                BAKE_SCALE_OVERRIDE = 1
-                CARD_FACE_RENDERING = true
-                local ok2, err = pcall(job.orig, job.self, job.id, table.unpack(job.args, 1, job.n))
+            -- w czasie pulsowania nie zapisujemy (puls trafilby do obrazka)
+            if job.hero and pulsing(job.self, job.id) then
+                n = n + 1
+            else
+                local kb = job.kb
+                local Wp = math.max(8, math.ceil((W0 + 2 * PADC) * kb))
+                local Hp = math.max(8, math.ceil((H0 + 2 * PADC) * kb))
+                local prevOv = BAKE_SCALE_OVERRIDE
+                local ok, rt = pcall(function()
+                    local rt = image(Wp, Hp)
+                    setContext(rt)
+                    background(0, 0, 0, 0)
+                    pushMatrix()
+                    resetMatrix()
+                    pushStyle()
+                    scale(Wp / (W0 + 2 * PADC), Hp / (H0 + 2 * PADC))
+                    translate(PADC, PADC)
+                    BAKE_SCALE_OVERRIDE = kb
+                    CARD_FACE_RENDERING = true
+                    local ok2, err = pcall(job.orig, job.self, job.id, table.unpack(job.args, 1, job.n))
+                    CARD_FACE_RENDERING = false
+                    BAKE_SCALE_OVERRIDE = prevOv
+                    popStyle()
+                    popMatrix()
+                    setContext()
+                    if not ok2 then error(err) end
+                    return rt
+                end)
                 CARD_FACE_RENDERING = false
                 BAKE_SCALE_OVERRIDE = prevOv
-                popStyle()
-                popMatrix()
-                setContext()
-                if not ok2 then error(err) end
-                return rt
-            end)
-            CARD_FACE_RENDERING = false
-            BAKE_SCALE_OVERRIDE = prevOv
-            if ok and rt then
-                local old = cache[job.key]
-                if old and old.rt then grave[#grave + 1] = {rt = old.rt, f = frame}
-                else count = count + 1 end
-                cache[job.key] = {rt = rt, made = frame, last = frame}
-                CARD_FACE_STATS.made = CARD_FACE_STATS.made + 1
-            else
-                if not (cache[job.key] and cache[job.key].rt) then cache[job.key] = false end
-                CARD_FACE_STATS.failed = CARD_FACE_STATS.failed + 1
-                CARD_FACE_STATS.err = tostring(rt):gsub("^.-:%d+: ", ""):sub(1, 40)
+                if ok and rt then
+                    local old = cache[job.key]
+                    if old and old.rt then grave[#grave + 1] = {rt = old.rt, f = frame}
+                    else count = count + 1 end
+                    local e = {rt = rt, made = frame, last = frame}
+                    cache[job.key] = e
+                    lastOf[job.base] = e
+                    CARD_FACE_STATS.made = CARD_FACE_STATS.made + 1
+                else
+                    if not (cache[job.key] and cache[job.key].rt) then cache[job.key] = false end
+                    CARD_FACE_STATS.failed = CARD_FACE_STATS.failed + 1
+                    CARD_FACE_STATS.err = tostring(rt):gsub("^.-:%d+: ", ""):sub(1, 40)
+                end
+                n = n + 1
             end
-            n = n + 1
         end
         -- limit: najdawniej uzywane karty usuwane (zwolnienie po kilku klatkach)
         if count > MAX then
@@ -13310,7 +13408,9 @@ function installCardFaceCache()
             table.sort(list, function(a, b) return a[2] < b[2] end)
             for j = 1, math.min(#list, count - MAX + 10) do
                 local k = list[j][1]
-                grave[#grave + 1] = {rt = cache[k].rt, f = frame}
+                local e = cache[k]
+                grave[#grave + 1] = {rt = e.rt, f = frame}
+                for b, le in pairs(lastOf) do if le == e then lastOf[b] = nil end end
                 cache[k] = nil
                 count = count - 1
             end
@@ -13320,37 +13420,98 @@ function installCardFaceCache()
         grave = keep
         CARD_FACE_STATS.live = count
     end
-    local function wrap(name, keyFn)
+    local function drawEntry(e)
+        local pm = spriteMode()
+        spriteMode(CORNER)
+        local draw = SPRITE_RAW or sprite
+        draw(e.rt, -PADC, -PADC, W0 + 2 * PADC, H0 + 2 * PADC)
+        spriteMode(pm)
+        CARD_FACE_STATS.hit = CARD_FACE_STATS.hit + 1
+    end
+    local function wrap(name, keyFn, isHero)
         local orig = BattleCardHUD[name]
         if type(orig) ~= "function" then return end
         BattleCardHUD[name] = function(self, id, ...)
             if not CARD_FACE_STATS.on or CARD_FACE_RENDERING then return orig(self, id, ...) end
-            local okK, key = pcall(keyFn, id)
-            if not okK or not key then return orig(self, id, ...) end
+            local okK, base = pcall(keyFn, self, id)
+            if not okK or not base then return orig(self, id, ...) end
+            local kb = bucket()
+            local key = base .. "|" .. kb
             local e = cache[key]
             if e and e.rt then
                 e.last = frame
                 if frame - e.made > REFRESH and not pending[key] then
                     pending[key] = true
-                    jobs[#jobs + 1] = {key = key, self = self, orig = orig, id = id, args = {...}, n = select("#", ...)}
+                    jobs[#jobs + 1] = {key = key, base = base, kb = kb, hero = isHero, self = self,
+                        orig = orig, id = id, args = {...}, n = select("#", ...)}
                 end
-                local pm = spriteMode()
-                spriteMode(CORNER)
-                local draw = SPRITE_RAW or sprite
-                draw(e.rt, -PADC, -PADC, W0 + 2 * PADC, H0 + 2 * PADC)
-                spriteMode(pm)
-                CARD_FACE_STATS.hit = CARD_FACE_STATS.hit + 1
-                return
+                return drawEntry(e)
             end
             if e == nil and not pending[key] then
                 pending[key] = true
-                jobs[#jobs + 1] = {key = key, self = self, orig = orig, id = id, args = {...}, n = select("#", ...)}
+                jobs[#jobs + 1] = {key = key, base = base, kb = kb, hero = isHero, self = self,
+                    orig = orig, id = id, args = {...}, n = select("#", ...)}
+            end
+            -- inny rozmiar tej samej karty juz gotowy: na chwile zamiast oryginalu
+            local alt = lastOf[base]
+            if alt and alt.rt then
+                alt.last = frame
+                return drawEntry(alt)
             end
             return orig(self, id, ...)
         end
     end
-    wrap("drawHeroCardFace", heroKey)
-    wrap("drawBlueCardFace", blueKey)
+    wrap("drawHeroCardFace", heroKey, true)
+    wrap("drawBlueCardFace", blueKey, false)
+end
+
+-- SZYBSZE KLASY (Android, v21): w silniku Androida kazda podklasa (np.
+-- postacie dziedziczace po Unit) szuka brakujacego pola przez funkcje Lua
+-- (middleclass). Kazda podklasa dostaje wszystkie metody rodzica u siebie
+-- i zwykla tabele zamiast funkcji - wynik ten sam, odczyt szybszy.
+CLASS_FLAT_STATS = {n = 0}
+function installClassFlatten()
+    if not IS_MODERN_RUNTIME or _G.__classFlat then return end
+    _G.__classFlat = true
+    local seen = {}
+    local function flat(c)
+        if type(c) ~= "table" or seen[c] then return end
+        seen[c] = true
+        local dict = rawget(c, "__instanceDict")
+        if type(dict) ~= "table" then return end
+        if type(rawget(dict, "__index")) == "function" then
+            local sup = rawget(c, "super")
+            local guard = 0
+            while type(sup) == "table" and guard < 20 do
+                local sd = rawget(sup, "__instanceDict")
+                if type(sd) == "table" then
+                    for k, v in pairs(sd) do
+                        if k ~= "__index" and rawget(dict, k) == nil then rawset(dict, k, v) end
+                    end
+                end
+                sup = rawget(sup, "super")
+                guard = guard + 1
+            end
+            rawset(dict, "__index", dict)
+            CLASS_FLAT_STATS.n = CLASS_FLAT_STATS.n + 1
+        end
+        local subs = rawget(c, "subclasses")
+        if type(subs) == "table" then
+            for sc in pairs(subs) do flat(sc) end
+        end
+    end
+    -- najpierw rodzice (wtedy podklasa kopiuje juz splaszczonego rodzica)
+    local list = {}
+    for _, v in pairs(_G) do
+        if type(v) == "table" and type(rawget(v, "__instanceDict")) == "table" then list[#list + 1] = v end
+    end
+    local function depth(c)
+        local d, s = 0, rawget(c, "super")
+        while type(s) == "table" and d < 20 do d = d + 1; s = rawget(s, "super") end
+        return d
+    end
+    table.sort(list, function(a, b) return depth(a) < depth(b) end)
+    for _, c in ipairs(list) do flat(c) end
 end
 
 -- PLAMY KRWI (Android, v20): rozmiar plamy z informacji o obrazku, gdy
