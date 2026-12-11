@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-11
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ANDROID V22 | kopie obrazkow w rozmiarach co 16 px (test na kreski przy brzegach); HUD walki (RESPECT, CARDS, WAVE, MENU/IZZY/DECK, zycie Izzy) jako gotowe obrazki; licznik funkcji samej logiki (LOGIKA)
 -- ANDROID V21 | gotowe karty w rozmiarze ekranowym (skala z pushMatrix/scale), zapas 10, klucz z obrazen/HP na zywo, bez obrazka w czasie pulsowania; szybsze klasy (podklasy bez funkcji wyszukiwania); mapa swiata: kopie obrazkow robione od razu, niegotowa klatka zakryta
 -- ANDROID V20 | jedna warstwa stylu (push/pop), ksztalty bez push/pop silnika, napisy bez obrysu, karty jako gotowe obrazki (reka, CARDS, wybor druzyny), LOG mierzony wprost w logice walki, plamy krwi: rozmiar z obrazka, licznik KAR/KREW
 -- ANDROID V19 | siatka z przycietymi brzegami na stale (bez linii), lzejszy styl (bez tabel), kolory w jednej warstwie, licznik LOG + 8 funkcji, bez planszy testowej; pauza przy wyjsciu z gry (appWillPause/appDidResume), zabezpieczenie runu: zamkniecie gry w walce = run przerwany
@@ -325,6 +326,12 @@ if IS_MODERN_RUNTIME then
         end
     end
 end
+-- v22: rozmiar kopii zaokraglony w gore do wielokrotnosci 16 px (tresc
+-- rozciagnieta na cala kopie) - test na kreski przy prawym/dolnym brzegu.
+function ALIGN16(n)
+    n = math.max(16, math.ceil(n))
+    return math.ceil(n / 16) * 16
+end
 -- Licznik czasu (Android, na czas testow): wywolania i czas w milisekundach.
 PROF = {spr = 0, txt = 0, shp = 0, txtT = 0, upd = 0, hero = 0, slow = 0}
 if SPRITE_BAKE_ENABLED then
@@ -333,6 +340,7 @@ if SPRITE_BAKE_ENABLED then
     local rawPushStyle, rawPopStyle, rawResetStyle = pushStyle, popStyle, resetStyle
     local rawPushMatrix, rawPopMatrix, rawResetMatrix = pushMatrix, popMatrix, resetMatrix
     local rawSpriteMode, rawNoTint = spriteMode, noTint
+    local rawScale = scale
     local byObject = setmetatable({}, {__mode = "k"})
     local byName = {}
     local queue = {}
@@ -541,18 +549,21 @@ if SPRITE_BAKE_ENABLED then
     -- nowego bufora o tresci dw x dh i marginesie pad.
     local function copyInto(src, srcFullW, srcFullH, srcPad, srcW, srcH, dw, dh, pad, blendName, point)
         local rt
+        local FW, FH = dw + 2 * pad, dh + 2 * pad
+        local AW, AH = ALIGN16(FW), ALIGN16(FH)
         if point and pointFilter ~= nil then
             rawPushStyle()
             pcall(style.filter, pointFilter)
-            rt = image(dw + 2 * pad, dh + 2 * pad)
+            rt = image(AW, AH)
             rawPopStyle()
         else
-            rt = image(dw + 2 * pad, dh + 2 * pad)
+            rt = image(AW, AH)
         end
         rawSetContext(rt)
         rawBackground(0, 0, 0, 0)
         rawPushMatrix()
         if rawResetMatrix then rawResetMatrix() end
+        if AW ~= FW or AH ~= FH then rawScale(AW / FW, AH / FH) end
         rawPushStyle()
         rawSpriteMode(CORNER)
         if rawNoTint then rawNoTint() end
@@ -1359,6 +1370,8 @@ end
 -- i doliczamy jej czas od poprzedniego sprawdzenia. Co 2 s: 5 najciezszych.
 local hotAcc, hotNames, hotLast, hotOn = {}, {}, 0, false
 local hotShown, hotShown2, hotTimer = "", "", 0
+-- v22: osobno funkcje z czesci LOGIKI walki (miedzy PROF_T0 a koncem logiki)
+local hotLogAcc, hotShown3 = {}, ""
 local dbg = rawget(_G, "debug")
 local function hotHook()
     local now = os.clock()
@@ -1373,6 +1386,7 @@ local function hotHook()
         end
     end
     hotAcc[k] = (hotAcc[k] or 0) + (now - hotLast)
+    if PROF_T0 then hotLogAcc[k] = (hotLogAcc[k] or 0) + (now - hotLast) end
     hotLast = now
 end
 function hotStart()
@@ -1404,6 +1418,17 @@ local function hotUpdate(dt)
     hotShown = table.concat(parts, " | ")
     hotShown2 = table.concat(parts2, " | ")
     hotAcc = {}
+    local ll, lt = {}, 0
+    for k, v in pairs(hotLogAcc) do ll[#ll + 1] = {k, v}; lt = lt + v end
+    table.sort(ll, function(a, b) return a[2] > b[2] end)
+    local p3 = {}
+    for j = 1, math.min(6, #ll) do
+        local k = ll[j][1]
+        local nm = hotNames[k]
+        p3[#p3 + 1] = (nm and (nm .. " ") or "") .. k .. " " .. math.floor(ll[j][2] / math.max(lt, 1e-9) * 100 + .5) .. "%"
+    end
+    hotShown3 = (#p3 > 0) and ("LOGIKA: " .. table.concat(p3, " | ")) or ""
+    hotLogAcc = {}
 end
 
 local function drawFpsCounter()
@@ -1416,10 +1441,11 @@ local function drawFpsCounter()
         local function ms(v) return math.floor((v or 0) / f * 1000 + .5) end
         local function per(v) return math.floor((v or 0) / f + .5) end
         local CF, BS = CARD_FACE_STATS or {}, BLOOD_STATS or {}
-        profShown = string.format("RYS %d LOG %d NAP %d ms | OBR %d NAP %d KSZ %d | KAR %d/%d %s%s | KREW %d %dx%d | KOP %s | MB %d%s",
+        profShown = string.format("RYS %d LOG %d NAP %d ms | OBR %d NAP %d KSZ %d | KAR %d/%d %s%s | HUD %d | KREW %d %dx%d | KOP %s | MB %d%s",
             ms(profAcc.draw), ms(profAcc.upd), ms(profAcc.txtT),
             per(profAcc.spr), per(profAcc.txt), per(profAcc.shp),
             CF.live or 0, CF.made or 0, tostring(CF.test), (CF.failed or 0) > 0 and (" E" .. tostring(CF.failed)) or "",
+            HUD_CACHE_STATS and HUD_CACHE_STATS.live or 0,
             BS.n or 0, BS.w or 0, BS.h or 0,
             tostring(SPRITE_BAKE_STATS and SPRITE_BAKE_STATS.live or 0),
             math.floor(collectgarbage("count") / 1024), ENGINE_TEXT and " ATLAS" or " LITERY")
@@ -1435,6 +1461,8 @@ local function drawFpsCounter()
     fill(0, 255, 255); fontSize(11)
     text(hotShown, 4, HEIGHT - 34)
     text(hotShown2, 4, HEIGHT - 48)
+    fill(255, 150, 255)
+    text(hotShown3, 4, HEIGHT - 62)
     popStyle()
 end
 
@@ -1474,12 +1502,14 @@ function installAndroidDiag()
             pcall(installMatrixScaleTracker)
             pcall(installClassFlatten)
             pcall(installCardFaceCache)
+            pcall(installHudCache)
         end
         if not _G.__bloodFix and GroundBlood then pcall(installGroundBloodFix) end
         if not profTimersOn and not loading then profTimersOn = true; pcall(installProfTimers) end
         if processCardBgQueue then pcall(processCardBgQueue, 2) end
         if processIconQueue then pcall(processIconQueue, 3) end
         if processCardFaceQueue then pcall(processCardFaceQueue, loading and 0 or 2) end
+        if processHudQueue then pcall(processHudQueue, loading and 0 or 2) end
         if groundBlood and groundBlood.stains then BLOOD_STATS.n = #groundBlood.stains end
         if ENGINE_TEXT == false and applyEngineText then pcall(applyEngineText) end
         if active then
@@ -13174,7 +13204,8 @@ function installIconCache()
             local job = table.remove(jobs, 1)
             local ok, rt = pcall(function()
                 local B = job.B
-                local rt = image(B, B)
+                local AB = ALIGN16(B)
+                local rt = image(AB, AB)
                 local args = {}
                 for k = 1, job.n do args[k] = job.args[k] end
                 args[job.ci], args[job.ci + 1] = B * 0.5, B * 0.5
@@ -13184,6 +13215,7 @@ function installIconCache()
                 pushMatrix()
                 resetMatrix()
                 pushStyle()
+                if AB ~= B then scale(AB / B, AB / B) end
                 BAKE_SCALE_OVERRIDE = 1
                 local ok2, err = pcall(job.orig, job.self, table.unpack(args, 1, job.n))
                 BAKE_SCALE_OVERRIDE = prevOv
@@ -13360,8 +13392,8 @@ function installCardFaceCache()
                 n = n + 1
             else
                 local kb = job.kb
-                local Wp = math.max(8, math.ceil((W0 + 2 * PADC) * kb))
-                local Hp = math.max(8, math.ceil((H0 + 2 * PADC) * kb))
+                local Wp = ALIGN16((W0 + 2 * PADC) * kb)
+                local Hp = ALIGN16((H0 + 2 * PADC) * kb)
                 local prevOv = BAKE_SCALE_OVERRIDE
                 local ok, rt = pcall(function()
                     local rt = image(Wp, Hp)
@@ -13463,6 +13495,216 @@ function installCardFaceCache()
     end
     wrap("drawHeroCardFace", heroKey, true)
     wrap("drawBlueCardFace", blueKey, false)
+end
+
+-- HUD WALKI JAKO GOTOWE OBRAZKI (Android, v22): tablice RESPECT / CARDS /
+-- WAVE, pola MENU / IZZY / DECK i pasek zycia Izzy rysowane raz do obrazka.
+-- Nowy obrazek powstaje, gdy zmieni sie liczba, zycie albo jezyk. W czasie
+-- pulsowania liczb / zycia rysowany jest oryginal, wiec puls jest widoczny.
+HUD_CACHE_STATS = {live = 0, made = 0, hit = 0}
+HUD_RENDERING = false
+function installHudCache()
+    if not IS_MODERN_RUNTIME or _G.__hudCache then return end
+    if type(StageHUD) ~= "table" and type(RespectHUD) ~= "table" then return end
+    _G.__hudCache = true
+    local cache, pending, jobs, grave = {}, {}, {}, {}
+    local count, frame = 0, 0
+    local MAX, REFRESH, M = 40, 600, 6
+    local log2 = math.log(2)
+    local function lang() return (Localization and Localization.currentLanguage) or "PL" end
+    local function bucket()
+        local k = MATRIX_SCALE or 1
+        if k ~= k or k <= 0 then k = 1 end
+        k = math.max(0.12, math.min(1.0, k))
+        local e = math.ceil(math.log(k) / log2 * 3) / 3
+        return math.min(1.0, 2 ^ e)
+    end
+    local function drawEntry(e)
+        pushStyle()
+        spriteMode(CORNER)
+        noTint()
+        local draw = SPRITE_RAW or sprite
+        draw(e.rt, e.x, e.y, e.w, e.h)
+        popStyle()
+        HUD_CACHE_STATS.hit = HUD_CACHE_STATS.hit + 1
+    end
+    function processHudQueue(limit)
+        frame = frame + 1
+        local n = 0
+        while #jobs > 0 and n < (limit or 2) do
+            local job = table.remove(jobs, 1)
+            pending[job.key] = nil
+            n = n + 1
+            -- stan mogl sie zmienic od zgloszenia: klucz liczony jeszcze raz
+            local okK, base = pcall(job.keyFn, job.self, table.unpack(job.args, 1, job.n))
+            if okK and base and base .. "|" .. job.kb == job.key then
+                local x0, y0, w, h = job.x, job.y, job.w, job.h
+                local AW, AH = ALIGN16(w * job.kb), ALIGN16(h * job.kb)
+                local prevOv = BAKE_SCALE_OVERRIDE
+                local ok, rt = pcall(function()
+                    local rt = image(AW, AH)
+                    setContext(rt)
+                    background(0, 0, 0, 0)
+                    pushMatrix()
+                    resetMatrix()
+                    pushStyle()
+                    scale(AW / w, AH / h)
+                    translate(-x0, -y0)
+                    BAKE_SCALE_OVERRIDE = job.kb
+                    HUD_RENDERING = true
+                    local ok2, err = pcall(job.render, job.self, table.unpack(job.args, 1, job.n))
+                    HUD_RENDERING = false
+                    BAKE_SCALE_OVERRIDE = prevOv
+                    popStyle()
+                    popMatrix()
+                    setContext()
+                    if not ok2 then error(err) end
+                    return rt
+                end)
+                HUD_RENDERING = false
+                BAKE_SCALE_OVERRIDE = prevOv
+                if ok and rt then
+                    local old = cache[job.key]
+                    if old and old.rt then grave[#grave + 1] = {rt = old.rt, f = frame}
+                    else count = count + 1 end
+                    cache[job.key] = {rt = rt, x = x0, y = y0, w = w, h = h, made = frame, last = frame}
+                    HUD_CACHE_STATS.made = HUD_CACHE_STATS.made + 1
+                else
+                    cache[job.key] = false
+                end
+            end
+        end
+        if count > MAX then
+            local list = {}
+            for k, e in pairs(cache) do if e and e.rt then list[#list + 1] = {k, e.last} end end
+            table.sort(list, function(a, b) return a[2] < b[2] end)
+            for j = 1, math.min(#list, count - MAX + 10) do
+                local k = list[j][1]
+                grave[#grave + 1] = {rt = cache[k].rt, f = frame}
+                cache[k] = nil
+                count = count - 1
+            end
+        end
+        local keep = {}
+        for _, g in ipairs(grave) do if frame - g.f < 8 then keep[#keep + 1] = g end end
+        grave = keep
+        HUD_CACHE_STATS.live = count
+    end
+    -- keyFn(self, ...) -> klucz albo nil (nil = rysuj na zywo)
+    -- rectFn(self, ...) -> x, y, w, h obszaru w ukladzie gry
+    -- after(self, ...) -> rysowane na zywo po obrazku (np. lecace liczby)
+    local function wrap(T, name, keyFn, rectFn, render, after)
+        if type(T) ~= "table" then return end
+        local orig = T[name]
+        if type(orig) ~= "function" then return end
+        render = render or orig
+        T[name] = function(self, ...)
+            if HUD_RENDERING or not HUD_CACHE_STATS.on then return orig(self, ...) end
+            local okK, base = pcall(keyFn, self, ...)
+            if not okK or not base then return orig(self, ...) end
+            local kb = bucket()
+            local key = base .. "|" .. kb
+            local e = cache[key]
+            if e and e.rt then
+                e.last = frame
+                drawEntry(e)
+                if after then after(self, ...) end
+                return
+            end
+            if e == nil and not pending[key] then
+                local okR, x, y, w, h = pcall(rectFn, self, ...)
+                if okR and x and w and w > 0 and h > 0 then
+                    pending[key] = true
+                    jobs[#jobs + 1] = {key = key, kb = kb, self = self, keyFn = keyFn, render = render,
+                        args = {...}, n = select("#", ...), x = x - M, y = y - M, w = w + 2 * M, h = h + 2 * M}
+                end
+            end
+            return orig(self, ...)
+        end
+    end
+    local function yTop(hTop) return (GAME_H or 1440) - hTop end
+    local function box(left, right, topH, bottomH)
+        local y0 = yTop(math.max(topH, bottomH))
+        local y1 = yTop(math.min(topH, bottomH))
+        return math.min(left, right), y0, math.abs(right - left), y1 - y0
+    end
+    if type(StageHUD) == "table" then
+        wrap(StageHUD, "drawIzzyLabels",
+            function(self) return "IL|" .. lang() end,
+            function(self)
+                local x0 = math.min(self.menuLeft, self.izzyLabelLeft)
+                local x1 = math.max(self.menuRight, self.izzyLabelRight)
+                return box(x0, x1, math.min(self.menuTopH, self.izzyLabelTopH),
+                    math.max(self.menuBottomH, self.izzyLabelBottomH))
+            end)
+        wrap(StageHUD, "drawDeckLabel",
+            function(self) return "DL" end,
+            function(self) return box(self.deckLabelLeft, self.deckLabelRight, self.deckLabelTopH, self.deckLabelBottomH) end)
+        wrap(StageHUD, "drawIzzyLife",
+            function(self, izzyUnit)
+                if (self.izzyLifePulseTimer or 0) > 0 then return nil end
+                return "LIFE|" .. tostring(self:getIzzyLivingSegments(izzyUnit))
+            end,
+            function(self)
+                local totalW = self.izzyLifeCount * self.izzyLifeW + (self.izzyLifeCount - 1) * self.izzyLifeGap
+                local cy = yTop((self.izzyLifeTopH + self.izzyLifeBottomH) * 0.5)
+                return self.izzyLifeFirstLeft - 4, cy - self.izzyLifeH * 0.5 - 4, totalW + 8, self.izzyLifeH + 8
+            end)
+        local function boardRect(self, cx, ch)
+            return cx - self.universalBoardW * 0.5, yTop(ch) - self.universalBoardH * 0.5,
+                self.universalBoardW, self.universalBoardH
+        end
+        wrap(StageHUD, "drawUniversalBoard",
+            function(self, cx, ch, title) return "UB|" .. tostring(cx) .. "|" .. tostring(ch) .. "|" .. tostring(title) end,
+            boardRect)
+        wrap(StageHUD, "drawCardsBoard",
+            function(self, dm)
+                if (self.cardsUsedPulseTimer or 0) > 0 then return nil end
+                local d, u = 0, 0
+                if dm then d = dm:getHeroDrawPileCount(); u = dm:getHeroDiscardCount() end
+                return "CB|" .. tostring(d) .. "|" .. tostring(u) .. "|" .. lang()
+            end,
+            function(self) return boardRect(self, self.cardsBoardCenterX, self.universalBoardCenterH) end)
+        -- procent bramy: rozmiar napisu liczony raz dla danego tekstu
+        local origPct = StageHUD.getPercentFontSize
+        if type(origPct) == "function" then
+            local memo = {}
+            StageHUD.getPercentFontSize = function(self, t)
+                local k = tostring(t)
+                local v = memo[k]
+                if not v then v = origPct(self, t); memo[k] = v end
+                return v
+            end
+        end
+    end
+    if type(RespectHUD) == "table" and type(RespectHUD.draw) == "function" then
+        RespectHUD.__hudOrigDraw = RespectHUD.draw
+        local noop = function() end
+        local function flying(self)
+            self:drawFlyingCosts()
+            self:drawFlyingGains()
+            self:drawFlyingMaxBonuses()
+        end
+        wrap(RespectHUD, "draw",
+            function(self)
+                if (self.numberPulse or 0) > 0 or (self.maxNumberPulse or 0) > 0 then return nil end
+                return "RS|" .. tostring(math.floor((respect or 0) + 0.001)) .. "|"
+                    .. tostring(math.floor((respectMax or 0) + 0.001)) .. "|" .. lang()
+            end,
+            function(self)
+                return self.boardLeft, (GAME_H or 1440) - self.boardBottomH, self.boardW, self.boardH
+            end,
+            function(self)
+                -- do obrazka bez lecacych liczb
+                local a, b, c = rawget(self, "drawFlyingCosts"), rawget(self, "drawFlyingGains"), rawget(self, "drawFlyingMaxBonuses")
+                self.drawFlyingCosts, self.drawFlyingGains, self.drawFlyingMaxBonuses = noop, noop, noop
+                local ok, err = pcall(RespectHUD.__hudOrigDraw, self)
+                self.drawFlyingCosts, self.drawFlyingGains, self.drawFlyingMaxBonuses = a, b, c
+                if not ok then error(err) end
+            end,
+            flying)
+    end
+    HUD_CACHE_STATS.on = true
 end
 
 -- SZYBSZE KLASY (Android, v21): w silniku Androida kazda podklasa (np.
