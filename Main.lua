@@ -1,6 +1,6 @@
 -- Main.lua | 2026-12-11
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- ANDROID V18 | naprawa tint (silnik dostawal pusta 4. wartosc koloru i przerywal rysowanie), krotsza droga korekty kolorow; reszta jak V17
+-- ANDROID V19 | siatka z przycietymi brzegami na stale (bez linii), lzejszy styl (bez tabel), kolory w jednej warstwie, licznik LOG + 8 funkcji, bez planszy testowej; pauza przy wyjsciu z gry (appWillPause/appDidResume), zabezpieczenie runu: zamkniecie gry w walce = run przerwany
 -- ANDROID V14 | gladkie tla kart (zlota 242,184,48), kopie z marginesem dla obrazkow o nierownym rozmiarze (linie), pamiec asset[], ikony kart jako obrazek, licznik LOG/HERO, test czcionki style.atlas
 -- ANDROID V13 | tla kart w kratke rysowane raz do obrazka (setki prostokatow mniej), warianty linii: bez obrysu / bez wypelnienia, ruchome probki na planszy
 -- ANDROID V12 | test czcionki z pliku (silnik), szybsze napisy/ksztalty/obrazki, licznik czasu przy FPS, nowe warianty linii (bez wygladzania, ostre kopie)
@@ -223,7 +223,7 @@ BAKE_VARIANT = 3
 BAKE_VARIANT_NAMES = {"1 STARY", "2 MARGINES", "3 MARGINES+1:1", "4 PREMULT", "5 BEZ KOPII"}
 BAKE_SCALE_OVERRIDE = nil
 -- Sposob rysowania (test linii na brzegach obrazkow), wybierany na planszy.
-EDGE_VARIANT = 1
+EDGE_VARIANT = 3 -- v19: siatka z przycietymi brzegami na stale (bez linii)
 EDGE_VARIANT_NAMES = {"1 ZWYKLE", "2 SIATKA", "3 SIATKA ODWR."}
 MESH_STATS = {ok = 0, err = nil}
 
@@ -231,6 +231,8 @@ MESH_STATS = {ok = 0, err = nil}
 -- (fill 200,28,38 wychodzilo 229,93,107). Odwracamy to przed podaniem
 -- koloru silnikowi. Biel, czern i przezroczystosc bez zmian.
 TINT_C = nil
+-- v19: biezace zabarwienie jako liczby (bez tworzenia obiektu color przy kazdym tint)
+TINTV = {on = false, r = 255, g = 255, b = 255, a = 255}
 if IS_MODERN_RUNTIME then
     -- v17: gotowa tabela 256 wartosci zamiast liczenia potegi przy kazdym kolorze
     local LUT = {}
@@ -274,6 +276,7 @@ if IS_MODERN_RUNTIME then
         return ...
     end
     COLOR_CONV = conv
+    COLOR_RAW = {fill = fill}
     for _, name in ipairs({"fill", "stroke", "background"}) do
         local raw = _G[name]
         if type(raw) == "function" then
@@ -284,28 +287,29 @@ if IS_MODERN_RUNTIME then
         end
     end
     local rawT, rawNT = tint, noTint
+    local T = TINTV
     if type(rawT) == "function" then
         tint = function(...)
             if select("#", ...) == 0 then return rawT() end
-            -- v18: silnikowi tyle wartosci, ile podala gra (pusta 4. wartosc dawala blad)
+            -- silnikowi tyle wartosci, ile podala gra (pusta 4. wartosc dawala blad)
             local a1, a2, a3, a4 = conv(...)
-            if a4 ~= nil then
-                local ok, cc = pcall(color, a1, a2, a3, a4); TINT_C = ok and cc or nil
-                return rawT(a1, a2, a3, a4)
-            elseif a3 ~= nil then
-                local ok, cc = pcall(color, a1, a2, a3); TINT_C = ok and cc or nil
-                return rawT(a1, a2, a3)
-            elseif a2 ~= nil then
-                local ok, cc = pcall(color, a1, a2); TINT_C = ok and cc or nil
-                return rawT(a1, a2)
+            if type(a1) == "number" then
+                if a3 ~= nil then T.r, T.g, T.b, T.a = a1, a2, a3, (a4 or 255)
+                elseif a2 ~= nil then T.r, T.g, T.b, T.a = a1, a1, a1, a2
+                else T.r, T.g, T.b, T.a = a1, a1, a1, 255 end
+                T.on = true
+            else
+                T.on = false
             end
-            local ok, cc = pcall(color, a1); TINT_C = ok and cc or nil
+            if a4 ~= nil then return rawT(a1, a2, a3, a4)
+            elseif a3 ~= nil then return rawT(a1, a2, a3)
+            elseif a2 ~= nil then return rawT(a1, a2) end
             return rawT(a1)
         end
     end
     if type(rawNT) == "function" then
         noTint = function(...)
-            TINT_C = nil
+            T.on = false
             return rawNT(...)
         end
     end
@@ -340,22 +344,26 @@ if SPRITE_BAKE_ENABLED then
         SM.mode = ...
         return rawSpriteMode(...)
     end
-    local tintStack = {}
+    -- v19: stos bez tworzenia tabel (tablice rownolegle, indeks glebokosci)
+    local sd, stOn, stR, stG, stB, stA = 0, {}, {}, {}, {}, {}
+    local TV = TINTV
     pushStyle = function(...)
-        smStack[#smStack + 1] = SM.mode
-        tintStack[#tintStack + 1] = TINT_C or false
+        sd = sd + 1
+        smStack[sd] = SM.mode
+        stOn[sd], stR[sd], stG[sd], stB[sd], stA[sd] = TV.on, TV.r, TV.g, TV.b, TV.a
         return rawPushStyle(...)
     end
     popStyle = function(...)
-        local m = table.remove(smStack)
-        if m ~= nil then SM.mode = m end
-        local tc = table.remove(tintStack)
-        if tc ~= nil then TINT_C = tc or nil end
+        if sd > 0 then
+            SM.mode = smStack[sd]
+            TV.on, TV.r, TV.g, TV.b, TV.a = stOn[sd], stR[sd], stG[sd], stB[sd], stA[sd]
+            sd = sd - 1
+        end
         return rawPopStyle(...)
     end
     resetStyle = function(...)
         SM.mode = CENTER
-        TINT_C = nil
+        TV.on = false
         if rawResetStyle then return rawResetStyle(...) end
     end
 
@@ -385,33 +393,52 @@ if SPRITE_BAKE_ENABLED then
     -- SIATKA (test linii na brzegach): obrazek rysowany jako mesh, z
     -- brzegami tekstury przycietymi o pol piksela - karta graficzna nie
     -- siega poza obrazek, nawet przy ruchu, odbiciu i przechyleniu.
-    -- v17: osobna siatka na kazdy obrazek w klatce (silnik rysuje z
-    -- opoznieniem, jedna wspolna siatka dawala rozrzucone grafiki)
-    local WHITE = nil
+    -- v17/v19: osobna siatka na kazdy obrazek w klatce (silnik rysuje z
+    -- opoznieniem). v19: siatka pamieta ostatnie wartosci - przy tym samym
+    -- obrazku, miejscu i kolorze nic nie jest liczone od nowa.
     local meshPool, meshIdx = {}, 0
     function resetMeshPool() meshIdx = 0 end
+    local sizeOf = setmetatable({}, {__mode = "k"})
+    local function imgWH(o) return o.width, o.height end
+    local TVm = TINTV
     local function meshSprite(img, x, y, w, h, flipV)
         if meshIdx >= 3000 then return false end
-        local ok, tw, th = pcall(function() return img.width, img.height end)
-        if not ok or type(tw) ~= "number" or tw <= 0 then return false end
+        local sz = sizeOf[img]
+        if not sz then
+            local ok, tw, th = pcall(imgWH, img)
+            if not ok or type(tw) ~= "number" or tw <= 0 then return false end
+            sz = {tw, th}; sizeOf[img] = sz
+        end
+        local tw, th = sz[1], sz[2]
         if w == nil then w, h = tw, th
         elseif h == nil then h = th * w / tw end
         local x0, y0 = x, y
         if SM.mode == CENTER then x0, y0 = x - w * 0.5, y - h * 0.5 end
         local x1, y1 = x0 + w, y0 + h
-        local u0, u1 = 0.5 / tw, 1 - 0.5 / tw
-        local v0, v1 = 0.5 / th, 1 - 0.5 / th
-        if flipV then v0, v1 = v1, v0 end
         meshIdx = meshIdx + 1
-        local sm = meshPool[meshIdx]
-        if not sm then sm = mesh(); meshPool[meshIdx] = sm end
-        if not WHITE then WHITE = color(255, 255, 255, 255) end
-        sm.texture = img
-        sm.vertices = {vec2(x0, y0), vec2(x1, y0), vec2(x1, y1), vec2(x0, y0), vec2(x1, y1), vec2(x0, y1)}
-        sm.texCoords = {vec2(u0, v0), vec2(u1, v0), vec2(u1, v1), vec2(u0, v0), vec2(u1, v1), vec2(u0, v1)}
-        local c = TINT_C or WHITE
-        sm.colors = {c, c, c, c, c, c}
-        sm:draw()
+        local e = meshPool[meshIdx]
+        if not e then e = {m = mesh()}; meshPool[meshIdx] = e end
+        local m = e.m
+        if e.img ~= img then m.texture = img; e.img = img end
+        if e.tw ~= tw or e.th ~= th or e.fl ~= flipV then
+            local u0, u1 = 0.5 / tw, 1 - 0.5 / tw
+            local v0, v1 = 0.5 / th, 1 - 0.5 / th
+            if flipV then v0, v1 = v1, v0 end
+            m.texCoords = {vec2(u0, v0), vec2(u1, v0), vec2(u1, v1), vec2(u0, v0), vec2(u1, v1), vec2(u0, v1)}
+            e.tw, e.th, e.fl = tw, th, flipV
+        end
+        if e.x0 ~= x0 or e.y0 ~= y0 or e.x1 ~= x1 or e.y1 ~= y1 then
+            m.vertices = {vec2(x0, y0), vec2(x1, y0), vec2(x1, y1), vec2(x0, y0), vec2(x1, y1), vec2(x0, y1)}
+            e.x0, e.y0, e.x1, e.y1 = x0, y0, x1, y1
+        end
+        local r, g, b, a = 255, 255, 255, 255
+        if TVm.on then r, g, b, a = TVm.r, TVm.g, TVm.b, TVm.a end
+        if e.r ~= r or e.g ~= g or e.b ~= b or e.a ~= a then
+            local c = color(r, g, b, a)
+            m.colors = {c, c, c, c, c, c}
+            e.r, e.g, e.b, e.a = r, g, b, a
+        end
+        m:draw()
         return true
     end
     -- Wszystkie obrazki trafiaja na ekran tedy (wariant rysowania).
@@ -824,27 +851,49 @@ if BITMAP_TEXT_ENABLED then
         TS.align = ...
         if rawTextAlign then return rawTextAlign(...) end
     end
+    -- v19: kolor wypelnienia/obrysu w stalych tabelach, stos stylu bez
+    -- tworzenia tabel (sloty uzywane ponownie) - mniej sprzatania pamieci.
+    local FILLT, STROKET = {255, 255, 255, 255}, {255, 255, 255, 255}
     local function defaults()
-        TS.size, TS.mode, TS.align, TS.fill, TS.n = 17, nil, nil, {255, 255, 255, 255}, 4
-        TS.noFill, TS.stroke, TS.sn, TS.strokeW = false, {255, 255, 255, 255}, 4, 0
+        TS.size, TS.mode, TS.align, TS.n = 17, nil, nil, 4
+        FILLT[1], FILLT[2], FILLT[3], FILLT[4] = 255, 255, 255, 255
+        STROKET[1], STROKET[2], STROKET[3], STROKET[4] = 255, 255, 255, 255
+        TS.fill, TS.stroke = FILLT, STROKET
+        TS.noFill, TS.sn, TS.strokeW = false, 4, 0
         TS.rectMode, TS.ellipseMode = CORNER, CENTER
     end
     defaults()
+    STYLE_STROKET = STROKET
+    local engFill = COLOR_RAW and COLOR_RAW.fill
+    local cv = COLOR_CONV
     fill = function(...)
         local n = select("#", ...)
         if n == 0 then return rawFill() end
-        TS.fill = {...}; TS.n = n; TS.noFill = false
+        FILLT[1], FILLT[2], FILLT[3], FILLT[4] = ...
+        TS.n = n; TS.noFill = false
+        if engFill and cv then return engFill(cv(...)) end
         return rawFill(...)
     end
+    local depth = 0
     pushStyle = function(...)
-        local copy = {}
-        for k, v in pairs(TS) do copy[k] = v end
-        stack[#stack + 1] = copy
+        depth = depth + 1
+        local c = stack[depth]
+        if not c then c = {}; stack[depth] = c end
+        c.size, c.mode, c.align, c.n, c.noFill = TS.size, TS.mode, TS.align, TS.n, TS.noFill
+        c.sn, c.strokeW, c.rectMode, c.ellipseMode = TS.sn, TS.strokeW, TS.rectMode, TS.ellipseMode
+        c.f1, c.f2, c.f3, c.f4 = FILLT[1], FILLT[2], FILLT[3], FILLT[4]
+        c.s1, c.s2, c.s3, c.s4 = STROKET[1], STROKET[2], STROKET[3], STROKET[4]
         return rawPushStyle(...)
     end
     popStyle = function(...)
-        local s = table.remove(stack)
-        if s then for k, v in pairs(s) do TS[k] = v end end
+        local c = stack[depth]
+        if depth > 0 and c then
+            TS.size, TS.mode, TS.align, TS.n, TS.noFill = c.size, c.mode, c.align, c.n, c.noFill
+            TS.sn, TS.strokeW, TS.rectMode, TS.ellipseMode = c.sn, c.strokeW, c.rectMode, c.ellipseMode
+            FILLT[1], FILLT[2], FILLT[3], FILLT[4] = c.f1, c.f2, c.f3, c.f4
+            STROKET[1], STROKET[2], STROKET[3], STROKET[4] = c.s1, c.s2, c.s3, c.s4
+            depth = depth - 1
+        end
         return rawPopStyle(...)
     end
     resetStyle = function(...)
@@ -1241,7 +1290,7 @@ function drawAndroidDiag()
     pcall(drawFontTests, 0, bottom)
     pushStyle()
     fill(255, 255, 0); fontSize(16); textMode(CENTER)
-    text("TEST v18 - DOTKNIJ WIERSZA (bez linii, obraz nieodwrocony)", WIDTH * .5, HEIGHT - 14)
+    text("TEST v19 - DOTKNIJ WIERSZA (bez linii, obraz nieodwrocony)", WIDTH * .5, HEIGHT - 14)
     local st = SPRITE_BAKE_STATS or {}
     fontSize(12)
     local tr = (type(style) == "table") and type(style.textRenderer) or "?"
@@ -1277,7 +1326,7 @@ end
 -- GORACE FUNKCJE: co 400 instrukcji Lua sprawdzamy, ktora funkcja pracuje,
 -- i doliczamy jej czas od poprzedniego sprawdzenia. Co 2 s: 5 najciezszych.
 local hotAcc, hotNames, hotLast, hotOn = {}, {}, 0, false
-local hotShown, hotTimer = "", 0
+local hotShown, hotShown2, hotTimer = "", "", 0
 local dbg = rawget(_G, "debug")
 local function hotHook()
     local now = os.clock()
@@ -1313,13 +1362,15 @@ local function hotUpdate(dt)
     local list, total = {}, 0
     for k, v in pairs(hotAcc) do list[#list + 1] = {k, v}; total = total + v end
     table.sort(list, function(a, b) return a[2] > b[2] end)
-    local parts = {}
-    for j = 1, math.min(5, #list) do
+    local parts, parts2 = {}, {}
+    for j = 1, math.min(8, #list) do
         local k = list[j][1]
         local nm = hotNames[k]
-        parts[#parts + 1] = (nm and (nm .. " ") or "") .. k .. " " .. math.floor(list[j][2] / math.max(total, 1e-9) * 100 + .5) .. "%"
+        local tgt = (j <= 4) and parts or parts2
+        tgt[#tgt + 1] = (nm and (nm .. " ") or "") .. k .. " " .. math.floor(list[j][2] / math.max(total, 1e-9) * 100 + .5) .. "%"
     end
     hotShown = table.concat(parts, " | ")
+    hotShown2 = table.concat(parts2, " | ")
     hotAcc = {}
 end
 
@@ -1332,8 +1383,8 @@ local function drawFpsCounter()
         fpsShown = math.floor(f / fpsAcc + 0.5)
         local function ms(v) return math.floor((v or 0) / f * 1000 + .5) end
         local function per(v) return math.floor((v or 0) / f + .5) end
-        profShown = string.format("RYS %d NAP %d ms | OBR %d NAP %d KSZ %d | AS %d WOL %d | KOP %s | MB %d%s",
-            ms(profAcc.draw), ms(profAcc.txtT),
+        profShown = string.format("RYS %d LOG %d NAP %d ms | OBR %d NAP %d KSZ %d | AS %d WOL %d | KOP %s | MB %d%s",
+            ms(profAcc.draw), ms(profAcc.upd), ms(profAcc.txtT),
             per(profAcc.spr), per(profAcc.txt), per(profAcc.shp), per(profAcc.miss), per(profAcc.slow),
             tostring(SPRITE_BAKE_STATS and SPRITE_BAKE_STATS.live or 0),
             math.floor(collectgarbage("count") / 1024), ENGINE_TEXT and " ATLAS" or " LITERY")
@@ -1348,14 +1399,17 @@ local function drawFpsCounter()
     pcall(hotUpdate, dt)
     fill(0, 255, 255); fontSize(11)
     text(hotShown, 4, HEIGHT - 34)
+    text(hotShown2, 4, HEIGHT - 48)
     popStyle()
 end
 
 function installAndroidDiag()
     if not IS_MODERN_RUNTIME or _G.__androidDiag then return end
     _G.__androidDiag = true
-    local active = true
+    local active = false -- v19: bez planszy testowej na starcie
     local cardBgInstalled = false
+    local profTimersOn = false
+    local lastFrameT = nil
     local gameDraw, gameTouched = draw, touched
     draw = function(...)
         local loading = (gameState == "startup_loading")
@@ -1369,8 +1423,16 @@ function installAndroidDiag()
             if processTextBakeQueue then pcall(processTextBakeQueue, 10) end
         end
         if resetMeshPool then resetMeshPool() end
+        -- v19: dluga przerwa miedzy klatkami = gra byla w tle -> pauza
+        local nowT = os.time()
+        if lastFrameT and nowT - lastFrameT >= 3 and not loading then
+            if appWillPause then pcall(appWillPause) end
+            if appDidResume then pcall(appDidResume) end
+        end
+        lastFrameT = nowT
         -- v17: kwadraty ikon z powrotem (szybkosc FREE/BUILD); tla kart gladkie, bez kopii
         if not cardBgInstalled then cardBgInstalled = true; pcall(installIconCache) end
+        if not profTimersOn and not loading then profTimersOn = true; pcall(installProfTimers) end
         if processCardBgQueue then pcall(processCardBgQueue, 2) end
         if processIconQueue then pcall(processIconQueue, 3) end
         if ENGINE_TEXT == false and applyEngineText then pcall(applyEngineText) end
@@ -1431,7 +1493,8 @@ if BITMAP_TEXT_ENABLED and BITMAP_STYLE then
         if not img or not args then return end
         PROF.shp = PROF.shp + 1
         local prevMode = rawSpriteMode()
-        local savedTint = TINT_C
+        local TVp = TINTV
+        local sOn, sR, sG, sB, sA = TVp.on, TVp.r, TVp.g, TVp.b, TVp.a
         ePush()
         rawSpriteMode(mode or CORNER)
         rawTint(table.unpack(args, 1, n))
@@ -1439,14 +1502,16 @@ if BITMAP_TEXT_ENABLED and BITMAP_STYLE then
         if img == shapeImg("px_white") then engSprite(img, x, y, w, h)
         else wrapSprite(img, x, y, w, h) end
         ePop()
-        TINT_C = savedTint
+        TVp.on, TVp.r, TVp.g, TVp.b, TVp.a = sOn, sR, sG, sB, sA
         rawSpriteMode(prevMode)
     end
 
     stroke = function(...)
         local n = select("#", ...)
         if n == 0 then return rawStroke and rawStroke() end
-        TS.stroke = {...}; TS.sn = n
+        local ST = STYLE_STROKET or TS.stroke
+        ST[1], ST[2], ST[3], ST[4] = ...
+        TS.stroke = ST; TS.sn = n
         if rawStroke then return rawStroke(...) end
     end
     strokeWidth = function(...)
@@ -13102,6 +13167,13 @@ end
 function installProfTimers()
     local clock = os.clock
     local depthU, depthH = 0, 0
+    -- v19: bez table.pack (zero tabel na wywolanie)
+    local function finishU(t0, ok, ...)
+        PROF.upd = PROF.upd + (clock() - t0)
+        depthU = 0
+        if not ok then error((...), 0) end
+        return ...
+    end
     local function wrapUpd(t, k)
         local f = rawget(t, k)
         if type(f) ~= "function" then return end
@@ -13109,18 +13181,20 @@ function installProfTimers()
             if depthU > 0 then return f(...) end
             depthU = 1
             local t0 = clock()
-            local r = table.pack(pcall(f, ...))
-            PROF.upd = PROF.upd + (clock() - t0)
-            depthU = 0
-            if not r[1] then error(r[2], 0) end
-            return table.unpack(r, 2, r.n)
+            return finishU(t0, pcall(f, ...))
         end)
     end
     for name, t in pairs(_G) do
         if type(t) == "table" and type(name) == "string" and name:match("^%u") and rawget(t, "update")
-            and t ~= _G and name ~= "PROF" then
+            and t ~= _G and name ~= "PROF" and name ~= "GameAudio" then
             wrapUpd(t, "update")
         end
+    end
+    local function finishH(t0, ok, ...)
+        PROF.hero = PROF.hero + (clock() - t0)
+        depthH = 0
+        if not ok then error((...), 0) end
+        return ...
     end
     if type(BattleCardHUD) == "table" then
         for k, f in pairs(BattleCardHUD) do
@@ -13129,19 +13203,100 @@ function installProfTimers()
                     if depthH > 0 then return f(...) end
                     depthH = 1
                     local t0 = clock()
-                    local r = table.pack(pcall(f, ...))
-                    PROF.hero = PROF.hero + (clock() - t0)
-                    depthH = 0
-                    if not r[1] then error(r[2], 0) end
-                    return table.unpack(r, 2, r.n)
+                    return finishH(t0, pcall(f, ...))
                 end
             end
         end
     end
 end
 
+
+-- WYJSCIE Z GRY (Android, v19): wywolywane z HooliganActivity (onPause /
+-- onResume) albo po dlugiej przerwie miedzy klatkami. Cisza, pauza walki,
+-- zapis runu na mapie.
+APP_PAUSED = false
+function appWillPause()
+    if APP_PAUSED then return end
+    APP_PAUSED = true
+    pcall(function()
+        if GameAudio and GameAudio.musicInst then GameAudio.musicInst.volume = 0 end
+    end)
+    if stopIzzyVoice then pcall(stopIzzyVoice) end
+    if gameState == "battle" and not stageClearScreen and not defeatScreen
+        and not (runPauseMenu and runPauseMenu.isActive and runPauseMenu:isActive()) then
+        pcall(openRunPauseMenu)
+    end
+    if gameState == "world_map_test" and worldMapScreen and worldMapScreen.exportRunState
+        and saveManager and saveManager:hasActiveRun() then
+        pcall(function() saveCurrentRunFromMap(worldMapScreen:exportRunState()) end)
+    end
+end
+function appDidResume()
+    APP_PAUSED = false
+    if modernMusicApplyVolume then pcall(modernMusicApplyVolume) end
+end
+
+-- ZABEZPIECZENIE RUNU (v19, wariant A): w trakcie walki run ma znacznik
+-- "walka trwa". Zamkniecie gry w walce = jak MENU GLOWNE w walce: run
+-- przerwany. Znacznik znika po wygranej / przegranej / wyjsciu z walki.
+RUN_GUARD = {checked = false, notice = 0}
+local function runGuardBattleActive(sm)
+    return gameState == "battle" and not stageClearScreen and not defeatScreen
+        and not (FreeFight and FreeFight.active) and sm:hasActiveRun()
+end
+function runGuardTick()
+    local sm = saveManager
+    if not sm or gameState == "startup_loading" then return end
+    local RG = RUN_GUARD
+    if not RG.checked then
+        RG.checked = true
+        if sm:hasActiveRun() and sm.run and sm.run.battleInProgress then
+            if PlaytestStats and PlaytestStats.add then pcall(PlaytestStats.add, PlaytestStats, "runsQuit") end
+            if resetRunDevelopment then pcall(resetRunDevelopment) end
+            sm:clearRun()
+            RG.notice = 6
+        end
+        return
+    end
+    if not sm.run then return end
+    local active = runGuardBattleActive(sm)
+    if active and not sm.run.battleInProgress then
+        sm.run.battleInProgress = true
+        sm:saveRun()
+    elseif not active and sm.run.battleInProgress then
+        sm.run.battleInProgress = nil
+        if sm:hasActiveRun() then sm:saveRun() end
+    end
+end
+function runGuardDrawNotice()
+    local RG = RUN_GUARD
+    if (RG.notice or 0) <= 0 then return end
+    RG.notice = RG.notice - (DeltaTime or 0)
+    local en = Localization and Localization.currentLanguage == "EN"
+    pushStyle()
+    resetMatrix()
+    local W, H = WIDTH, HEIGHT
+    noStroke(); rectMode(CENTER); fill(0, 0, 0, 220)
+    rect(W * .5, H * .93, W, H * .1)
+    font("VCROSDMono"); textMode(CENTER); fontSize(math.max(14, H * .035))
+    fill(235, 40, 40)
+    text(en and "BATTLE WAS INTERRUPTED - RUN LOST" or "WALKA ZOSTALA PRZERWANA - RUN UTRACONY", W * .5, H * .93)
+    popStyle()
+end
+function installRunGuard()
+    if _G.__runGuard then return end
+    _G.__runGuard = true
+    local inner = draw
+    draw = function(...)
+        inner(...)
+        pcall(runGuardTick)
+        pcall(runGuardDrawNotice)
+    end
+end
+
 function setup()
     installAndroidDiag()
+    installRunGuard()
     Localization:load()
     updateGameViewport()
     -- Wszystkie zakladki sa juz wczytane: owijamy endGameViewport.
@@ -18920,7 +19075,7 @@ end
 function modernMusicApplyVolume()
     local inst = GameAudio.musicInst
     if not inst then return end
-    local v = isGameAudioEnabled() and gameAudioPlaybackMusicVolume() or 0
+    local v = (not APP_PAUSED and isGameAudioEnabled()) and gameAudioPlaybackMusicVolume() or 0
     pcall(function() inst.volume = v end)
 end
 

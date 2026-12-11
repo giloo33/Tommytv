@@ -1,5 +1,6 @@
--- DeveloperScreen.lua | 2026-12-08
+-- DeveloperScreen.lua | 2026-12-11
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- STARTUP SCREEN | ekran startowy 4 s: logo 30% mniejsze u gory, Izzy z workiem na srodku, na dole KREATYWNY TOMEK PREZENTUJE (czerwony), potem menu
 -- FILM 05 | dinner scene: table at the vertical screen centre, Izzy 205 px lower (feet on the chair-leg line)
 -- HERO FILM VOICE | new-hero welcome/bio voice retried every 0.15 s for 1.2 s when it fails to start (no free channel); source kept referenced
 -- FILM 13B | SCENA SPECJALNA replaced by the new scene (Izzy face, solo run, crew talk, crew run, Franco + Angela), voices 13sc_01..06 pl/eng; old brawl scene and final_01..03 voices removed
@@ -2928,7 +2929,8 @@ function StartupLoadingScreen:init(steps,onDone)
     self.steps=steps or {}
     self.stepIndex=0
     self.onDone=onDone
-    self.minDuration=1.5
+    -- Ekran startowy trwa 4 s (3.65 s + 0.35 s sciemnienia), potem menu.
+    self.minDuration=3.65
     self.fadeDuration=.35
     self.fadeTime=nil
     self.framesDrawn=0
@@ -2954,8 +2956,36 @@ function StartupLoadingScreen:update(dt)
         done()
     end
 end
+-- Ekran startowy: wszystko na srodku szerokosci. Gora logo (30% mniejsze),
+-- srodek Izzy z workiem, dol KREATYWNY TOMEK PREZENTUJE (czerwony).
+function StartupLoadingScreen:drawStartupScene()
+    clearScreenBlack()
+    local w,h=GAME_W or 2560,GAME_H or 1440
+    local x=w*.5
+    local z=self:menuSceneZoom()
+    pushStyle()
+    noSmooth()
+    noTint()
+    spriteMode(CENTER)
+    if self.logo then
+        local logo=self.logo
+        local fit=math.min(w*.40/logo.width,h*.21/logo.height)
+        local size=fit*1.10*.70*(1+.025*math.sin(self.elapsed*3))
+        sprite(logo,x,h*.80,logo.width*size,logo.height*size)
+    end
+    popStyle()
+    self:drawScene(x,h*.44,z)
+    pushStyle()
+    font("VCROSDMono")
+    textMode(CENTER)
+    fontSize(80)
+    fill(230,35,40,255)
+    local en=Localization and Localization.currentLanguage=="EN"
+    text(en and "KREATYWNY TOMEK PRESENTS" or "KREATYWNY TOMEK PREZENTUJE",x,h*.12)
+    popStyle()
+end
 function StartupLoadingScreen:draw()
-    BoxingLoadingPreview.draw(self)
+    self:drawStartupScene()
     self.framesDrawn=self.framesDrawn+1
     if self.fadeTime then
         pushStyle();noStroke();rectMode(CORNER)

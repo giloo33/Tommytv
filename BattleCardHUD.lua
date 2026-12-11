@@ -1,6 +1,6 @@
--- BattleCardHUD.lua | 2026-12-10
+-- BattleCardHUD.lua | 2026-12-11
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- ANDROID PLAIN CARDS | na Androidzie (ANDROID_PLAIN_CARDS) tla kart gladkie, bez kratki i paskow: HERO kremowe 246,238,214, BUILD bez kratki, zlota 242,184,48. V16: bez nazwy klasy na kartach HERO, dobrany rozmiar napisow zapamietany. iPad bez zmian
+-- ANDROID PLAIN CARDS | gladkie tla kart (HERO kremowe, TACTICAL czerwone, BUILD bez kratki, zlota 242,184,48). V16: bez nazwy klasy na kartach HERO, dobrany rozmiar napisow zapamietany. V19: wiekszy prosty napis FREE / TA ARENA, prosty rewers bez ramy, L-ek i obwodek. iPad bez zmian
 -- SPEED COLOR | card play caption and card hop color for SPEED: light blue (90,200,255) instead of black
 -- CARD PLAY CAPTION | one big label (e.g. "DAMAGE +5", "HP X2", "RESPECT -1") at the card drop point, mid-screen height, 120 px like NOT ENOUGH RESPECT +20%, grows while fading (1.65 s), stat colors, thin black outline; small labels over hand cards removed (hop stays)
 -- CARD UPGRADE LABELS | +30% size, white outline, labels fly to the screen center and finish fading there
@@ -5147,7 +5147,8 @@ function BattleCardHUD:drawFreeProceduralBackground()
     pushStyle()
     font("VCROSDMono")
     textMode(CENTER)
-    fontSize(27)
+    -- Android (maly ekran): wiekszy, prosty czarny napis (przy 27 litery zlewaly sie w kleks)
+    fontSize(ANDROID_PLAIN_CARDS and 44 or 27)
     fill(0,0,0,255)
     text("FREE",w*0.5,h-bandH*0.5-1)
     popStyle()
@@ -5262,6 +5263,13 @@ function BattleCardHUD:drawArenaRareBackground(isBlue)
     fontSize(34)
     fill(0,0,0,255)
     local label = Localization and Localization.currentLanguage == "EN" and "ARENA" or "TA ARENA"
+    if ANDROID_PLAIN_CARDS then
+        local sz = 50
+        fontSize(sz)
+        local tw = textSize(label)
+        if tw > w*0.9 then sz = sz*w*0.9/tw end
+        fontSize(sz)
+    end
     text(label,w*0.5,h-bandH*0.5-1)
     popStyle()
 
@@ -6018,7 +6026,9 @@ function BattleCardHUD:drawLockedCardBack(showLogo)
 
     ------------------------------------------------
     -- Delikatna ciemna rama.
+    -- Android: prosty rewers (tlo + napisy), bez ramy, L-ek i obwodek.
     ------------------------------------------------
+    if not ANDROID_PLAIN_CARDS then
     noFill()
     stroke(0,0,0,255)
     strokeWidth(7)
@@ -6070,6 +6080,8 @@ function BattleCardHUD:drawLockedCardBack(showLogo)
     -- Dol: prawdziwe dolne narozniki (ramiona ida w gore).
     drawL(leftX,bottomY,1,1)
     drawL(rightX,bottomY,-1,1)
+    end
+    noStroke()
 
     ------------------------------------------------
     -- Centralny tytul: czerwony HOOLIGAN z biala obwodka.
@@ -6089,7 +6101,10 @@ function BattleCardHUD:drawLockedCardBack(showLogo)
             if measured>maxWidth then size=size*maxWidth/measured end
             fontSize(size)
             local y=h*.5+(2-i)*lineStep
-            if i==1 then
+            if ANDROID_PLAIN_CARDS then
+                if i==1 then fill(230,35,40,255) else fill(255,255,255,255) end
+                text(label,w*.5,y)
+            elseif i==1 then
                 fill(255,255,255,255)
                 for _,o in ipairs({{-3,0},{3,0},{0,-3},{0,3},{-2,-2},{-2,2},{2,-2},{2,2}}) do
                     text(label,w*.5+o[1],y+o[2])

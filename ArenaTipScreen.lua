@@ -1,5 +1,6 @@
--- ArenaTipScreen.lua | 2026-12-05
+-- ArenaTipScreen.lua | 2026-12-11
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ANDROID V19 | bez strzalek miedzy kartami, GO jako duzy prosty bialy napis z wiekszym polem klikniecia. iPad bez zmian
 -- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
 -- 10 ekranow porad przed arena + tryb loading / READY 3 2 1 + losowy tekst + GO.
 -- Preview TWORCA: LEWO / GO / PRAWO.
@@ -97,6 +98,12 @@ function ArenaTipScreen:init(onBack,onContinue,options)
         w = 260,
         h = 112
     }
+    -- Android (maly ekran): wieksze pole klikniecia GO.
+    if IS_MODERN_RUNTIME then
+        self.goButton.y = 130
+        self.goButton.w = 480
+        self.goButton.h = 200
+    end
 
     self.leftButton = {
         x = GAME_W * 0.5 - 235,
@@ -357,6 +364,8 @@ function ArenaTipScreen:isInside(t,b)
 end
 
 function ArenaTipScreen:drawArrow(x,y)
+    -- Android: bez strzalek (odstepy miedzy kartami zostaja).
+    if IS_MODERN_RUNTIME then return end
     if not self.arrowAsset then return end
     pushStyle()
     spriteMode(CENTER)
@@ -433,6 +442,17 @@ function ArenaTipScreen:drawGoButton()
         or (self.phase == "tip" and self.loadingReady)
         or self.phase == "action"
 
+    -- Android: prosty, duzy, bialy napis GO (bez tla i obwodki).
+    if IS_MODERN_RUNTIME then
+        pushStyle()
+        font(self.fontName)
+        textMode(CENTER)
+        fontSize(140)
+        fill(255,255,255,active and 255 or 110)
+        text("GO",self.goButton.x,self.goButton.y)
+        popStyle()
+        return
+    end
     self:drawSmallButton(self.goButton,"GO",active)
 end
 
