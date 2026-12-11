@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-11
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ANDROID V24 | autotest: osobno wygladzanie i ramka, nazwy pol samplera; licznik na pasku, lamany, chowany dotknieciem FPS; piksele bez przesuwania listy; _G bez funkcji __index; uklad reki raz na klatke
 -- ANDROID V23 | autotest ramek na starcie (mipmapy / clamp / pelne UV / odsuniecie, skale 1:1, pomniejszenie, powiekszenie, ulamkowe przesuniecie, obrot) z wynikiem w liczniku; kopie co 16 px tylko dla plam krwi; deszcz wylaczony; piksele spod nog o polowe mniej; piksele piasku i krwi jedna siatka; rewersy kart jako gotowy obrazek
 -- ANDROID V22 | kopie obrazkow w rozmiarach co 16 px (test na kreski przy brzegach); HUD walki (RESPECT, CARDS, WAVE, MENU/IZZY/DECK, zycie Izzy) jako gotowe obrazki; licznik funkcji samej logiki (LOGIKA)
 -- ANDROID V21 | gotowe karty w rozmiarze ekranowym (skala z pushMatrix/scale), zapas 10, klucz z obrazen/HP na zywo, bez obrazka w czasie pulsowania; szybsze klasy (podklasy bez funkcji wyszukiwania); mapa swiata: kopie obrazkow robione od razu, niegotowa klatka zakryta
@@ -1480,19 +1481,56 @@ local function drawFpsCounter()
     end
     pushStyle()
     resetMatrix()
-    fill(255, 255, 0); fontSize(14); textMode(CORNER)
-    text("FPS " .. fpsShown .. "  " .. profShown, 4, HEIGHT - 18)
+    textMode(CORNER)
     pcall(hotUpdate, dt)
-    fill(0, 255, 255); fontSize(11)
-    text(hotShown, 4, HEIGHT - 34)
-    text(hotShown2, 4, HEIGHT - 48)
-    fill(255, 150, 255)
-    text(hotShown3, 4, HEIGHT - 62)
-    if EDGE_TEST and IS_MODERN_RUNTIME then
-        fill(255, 255, 120)
-        text("RAMKI: " .. tostring(EDGE_TEST.status) .. " | odczyt " .. tostring(EDGE_TEST.read or "-") .. " | wstawka " .. tostring(EDGE_INSET_MODE) .. " | piksele siatka " .. tostring(BLOOD_STATS and BLOOD_STATS.bat or 0), 4, HEIGHT - 76)
-        text(tostring(EDGE_TEST.api or ""), 4, HEIGHT - 90)
-        for i, l in ipairs(EDGE_TEST.lines) do text(l, 4, HEIGHT - 90 - 14 * i) end
+    if COUNTER_HIDDEN then
+        fill(0, 0, 0, 170); noStroke(); rectMode(CORNER); rect(0, HEIGHT - 20, 70, 20)
+        fill(255, 255, 0); fontSize(14)
+        text("FPS " .. fpsShown, 4, HEIGHT - 18)
+        popStyle()
+        return
+    end
+    -- v24: linie na polprzezroczystym pasku, dlugie linie lamane
+    local rows = {}
+    local function add(str, r, g, b, size)
+        str = tostring(str or "")
+        if str == "" then return end
+        fontSize(size)
+        local cw = textSize("MMMMMMMMMM") / 10
+        if not cw or cw <= 0 then cw = size * 0.6 end
+        local maxC = math.max(20, math.floor((WIDTH - 10) / cw))
+        local parts, line = {}, ""
+        for piece0 in (str .. " | "):gmatch("(.-) | ") do
+            local piece = piece0
+            while #piece > maxC do
+                if line ~= "" then parts[#parts + 1] = line; line = "" end
+                parts[#parts + 1] = piece:sub(1, maxC); piece = piece:sub(maxC + 1)
+            end
+            local cand = (line == "") and piece or (line .. " | " .. piece)
+            if #cand > maxC then parts[#parts + 1] = line; line = piece else line = cand end
+        end
+        if line ~= "" then parts[#parts + 1] = line end
+        for _, l in ipairs(parts) do rows[#rows + 1] = {l, r, g, b, size} end
+    end
+    add("FPS " .. fpsShown .. "  " .. profShown, 255, 255, 0, 14)
+    add(hotShown, 0, 255, 255, 11)
+    add(hotShown2, 0, 255, 255, 11)
+    add(hotShown3, 255, 150, 255, 11)
+    if EDGE_TEST and IS_MODERN_RUNTIME and gameState ~= "battle" then
+        add("RAMKI: " .. tostring(EDGE_TEST.status) .. " | odczyt " .. tostring(EDGE_TEST.read or "-") .. " | wstawka " .. tostring(EDGE_INSET_MODE) .. " | piksele siatka " .. tostring(BLOOD_STATS and BLOOD_STATS.bat or 0) .. " | globalne " .. tostring(GLOBAL_INDEX_FIX), 255, 255, 120, 11)
+        add(EDGE_TEST.api, 255, 255, 120, 11)
+        for _, l in ipairs(EDGE_TEST.lines) do add(l, 255, 255, 120, 11) end
+    end
+    local y = HEIGHT
+    local hts = {}
+    for i, rw in ipairs(rows) do hts[i] = (rw[5] >= 14) and 18 or 14; y = y - hts[i] end
+    noStroke(); rectMode(CORNER); fill(0, 0, 0, 170)
+    rect(0, y - 2, WIDTH, HEIGHT - y + 2)
+    y = HEIGHT
+    for i, rw in ipairs(rows) do
+        y = y - hts[i]
+        fill(rw[2], rw[3], rw[4]); fontSize(rw[5])
+        text(rw[1], 4, y)
     end
     popStyle()
 end
@@ -1553,8 +1591,34 @@ function startEdgeAutotest()
         end
         if type(smpT) == "table" or type(smpT) == "userdata" then spaces.sampler = smpT end
         for _, sp in pairs(spaces) do
-            if not mipNone then mipNone, mipName = enumVal(sp, {"none", "off", "disabled"}) end
-            if not clampV then clampV, clampName = enumVal(sp, {"clamp", "clampToEdge", "clamp_to_edge", "edge"}) end
+            if not mipNone then mipNone, mipName = enumVal(sp, {"none", "off", "disabled", "noMip", "noMipmap", "NONE"}) end
+            if not clampV then clampV, clampName = enumVal(sp, {"clamp", "clampToEdge", "clamp_to_edge", "edge", "clampEdge", "CLAMP"}) end
+        end
+        -- v24: co faktycznie jest w silniku (nazwy pol i wartosci)
+        local function keysOf(t)
+            local out = {}
+            pcall(function() for k in pairs(t) do out[#out + 1] = tostring(k) end end)
+            if #out == 0 then
+                pcall(function()
+                    local mt = getmetatable(t)
+                    local ix = mt and mt.__index
+                    if type(ix) == "table" then for k in pairs(ix) do out[#out + 1] = tostring(k) end end
+                end)
+            end
+            table.sort(out)
+            return (#out > 0) and table.concat(out, ",") or "?"
+        end
+        for n, t in pairs(spaces) do edgeLine("image." .. n .. ": " .. keysOf(t)) end
+        local smp0 = edgeTry(function() return probeImg.sampler end)
+        if smp0 ~= nil then
+            edgeLine("sampler pola: " .. keysOf(smp0))
+            local got = {}
+            for _, f in ipairs({"mip", "min", "mag", "u", "v", "w", "filter", "wrap", "minFilter", "magFilter",
+                "mipFilter", "mipmap", "mipmaps", "addressU", "addressV", "anisotropy", "maxAnisotropy", "lod"}) do
+                local v = edgeTry(function() return smp0[f] end)
+                if v ~= nil then got[#got + 1] = f .. "=" .. tostring(v) end
+            end
+            edgeLine("sampler wartosci: " .. ((#got > 0) and table.concat(got, " ") or "brak"))
         end
         if not mipNone then mipNone, mipName = "none", "'none'" end
         if not clampV then clampV, clampName = "clamp", "'clamp'" end
@@ -1686,13 +1750,15 @@ function startEdgeAutotest()
         EDGE_TEST.status = "pomiar"
 
         -- 5. pomiar: piksel poza obrazkiem (dalej niz 1 px) z alfa > 30 = ramka
+        local blurT = 0
         local function measure(r, flip)
             local src = r.src
             local FW, FH = src.w + 2 * src.pad, src.h + 2 * src.pad
             local per, total, cover = {}, 0, 0
+            blurT = 0
             local TH = CELL
             for k, pl in ipairs(r.placed) do
-                local stray = 0
+                local stray, blur = 0, 0
                 local cx, cy = pl.x0 + pl.w * 0.5, pl.y0 + pl.h * 0.5
                 local R = math.ceil(math.sqrt(pl.w * pl.w + pl.h * pl.h) * 0.5) + 4
                 local ang = -math.rad(pl.rot or 0)
@@ -1713,16 +1779,24 @@ function startEdgeAutotest()
                             if a and a > 30 then
                                 local inside = lx >= src.pad - mx and lx <= FW - src.pad + mx
                                     and ly >= src.pad - mx and ly <= FH - src.pad + mx
-                                if inside then cover = cover + 1 else stray = stray + 1 end
+                                if inside then cover = cover + 1
+                                else
+                                    -- v24: tuz przy tresci = zwykle wygladzanie,
+                                    -- dalej (zewnetrzny brzeg marginesu) = ramka
+                                    local ox = math.max(src.pad - lx, lx - (FW - src.pad), 0)
+                                    local oy = math.max(src.pad - ly, ly - (FH - src.pad), 0)
+                                    if math.max(ox, oy) <= 1.5 + mx then blur = blur + 1 else stray = stray + 1 end
+                                end
                             end
                         end
                     end
                 end
                 per[k] = stray
                 total = total + stray
+                blurT = (blurT or 0) + blur
                 coroutine.yield()
             end
-            return total, per, cover
+            return total, per, cover, blurT
         end
         if readerName and readerName:find("readback", 1, true) then
             for _, r in ipairs(results) do pcall(function() r.target:readback() end) end
@@ -1731,12 +1805,12 @@ function startEdgeAutotest()
         local summary = {}
         local base = {}
         for ri, r in ipairs(results) do
-            local t1, p1, c1 = measure(r, false)
+            local t1, p1, c1, b1 = measure(r, false)
             Y()
-            local t2, p2, c2 = measure(r, true)
-            local t, p, c = t1, p1, c1
-            if c2 > c1 then t, p, c = t2, p2, c2 end
-            r.total, r.per, r.cover = t, p, c
+            local t2, p2, c2, b2 = measure(r, true)
+            local t, p, c, bl = t1, p1, c1, b1
+            if c2 > c1 then t, p, c, bl = t2, p2, c2, b2 end
+            r.total, r.per, r.cover, r.blur = t, p, c, bl
             local key = r.src.name
             summary[key] = summary[key] or {}
             summary[key][#summary[key] + 1] = r
@@ -1749,14 +1823,14 @@ function startEdgeAutotest()
         for name, list in pairs(summary) do
             local parts = {}
             for _, r in ipairs(list) do
-                parts[#parts + 1] = r.var[1]:match("^(V%d)") .. "=" .. r.total
+                parts[#parts + 1] = r.var[1]:match("^(V%d)") .. "=" .. r.total .. "(wygl." .. tostring(r.blur or 0) .. ")"
             end
             edgeLine(name .. ": " .. table.concat(parts, " "))
             local b = base[name]
             if b then
                 local ps = {}
                 for k, st in ipairs(SIT) do ps[#ps + 1] = st[1] .. " " .. b.per[k] end
-                edgeLine(name .. " V0 (pokrycie " .. b.cover .. "): " .. table.concat(ps, ", "))
+                edgeLine(name .. " V0 ramka (pokrycie " .. b.cover .. "): " .. table.concat(ps, ", "))
                 if b.cover > 5 and b.total > 0 then reproduced = true end
             end
         end
@@ -1844,6 +1918,8 @@ function installAndroidDiag()
             pcall(installClassFlatten)
             pcall(installCardFaceCache)
             pcall(installHudCache)
+            pcall(installGlobalIndexFix)
+            pcall(installHandLayoutCache)
             pcall(startEdgeAutotest)
         end
         if stepEdgeAutotest then pcall(stepEdgeAutotest) end
@@ -1903,6 +1979,11 @@ function installAndroidDiag()
                 end
                 active = false
             end
+            return
+        end
+        -- v24: dotkniecie "FPS" w lewym gornym rogu chowa / pokazuje licznik
+        if t and t.x and t.x < 90 and t.y > HEIGHT - 26 then
+            if t.state == ENDED then COUNTER_HIDDEN = not COUNTER_HIDDEN end
             return
         end
         if gameTouched then return gameTouched(t, ...) end
@@ -14133,6 +14214,38 @@ function installGroundBloodFix()
         RainLayer.update = function() end
         RainLayer.draw = function() end
     end
+    -- v24: zgasle piksele usuwane jednym przejsciem (bez przesuwania listy
+    -- przy kazdym usunieciu). Ruch i znikanie dokladnie jak w oryginale.
+    local origDustUpd = GroundBlood.updateDustParticles
+    if type(origDustUpd) == "function" then
+        local sin, max = math.sin, math.max
+        GroundBlood.updateDustParticles = function(self, dt)
+            local list = self.dustParticles
+            if not list then return end
+            local j, n = 0, #list
+            for i = 1, n do
+                local p = list[i]
+                p.life = (p.life or 0) + dt
+                if p.life < (p.maxLife or .5) then
+                    p.vy = (p.vy or 0) + (p.gravity or 0) * dt
+                    p.x = (p.x or 0) + (p.vx or 0) * dt
+                    local q = p.life / max(.001, p.maxLife or .5)
+                    if p.kind == "ambient" then
+                        p.y = (p.y or 0) + (p.vy or 0) * dt + sin((p.life or 0) * 2.1 + (p.x or 0) * 0.006) * 2.2 * dt
+                        local fadeIn = math.min(1, q / 0.18)
+                        local fadeOut = math.min(1, (1 - q) / 0.30)
+                        p.drawAlpha = (p.alpha or 45) * max(0, math.min(fadeIn, fadeOut))
+                    else
+                        p.y = (p.y or 0) + (p.vy or 0) * dt
+                        p.drawAlpha = (p.alpha or 120) * max(0, 1 - q)
+                    end
+                    j = j + 1
+                    list[j] = p
+                end
+            end
+            for i = n, j + 1, -1 do list[i] = nil end
+        end
+    end
     -- v23: piksele spod nog - o polowe mniej
     local origFoot = GroundBlood.spawnFootDust
     if type(origFoot) == "function" then
@@ -14234,6 +14347,50 @@ function installGroundBloodFix()
             if ok and done then return end
             return origPart(self)
         end
+    end
+end
+
+-- v24 (Android): silnik Codea ustawia _G funkcje __index (tylko dla kamery,
+-- z ktorej gra nie korzysta). Kazde odczytanie nieistniejacej zmiennej
+-- globalnej wolalo te funkcje. Bez niej wynik jest ten sam (nil), tylko szybciej.
+GLOBAL_INDEX_FIX = "?"
+function installGlobalIndexFix()
+    if not IS_MODERN_RUNTIME then return end
+    local mt = getmetatable(_G)
+    if not mt then GLOBAL_INDEX_FIX = "brak"; return end
+    local ix = rawget(mt, "__index")
+    if type(ix) ~= "function" then GLOBAL_INDEX_FIX = "inny"; return end
+    local src = ""
+    pcall(function() src = debug.getinfo(ix, "S").source or "" end)
+    if not src:find("legacy", 1, true) then GLOBAL_INDEX_FIX = "obcy"; return end
+    if rawget(mt, "__newindex") ~= nil or rawget(mt, "__call") ~= nil then GLOBAL_INDEX_FIX = "inne pola"; return end
+    mt.__index = nil
+    GLOBAL_INDEX_FIX = "ok"
+end
+
+-- v24 (Android): uklad kart w rece (ktore sloty sa zajete) liczony raz na
+-- klatke zamiast dla kazdej karty osobno.
+function installHandLayoutCache()
+    if not IS_MODERN_RUNTIME or type(BattleCardHUD) ~= "table" or _G.__handLayoutCache then return end
+    local orig = BattleCardHUD.getOccupiedHandLayout
+    if type(orig) ~= "function" then return end
+    _G.__handLayoutCache = true
+    BattleCardHUD.getOccupiedHandLayout = function(self, handOverride)
+        local cur = self.deckManager and self.deckManager.getHand and self.deckManager:getHand()
+        if handOverride ~= nil and handOverride ~= cur then return orig(self, handOverride) end
+        local f = ANDROID_FRAME_NO or 0
+        local c = rawget(self, "__occCache")
+        if c and c.f == f and c.h == cur and c.n == self:getHandSize() then
+            -- kopia: wywolujacy dostaje swiezy stol jak w oryginale
+            local out = {}
+            for i = 1, #c.v do out[i] = c.v[i] end
+            return out
+        end
+        local v = orig(self, handOverride)
+        local keep = {}
+        for i = 1, #v do keep[i] = v[i] end
+        rawset(self, "__occCache", {f = f, h = cur, n = self:getHandSize(), v = keep})
+        return v
     end
 end
 
