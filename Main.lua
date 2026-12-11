@@ -1,6 +1,6 @@
 -- Main.lua | 2026-12-11
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- ANDROID V17 | szybka korekta kolorow (tabela), kola przez kopie (caly zegar), kwadraty ikon z powrotem (FREE/BUILD), test siatki: osobna siatka na kazdy obrazek
+-- ANDROID V18 | naprawa tint (silnik dostawal pusta 4. wartosc koloru i przerywal rysowanie), krotsza droga korekty kolorow; reszta jak V17
 -- ANDROID V14 | gladkie tla kart (zlota 242,184,48), kopie z marginesem dla obrazkow o nierownym rozmiarze (linie), pamiec asset[], ikony kart jako obrazek, licznik LOG/HERO, test czcionki style.atlas
 -- ANDROID V13 | tla kart w kratke rysowane raz do obrazka (setki prostokatow mniej), warianty linii: bez obrysu / bez wypelnienia, ruchome probki na planszy
 -- ANDROID V12 | test czcionki z pliku (silnik), szybsze napisy/ksztalty/obrazki, licznik czasu przy FPS, nowe warianty linii (bez wygladzania, ostre kopie)
@@ -252,6 +252,14 @@ if IS_MODERN_RUNTIME then
     local function conv(...)
         local n = select("#", ...)
         local a, b, c, d = ...
+        -- v18: krotka droga dla liczb (najczestsze wywolania)
+        if n == 3 then
+            local x, y, z = LUT[a], LUT[b], LUT[c]
+            if x and y and z then return x, y, z end
+        elseif n == 4 then
+            local x, y, z = LUT[a], LUT[b], LUT[c]
+            if x and y and z then return x, y, z, d end
+        end
         if n == 1 then
             if type(a) == "number" then return dec(a) end
             local ok, r, g, bb, al = pcall(rgbaOf, a)
@@ -279,10 +287,20 @@ if IS_MODERN_RUNTIME then
     if type(rawT) == "function" then
         tint = function(...)
             if select("#", ...) == 0 then return rawT() end
+            -- v18: silnikowi tyle wartosci, ile podala gra (pusta 4. wartosc dawala blad)
             local a1, a2, a3, a4 = conv(...)
-            local ok, cc = pcall(color, a1, a2, a3, a4)
-            TINT_C = ok and cc or nil
-            return rawT(a1, a2, a3, a4)
+            if a4 ~= nil then
+                local ok, cc = pcall(color, a1, a2, a3, a4); TINT_C = ok and cc or nil
+                return rawT(a1, a2, a3, a4)
+            elseif a3 ~= nil then
+                local ok, cc = pcall(color, a1, a2, a3); TINT_C = ok and cc or nil
+                return rawT(a1, a2, a3)
+            elseif a2 ~= nil then
+                local ok, cc = pcall(color, a1, a2); TINT_C = ok and cc or nil
+                return rawT(a1, a2)
+            end
+            local ok, cc = pcall(color, a1); TINT_C = ok and cc or nil
+            return rawT(a1)
         end
     end
     if type(rawNT) == "function" then
@@ -1223,7 +1241,7 @@ function drawAndroidDiag()
     pcall(drawFontTests, 0, bottom)
     pushStyle()
     fill(255, 255, 0); fontSize(16); textMode(CENTER)
-    text("TEST v17 - DOTKNIJ WIERSZA (bez linii, obraz nieodwrocony)", WIDTH * .5, HEIGHT - 14)
+    text("TEST v18 - DOTKNIJ WIERSZA (bez linii, obraz nieodwrocony)", WIDTH * .5, HEIGHT - 14)
     local st = SPRITE_BAKE_STATS or {}
     fontSize(12)
     local tr = (type(style) == "table") and type(style.textRenderer) or "?"
