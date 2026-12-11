@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-11
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ANDROID V23 | autotest ramek na starcie (mipmapy / clamp / pelne UV / odsuniecie, skale 1:1, pomniejszenie, powiekszenie, ulamkowe przesuniecie, obrot) z wynikiem w liczniku; kopie co 16 px tylko dla plam krwi; deszcz wylaczony; piksele spod nog o polowe mniej; piksele piasku i krwi jedna siatka; rewersy kart jako gotowy obrazek
 -- ANDROID V22 | kopie obrazkow w rozmiarach co 16 px (test na kreski przy brzegach); HUD walki (RESPECT, CARDS, WAVE, MENU/IZZY/DECK, zycie Izzy) jako gotowe obrazki; licznik funkcji samej logiki (LOGIKA)
 -- ANDROID V21 | gotowe karty w rozmiarze ekranowym (skala z pushMatrix/scale), zapas 10, klucz z obrazen/HP na zywo, bez obrazka w czasie pulsowania; szybsze klasy (podklasy bez funkcji wyszukiwania); mapa swiata: kopie obrazkow robione od razu, niegotowa klatka zakryta
 -- ANDROID V20 | jedna warstwa stylu (push/pop), ksztalty bez push/pop silnika, napisy bez obrysu, karty jako gotowe obrazki (reka, CARDS, wybor druzyny), LOG mierzony wprost w logice walki, plamy krwi: rozmiar z obrazka, licznik KAR/KREW
@@ -234,6 +235,12 @@ BAKE_VARIANT = 3
 BAKE_VARIANT_NAMES = {"1 STARY", "2 MARGINES", "3 MARGINES+1:1", "4 PREMULT", "5 BEZ KOPII"}
 BAKE_SCALE_OVERRIDE = nil
 -- Sposob rysowania (test linii na brzegach obrazkow), wybierany na planszy.
+EDGE_INSET_MODE = 1 -- v23: 1 = pol teksela (jak v19-v22), 0 = pelne UV, 2 = zalezne od pomniejszenia
+ALIGN_ALL_COPIES = false -- v23: kopie co 16 px tylko dla poziomu 0 (krew)
+EDGE_SCALE_OVERRIDE = nil
+EDGE_PX = 2
+pcall(function() if type(ContentScaleFactor) == "number" and ContentScaleFactor > 0 then EDGE_PX = ContentScaleFactor end end)
+EDGE_APPLY_SAMPLER = nil
 EDGE_VARIANT = 3 -- v19: siatka z przycietymi brzegami na stale (bez linii)
 EDGE_VARIANT_NAMES = {"1 ZWYKLE", "2 SIATKA", "3 SIATKA ODWR."}
 MESH_STATS = {ok = 0, err = nil}
@@ -341,6 +348,8 @@ if SPRITE_BAKE_ENABLED then
     local rawPushMatrix, rawPopMatrix, rawResetMatrix = pushMatrix, popMatrix, resetMatrix
     local rawSpriteMode, rawNoTint = spriteMode, noTint
     local rawScale = scale
+    local rawFill, rawRect, rawNoStroke, rawRectMode = fill, rect, noStroke, rectMode
+    local rawTranslate, rawRotate = translate, rotate
     local byObject = setmetatable({}, {__mode = "k"})
     local byName = {}
     local queue = {}
@@ -440,12 +449,24 @@ if SPRITE_BAKE_ENABLED then
         if not e then e = {m = mesh()}; meshPool[meshIdx] = e end
         local m = e.m
         if e.img ~= img then m.texture = img; e.img = img end
-        if e.tw ~= tw or e.th ~= th or e.fl ~= flipV then
-            local u0, u1 = 0.5 / tw, 1 - 0.5 / tw
-            local v0, v1 = 0.5 / th, 1 - 0.5 / th
+        -- v23: odsuniecie od brzegu tekstury (w tekselach): 0 = pelne UV,
+        -- 0.5 = standard, tryb 2 = zalezne od pomniejszenia (wybiera autotest)
+        local ins = 0.5
+        local mode = EDGE_INSET_MODE
+        if mode == 0 then ins = 0
+        elseif mode == 2 then
+            local px = math.abs(x1 - x0) * (EDGE_SCALE_OVERRIDE or ((MATRIX_SCALE or 1) * EDGE_PX))
+            if px > 0 then
+                local r = tw / px
+                if r > 1 then ins = math.min(math.ceil(r * 2) / 4, tw * 0.2, th * 0.2) end
+            end
+        end
+        if e.tw ~= tw or e.th ~= th or e.fl ~= flipV or e.ins ~= ins then
+            local u0, u1 = ins / tw, 1 - ins / tw
+            local v0, v1 = ins / th, 1 - ins / th
             if flipV then v0, v1 = v1, v0 end
             m.texCoords = {vec2(u0, v0), vec2(u1, v0), vec2(u1, v1), vec2(u0, v0), vec2(u1, v1), vec2(u0, v1)}
-            e.tw, e.th, e.fl = tw, th, flipV
+            e.tw, e.th, e.fl, e.ins = tw, th, flipV, ins
         end
         if e.x0 ~= x0 or e.y0 ~= y0 or e.x1 ~= x1 or e.y1 ~= y1 then
             m.vertices = {vec2(x0, y0), vec2(x1, y0), vec2(x1, y1), vec2(x0, y0), vec2(x1, y1), vec2(x0, y1)}
@@ -461,6 +482,7 @@ if SPRITE_BAKE_ENABLED then
         m:draw()
         return true
     end
+    MESH_SPRITE = meshSprite
     -- Wszystkie obrazki trafiaja na ekran tedy (wariant rysowania).
     local function rawSprite(img, x, y, w, h, ...)
         local ev = EDGE_VARIANT
@@ -547,10 +569,11 @@ if SPRITE_BAKE_ENABLED then
 
     -- Kopia zrodla (src: obrazek albo poprzedni poziom z marginesem) do
     -- nowego bufora o tresci dw x dh i marginesie pad.
-    local function copyInto(src, srcFullW, srcFullH, srcPad, srcW, srcH, dw, dh, pad, blendName, point)
+    local function copyInto(src, srcFullW, srcFullH, srcPad, srcW, srcH, dw, dh, pad, blendName, point, align)
         local rt
         local FW, FH = dw + 2 * pad, dh + 2 * pad
-        local AW, AH = ALIGN16(FW), ALIGN16(FH)
+        local AW, AH = FW, FH
+        if align or ALIGN_ALL_COPIES then AW, AH = ALIGN16(FW), ALIGN16(FH) end
         if point and pointFilter ~= nil then
             rawPushStyle()
             pcall(style.filter, pointFilter)
@@ -573,8 +596,10 @@ if SPRITE_BAKE_ENABLED then
         rawPopStyle()
         rawPopMatrix()
         rawSetContext()
+        if EDGE_APPLY_SAMPLER then EDGE_APPLY_SAMPLER(rt) end
         return rt
     end
+    COPY_INTO = copyInto
 
     local function evictOld()
         local list = {}
@@ -602,7 +627,7 @@ if SPRITE_BAKE_ENABLED then
         local pad = (var == 1) and 0 or PAD
         local first = (var == 3) and "DISABLED" or nil
         local next = (var == 3) and "DISABLED" or ((var == 4) and "PREMULTIPLIED" or nil)
-        local cur = copyInto(i.img, i.w, i.h, 0, i.w, i.h, i.w, i.h, pad, first, point)
+        local cur = copyInto(i.img, i.w, i.h, 0, i.w, i.h, i.w, i.h, pad, first, point, L == 0)
         local cw, ch = i.w, i.h
         for _ = 1, L do
             local nw, nh = math.max(1, math.floor(cw / 2)), math.max(1, math.floor(ch / 2))
@@ -1463,7 +1488,323 @@ local function drawFpsCounter()
     text(hotShown2, 4, HEIGHT - 48)
     fill(255, 150, 255)
     text(hotShown3, 4, HEIGHT - 62)
+    if EDGE_TEST and IS_MODERN_RUNTIME then
+        fill(255, 255, 120)
+        text("RAMKI: " .. tostring(EDGE_TEST.status) .. " | odczyt " .. tostring(EDGE_TEST.read or "-") .. " | wstawka " .. tostring(EDGE_INSET_MODE) .. " | piksele siatka " .. tostring(BLOOD_STATS and BLOOD_STATS.bat or 0), 4, HEIGHT - 76)
+        text(tostring(EDGE_TEST.api or ""), 4, HEIGHT - 90)
+        for i, l in ipairs(EDGE_TEST.lines) do text(l, 4, HEIGHT - 90 - 14 * i) end
+    end
     popStyle()
+end
+
+-- AUTOTEST RAMEK (Android, v23): w niewidocznych obrazkach rysujemy znana
+-- ramke (kopia plamy krwi jak w v21 + kopia syntetyczna) ta sama funkcja co
+-- w grze i liczymy piksele poza obrazkiem. Zmieniamy po jednej rzeczy:
+-- pelne UV / pol teksela, mipmapy wylaczone, clamp, odsuniecie zalezne od
+-- pomniejszenia. Skale 1:1, pomniejszenie, powiekszenie - kazda wyrownana do
+-- pikseli i z przesunieciem ulamkowym, obrot osobno. Gra zmienia sposob
+-- rysowania TYLKO gdy baza pokazala ramke, a wariant jest czysty wszedzie.
+EDGE_TEST = {status = "czeka", lines = {}}
+local function edgeLine(t) EDGE_TEST.lines[#EDGE_TEST.lines + 1] = t end
+local function edgeTry(f, ...) local ok, a, b, c, d = pcall(f, ...); if ok then return a, b, c, d end return nil end
+
+-- proba ustawienia samplera obrazka (API zalezne od wersji silnika)
+local function samplerSet(img, field, value)
+    local before = edgeTry(function() return tostring(img.sampler and img.sampler[field]) end)
+    local okA = pcall(function()
+        local smp = img.sampler
+        smp[field] = value
+        img.sampler = smp
+    end)
+    local after = edgeTry(function() return tostring(img.sampler and img.sampler[field]) end)
+    if okA and after ~= nil and after ~= before then return "a" end
+    local okB = pcall(function()
+        local t = {}
+        t[field] = value
+        img.sampler = t
+    end)
+    after = edgeTry(function() return tostring(img.sampler and img.sampler[field]) end)
+    if okB and after ~= nil and after ~= before then return "b" end
+    return nil
+end
+local function enumVal(tbl, names)
+    for _, n in ipairs(names) do
+        local v = edgeTry(function() return tbl[n] end)
+        if v ~= nil then return v, n end
+    end
+    return nil
+end
+
+function startEdgeAutotest()
+    if not IS_MODERN_RUNTIME or EDGE_TEST.co then return end
+    EDGE_TEST.co = coroutine.create(function()
+        local Y = coroutine.yield
+        -- 1. co silnik udostepnia
+        local api = {}
+        local smpT = edgeTry(function() return image.sampler end)
+        api[#api + 1] = "image.sampler=" .. type(smpT)
+        local probeImg = image(8, 8)
+        api[#api + 1] = "img.sampler=" .. tostring(edgeTry(function() return tostring(probeImg.sampler) end))
+        local mipNone, mipName, clampV, clampName
+        local spaces = {}
+        for _, n in ipairs({"filter", "wrap", "mip", "address"}) do
+            local t = edgeTry(function() return image[n] end)
+            if t ~= nil then spaces[n] = t; api[#api + 1] = "image." .. n end
+        end
+        if type(smpT) == "table" or type(smpT) == "userdata" then spaces.sampler = smpT end
+        for _, sp in pairs(spaces) do
+            if not mipNone then mipNone, mipName = enumVal(sp, {"none", "off", "disabled"}) end
+            if not clampV then clampV, clampName = enumVal(sp, {"clamp", "clampToEdge", "clamp_to_edge", "edge"}) end
+        end
+        if not mipNone then mipNone, mipName = "none", "'none'" end
+        if not clampV then clampV, clampName = "clamp", "'clamp'" end
+        local mipHow = samplerSet(probeImg, "mip", mipNone)
+        local clampHow = samplerSet(probeImg, "u", clampV)
+        if clampHow then samplerSet(probeImg, "v", clampV) end
+        api[#api + 1] = "mip:" .. tostring(mipName) .. (mipHow and ("=" .. mipHow) or "=NIE")
+        api[#api + 1] = "clamp:" .. tostring(clampName) .. (clampHow and ("=" .. clampHow) or "=NIE")
+        EDGE_TEST.api = table.concat(api, " ")
+        EDGE_TEST.status = "zrodla"
+        Y()
+
+        -- 2. odczyt pikseli
+        local probe = image(8, 8)
+        setContext(probe); background(255, 255, 255, 255); setContext()
+        Y(); Y()
+        local function unpackPix(r, g, b, a)
+            if type(r) == "userdata" or type(r) == "table" then return r.r, r.g, r.b, r.a end
+            return r, g, b, a
+        end
+        local readers = {
+            {"get", function(im, x, y) return unpackPix(im:get(x, y)) end},
+            {"getPixel", function(im, x, y) return unpackPix(im:getPixel(x, y)) end},
+        }
+        local reader, readerName
+        for _, rd in ipairs(readers) do
+            local ok, r, g, b, a = pcall(rd[2], probe, 4, 4)
+            if ok and type(a) == "number" and a > 200 then reader, readerName = rd[2], rd[1]; break end
+        end
+        if not reader then
+            pcall(function() probe:readback() end)
+            Y()
+            for _, rd in ipairs(readers) do
+                local ok, r, g, b, a = pcall(rd[2], probe, 4, 4)
+                if ok and type(a) == "number" and a > 200 then reader, readerName = rd[2], "readback+" .. rd[1]; break end
+            end
+        end
+        EDGE_TEST.read = readerName or "BRAK"
+        if not reader then EDGE_TEST.status = "BRAK ODCZYTU PIKSELI - bez zmian"; return end
+
+        -- 3. zrodla: syntetyczna kopia (tresc 40x30, margines 6) i kopia
+        --    plamy krwi tak jak w v21 (margines 2, bez wyrownania)
+        local first = (BAKE_VARIANT == 3) and "DISABLED" or nil
+        local content = image(40, 30)
+        setContext(content); background(255, 255, 255, 255); setContext()
+        Y()
+        local sources = {}
+        local function makeSources(name, img, w, h, pad)
+            local list = {}
+            for _, cfg in ipairs({"def", "mip", "clamp"}) do
+                local c = COPY_INTO(img, w, h, 0, w, h, w, h, pad, first, false, false)
+                local okc = true
+                if cfg == "mip" then okc = mipHow and samplerSet(c, "mip", mipNone) ~= nil
+                elseif cfg == "clamp" then
+                    okc = clampHow and samplerSet(c, "u", clampV) ~= nil
+                    if okc then samplerSet(c, "v", clampV) end
+                end
+                list[cfg] = okc and c or false
+            end
+            sources[#sources + 1] = {name = name, w = w, h = h, pad = pad, img = list}
+        end
+        makeSources("SYN", content, 40, 30, 6)
+        local mi = edgeTry(function() return tostring(sources[1].img.def) end) or "?"
+        EDGE_TEST.api = (EDGE_TEST.api or "") .. " kopia:" .. (mi:match("hasMips = %a+") or "?") .. " " .. (mi:match("numMips = %d+") or "")
+        local blood = edgeTry(function() return asset.blood_stain_01 end)
+        local binfo = blood and SPRITE_BAKE_INFO and edgeTry(SPRITE_BAKE_INFO, blood)
+        if binfo and binfo.img then makeSources("KREW", binfo.img, binfo.w, binfo.h, 2) end
+        EDGE_TEST.status = "rysowanie"
+        Y(); Y()
+
+        -- 4. sytuacje: skala, przesuniecie ulamkowe, obrot
+        local SIT = {
+            {"1:1", 1, 0, 0}, {"1:1u", 1, 0.37, 0},
+            {"min", 0.45, 0, 0}, {"minu", 0.45, 0.37, 0},
+            {"pow", 2.2, 0, 0}, {"powu", 2.2, 0.37, 0},
+            {"obr", 1, 0.37, 7},
+        }
+        local VAR = {
+            {"V0 baza", "def", 1}, {"V3 pelneUV", "def", 0},
+            {"V1 bez mip", "mip", 1}, {"V4 bez mip+pelneUV", "mip", 0},
+            {"V2 clamp", "clamp", 1}, {"V6 odsuniecie~pomn.", "def", 2},
+        }
+        local CELL = 180
+        local results = {}
+        local savedMode, savedSM, savedTint = EDGE_INSET_MODE, BAKE_SM and BAKE_SM.mode, TINTV and TINTV.on
+        for si, src in ipairs(sources) do
+            for vi, v in ipairs(VAR) do
+                local img = src.img[v[2]]
+                if img then
+                    local FW, FH = src.w + 2 * src.pad, src.h + 2 * src.pad
+                    local target = image(CELL * #SIT, CELL)
+                    local placed = {}
+                    setContext(target)
+                    background(0, 0, 0, 0)
+                    pushMatrix(); resetMatrix(); pushStyle()
+                    EDGE_INSET_MODE = v[3]
+                    EDGE_SCALE_OVERRIDE = 1
+                    if BAKE_SM then BAKE_SM.mode = CORNER end
+                    if TINTV then TINTV.on = false end
+                    for k, st in ipairs(SIT) do
+                        local sc = st[2]
+                        if src.name == "KREW" and sc > 2 then sc = math.min(sc, (CELL - 10) / FW) end
+                        local w, h = FW * sc, FH * sc
+                        local x0 = (k - 1) * CELL + math.floor((CELL - w) * 0.5) + st[3]
+                        local y0 = math.floor((CELL - h) * 0.5) + st[3]
+                        if st[4] ~= 0 then
+                            pushMatrix()
+                            translate(x0 + w * 0.5, y0 + h * 0.5)
+                            rotate(st[4])
+                            MESH_SPRITE(img, -w * 0.5, -h * 0.5, w, h, true)
+                            popMatrix()
+                        else
+                            MESH_SPRITE(img, x0, y0, w, h, true)
+                        end
+                        placed[k] = {x0 = x0, y0 = y0, w = w, h = h, sc = sc, rot = st[4]}
+                    end
+                    EDGE_INSET_MODE = savedMode
+                    EDGE_SCALE_OVERRIDE = nil
+                    if BAKE_SM then BAKE_SM.mode = savedSM end
+                    if TINTV then TINTV.on = savedTint end
+                    popStyle(); popMatrix()
+                    setContext()
+                    results[#results + 1] = {src = src, var = v, target = target, placed = placed}
+                end
+            end
+            Y()
+        end
+        Y(); Y(); Y()
+        EDGE_TEST.status = "pomiar"
+
+        -- 5. pomiar: piksel poza obrazkiem (dalej niz 1 px) z alfa > 30 = ramka
+        local function measure(r, flip)
+            local src = r.src
+            local FW, FH = src.w + 2 * src.pad, src.h + 2 * src.pad
+            local per, total, cover = {}, 0, 0
+            local TH = CELL
+            for k, pl in ipairs(r.placed) do
+                local stray = 0
+                local cx, cy = pl.x0 + pl.w * 0.5, pl.y0 + pl.h * 0.5
+                local R = math.ceil(math.sqrt(pl.w * pl.w + pl.h * pl.h) * 0.5) + 4
+                local ang = -math.rad(pl.rot or 0)
+                local ca, sa = math.cos(ang), math.sin(ang)
+                local mx = 1.0 / pl.sc
+                for px = math.max(1, math.floor(cx - R)), math.min(CELL * #r.placed, math.ceil(cx + R)) do
+                    for py = math.max(1, math.floor(cy - R)), math.min(TH, math.ceil(cy + R)) do
+                        local dx, dy = (px - 0.5) - cx, (py - 0.5) - cy
+                        local lx = (dx * ca - dy * sa) / pl.sc + FW * 0.5
+                        local ly = (dx * sa + dy * ca) / pl.sc + FH * 0.5
+                        local deep = 3 / pl.sc
+                        local core = lx > src.pad + deep and lx < FW - src.pad - deep
+                            and ly > src.pad + deep and ly < FH - src.pad - deep
+                        -- srodek obrazka pomijamy (tylko jeden rzad do sprawdzenia pokrycia)
+                        if not core or math.abs(dy) < 0.6 then
+                            local ry = flip and (TH - py + 1) or py
+                            local _, _, _, a = reader(r.target, px, ry)
+                            if a and a > 30 then
+                                local inside = lx >= src.pad - mx and lx <= FW - src.pad + mx
+                                    and ly >= src.pad - mx and ly <= FH - src.pad + mx
+                                if inside then cover = cover + 1 else stray = stray + 1 end
+                            end
+                        end
+                    end
+                end
+                per[k] = stray
+                total = total + stray
+                coroutine.yield()
+            end
+            return total, per, cover
+        end
+        if readerName and readerName:find("readback", 1, true) then
+            for _, r in ipairs(results) do pcall(function() r.target:readback() end) end
+            Y(); Y()
+        end
+        local summary = {}
+        local base = {}
+        for ri, r in ipairs(results) do
+            local t1, p1, c1 = measure(r, false)
+            Y()
+            local t2, p2, c2 = measure(r, true)
+            local t, p, c = t1, p1, c1
+            if c2 > c1 then t, p, c = t2, p2, c2 end
+            r.total, r.per, r.cover = t, p, c
+            local key = r.src.name
+            summary[key] = summary[key] or {}
+            summary[key][#summary[key] + 1] = r
+            if r.var[1] == "V0 baza" then base[key] = r end
+            Y()
+        end
+
+        -- 6. raport i decyzja
+        local reproduced = false
+        for name, list in pairs(summary) do
+            local parts = {}
+            for _, r in ipairs(list) do
+                parts[#parts + 1] = r.var[1]:match("^(V%d)") .. "=" .. r.total
+            end
+            edgeLine(name .. ": " .. table.concat(parts, " "))
+            local b = base[name]
+            if b then
+                local ps = {}
+                for k, st in ipairs(SIT) do ps[#ps + 1] = st[1] .. " " .. b.per[k] end
+                edgeLine(name .. " V0 (pokrycie " .. b.cover .. "): " .. table.concat(ps, ", "))
+                if b.cover > 5 and b.total > 0 then reproduced = true end
+            end
+        end
+        if not reproduced then
+            EDGE_TEST.status = "baza NIE odtworzyla ramki - bez zmian"
+            return
+        end
+        local pick
+        for _, want in ipairs({"V1 bez mip", "V2 clamp", "V4 bez mip+pelneUV", "V6 odsuniecie~pomn.", "V3 pelneUV"}) do
+            local clean = true
+            local any = false
+            for name, list in pairs(summary) do
+                for _, r in ipairs(list) do
+                    if r.var[1] == want then
+                        any = true
+                        if r.total > 0 or r.cover <= 5 then clean = false end
+                    end
+                end
+            end
+            if any and clean then pick = want; break end
+        end
+        if not pick then
+            EDGE_TEST.status = "baza ma ramke, zaden wariant nie jest czysty - bez zmian"
+            return
+        end
+        EDGE_TEST.pick = pick
+        if pick == "V1 bez mip" or pick == "V4 bez mip+pelneUV" then
+            EDGE_APPLY_SAMPLER = function(img) samplerSet(img, "mip", mipNone) end
+            if pick == "V4 bez mip+pelneUV" then EDGE_INSET_MODE = 0 end
+        elseif pick == "V2 clamp" then
+            EDGE_APPLY_SAMPLER = function(img) if samplerSet(img, "u", clampV) then samplerSet(img, "v", clampV) end end
+        elseif pick == "V6 odsuniecie~pomn." then
+            EDGE_INSET_MODE = 2
+        elseif pick == "V3 pelneUV" then
+            EDGE_INSET_MODE = 0
+        end
+        EDGE_TEST.status = "WYBRANO " .. pick
+    end)
+end
+function stepEdgeAutotest()
+    local co = EDGE_TEST.co
+    if not co or coroutine.status(co) == "dead" then return end
+    local ok, err = coroutine.resume(co)
+    if not ok then
+        EDGE_TEST.status = "BLAD: " .. tostring(err):gsub("^.-:%d+: ", ""):sub(1, 60)
+        EDGE_INSET_MODE = 1
+        EDGE_SCALE_OVERRIDE = nil
+    end
 end
 
 function installAndroidDiag()
@@ -1503,7 +1844,9 @@ function installAndroidDiag()
             pcall(installClassFlatten)
             pcall(installCardFaceCache)
             pcall(installHudCache)
+            pcall(startEdgeAutotest)
         end
+        if stepEdgeAutotest then pcall(stepEdgeAutotest) end
         if not _G.__bloodFix and GroundBlood then pcall(installGroundBloodFix) end
         if not profTimersOn and not loading then profTimersOn = true; pcall(installProfTimers) end
         if processCardBgQueue then pcall(processCardBgQueue, 2) end
@@ -13204,7 +13547,7 @@ function installIconCache()
             local job = table.remove(jobs, 1)
             local ok, rt = pcall(function()
                 local B = job.B
-                local AB = ALIGN16(B)
+                local AB = ALIGN_ALL_COPIES and ALIGN16(B) or B
                 local rt = image(AB, AB)
                 local args = {}
                 for k = 1, job.n do args[k] = job.args[k] end
@@ -13226,6 +13569,7 @@ function installIconCache()
                 return rt
             end)
             if ok and rt then
+                if EDGE_APPLY_SAMPLER then EDGE_APPLY_SAMPLER(rt) end
                 cache[job.key] = {rt = rt, B = job.B}
                 ICON_STATS.made = ICON_STATS.made + 1
             else
@@ -13392,8 +13736,9 @@ function installCardFaceCache()
                 n = n + 1
             else
                 local kb = job.kb
-                local Wp = ALIGN16((W0 + 2 * PADC) * kb)
-                local Hp = ALIGN16((H0 + 2 * PADC) * kb)
+                local Wp = math.max(8, math.ceil((W0 + 2 * PADC) * kb))
+                local Hp = math.max(8, math.ceil((H0 + 2 * PADC) * kb))
+                if ALIGN_ALL_COPIES then Wp, Hp = ALIGN16(Wp), ALIGN16(Hp) end
                 local prevOv = BAKE_SCALE_OVERRIDE
                 local ok, rt = pcall(function()
                     local rt = image(Wp, Hp)
@@ -13418,6 +13763,7 @@ function installCardFaceCache()
                 CARD_FACE_RENDERING = false
                 BAKE_SCALE_OVERRIDE = prevOv
                 if ok and rt then
+                    if EDGE_APPLY_SAMPLER then EDGE_APPLY_SAMPLER(rt) end
                     local old = cache[job.key]
                     if old and old.rt then grave[#grave + 1] = {rt = old.rt, f = frame}
                     else count = count + 1 end
@@ -13495,6 +13841,10 @@ function installCardFaceCache()
     end
     wrap("drawHeroCardFace", heroKey, true)
     wrap("drawBlueCardFace", blueKey, false)
+    -- v23: rewers karty (prostokat i napisy) tez jako gotowy obrazek
+    wrap("drawLockedCardBack", function(self, showLogo)
+        return "LB|" .. tostring(showLogo ~= false) .. "|" .. lang()
+    end, false)
 end
 
 -- HUD WALKI JAKO GOTOWE OBRAZKI (Android, v22): tablice RESPECT / CARDS /
@@ -13539,7 +13889,8 @@ function installHudCache()
             local okK, base = pcall(job.keyFn, job.self, table.unpack(job.args, 1, job.n))
             if okK and base and base .. "|" .. job.kb == job.key then
                 local x0, y0, w, h = job.x, job.y, job.w, job.h
-                local AW, AH = ALIGN16(w * job.kb), ALIGN16(h * job.kb)
+                local AW, AH = math.max(8, math.ceil(w * job.kb)), math.max(8, math.ceil(h * job.kb))
+                if ALIGN_ALL_COPIES then AW, AH = ALIGN16(AW), ALIGN16(AH) end
                 local prevOv = BAKE_SCALE_OVERRIDE
                 local ok, rt = pcall(function()
                     local rt = image(AW, AH)
@@ -13776,6 +14127,113 @@ function installGroundBloodFix()
         end
         BLOOD_STATS.w, BLOOD_STATS.h = math.floor(w or 0), math.floor(h or 0)
         return w or 0, h or 0
+    end
+    -- v23: deszcz wylaczony na Androidzie (dodatek, kosztowal ok. 105 linii na klatke)
+    if type(RainLayer) == "table" then
+        RainLayer.update = function() end
+        RainLayer.draw = function() end
+    end
+    -- v23: piksele spod nog - o polowe mniej
+    local origFoot = GroundBlood.spawnFootDust
+    if type(origFoot) == "function" then
+        local flip = false
+        GroundBlood.spawnFootDust = function(self, ...)
+            self.maxDustParticles = 70
+            flip = not flip
+            if flip then return origFoot(self, ...) end
+        end
+    end
+    -- v23: piksele (piasek, krew) rysowane jedna siatka zamiast kazdy osobno.
+    -- Ten sam wyglad: kwadraty wysrodkowane, pozycje zaokraglone, te same
+    -- kolory (przez te sama korekte co zabarwienie obrazkow).
+    local conv = COLOR_CONV or function(r, g, b) return r, g, b end
+    local white
+    local pool = {}
+    local function whiteTex()
+        if white == nil then
+            white = false
+            pcall(function()
+                local t = image(4, 4)
+                setContext(t); background(255, 255, 255, 255); setContext()
+                white = t
+            end)
+        end
+        return white or nil
+    end
+    local uvC
+    local function batchDraw(key, list, rectOf)
+        local tex = whiteTex()
+        if not tex then return false end
+        local fno = ANDROID_FRAME_NO or 0
+        local slot = pool[key]
+        if not slot then slot = {frame = -1, i = 0, list = {}}; pool[key] = slot end
+        if slot.frame ~= fno then slot.frame = fno; slot.i = 0 end
+        slot.i = slot.i + 1
+        local e = slot.list[slot.i]
+        if not e then e = {m = mesh()}; e.m.texture = tex; slot.list[slot.i] = e end
+        uvC = uvC or vec2(0.5, 0.5)
+        local V, C, T, n = {}, {}, {}, 0
+        for _, p in ipairs(list) do
+            local x, y, w, h, r, g, b, a = rectOf(p)
+            if w and w > 0 and h > 0 and a > 0 then
+                local x0, y0 = x - w * 0.5, y - h * 0.5
+                local x1, y1 = x0 + w, y0 + h
+                local cr, cg, cb = conv(r, g, b)
+                local c = color(cr, cg, cb, a)
+                local a0, a1, a2, a3 = vec2(x0, y0), vec2(x1, y0), vec2(x1, y1), vec2(x0, y1)
+                V[n + 1], V[n + 2], V[n + 3], V[n + 4], V[n + 5], V[n + 6] = a0, a1, a2, a0, a2, a3
+                for k = 1, 6 do C[n + k] = c; T[n + k] = uvC end
+                n = n + 6
+            end
+        end
+        if n == 0 then return true end
+        local m = e.m
+        m.vertices = V
+        m.texCoords = T
+        m.colors = C
+        m:draw()
+        BLOOD_STATS.bat = (BLOOD_STATS.bat or 0) + n / 6
+        return true
+    end
+    local EVS = function() return EFFECT_VISUAL_SCALE or 2 end
+    local floor = math.floor
+    local origDust = GroundBlood.drawDustParticles
+    if type(origDust) == "function" then
+        local function dustRect(p)
+            local s
+            if p.kind == "ambient" then s = (p.size or 2) * EVS() * 0.75
+            else s = (p.size or 3) * EVS() * 1.50 end
+            return floor((p.x or 0) + .5), floor((p.y or 0) + .5), s, s,
+                p.r or 176, p.g or 139, p.b or 79, floor(p.drawAlpha or p.alpha or 100)
+        end
+        GroundBlood.drawDustParticles = function(self)
+            if not self.dustParticles or #self.dustParticles == 0 then return end
+            local ok, done = pcall(batchDraw, "dust", self.dustParticles, dustRect)
+            if ok and done then return end
+            return origDust(self)
+        end
+    end
+    local origPart = GroundBlood.drawParticles
+    if type(origPart) == "function" then
+        local function partRect(p)
+            local lifeRatio = math.min(1, (p.life or 0) / math.max(0.001, p.maxLife or 1))
+            local sh = p.shrink and (1.0 - lifeRatio * 0.42) or 1.0
+            local w, h
+            if p.kind == "bleedStreak" then
+                w, h = (p.widthPx or 40) * sh, (p.heightPx or 8) * sh
+            else
+                if p.sizePx then w = p.sizePx * sh else w = (p.size or 3) * EVS() * 1.50 * sh end
+                h = w
+            end
+            return floor(p.x + 0.5), floor(p.y + 0.5), w, h,
+                p.r or 150, p.g or 8, p.b or 8, p.alpha or 255
+        end
+        GroundBlood.drawParticles = function(self)
+            if not self.particles or #self.particles == 0 then return end
+            local ok, done = pcall(batchDraw, "part", self.particles, partRect)
+            if ok and done then return end
+            return origPart(self)
+        end
     end
 end
 
