@@ -1,6 +1,7 @@
 -- main.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- LOVE PORT | start gry: pliki Codea w kolejnosci z Info.plist, setup(), draw(), dotyk, pauza
+-- LOVE V31 | limit 60 klatek (ekrany 90/120 Hz przyspieszaly logike liczona na klatke), wiekszy licznik FPS
 
 io.stdout:setvbuf("no")
 local C = require("codea")
@@ -95,8 +96,8 @@ function love.draw()
     C.prof.n, C.prof.t = C.prof.n + 1, C.prof.t + tD
     if C.showFps then
         lg.origin(); lg.setCanvas(); lg.setScissor(); lg.setBlendMode("alpha")
-        local fs = math.floor(14 * (ContentScaleFactor or 2))
-        lg.setColor(0, 0, 0, 0.6); lg.rectangle("fill", 0, 0, fs * 16, fs + 8)
+        local fs = math.floor(22 * (ContentScaleFactor or 2))
+        lg.setColor(0, 0, 0, 0.6); lg.rectangle("fill", 0, 0, fs * 12, fs + 8)
         lg.setColor(1, 1, 0, 1); lg.setFont(C.getFont("VCROSDMono", fs))
         lg.print(string.format("FPS %d  GRA %.1f ms", love.timer.getFPS(), (C.lastMs or 0)), 6, 4)
         C.dirty = true
@@ -169,6 +170,41 @@ function TEST.step(f)
             guard(load(code))
         elseif p[2] == "quit" then
             love.event.quit()
+        end
+    end
+end
+
+-- Codea dziala zawsze w max 60 klatkach na sekunde, a czesc logiki gry liczy
+-- sie "na klatke". Ekrany 90/120 Hz przyspieszalyby gre, wiec ograniczamy do 60.
+local FRAME = 1 / 60
+function love.run()
+    if love.load then love.load(love.arg.parseGameArguments(arg), arg) end
+    if love.timer then love.timer.step() end
+    local nextTime = love.timer.getTime()
+    return function()
+        if love.event then
+            love.event.pump()
+            for name, a, b, c, d, e, f in love.event.poll() do
+                if name == "quit" then
+                    if not love.quit or not love.quit() then return a or 0 end
+                end
+                love.handlers[name](a, b, c, d, e, f)
+            end
+        end
+        local dt = love.timer.step()
+        if love.update then love.update(dt) end
+        if love.graphics and love.graphics.isActive() then
+            love.graphics.origin()
+            love.graphics.clear(love.graphics.getBackgroundColor())
+            if love.draw then love.draw() end
+            love.graphics.present()
+        end
+        nextTime = nextTime + FRAME
+        local now = love.timer.getTime()
+        if nextTime <= now then
+            nextTime = now
+        else
+            love.timer.sleep(nextTime - now)
         end
     end
 end

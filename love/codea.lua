@@ -1,6 +1,7 @@
 -- codea.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- LOVE PORT | warstwa zgodnosci: polecenia Codea (legacy, jak na iPadzie) na LOVE 11.
+-- LOVE V31 | dzwieki ciosow: asset .. "plik.wav" (brak __concat wyciszal ciosy, brame, butelki, cegly)
 -- Uklad Codea: punkty, (0,0) w lewym dolnym rogu, y w gore. Wlasna macierz 2D
 -- (jak modelMatrix Codea) skladana z rzutem na biezacy cel (ekran / image).
 
@@ -371,6 +372,8 @@ function C.indexAssets()
             if not cur or prio > cur.prio then
                 files[base] = {path = C.dir .. "/" .. f, kind = EXT[ext:lower()], prio = prio}
             end
+            -- pelna nazwa pliku z rozszerzeniem (asset .. "plik.wav")
+            files[f] = {path = C.dir .. "/" .. f, kind = EXT[ext:lower()], prio = 3}
         end
     end
 end
@@ -395,6 +398,13 @@ asset = setmetatable({}, {
     __index = function(_, name)
         if type(name) ~= "string" then return nil end
         return keyOf(name)
+    end,
+    -- Codea: asset .. "plik.wav" -> klucz pliku z projektu
+    __concat = function(a, b)
+        local name = (a == asset) and b or a
+        if type(name) ~= "string" then return nil end
+        name = name:gsub("^/+", "")
+        return keyOf(name) or keyOf((name:gsub("%.[%w]+$", "")))
     end
 })
 
