@@ -1,6 +1,6 @@
 -- NewCardUnlockScreen.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- V46 | napis KARTA/HERO DODANA DO TWOJEGO DECKU
+-- V46 | napis TA KARTA NA STALE JEST TWOJA! / THIS CARD IS YOURS FOR GOOD! (styl i rozmiar 75 jak w skarbie)
 -- Achievement reveal V3: achievement title -> unlock title -> equal-size reverse -> flip -> class-colored celebration -> GO.
 
 NewCardUnlockScreen = class()
@@ -70,8 +70,8 @@ function NewCardUnlockScreen:getTitle()
 end
 
 function NewCardUnlockScreen:getAddedText()
-    if self.rewardType=="HERO" then return self:isPL() and "HERO DODANY DO TWOJEGO DECKU" or "HERO ADDED TO YOUR DECK" end
-    return self:isPL() and "KARTA DODANA DO TWOJEGO DECKU" or "CARD ADDED TO YOUR DECK"
+    if self.rewardType=="HERO" then return self:isPL() and "TEN HERO NA STALE JEST TWOJ!" or "THIS HERO IS YOURS FOR GOOD!" end
+    return self:isPL() and "TA KARTA NA STALE JEST TWOJA!" or "THIS CARD IS YOURS FOR GOOD!"
 end
 
 function NewCardUnlockScreen:drawPixels()
@@ -307,7 +307,7 @@ function NewCardUnlockScreen:draw()
 
     if revealedT>=self.postRevealDelay then
         local p=self:clamp01((revealedT-self.postRevealDelay)/.30)
-        pushStyle(); font(self.fontName); textMode(CENTER); fill(255,255,255,255*p); fontSize(52)
+        pushStyle(); font(self.fontName); textMode(CENTER); fill(255,255,255,255*p); fontSize(75)
         text(self:getAddedText(),GAME_W*.5,190)
         popStyle()
 
