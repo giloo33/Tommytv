@@ -1,5 +1,6 @@
 -- RespectHUD.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- V45 | wszystkie napisy respektu niebieskie; -N RSP i +N RSP (FREE) wylatuja z karty w rozmiarze 95, +20% w locie, znikaja nad licznikiem
 -- V42 | lecace -N w kolorze aktualnego respektu (niebieski); liczba RESPECT zmienia sie przy dolocie -N i +N (logika bez zmian)
 -- RESPECT COLORS | aktualny respekt niebieski, maksymalny czerwony (zamiana)
 -- FILE INFO: 2026-08-22 02:00
@@ -138,9 +139,30 @@ function RespectHUD:animateSpend(amount, sourceX, sourceY)
         targetX = targetX,
         targetY = targetY,
         t = 0,
-        travelDuration = 0.46,
-        dissolveDuration = 0.20,
-        duration = 0.66,
+        travelDuration = 0.58,
+        dissolveDuration = 0.24,
+        duration = 0.82,
+        sign = -1,
+        hitTriggered = false
+    })
+end
+
+-- V45: zysk RESPECT z zagranej karty (FREE +3/+5/+8): ten sam lot co koszt.
+function RespectHUD:animateCardGain(amount, sourceX, sourceY)
+    amount = math.floor(tonumber(amount) or 0)
+    if amount <= 0 then return end
+    local targetX, targetY = self:getCurrentNumberPosition()
+    table.insert(self.flyingCosts, {
+        amount = amount,
+        startX = sourceX or GAME_W * 0.5,
+        startY = sourceY or GAME_H * 0.35,
+        targetX = targetX,
+        targetY = targetY,
+        t = 0,
+        travelDuration = 0.58,
+        dissolveDuration = 0.24,
+        duration = 0.82,
+        sign = 1,
         hitTriggered = false
     })
 end
@@ -229,11 +251,10 @@ function RespectHUD:drawFlyingCosts()
             y = y + math.sin(travelP * math.pi) * 35
         end
 
-        -- Cyfra startuje jak CombatText, ale w czasie lotu rosnie
-        -- az do dokladnie takiego rozmiaru jak liczba na planszy.
-        local startSize = 42
-        local targetSize = self.numberFontSize
-        local size = startSize + (targetSize - startSize) * travelP
+        -- V45: napis wylatuje w rozmiarze 95, w polowie lotu rosnie o 20%,
+        -- przy tablicy wraca do 95 i znika jak napis z walki.
+        local baseSize = self.numberFontSize * 0.88
+        local size = baseSize * (1 + 0.20 * math.sin(travelP * math.pi))
 
         local alpha = 255
 
@@ -247,14 +268,15 @@ function RespectHUD:drawFlyingCosts()
 
             x = fx.targetX
             y = fx.targetY
-            size = targetSize * (1 + 0.18 * dissolveT)
+            size = baseSize * (1 + 0.22 * dissolveT)
             alpha = 255 * (1 - dissolveT)
         end
 
         fill(20, 70, 235, alpha)
         fontSize(size)
         text(
-            "-" .. string.format("%d", math.floor(fx.amount + 0.0001)),
+            ((fx.sign or -1) > 0 and "+" or "-")
+            .. string.format("%d", math.floor(fx.amount + 0.0001)) .. " RSP",
             x,
             y
         )
@@ -329,7 +351,7 @@ function RespectHUD:drawFlyingGains()
                 (1 - dissolveT)
         end
 
-        fill(80, 255, 120, alpha)
+        fill(20, 70, 235, alpha)
         fontSize(size)
         text(fx.label, x, y)
     end
@@ -488,7 +510,7 @@ function RespectHUD:draw()
     -- Logika gry (respect) zmienia sie od razu; to tylko wyswietlanie.
     local shown = respect or 0
     for _, fx in ipairs(self.flyingCosts) do
-        if not fx.hitTriggered then shown = shown + (fx.amount or 0) end
+        if not fx.hitTriggered then shown = shown - (fx.sign or -1) * (fx.amount or 0) end
     end
     for _, fx in ipairs(self.flyingGains) do
         if not fx.hitTriggered then shown = shown - (fx.amount or 0) end

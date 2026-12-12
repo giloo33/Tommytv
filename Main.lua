@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- V45 | FREE +3/+5/+8 RESPECT: lecacy napis +N RSP z karty do tablicy
 -- LOVE V42 | KONTYNUUJ szary od razu po utracie runu; komunikat STCHORZYLES!; bez ekranu startowego (od razu menu)
 -- ANDROID V26 | bez trybu B; przelacznik WARSTWA obok FPS (szukanie ramek); pamiec wynikow ulepszen klas; siatka pikseli bez nowych punktow co klatke; tlo menu z pikseli jednym rysowaniem
 -- ANDROID V25 | autotest wylaczony (zadnych zmian ustawien probkowania); TRYB A/B obok FPS: B = klatka gry przez jeden bufor w fizycznej rozdzielczosci, wyswietlany 1:1
@@ -6275,28 +6276,15 @@ function activateBlueCard(cardId, sourceX, sourceY, pendingExtraCopies, effectPo
         return queueBurningBins(2, 2.0)
     end
 
-    if cardId == "free_respect_3" then
-        -- FREE kosztuje 0 i daje dokladnie +3 RESPECT.
-        respect = math.min(
-            respectMax or 15,
-            (respect or 0) + 3
-        )
-        return true
-    end
-
-    if cardId == "free_respect_5" then
-        respect = math.min(
-            respectMax or 15,
-            (respect or 0) + 5
-        )
-        return true
-    end
-
-    if cardId == "free_respect_8" then
-        respect = math.min(
-            respectMax or 15,
-            (respect or 0) + 8
-        )
+    -- V45: FREE +3/+5/+8 RESPECT - napis "+N RSP" leci z karty do tablicy.
+    local freeRespectGain = ({free_respect_3=3, free_respect_5=5, free_respect_8=8})[cardId]
+    if freeRespectGain then
+        local before = respect or 0
+        respect = math.min(respectMax or 15, before + freeRespectGain)
+        local gained = math.max(0, respect - before)
+        if gained > 0 and respectHUD and respectHUD.animateCardGain then
+            respectHUD:animateCardGain(gained, sourceX, sourceY)
+        end
         return true
     end
 

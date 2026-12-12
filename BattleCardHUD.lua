@@ -1,5 +1,6 @@
 -- BattleCardHUD.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- V45 | tort odliczania 20% mniejszy (kolko 86) i polprzezroczysty (tort 170, tlo 120, obwodka 140)
 -- V44 | odliczanie na kartach jako cytrynowy tort (stoper) w czarnym kolku z biala obwodka, 62% wysokosci karty; bez liczb
 -- V42 | liczby odliczania na kartach (HERO, BUILD, FREE, GOLD, karta aktywna) czerwone 235,25,35 z czarna obwodka
 -- HAND DIM 158 | nieaktywne karty w rece 158/255 (bylo 210, -25%); blokada + brak respektu = jedna nakladka
@@ -2268,15 +2269,16 @@ end
 -- Ubywa od godziny 12 zgodnie ze wskazowkami zegara.
 function BattleCardHUD:drawCooldownPie(cx, cy, frac)
     frac = math.max(0, math.min(1, frac or 0))
-    local r = 46
+    -- V45: 20% mniejsze i polprzezroczyste.
+    local r = 37
     pushStyle()
     noStroke()
-    fill(0, 0, 0, 170)
-    ellipse(cx, cy, r * 2 + 16)
+    fill(0, 0, 0, 120)
+    ellipse(cx, cy, r * 2 + 12)
     noFill()
-    stroke(255, 255, 255, 230)
-    strokeWidth(4)
-    ellipse(cx, cy, r * 2 + 16)
+    stroke(255, 255, 255, 140)
+    strokeWidth(3)
+    ellipse(cx, cy, r * 2 + 12)
     noStroke()
     if frac > 0.001 then
         self._pieMesh = self._pieMesh or mesh()
@@ -2291,7 +2293,7 @@ function BattleCardHUD:drawCooldownPie(cx, cy, frac)
             v[#v + 1] = vec2(cx + math.cos(t2) * r, cy + math.sin(t2) * r)
         end
         self._pieMesh.vertices = v
-        self._pieMesh:setColors(255, 232, 90, 255)
+        self._pieMesh:setColors(255, 232, 90, 170)
         self._pieMesh:draw()
     end
     popStyle()
