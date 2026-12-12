@@ -1,5 +1,6 @@
 -- BattleCardHUD.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- V44 | odliczanie na kartach jako cytrynowy tort (stoper) w czarnym kolku z biala obwodka, 62% wysokosci karty; bez liczb
 -- V42 | liczby odliczania na kartach (HERO, BUILD, FREE, GOLD, karta aktywna) czerwone 235,25,35 z czarna obwodka
 -- HAND DIM 158 | nieaktywne karty w rece 158/255 (bylo 210, -25%); blokada + brak respektu = jedna nakladka
 -- ANDROID V20 | FREE / ARENA o 20% mniejsze (35 / 40), bez obrysu
@@ -2263,6 +2264,39 @@ end
 
 
 
+-- V44: tort odliczania (stoper). frac 1 = pelne kolko, 0 = puste.
+-- Ubywa od godziny 12 zgodnie ze wskazowkami zegara.
+function BattleCardHUD:drawCooldownPie(cx, cy, frac)
+    frac = math.max(0, math.min(1, frac or 0))
+    local r = 46
+    pushStyle()
+    noStroke()
+    fill(0, 0, 0, 170)
+    ellipse(cx, cy, r * 2 + 16)
+    noFill()
+    stroke(255, 255, 255, 230)
+    strokeWidth(4)
+    ellipse(cx, cy, r * 2 + 16)
+    noStroke()
+    if frac > 0.001 then
+        self._pieMesh = self._pieMesh or mesh()
+        local v = {}
+        local n = math.max(2, math.ceil(48 * frac))
+        local start = math.pi * 0.5 - 2 * math.pi * (1 - frac)
+        for i = 0, n - 1 do
+            local t1 = start - 2 * math.pi * frac * (i / n)
+            local t2 = start - 2 * math.pi * frac * ((i + 1) / n)
+            v[#v + 1] = vec2(cx, cy)
+            v[#v + 1] = vec2(cx + math.cos(t1) * r, cy + math.sin(t1) * r)
+            v[#v + 1] = vec2(cx + math.cos(t2) * r, cy + math.sin(t2) * r)
+        end
+        self._pieMesh.vertices = v
+        self._pieMesh:setColors(255, 232, 90, 255)
+        self._pieMesh:draw()
+    end
+    popStyle()
+end
+
 function BattleCardHUD:drawPendingCountdown(slot, slotIndex)
     if
         not slot
@@ -2319,15 +2353,9 @@ function BattleCardHUD:drawPendingCountdown(slot, slotIndex)
 
     -- Delikatny ciemny cien, zeby cyfra byla czytelna
     -- niezaleznie od tekstu/tla samej karty.
-    -- V42: czerwona liczba z czarna obwodka.
-    local secText = tostring(seconds)
-    fill(0, 0, 0, 190)
-    text(secText, -2, 0)
-    text(secText, 2, 0)
-    text(secText, 0, -2)
-    text(secText, 0, 2)
-    fill(235, 25, 35, 255)
-    text(secText, 0, 0)
+    -- V44: tort zamiast liczby.
+    local total = math.max(0.001, slot.duration or slot.remaining or 1)
+    self:drawCooldownPie(0, 0, (slot.remaining or 0) / total)
     popStyle()
 
     popMatrix()
@@ -6381,32 +6409,24 @@ function BattleCardHUD:drawHeroAvailabilityOverlay(card)
     local unavailable, cooldown =
         self:getHeroAvailabilityState(card)
 
+    if (cooldown or 0) <= 0 and self._heroCdTotal and card then
+        self._heroCdTotal[card.id] = nil
+    end
+
     if not unavailable then
         return
     end
 
-    -- The cooldown label stays above the dimmed card.
+    -- V44: tort odliczania. Calkowity czas = najwiekszy widziany od startu
+    -- cooldownu (logika gry pamieta tylko pozostaly czas).
+    self._heroCdTotal = self._heroCdTotal or {}
+    local id = card.id
     if cooldown > 0 then
-        pushStyle()
-        font(self.fontName)
-        textMode(CENTER)
-        fontSize(62)
-
-        local cooldownText =
-            tostring(math.ceil(cooldown))
-
-        local cooldownX = self.CARD_W * 0.5
-        local cooldownY = self.CARD_H * 0.70
-
-        fill(0, 0, 0, 190)
-        text(cooldownText, cooldownX - 2, cooldownY)
-        text(cooldownText, cooldownX + 2, cooldownY)
-        text(cooldownText, cooldownX, cooldownY - 2)
-        text(cooldownText, cooldownX, cooldownY + 2)
-
-        fill(235, 25, 35, 255)
-        text(cooldownText, cooldownX, cooldownY)
-        popStyle()
+        local tot = self._heroCdTotal[id]
+        if not tot or cooldown > tot then tot = cooldown; self._heroCdTotal[id] = tot end
+        self:drawCooldownPie(self.CARD_W * 0.5, self.CARD_H * 0.62, cooldown / tot)
+    else
+        self._heroCdTotal[id] = nil
     end
 end
 
@@ -6426,16 +6446,9 @@ function BattleCardHUD:drawCardLock(card)
     font(self.fontName)
     textMode(CENTER)
     fontSize(62)
-    -- V42: czerwona liczba z czarna obwodka (jak cooldown HERO).
-    local lockText = tostring(math.ceil(lock))
-    local lx, ly = self.CARD_W * 0.5, self.CARD_H * 0.70
-    fill(0, 0, 0, 190)
-    text(lockText, lx - 2, ly)
-    text(lockText, lx + 2, ly)
-    text(lockText, lx, ly - 2)
-    text(lockText, lx, ly + 2)
-    fill(235, 25, 35, 255)
-    text(lockText, lx, ly)
+    -- V44: tort odliczania blokady.
+    if not card._lockTotal or lock > card._lockTotal then card._lockTotal = lock end
+    self:drawCooldownPie(self.CARD_W * 0.5, self.CARD_H * 0.62, lock / card._lockTotal)
     popStyle()
 end
 
