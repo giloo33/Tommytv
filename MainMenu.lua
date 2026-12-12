@@ -1,6 +1,6 @@
 -- MainMenu.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- V43 | FINAL/END STORY srebrny (odblokowany z blyskiem); podpowiedz po dotknieciu zablokowanego filmiku (fade 0.5/2.5/0.5, szybka zmiana 0.15)
+-- V43 | FINAL/END STORY srebrny (odblokowany z blyskiem); podpowiedz po dotknieciu zablokowanego filmiku (fade 0.5/2.5/0.5, szybka zmiana 0.15), rozmiar 46
 -- V42 | FILMIKI: czerwony naglowek, siatka 3x4 bialych pol (ODBLOKUJ na czerwono), zlota SCENA FINALOWA, BACK jako napis, falowanie; podpis AUTOR: KREATYWNY TOMEK
 -- BG PIXELS | kwadraty w tle: 188 zamiast 250, jasnosc 22-50 zamiast 8-28 (widoczne na AMOLED)
 -- RELEASE | creator (TWORCA) button removed from main menu; DeveloperScreen.lua kept (holds the films)
@@ -671,7 +671,7 @@ end
 function MainMenu:drawFilmHint()
     local dt=DeltaTime or 0
     local y=self.bonusFilmButton.y-self.bonusFilmButton.h*.5-70
-    pushStyle();font(self.fontName);textMode(CENTER);fontSize(34)
+    pushStyle();font(self.fontName);textMode(CENTER);fontSize(46)
     local sw=self.filmHintSwitch
     if sw then
         sw.t=sw.t+dt
