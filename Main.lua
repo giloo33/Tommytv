@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- DEMO PODGLAD | przycisk FINAL w FILMIKACH = DEMO, zawsze odblokowany gdy DEMO_FILM_TEST
 -- V45 | FREE +3/+5/+8 RESPECT: lecacy napis +N RSP z karty do tablicy
 -- LOVE V42 | KONTYNUUJ szary od razu po utracie runu; komunikat STCHORZYLES!; bez ekranu startowego (od razu menu)
 -- ANDROID V26 | bez trybu B; przelacznik WARSTWA obok FPS (szukanie ramek); pamiec wynikow ulepszen klas; siatka pikseli bez nowych punktow co klatke; tlo menu z pikseli jednym rysowaniem
@@ -12006,6 +12007,11 @@ local function openMenuFilm(id)
     if id=="bonus" then return false end
     -- SCENA FINALOWA z listy FILMIKI: ponowne obejrzenie po zdobyciu nagrody.
     if id=="bonusReplay" then
+        -- TEST: podglad filmiku KONIEC DEMO zawsze dostepny (DEMO_FILM_TEST).
+        if DEMO_FILM_TEST then
+            stopIzzyVoice()
+            return openCampaignScene("bonus",returnToFilms)
+        end
         if not achievementManager or not achievementManager:isCompleted("story_all_films") then return false end
         stopIzzyVoice()
         return openCampaignScene("bonus",function()

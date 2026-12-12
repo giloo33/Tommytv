@@ -1,5 +1,6 @@
 -- MainMenu.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- DEMO PODGLAD | przycisk FINAL w FILMIKACH = DEMO, zawsze odblokowany gdy DEMO_FILM_TEST
 -- V46 | FINAL: pikselowy blysk jak na kartach (tez zablokowany) || V43 | FINAL/END STORY srebrny (odblokowany z blyskiem); podpowiedz po dotknieciu zablokowanego filmiku (fade 0.5/2.5/0.5, szybka zmiana 0.15), rozmiar 46
 -- V42 | FILMIKI: czerwony naglowek, siatka 3x4 bialych pol (ODBLOKUJ na czerwono), zlota SCENA FINALOWA, BACK jako napis, falowanie; podpis AUTOR: KREATYWNY TOMEK
 -- BG PIXELS | kwadraty w tle: 188 zamiast 250, jasnosc 22-50 zamiast 8-28 (widoczne na AMOLED)
@@ -615,8 +616,9 @@ function MainMenu:drawFilms()
     -- (0.4 s co 2 s); zablokowany przygaszony ze slabszym blyskiem.
     local b=self.bonusFilmButton
     local y=bob(b)
-    local bonusUnlocked=achievementManager and achievementManager:isCompleted("story_all_films")
+    local bonusUnlocked=(DEMO_FILM_TEST==true) or (achievementManager and achievementManager:isCompleted("story_all_films"))
     local label=en and "END STORY" or "FINAL"
+    if DEMO_FILM_TEST then label="DEMO" end
     if bonusUnlocked then fill(196,199,206,255) else fill(118,120,126,255) end
     rect(b.x,y,b.w,b.h)
     self:drawFinalShine(b,y,t,bonusUnlocked and 1 or .55)
@@ -728,7 +730,7 @@ function MainMenu:touched(touch)
         end
         local en=Localization.currentLanguage=="EN"
         if self:isInside(touch,self.bonusFilmButton) then
-            if achievementManager and achievementManager:isCompleted("story_all_films") then
+            if DEMO_FILM_TEST or (achievementManager and achievementManager:isCompleted("story_all_films")) then
                 if gameAudioMenuClick then gameAudioMenuClick() end
                 if self.onFilm then self.onFilm("bonusReplay") end
             else
