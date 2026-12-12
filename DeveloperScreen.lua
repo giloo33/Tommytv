@@ -1,5 +1,6 @@
--- DeveloperScreen.lua | 2026-12-11
+-- DeveloperScreen.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- DEMO FILM | filmik KONIEC DEMO (poscig, twarz, worek, mapa, karty BUILD, karty z achievementow, sklep z butami, bieg ekipy, ekran zakupu); glosy demo_01..08 _pl/_eng; TEST: FINAL w FILMIKACH odtwarza ten filmik (DEMO_FILM_TEST)
 -- STARTUP V21 | logo na ekranie startowym o 30% wieksze (srodek na 81% wysokosci)
 -- STARTUP V20 | Izzy z workiem o 8% nizej (sznurek nie wchodzi na logo), napis KREATYWNY TOMEK o 10% wiekszy (88)
 -- STARTUP SCREEN | ekran startowy 4 s: logo 30% mniejsze u gory, Izzy z workiem na srodku, na dole KREATYWNY TOMEK PREZENTUJE (czerwony), potem menu
@@ -5673,6 +5674,699 @@ function BonusFilm:draw()
 end
 
 CampaignFilms.bonus = function(onFinished) return BonusFilm(onFinished) end
+
+-- =========================================================
+-- FILMIK "KONIEC DEMO" (po ukonczeniu kolumny 2 mapy).
+-- Ujecia: 1 poscig, 2 twarz, 3 worek, 4 mapa, 5 karty BUILD,
+-- 6 karty z achievementow, 7 sklep z butami, 8 bieg ekipy,
+-- 9 ekran zakupu (ODBLOKUJ PELNA GRE / MENU).
+-- Glosy: demo_01..08 _pl/_eng (24 kHz).
+-- =========================================================
+local DEMO_FILM_VOICES = {
+    PL = {
+        {name="demo_01_pl",seconds=2.691,captions={{0,"SPODOBALO SIE?"},{1.35,"CHCESZ GRAC DALEJ?"}}},
+        {name="demo_02_pl",seconds=2.926,captions={{0,"WYKUP GRE..."},{1.15,"BEDE MIAL NA KREATYNE."}}},
+        {name="demo_03_pl",seconds=3.318,captions={{0,"PRZEJDZ CALA DROGE"},{1.50,"AZ DO FINALOWEJ WALKI!"}}},
+        {name="demo_04_pl",seconds=2.586,captions={{0,"ROZWIJAJ EKIPE"},{1.30,"KARTAMI BUILD!"}}},
+        {name="demo_05_pl",seconds=2.847,captions={{0,"ODKRYWAJ NOWE KARTY"},{1.40,"W ACHIEVEMENTACH!"}}},
+        {name="demo_06_pl",seconds=2.429,captions={{0,"POZNAJ CALA"},{1.10,"HISTORIE IZZIEGO."}}},
+        {name="demo_07_pl",seconds=2.194,captions={{0,"WALCZ O HONOR EKIPY!"}}},
+        {name="demo_08_pl",seconds=3.318,captions={{0,"O JEZU..."},{.90,"MOJA..."},{2.00,"PIKAWA..."}}},
+        reward={name="izzy_skarb_nagroda",seconds=2.038,captions={{0,"TA KARTA TRAFIA DO TWOJEGO DECKU!"}}}
+    },
+    EN = {
+        {name="demo_01_eng",seconds=2.194,captions={{0,"LIKED IT?"},{.95,"WANNA KEEP PLAYING?"}}},
+        {name="demo_02_eng",seconds=3.318,captions={{0,"BUY THE FULL GAME..."},{1.45,"I NEED CASH FOR CREATINE."}}},
+        {name="demo_03_eng",seconds=2.586,captions={{0,"GO ALL THE WAY"},{1.10,"TO THE FINAL FIGHT!"}}},
+        {name="demo_04_eng",seconds=2.508,captions={{0,"LEVEL UP YOUR CREW"},{1.20,"WITH BUILD CARDS!"}}},
+        {name="demo_05_eng",seconds=2.351,captions={{0,"UNLOCK NEW CARDS"},{1.10,"THROUGH ACHIEVEMENTS!"}}},
+        {name="demo_06_eng",seconds=2.351,captions={{0,"DISCOVER IZZY'S"},{1.10,"WHOLE STORY."}}},
+        {name="demo_07_eng",seconds=2.116,captions={{0,"FIGHT FOR THE CREW'S HONOR!"}}},
+        {name="demo_08_eng",seconds=2.926,captions={{0,"OH..."},{.40,"GOD..."},{1.75,"MY TICKER..."}}},
+        reward={name="Easy_Skarb_Nagroda_UK",seconds=2.508,captions={{0,"THIS CARD GOES INTO YOUR DECK!"}}}
+    }
+}
+local DEMO_PRICE_PL = "27,99 ZL"
+local DEMO_PRICE_EN = "$6.99"
+local DEMO_CHASE_ENEMIES = {
+    {walk="byk_walk",hit="byk_punch"},{walk="ethan_walk",hit="ethan_punch"},
+    {walk="london_walk",hit="london_hit"},{walk="pala_walk",hit="pala_hit"},
+    {walk="pavel_walk",hit="pavel_punch"},{walk="szczur_walk",hit="szczur_punch"}
+}
+local DEMO_CHASE_CATCH = 3.0     -- kiedy wrogowie dopadaja Izzy'ego
+local DEMO_CHASE_BEAT = 1.6      -- jak dlugo go okladaja
+local DEMO_CHASE_END = 7.4       -- dlugosc ujecia 1
+
+DemoEndFilm = class()
+DemoEndFilm.playVoice = BonusFilm.playVoice
+DemoEndFilm.stopVoice = BonusFilm.stopVoice
+DemoEndFilm.drawLineCaption = BonusFilm.drawLineCaption
+
+function DemoEndFilm:init(onFinished,options)
+    self.onFinished=onFinished
+    self.options=options or {}
+    self.width=GAME_W or 2560
+    self.height=GAME_H or 1440
+    self.en=Localization and Localization.currentLanguage=="EN"
+    self.voices=self.en and DEMO_FILM_VOICES.EN or DEMO_FILM_VOICES.PL
+    self.elapsed=0
+    self.tile=introImage("petla_bieg")
+    self.art=loadBoxingArt()
+    self.izzyDead=introImage("izzy_dead_01")
+    self.zoom=1.5*(UNIT_VISUAL_SCALE or 2.20)*INTRO_ACTOR_ZOOM
+    self.cardRenderer=BattleCardHUD and BattleCardHUD(nil,nil,nil,nil,nil) or nil
+    self:startShot(self.options.endOnly and 9 or 1)
+end
+
+------------------------------------------------
+-- Pomocnicze
+------------------------------------------------
+local function demoFrames(prefix)
+    local frames=boxingFrames(prefix,4)
+    if #frames==0 then
+        local one=introImage(prefix.."_01")
+        if one then frames={one} end
+    end
+    return frames
+end
+
+function DemoEndFilm:pickHeroes(count,excluded)
+    local pool={}
+    for _,hero in ipairs(StoryCrewHeroes) do
+        if hero.prefix~=excluded then pool[#pool+1]=hero end
+    end
+    local out={}
+    for i=1,math.min(count,#pool) do out[#out+1]=table.remove(pool,math.random(#pool)) end
+    return out
+end
+
+function DemoEndFilm:finish()
+    if self.closed then return end
+    self.closed=true
+    self:stopVoice()
+    if self.shop then self.shop:stopVoice() end
+    if self.sub and self.sub.stopNarration then self.sub:stopNarration() end
+    self.sub=nil
+    if self.onFinished then self.onFinished(self.purchased==true) end
+end
+
+function DemoEndFilm:close() self:finish() end
+
+function DemoEndFilm:shotLength()
+    local s=self.shot
+    local v=self.voices
+    if s=="chase" then return DEMO_CHASE_END end
+    if s=="bag" then return 2.0+(v[2].seconds)+.35 end
+    if s=="map" then return v[3].seconds+.45 end
+    if s=="build" then return v[4].seconds+.9 end
+    if s=="reveal" then return self.rewardAt and self.rewardAt+v.reward.seconds+.35 or math.huge end
+    if s=="shop" then return self.shopWalkAt and self.shopWalkAt+2.0 or math.huge end
+    if s=="crew" then return self.tickerAt and self.tickerAt+v[8].seconds+.4 or math.huge end
+    return math.huge
+end
+
+function DemoEndFilm:drawFade()
+    if self.shot=="buy" then return end
+    local t=self.shotTime
+    local length=self:shotLength()
+    local alpha=0
+    if t<.3 then alpha=1-t/.3 end
+    if t>length then alpha=math.max(alpha,introClamp((t-length)/INTRO_FADE)) end
+    if alpha>0 then
+        rectMode(CORNER);noStroke();fill(0,255*alpha)
+        rect(0,0,self.width,self.height)
+    end
+end
+
+------------------------------------------------
+-- Ujecia
+------------------------------------------------
+function DemoEndFilm:startShot(index)
+    self:stopVoice()
+    self.line=nil
+    self.shotIndex=index
+    self.shotTime=0
+    self.sub=nil
+    local film=self
+    if index==1 then
+        self.shot="chase"
+        self:setupChase()
+    elseif index==2 then
+        self.shot="portrait"
+        self.sub=BlackArenaIntroPreview(function() film:startShot(film.shotIndex+1) end,nil,nil,
+            {openingOnly=true,portraitVoice=self.voices[1]})
+    elseif index==3 then
+        self.shot="bag"
+        self:setupBag()
+    elseif index==4 then
+        self.shot="map"
+        self:setupMap()
+        self:playVoice(3)
+    elseif index==5 then
+        self.shot="build"
+        self:playVoice(4)
+    elseif index==6 then
+        self.shot="reveal"
+        self.rewardAt=nil
+        self.particles={}
+        self:playVoice(5)
+    elseif index==7 then
+        self.shot="shop"
+        self:setupShop()
+        self:playVoice(6)
+    elseif index==8 then
+        self.shot="crew"
+        self.tickerAt=nil
+        self.crew=nil
+        BonusFilm.buildCrew(self)
+        self:playVoice(7)
+    elseif index==9 then
+        self.shot="buy"
+        self:setupBuy()
+    else
+        self:finish()
+    end
+end
+
+-- 1. POSCIG -----------------------------------------------------------
+function DemoEndFilm:setupChase()
+    self.chaseHeroes={}
+    for i,hero in ipairs(self:pickHeroes(3)) do
+        self.chaseHeroes[i]={walk=boxingFrames(hero.prefix.."_walk",4),
+            x=self.width*(.60+i*.07),row=(i-1)%2,phase=math.random()*.4}
+    end
+    self.chaseEnemies={}
+    for i=1,8 do
+        local def=DEMO_CHASE_ENEMIES[math.random(#DEMO_CHASE_ENEMIES)]
+        local row=(i-1)%2
+        local slot=math.floor((i-1)/2)
+        local side=(i%2==0) and 1 or -1
+        self.chaseEnemies[i]={
+            walk=demoFrames(def.walk),hit=demoFrames(def.hit),
+            x=-self.width*(.08+slot*.075)-math.random(0,40),row=row,
+            -- miejsce przy lezacym Izzym (wokol niego)
+            surroundX=self.width*.5+side*self.width*(.055+slot*.035),
+            facingAtBeat=side>0 and 1 or -1,
+            phase=math.random()*.5
+        }
+    end
+    self.chaseScroll=0
+    self.hitClock=0
+end
+
+function DemoEndFilm:updateChase(dt)
+    local t=self.shotTime
+    local W=self.width
+    if t<DEMO_CHASE_CATCH then
+        self.chaseScroll=self.chaseScroll+ESTATE_SCROLL_SPEED*1.25*dt
+        for _,h in ipairs(self.chaseHeroes) do h.x=h.x+W*.055*dt end
+        for _,e in ipairs(self.chaseEnemies) do
+            local target=e.surroundX
+            local speed=(target-e.x)/math.max(.05,DEMO_CHASE_CATCH-t)
+            e.x=e.x+speed*dt
+        end
+    else
+        -- ekipa ucieka dalej, wrogowie stoja wokol Izzy'ego, potem biegna za ekipa
+        for _,h in ipairs(self.chaseHeroes) do h.x=h.x+W*.42*dt end
+        if t>DEMO_CHASE_CATCH+DEMO_CHASE_BEAT then
+            for _,e in ipairs(self.chaseEnemies) do e.x=e.x+W*.48*dt end
+        else
+            self.hitClock=self.hitClock+dt
+            if self.hitClock>=.22 then
+                self.hitClock=0
+                self:playHitSound()
+            end
+        end
+    end
+end
+
+function DemoEndFilm:playHitSound()
+    if not sound or not asset or (isGameAudioEnabled and not isGameAudioEnabled()) then return end
+    local names={"Fight_punching_bag_h_#3-1795718602587.wav","Fight_karate_bag_one_#3-1795718649785.wav"}
+    self.hitIndex=(self.hitIndex or 0)%#names+1
+    pcall(function()
+        sound(asset .. names[self.hitIndex],(getGameSfxVolume and getGameSfxVolume() or 1)*.7,1,0,false)
+    end)
+end
+
+function DemoEndFilm:drawChase()
+    local t=self.shotTime
+    local W=self.width
+    local running=t<DEMO_CHASE_CATCH
+    EstateRunPreview.drawTiles(self,math.floor(self.chaseScroll)%ESTATE_TILE_WIDTH)
+    drawStoryAtmosphere(self,true)
+    local y0=INTRO_CREW_Y+2
+    local actors={}
+    for _,h in ipairs(self.chaseHeroes) do
+        actors[#actors+1]={img=introWalk(h.walk,t*1.9+h.phase),x=h.x,y=y0+h.row*38,facing=1}
+    end
+    local beating=not running and t<=DEMO_CHASE_CATCH+DEMO_CHASE_BEAT
+    for _,e in ipairs(self.chaseEnemies) do
+        local img,facing
+        if beating then
+            img=(#e.hit>0 and e.hit[math.floor((t+e.phase)/.16)%#e.hit+1]) or introWalk(e.walk,t)
+            -- grafika wroga patrzy w lewo: ci z lewej strony obracaja sie do Izzy'ego
+            if e.surroundX<W*.5 then facing=-1 else facing=1 end
+        else
+            img=introWalk(e.walk,t*1.9+e.phase)
+            facing=-1                -- biegna w prawo
+        end
+        actors[#actors+1]={img=img,x=e.x,y=y0+e.row*38,facing=facing}
+    end
+    local izzy
+    if running then izzy=introWalk(self.art.walk,t*1.9) or self.art.stand
+    else izzy=self.izzyDead or self.art.stand end
+    actors[#actors+1]={img=izzy,x=W*.5,y=y0+19,facing=1}
+    table.sort(actors,function(a,b) return a.y>b.y end)
+    for _,a in ipairs(actors) do
+        BlackArenaIntroPreview.drawActor(self,a.img,a.x,a.y,a.facing)
+    end
+    if t>DEMO_CHASE_CATCH+DEMO_CHASE_BEAT+.3 then
+        local a=255*introClamp((t-DEMO_CHASE_CATCH-DEMO_CHASE_BEAT-.3)/.35)
+        local label=self.en and "END OF DEMO" or "KONIEC DEMO"
+        font("VCROSDMono");textMode(CENTER);fontSize(150)
+        drawIntroCaption(label,150,self.elapsed,a,W*.5,self.height-230,W*.92,textSize(label),235,25,35)
+    end
+end
+
+-- 3. WOREK ------------------------------------------------------------
+function DemoEndFilm:setupBag()
+    local box=GrandmaBoxingPreview(nil)
+    box.silent=false
+    self.box=box
+    self.boxStopped=false
+end
+
+function DemoEndFilm:updateBag(dt)
+    local box=self.box
+    if self.shotTime<2.0 then
+        BoxingLoadingPreview.update(box,dt)
+    else
+        box.elapsed=box.elapsed+dt
+        if not self.boxStopped then
+            self.boxStopped=true
+            local first=box.phases and box.phases[1]
+            self.boxRestX=first and first.from or 0
+            self.boxFacing=first and first.facing or 1
+            self:playVoice(2)
+        end
+    end
+end
+
+function DemoEndFilm:drawBag()
+    local box=self.box
+    drawStoryBackground(box)
+    BlackArenaIntroPreview.drawFence(box)
+    drawStoryAtmosphere(box,box.trainingRain)
+    if self.boxStopped then
+        local film=self
+        box.pose=function(b)
+            return introWalk(b.idle,b.elapsed*.42) or b.stand,film.boxRestX,0,film.boxFacing
+        end
+    else
+        box.pose=nil
+    end
+    box:drawScene(box.bagX,box.bagY,box.zoom)
+end
+
+-- 4. MAPA -------------------------------------------------------------
+function DemoEndFilm:setupMap()
+    local map=WorldMapScreen(nil,nil,nil,nil,nil,nil)
+    self.map=map
+    -- trasa: start -> ... -> kolumna 5 (Izzy w polowie drogi) -> 3 pola dalej
+    local path={"start"}
+    local id="start"
+    for _=1,8 do
+        local out=map:getOutgoing(id)
+        if #out==0 then break end
+        id=out[math.random(#out)]
+        path[#path+1]=id
+    end
+    self.mapPath=path
+    local startIndex=math.max(1,#path-3)
+    for i=1,startIndex do
+        map.completed[path[i]]=true
+        if i>1 then map.completedEdges[map:getEdgeKey(path[i-1],path[i])]=true end
+    end
+    self.mapIndex=startIndex
+    map.currentNodeId=path[startIndex]
+    map.travel=nil
+    self.mapStepAt=.25
+    self.mapStepTime=(self.voices[3].seconds-.2)/3
+    local x=map:getNodeVisualPosition(map.nodeById[map.currentNodeId])
+    map.scrollX=math.max(0,math.min(map.maxScroll,x-self.width*.42))
+end
+
+function DemoEndFilm:updateMap(dt)
+    local map=self.map
+    map.time=(map.time or 0)+dt
+    local path=self.mapPath
+    if map.travel then
+        map.travel.progress=map.travel.progress+dt/math.max(.3,self.mapStepTime*.85)
+        if map.travel.progress>=1 then
+            local to=map.travel.toId
+            map.completed[to]=true
+            map.completedEdges[map:getEdgeKey(map.travel.fromId,to)]=true
+            map.currentNodeId=to
+            map.travel=nil
+        end
+    elseif self.mapIndex<#path and self.shotTime>=self.mapStepAt then
+        map.travel={fromId=path[self.mapIndex],toId=path[self.mapIndex+1],progress=0}
+        self.mapIndex=self.mapIndex+1
+        self.mapStepAt=self.shotTime+self.mapStepTime
+    end
+    -- kamera jedzie za Izzym
+    local node=map.nodeById[map.currentNodeId]
+    local x=map:getNodeVisualPosition(node)
+    if map.travel then
+        local a=map:getNodeVisualPosition(map.nodeById[map.travel.fromId])
+        local b=map:getNodeVisualPosition(map.nodeById[map.travel.toId])
+        local p=map.travel.progress
+        x=a+(b-a)*p*p*(3-2*p)
+    end
+    local target=math.max(0,math.min(map.maxScroll,x-self.width*.42))
+    map.scrollX=map.scrollX+(target-map.scrollX)*math.min(1,dt*3)
+end
+
+function DemoEndFilm:drawMap()
+    local map=self.map
+    map:drawBackground()
+    map:drawConnections()
+    map:drawCompletedConnections()
+    map:drawNodes()
+    map:drawStartMarker()
+    map:drawIzzy()
+end
+
+-- 5. KARTY BUILD ------------------------------------------------------
+local DEMO_BUILD_CARDS={"ranged_build_damage_x125","ranged_build_damage_x150","ranged_build_damage_x200"}
+local DEMO_CARD_SCALE=1.18*1.20*1.30
+
+function DemoEndFilm:drawCardFace(id,x,y,scaleX,scaleY,angle,back)
+    local r=self.cardRenderer
+    if not r then return end
+    pushMatrix()
+    translate(x,y)
+    rotate(angle or 0)
+    scale(scaleX,scaleY)
+    translate(-r.CARD_W*.5,-r.CARD_H*.5)
+    local saved=respect
+    respect=999
+    if back then r:drawLockedCardBack(true)
+    elseif r.drawBlueCardFace then r:drawBlueCardFace(id) end
+    respect=saved
+    popMatrix()
+end
+
+function DemoEndFilm:drawBuild()
+    drawMainMenuPixelBackground(self)
+    local W=self.width
+    local xs={W*.285,W*.5,W*.715}
+    local spread=(self.voices[4].seconds-.3)/3
+    for i,id in ipairs(DEMO_BUILD_CARDS) do
+        local t=self.shotTime-(.15+(i-1)*spread)
+        if t>0 then
+            local p=introClamp(t/.28)
+            local pop=1+.18*math.sin(math.pi*p)
+            local s=DEMO_CARD_SCALE*(.55+.45*p)*pop
+            pushStyle();tint(255,255*p)
+            self:drawCardFace(id,xs[i],self.height*.52,s,s,(i-2)*-2.5,false)
+            popStyle()
+        end
+    end
+end
+
+-- 6. KARTY Z ACHIEVEMENTOW -------------------------------------------
+local DEMO_REVEAL_CARDS={
+    {id="free_respect_5",color={97,201,255}},
+    {id="free_arena_damage_x2",color={255,200,60}},
+    {id="melee_build_damage_x150",color={97,201,255}}
+}
+
+function DemoEndFilm:spawnBurst(x,y,color)
+    for _=1,46 do
+        local a=math.random()*math.pi*2
+        local v=380+math.random()*720
+        self.particles[#self.particles+1]={x=x,y=y,vx=math.cos(a)*v,vy=math.sin(a)*v,
+            life=.55+math.random()*.45,age=0,size=math.random(8,16),c=color}
+    end
+end
+
+function DemoEndFilm:updateReveal(dt)
+    local spread=(self.voices[5].seconds-.2)/3
+    self.flipDone=self.flipDone or {}
+    for i,card in ipairs(DEMO_REVEAL_CARDS) do
+        local start=.2+(i-1)*spread
+        if not self.flipDone[i] and self.shotTime>=start+.42 then
+            self.flipDone[i]=true
+            self:spawnBurst(self.width*({.285,.5,.715})[i],self.height*.52,card.color)
+        end
+    end
+    if not self.rewardAt and self.shotTime>=self.voices[5].seconds+.15 then
+        self.rewardAt=self.shotTime
+        self:stopVoice()
+        local line=self.voices.reward
+        local saved=self.voices[9]
+        self.voices[9]=line
+        self:playVoice(9)
+        self.voices[9]=saved
+    end
+    for i=#self.particles,1,-1 do
+        local p=self.particles[i]
+        p.age=p.age+dt
+        p.x=p.x+p.vx*dt;p.y=p.y+p.vy*dt
+        p.vx=p.vx*.92;p.vy=p.vy*.92-600*dt
+        if p.age>=p.life then table.remove(self.particles,i) end
+    end
+end
+
+function DemoEndFilm:drawReveal()
+    drawMainMenuPixelBackground(self)
+    local W=self.width
+    local xs={W*.285,W*.5,W*.715}
+    local spread=(self.voices[5].seconds-.2)/3
+    for i,card in ipairs(DEMO_REVEAL_CARDS) do
+        local t=self.shotTime-(.2+(i-1)*spread)
+        local p=introClamp(t/.42)
+        local sx=math.abs(math.cos(math.pi*p))
+        local back=p<.5
+        self:drawCardFace(card.id,xs[i],self.height*.52,DEMO_CARD_SCALE*math.max(.02,sx),DEMO_CARD_SCALE,0,back)
+    end
+    noStroke();rectMode(CENTER)
+    for _,p in ipairs(self.particles or {}) do
+        local a=255*(1-p.age/p.life)
+        fill(p.c[1],p.c[2],p.c[3],a)
+        rect(math.floor(p.x/4)*4,math.floor(p.y/4)*4,p.size,p.size)
+    end
+end
+
+-- 7. SKLEP Z BUTAMI (filmik 2: BLIK czy gotowka, odchodza) -----------
+function DemoEndFilm:setupShop()
+    local shop=ShoeShopPreview(nil)
+    shop.shotTime=0
+    self.shop=shop
+    self.shopPhase="intro"
+    self.shopWalkAt=nil
+end
+
+function DemoEndFilm:updateShop(dt)
+    local shop=self.shop
+    if self.shopPhase=="intro" then
+        shop.elapsed=shop.elapsed+dt
+        if self.shotTime>=self.voices[6].seconds+.15 then
+            self:stopVoice()
+            self.line=nil
+            self.shopPhase="blik"
+            shop:playLine(2)
+        end
+    elseif self.shopPhase=="blik" then
+        local seconds=shop.voices[2].seconds
+        if shop.shotTime+dt<seconds then
+            -- tylko ruch krokow Izzy'ego z oryginalu (bez przejscia do kwestii 3)
+            shop.elapsed=shop.elapsed+dt
+            shop.shotTime=shop.shotTime+dt
+            local steps=0
+            for _,cue in ipairs({1.34,2.02}) do steps=steps+introClamp((shop.shotTime-cue)/.34) end
+            shop.izzyStepOffset=12*shop.zoom*steps
+        else
+            shop.shotTime=seconds+.01
+            shop.elapsed=shop.elapsed+dt
+            shop.walkStartedAt=shop.elapsed
+            self.shopPhase="walk"
+            self.shopWalkAt=self.shotTime
+        end
+    else
+        shop.elapsed=shop.elapsed+dt
+    end
+end
+
+function DemoEndFilm:drawShop()
+    local shop=self.shop
+    -- ShoeShopPreview:draw rysuje tez swoj przycisk pominiecia i napis.
+    shop.fading=false
+    shop:draw()
+end
+
+-- 8. BIEG EKIPY + "O JEZU... MOJA PIKAWA" ----------------------------
+function DemoEndFilm:updateCrew(dt)
+    if not self.tickerAt and self.shotTime>=self.voices[7].seconds+.2 then
+        self.tickerAt=self.shotTime
+        self:playVoice(8)
+    end
+end
+
+function DemoEndFilm:drawCrewShot()
+    if self.tickerAt then
+        EstateRunPreview.drawTiles(self,self.crewStopScroll or 0)
+        drawStoryAtmosphere(self,true)
+        BonusFilm.drawCrew(self,self.width*.5,"stand",1)
+    else
+        local scroll=math.floor(self.shotTime*ESTATE_SCROLL_SPEED)%ESTATE_TILE_WIDTH
+        self.crewStopScroll=scroll
+        EstateRunPreview.drawTiles(self,scroll)
+        drawStoryAtmosphere(self,true)
+        BonusFilm.drawCrew(self,self.width*.5,"run",1)
+    end
+end
+
+-- 9. EKRAN ZAKUPU -----------------------------------------------------
+function DemoEndFilm:setupBuy()
+    self.logo,self.logoW,self.logoH=GameTitleLogo.load()
+    self.buyButton={x=self.width*.5,y=self.height*.36,w=1240,h=150}
+    self.menuButton={x=self.width*.5,y=self.height*.17,w=520,h=120}
+    self.buyMessage=nil
+end
+
+function DemoEndFilm:drawBuy()
+    drawMainMenuPixelBackground(self)
+    local W,H=self.width,self.height
+    local t=self.shotTime
+    pushStyle()
+    spriteMode(CENTER)
+    if self.logo then
+        sprite(self.logo,W*.5,H*.70,self.logoW,self.logoH)
+    end
+    local pulse=1+.035*math.sin(t*4)
+    local b=self.buyButton
+    rectMode(CENTER);noStroke()
+    fill(235,25,35)
+    rect(b.x,b.y,b.w*pulse,b.h*pulse)
+    font("VCROSDMono");textMode(CENTER)
+    fill(255);fontSize(66*pulse)
+    local price=self.en and DEMO_PRICE_EN or DEMO_PRICE_PL
+    text((self.en and "UNLOCK FULL GAME - " or "ODBLOKUJ PELNA GRE - ")..price,b.x,b.y)
+    local m=self.menuButton
+    fill(255);rect(m.x,m.y,m.w,m.h)
+    fill(0);fontSize(64);text("MENU",m.x,m.y)
+    if self.buyMessage then
+        fill(255,220,90);fontSize(46)
+        text(self.buyMessage,W*.5,H*.26)
+    end
+    popStyle()
+end
+
+local function demoInside(t,b)
+    return t.x>=b.x-b.w*.5 and t.x<=b.x+b.w*.5 and t.y>=b.y-b.h*.5 and t.y<=b.y+b.h*.5
+end
+
+function DemoEndFilm:touchBuy(touch)
+    if touch.state~=BEGAN then return end
+    if demoInside(touch,self.buyButton) then
+        if gameAudioMenuClick then gameAudioMenuClick() end
+        if self.options.onBuy then
+            self.options.onBuy(self)
+        else
+            -- TEST (Codea): platnosci jeszcze nie ma.
+            self.buyMessage=self.en and "TEST: GOOGLE PAY WINDOW WILL OPEN HERE" or "TEST: TU OTWORZY SIE OKNO PLATNOSCI GOOGLE"
+        end
+    elseif demoInside(touch,self.menuButton) then
+        if gameAudioMenuClick then gameAudioMenuClick() end
+        self:finish()
+    end
+end
+
+------------------------------------------------
+-- Petla
+------------------------------------------------
+function DemoEndFilm:update(dt)
+    if self.closed then return end
+    dt=math.max(0,math.min(dt or 0,.12))
+    self.elapsed=self.elapsed+dt
+    if self.sub then
+        self.sub:update(dt)
+        return
+    end
+    self.shotTime=self.shotTime+dt
+    if self.line then self.lineTime=(self.lineTime or 0)+dt end
+    local s=self.shot
+    if s=="chase" then self:updateChase(dt)
+    elseif s=="bag" then self:updateBag(dt)
+    elseif s=="map" then self:updateMap(dt)
+    elseif s=="reveal" then self:updateReveal(dt)
+    elseif s=="shop" then self:updateShop(dt)
+    elseif s=="crew" then self:updateCrew(dt) end
+    if s~="buy" and self.shotTime>=self:shotLength()+INTRO_FADE then
+        self:startShot(self.shotIndex+1)
+    end
+end
+
+function DemoEndFilm:draw()
+    clearScreenBlack()
+    if self.closed then return end
+    if self.sub then
+        self.sub:draw()
+    else
+        if self.shot=="chase" or self.shot=="crew" then
+            drawStoryBackground(self)
+        end
+        pushStyle()
+        noSmooth();noTint();spriteMode(CENTER)
+        local s=self.shot
+        if s=="chase" then self:drawChase()
+        elseif s=="bag" then self:drawBag()
+        elseif s=="map" then self:drawMap()
+        elseif s=="build" then self:drawBuild()
+        elseif s=="reveal" then self:drawReveal()
+        elseif s=="shop" then self:drawShop()
+        elseif s=="crew" then self:drawCrewShot()
+        elseif s=="buy" then self:drawBuy() end
+        popStyle()
+        pushStyle()
+        if s~="shop" or self.shopPhase=="intro" then self:drawLineCaption() end
+        self:drawFade()
+        popStyle()
+    end
+    if self.shot~="buy" and self.shot~="shop" then
+        pushStyle()
+        CutsceneSkip:draw(self.elapsed,self.en)
+        popStyle()
+    end
+end
+
+function DemoEndFilm:touched(touch)
+    if self.shot=="buy" then
+        self:touchBuy(touch)
+        return true
+    end
+    if CutsceneSkip:hit(touch,self.elapsed) then
+        if gameAudioMenuClick then gameAudioMenuClick() end
+        self:stopVoice()
+        if self.shop then self.shop:stopVoice() end
+        if self.sub and self.sub.stopNarration then self.sub:stopNarration() end
+        self:startShot(9)
+    end
+    return true
+end
+
+CampaignFilms.demoEnd = function(onFinished,options) return DemoEndFilm(onFinished,options) end
+
+
+-- TEST DEMO (Codea): przycisk FINAL / END STORY w menu FILMIKI odtwarza filmik KONIEC DEMO.
+-- Po testach ustawic false (albo usunac) - wtedy wraca scena finalowa.
+DEMO_FILM_TEST = true
+if DEMO_FILM_TEST then
+    CampaignFilms.bonus = function(onFinished) return DemoEndFilm(onFinished) end
+end
 
 
 function CampaignFilms.create(id,onFinished)
