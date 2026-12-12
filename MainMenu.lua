@@ -1,5 +1,6 @@
 -- MainMenu.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- V43 | FINAL/END STORY srebrny (odblokowany z blyskiem); podpowiedz po dotknieciu zablokowanego filmiku (fade 0.5/2.5/0.5, szybka zmiana 0.15)
 -- V42 | FILMIKI: czerwony naglowek, siatka 3x4 bialych pol (ODBLOKUJ na czerwono), zlota SCENA FINALOWA, BACK jako napis, falowanie; podpis AUTOR: KREATYWNY TOMEK
 -- BG PIXELS | kwadraty w tle: 188 zamiast 250, jasnosc 22-50 zamiast 8-28 (widoczne na AMOLED)
 -- RELEASE | creator (TWORCA) button removed from main menu; DeveloperScreen.lua kept (holds the films)
@@ -610,24 +611,81 @@ function MainMenu:drawFilms()
             fill(220,25,35);text(en and "UNLOCK" or "ODBLOKUJ",button.x,y)
         end
     end
-    -- SCENA FINALOWA: zloto-pomaranczowa; zablokowana przygaszona.
+    -- V43: FINAL / END STORY srebrny; odblokowany jasniejszy z przechodzacym blyskiem.
     local b=self.bonusFilmButton
     local y=bob(b)
     local bonusUnlocked=achievementManager and achievementManager:isCompleted("story_all_films")
+    local label=en and "END STORY" or "FINAL"
     if bonusUnlocked then
-        fill(255,170,30,255);rect(b.x,y,b.w,b.h)
+        fill(196,199,206,255);rect(b.x,y,b.w,b.h)
+        -- Blysk: jasny pas przesuwa sie od lewej do prawej co 3.5 s.
+        local cycle=(t%3.5)/0.9
+        if cycle<1 then
+            local left=b.x-b.w*.5
+            local cx=left-60+(b.w+120)*cycle
+            for k,band in ipairs({{70,45},{40,80},{14,130}}) do
+                local x0=math.max(left,cx-band[1]*.5)
+                local x1=math.min(left+b.w,cx+band[1]*.5)
+                if x1>x0 then
+                    fill(255,255,255,band[2])
+                    rect((x0+x1)*.5,y,x1-x0,b.h)
+                end
+            end
+        end
         fill(0);fontSize(60)
-        text(en and "FINAL SCENE" or "SCENA FINALOWA",b.x,y)
+        text(label,b.x,y)
     else
-        fill(140,88,22,255);rect(b.x,y,b.w,b.h)
-        fill(255,255,255,215);fontSize(48)
-        text(en and "FINAL SCENE" or "SCENA FINALOWA",b.x,y+18)
-        fontSize(21)
-        text(en and "LOCKED - BEAT THE GAME + UNLOCK ALL 12 SCENES" or "ZABLOKOWANE - UKONCZ GRE + ODKRYJ 12 FILMIKOW",b.x,y-30)
+        fill(118,120,126,255);rect(b.x,y,b.w,b.h)
+        fill(62,63,68,255);fontSize(60)
+        text(label,b.x,y)
     end
+    self:drawFilmHint()
     -- BACK: sam duzy bialy napis.
     fill(255);fontSize(84)
     text(L("back"),self.backButton.x,bob(self.backButton))
+    popStyle()
+end
+
+-- V43: podpowiedz pod dolnym rzedem: 0.5 s pojawienie, 2.5 s, 0.5 s znikanie.
+-- Nowe dotkniecie w trakcie: stary napis gasnie w 0.15 s, potem nowy.
+function MainMenu:showFilmHint(txt)
+    local h=self.filmHint
+    local a=h and self:filmHintAlpha(h) or 0
+    if a>0.01 then
+        self.filmHintSwitch={text=h.text,a0=a,t=0}
+        self.filmHint={text=txt,age=-0.15}
+    else
+        self.filmHint={text=txt,age=0}
+    end
+end
+
+function MainMenu:filmHintAlpha(h)
+    local age=h.age or 0
+    if age<0 then return 0 end
+    if age<0.5 then return age/0.5 end
+    if age<3.0 then return 1 end
+    if age<3.5 then return (3.5-age)/0.5 end
+    return 0
+end
+
+function MainMenu:drawFilmHint()
+    local dt=DeltaTime or 0
+    local y=self.bonusFilmButton.y-self.bonusFilmButton.h*.5-70
+    pushStyle();font(self.fontName);textMode(CENTER);fontSize(34)
+    local sw=self.filmHintSwitch
+    if sw then
+        sw.t=sw.t+dt
+        local a=sw.a0*math.max(0,1-sw.t/0.15)
+        fill(235,40,40,255*a);text(sw.text,GAME_W*.5,y)
+        if sw.t>=0.15 then self.filmHintSwitch=nil end
+    end
+    local h=self.filmHint
+    if h then
+        h.age=h.age+dt
+        local a=self:filmHintAlpha(h)
+        if a>0 then fill(235,40,40,255*a);text(h.text,GAME_W*.5,y) end
+        if h.age>=3.5 then self.filmHint=nil end
+    end
     popStyle()
 end
 
@@ -655,17 +713,25 @@ function MainMenu:touched(touch)
             self.screen="main"
             return true
         end
+        local en=Localization.currentLanguage=="EN"
         if self:isInside(touch,self.bonusFilmButton) then
             if achievementManager and achievementManager:isCompleted("story_all_films") then
                 if gameAudioMenuClick then gameAudioMenuClick() end
                 if self.onFilm then self.onFilm("bonusReplay") end
+            else
+                self:showFilmHint(en and "BEAT THE GAME + ALL 12 SCENES" or "UKONCZ GRE + 12 FILMIKOW")
             end
             return true
         end
         for column,button in ipairs(self.filmButtons) do
-            if self:isInside(touch,button) and achievementManager
-                and achievementManager:isStoryFilmUnlocked(column) then
-                if self.onFilm then self.onFilm(column) end
+            if self:isInside(touch,button) then
+                if achievementManager and achievementManager:isStoryFilmUnlocked(column) then
+                    if self.onFilm then self.onFilm(column) end
+                elseif column==(AchievementData.finalFilmId or 13) then
+                    self:showFilmHint(en and "DEFEAT BOLO" or "POKONAJ BOLO")
+                else
+                    self:showFilmHint((en and "FINISH ARENA " or "UKONCZ ARENE ")..column)
+                end
                 break
             end
         end

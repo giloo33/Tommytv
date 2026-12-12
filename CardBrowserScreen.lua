@@ -1,5 +1,6 @@
 -- CardBrowserScreen.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- V43 | apla naglowka 880x130 (bylo 900x150)
 -- V42 | naglowek KARTY/CARDS i RUN DECK w pulsujacym czerwonym prostokacie; kolor wybranej kategorii: HERO bialy, BUILD zolty, TACTICAL czerwony, FREE blekitny
 -- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
 -- AWAY DAYS: HOOLIGAN REVENGE
@@ -440,7 +441,7 @@ function CardBrowserScreen:drawMenu()
     rectMode(CENTER)
     noStroke()
     fill(200,28,38,255)
-    rect(GAME_W*.5,GAME_H*.87,900*pulse,150*pulse)
+    rect(GAME_W*.5,GAME_H*.87,880*pulse,130*pulse)
     fontSize(96 * pulse)
     fill(255)
     text(title,GAME_W*.5,GAME_H*.87)
