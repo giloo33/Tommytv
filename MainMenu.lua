@@ -1,5 +1,6 @@
 -- MainMenu.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- DEMO GRY | przycisk PELNA WERSJA zamiast podpisu (gdy gra nie kupiona); FINAL w FILMIKACH znow zwykly
 -- DEMO PODGLAD | przycisk FINAL w FILMIKACH = DEMO, zawsze odblokowany gdy DEMO_FILM_TEST
 -- V46 | FINAL: pikselowy blysk jak na kartach (tez zablokowany) || V43 | FINAL/END STORY srebrny (odblokowany z blyskiem); podpowiedz po dotknieciu zablokowanego filmiku (fade 0.5/2.5/0.5, szybka zmiana 0.15), rozmiar 46
 -- V42 | FILMIKI: czerwony naglowek, siatka 3x4 bialych pol (ODBLOKUJ na czerwono), zlota SCENA FINALOWA, BACK jako napis, falowanie; podpis AUTOR: KREATYWNY TOMEK
@@ -464,10 +465,31 @@ function MainMenu:drawMain()
 end
 
 -- V42: podpis autora pod ostatnim przyciskiem (styl komunikatu o przerwanej grze).
+function MainMenu:fullGameButtonRect()
+    local b=self.freeFightButton
+    local h=b.h*.78
+    return {x=b.x,y=b.y-b.h*.5-28-h*.5,w=b.w,h=h}
+end
+
+function MainMenu:showFullGameButton()
+    return FullGame~=nil and not FullGame.isOwned()
+end
+
 function MainMenu:drawAuthorCredit()
     if (self.freeFightHint or 0)>0 then return end
     local b=self.freeFightButton
     local en=Localization.currentLanguage=="EN"
+    -- DEMO: zamiast podpisu czerwony przycisk PELNA WERSJA (do zakupu).
+    if self:showFullGameButton() then
+        local r=self:fullGameButtonRect()
+        local pulse=1+.03*math.sin((ElapsedTime or 0)*4)
+        pushStyle();rectMode(CENTER);noStroke();fill(235,25,35)
+        rect(r.x,r.y,r.w*pulse,r.h*pulse)
+        font(self.fontName);textMode(CENTER);fill(255);fontSize(58*pulse)
+        text(en and "FULL VERSION" or "PELNA WERSJA",r.x,r.y)
+        popStyle()
+        return
+    end
     pushStyle();font(self.fontName);textMode(CENTER);fill(235,40,40);fontSize(34)
     text(en and "BY KREATYWNY TOMEK" or "AUTOR: KREATYWNY TOMEK",b.x,b.y-b.h*.5-42)
     popStyle()
@@ -616,9 +638,8 @@ function MainMenu:drawFilms()
     -- (0.4 s co 2 s); zablokowany przygaszony ze slabszym blyskiem.
     local b=self.bonusFilmButton
     local y=bob(b)
-    local bonusUnlocked=(DEMO_FILM_TEST==true) or (achievementManager and achievementManager:isCompleted("story_all_films"))
+    local bonusUnlocked=achievementManager and achievementManager:isCompleted("story_all_films")
     local label=en and "END STORY" or "FINAL"
-    if DEMO_FILM_TEST then label="DEMO" end
     if bonusUnlocked then fill(196,199,206,255) else fill(118,120,126,255) end
     rect(b.x,y,b.w,b.h)
     self:drawFinalShine(b,y,t,bonusUnlocked and 1 or .55)
@@ -730,7 +751,7 @@ function MainMenu:touched(touch)
         end
         local en=Localization.currentLanguage=="EN"
         if self:isInside(touch,self.bonusFilmButton) then
-            if DEMO_FILM_TEST or (achievementManager and achievementManager:isCompleted("story_all_films")) then
+            if achievementManager and achievementManager:isCompleted("story_all_films") then
                 if gameAudioMenuClick then gameAudioMenuClick() end
                 if self.onFilm then self.onFilm("bonusReplay") end
             else
@@ -881,6 +902,13 @@ function MainMenu:touched(touch)
     if self:isInside(touch,self.creditsButton) then
         if gameAudioMenuClick then gameAudioMenuClick() end
         if self.onCredits then self.onCredits() end
+        return true
+    end
+
+    if self:showFullGameButton() and (self.freeFightHint or 0)<=0
+        and self:isInside(touch,self:fullGameButtonRect()) then
+        if gameAudioMenuClick then gameAudioMenuClick() end
+        if openFullGameOffer then openFullGameOffer() end
         return true
     end
 

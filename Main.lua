@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- DEMO GRY | FullGame (zakup full_game przez Google Play), filmik KONIEC DEMO po kolumnie 2, kolumny 3+ tylko w pelnej grze
 -- DEMO PODGLAD | przycisk FINAL w FILMIKACH = DEMO, zawsze odblokowany gdy DEMO_FILM_TEST
 -- V45 | FREE +3/+5/+8 RESPECT: lecacy napis +N RSP z karty do tablicy
 -- LOVE V42 | KONTYNUUJ szary od razu po utracie runu; komunikat STCHORZYLES!; bez ekranu startowego (od razu menu)
@@ -12001,17 +12002,149 @@ function skipStoryIntroToTeamSelect()
     if not startScreenPixelTransition(go) then go() end
 end
 
+------------------------------------------------
+-- PELNA GRA (Google Play): demo = kolumny 1-2 mapy, zakup "full_game"
+------------------------------------------------
+FullGame = {
+    LOCAL_KEY = "hooligans_full_game",
+    owned = false,
+    status = "idle",
+    price = "",
+    seq = 0,
+    pollClock = 0
+}
+
+function FullGame.isAndroid()
+    return love ~= nil and love.system ~= nil and love.system.getOS ~= nil
+        and love.system.getOS() == "Android"
+end
+
+-- Poza Androidem (iPad/Codea, komputer) gra jest zawsze pelna.
+function FullGame.isOwned()
+    if not FullGame.isAndroid() then return true end
+    return FullGame.owned == true
+end
+
+function FullGame.request(cmd)
+    if not FullGame.isAndroid() then return false end
+    local dir = love.filesystem.getSaveDirectory() or ""
+    dir = dir:gsub("[^%w%-%._~/]", function(c) return string.format("%%%02X", string.byte(c)) end)
+    local ok = pcall(love.system.openURL, "hno://billing/" .. cmd .. "?dir=" .. dir)
+    return ok
+end
+
+function FullGame.init()
+    local ok, v = pcall(readLocalData, FullGame.LOCAL_KEY)
+    FullGame.owned = ok and v == true
+    FullGame.request("init")
+end
+
+-- Czyta billing.txt zapisany przez modul platnosci (Java).
+function FullGame.poll()
+    if not FullGame.isAndroid() then return end
+    local ok, text = pcall(love.filesystem.read, "billing.txt")
+    if not ok or type(text) ~= "string" then return end
+    local seq = tonumber(text:match("seq=(%d+)")) or 0
+    if seq == FullGame.seq then return end
+    FullGame.seq = seq
+    FullGame.status = text:match("status=([%w_]+)") or FullGame.status
+    FullGame.price = text:match("price=([^\n]*)") or FullGame.price
+    if text:match("owned=1") and not FullGame.owned then
+        FullGame.owned = true
+        if saveLocalData then pcall(saveLocalData, FullGame.LOCAL_KEY, true) end
+    end
+end
+
+function FullGame.update(dt)
+    FullGame.pollClock = FullGame.pollClock + (dt or 0)
+    if FullGame.pollClock >= .25 then
+        FullGame.pollClock = 0
+        FullGame.poll()
+    end
+end
+
+function FullGame.canBuy() return FullGame.isAndroid() end
+
+-- Zwraca numer stanu sprzed zakupu: film czeka na nowszy wynik.
+function FullGame.buy()
+    FullGame.poll()
+    local before = FullGame.seq
+    FullGame.request("buy")
+    return before
+end
+
+-- Cena z Google w formie do naszej czcionki (bez polskich liter i twardych spacji).
+function FullGame.displayPrice()
+    local p = FullGame.price or ""
+    if p == "" then return nil end
+    local map = {["\194\160"]=" ",["\226\128\175"]=" ",["\197\130"]="L",["\197\129"]="L",["\226\130\172"]="EUR",["\194\163"]="GBP"}
+    for k, v in pairs(map) do p = p:gsub(k, v) end
+    p = p:gsub("[\128-\255]", "")
+    return p:upper()
+end
+
+-- Filmik KONIEC DEMO albo sam ekran zakupu (endOnly).
+-- from: "map" (po kolumnie 2 lub zablokowane pole) albo "menu" (PELNA WERSJA).
+function openDemoEndFilm(endOnly, from)
+    if not DemoEndFilm then return false end
+    if stopIzzyVoice then stopIzzyVoice() end
+    local screen
+    screen = DemoEndFilm(function(purchased)
+        local function advance()
+            if storyIntroScreen ~= screen then return end
+            storyIntroScreen = nil
+            if from == "menu" then
+                openMainMenu()
+            elseif purchased and worldMapScreen then
+                gameState = "world_map_test"
+            else
+                -- MENU: run zapisany (KONTYNUUJ), kolumna 3 dalej zablokowana.
+                if worldMapScreen and worldMapScreen.exportRunState then
+                    saveCurrentRunFromMap(worldMapScreen:exportRunState())
+                end
+                openMainMenu()
+            end
+        end
+        if not startScreenPixelTransition(advance) then advance() end
+    end, {endOnly = endOnly})
+    screen.musicId = "menutheme"
+    storyIntroScreen = screen
+    gameState = "story_intro"
+    return true
+end
+
+-- Wywolywane przez mape przy probie wejscia na pole z kolumny 3+.
+function demoBlocksColumn(column)
+    if FullGame.isOwned() or (tonumber(column) or 0) < 3 then return false end
+    openDemoEndFilm(true, "map")
+    return true
+end
+
+-- Wywolywane z menu glownego (przycisk PELNA WERSJA).
+function openFullGameOffer()
+    return openDemoEndFilm(true, "menu")
+end
+
+-- Po zaliczeniu pola w kolumnie 2 (i wszystkich jego ekranach) - filmik.
+function checkDemoEndTrigger()
+    local map = worldMapScreen
+    if not map or not map.demoColumn2Done then return end
+    if FullGame.isOwned() then map.demoColumn2Done = nil return end
+    if map.travel or map.pendingAutoTravel or map.zomoTravel or map.nodeIntroScreen
+        or map.healScreen or map.teamManagerScreen or map.treasureScreen or map.exitConfirm then return end
+    if newCardUnlockScreen or runDeckScreen or isRunOverlayActive() then return end
+    if isScreenPixelTransitionActive and isScreenPixelTransitionActive() then return end
+    map.demoColumn2Done = nil
+    if map.exportRunState then saveCurrentRunFromMap(map:exportRunState()) end
+    openDemoEndFilm(false, "map")
+end
+
 local function openMenuFilm(id)
     local function returnToFilms() gameState="main_menu" end
     -- SCENA SPECJALNA nie gra sama: tylko przycisk SCENA FINALOWA (bonusReplay).
     if id=="bonus" then return false end
     -- SCENA FINALOWA z listy FILMIKI: ponowne obejrzenie po zdobyciu nagrody.
     if id=="bonusReplay" then
-        -- TEST: podglad filmiku KONIEC DEMO zawsze dostepny (DEMO_FILM_TEST).
-        if DEMO_FILM_TEST then
-            stopIzzyVoice()
-            return openCampaignScene("bonus",returnToFilms,"menutheme")
-        end
         if not achievementManager or not achievementManager:isCompleted("story_all_films") then return false end
         stopIzzyVoice()
         return openCampaignScene("bonus",function()
@@ -14915,6 +15048,8 @@ function setup()
         for _,step in ipairs(steps) do step() end
         openMainMenu()
     end
+    -- PELNA GRA: stan zakupu z pamieci + polaczenie z Google Play.
+    FullGame.init()
 end
 
 
@@ -20803,6 +20938,7 @@ function draw()
         achievementManager:update(dt or 0)
     end
     if PlaytestStats then PlaytestStats:tick(dt or 0) end
+    FullGame.update(dt or 0)
 
     -- Cały fizyczny ekran jest czarny.
     -- Viewport 16:9 jest centrowany na urządzeniu.
@@ -20959,6 +21095,7 @@ function draw()
 
             worldMapScreen:draw()
             updateWorldMapEntryVoice()
+            checkDemoEndTrigger()
         end
 
         if runPauseMenu and runPauseMenu:isActive() then runPauseMenu:draw() end

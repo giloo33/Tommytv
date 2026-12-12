@@ -1,5 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- DEMO GRY | ekran zakupu: platnosc Google Play, CHWILECZKE..., DZIEKI! GRA ODBLOKOWANA; DEMO_FILM_TEST wylaczony
 -- FILM 11 | bieg: 9 ziomali, po kwestii Izzy staje, ekipa podchodzi, "O Jezu... moja pikawa" || DEMO FILM | ekran zakupu z muzyka filmiku 10 || karty 50 px nizej, 2 wrogow przed Izzym, izzyalc2 przy biciu || glos demo_09 na ekranie zakupu || filmik KONIEC DEMO (poscig, twarz, worek, mapa, karty BUILD, karty z achievementow, sklep z butami, bieg ekipy, ekran zakupu); glosy demo_01..08 _pl/_eng; TEST: FINAL w FILMIKACH odtwarza ten filmik (DEMO_FILM_TEST)
 -- STARTUP V21 | logo na ekranie startowym o 30% wieksze (srodek na 81% wysokosci)
 -- STARTUP V20 | Izzy z workiem o 8% nizej (sznurek nie wchodzi na logo), napis KREATYWNY TOMEK o 10% wiekszy (88)
@@ -6337,8 +6338,11 @@ function DemoEndFilm:drawBuy()
     rect(b.x,b.y,b.w*pulse,b.h*pulse)
     font("VCROSDMono");textMode(CENTER)
     fill(255);fontSize(66*pulse)
-    local price=self.en and DEMO_PRICE_EN or DEMO_PRICE_PL
-    text((self.en and "UNLOCK FULL GAME - " or "ODBLOKUJ PELNA GRE - ")..price,b.x,b.y)
+    local price=(FullGame and FullGame.displayPrice and FullGame.displayPrice())
+        or (self.en and DEMO_PRICE_EN or DEMO_PRICE_PL)
+    local label=(self.en and "UNLOCK FULL GAME - " or "ODBLOKUJ PELNA GRE - ")..price
+    if self.buying then label=self.en and "PLEASE WAIT..." or "CHWILECZKE..." end
+    text(label,b.x,b.y)
     local m=self.menuButton
     fill(255);rect(m.x,m.y,m.w,m.h)
     fill(0);fontSize(64);text("MENU",m.x,m.y)
@@ -6346,7 +6350,50 @@ function DemoEndFilm:drawBuy()
         fill(255,220,90);fontSize(46)
         text(self.buyMessage,W*.5,H*.26)
     end
+    if self.thanksAt then
+        -- Po zakupie: 2 s podziekowania na calym ekranie.
+        local a=255*introClamp((self.elapsed-self.thanksAt)/.25)
+        rectMode(CORNER);fill(0,0,0,a*.85);rect(0,0,W,H)
+        fill(235,25,35,a);fontSize(150)
+        text(self.en and "THANKS!" or "DZIEKI!",W*.5,H*.58)
+        fill(255,255,255,a);fontSize(80)
+        text(self.en and "FULL GAME UNLOCKED" or "GRA ODBLOKOWANA",W*.5,H*.42)
+    end
     popStyle()
+end
+
+-- Zakup przez Google Play (FullGame w Main.lua). Wynik przychodzi z opoznieniem.
+function DemoEndFilm:updateBuy(dt)
+    if self.thanksAt then
+        if self.elapsed-self.thanksAt>=2.0 then
+            self.purchased=true
+            self:finish()
+        end
+        return
+    end
+    if not self.buying or not FullGame then return end
+    FullGame.poll()
+    if FullGame.isOwned() then
+        self.buying=false
+        self.buyMessage=nil
+        self.thanksAt=self.elapsed
+        self:stopVoice()
+        self.line=nil
+        return
+    end
+    if FullGame.seq==self.buySeq then return end
+    local st=FullGame.status
+    if st=="cancel" then
+        self.buying=false
+    elseif st=="pending" then
+        self.buying=false
+        self.buyMessage=self.en and "PAYMENT PENDING - THE GAME UNLOCKS WHEN IT CLEARS"
+            or "PLATNOSC W TOKU - GRA ODBLOKUJE SIE PO JEJ ZAKSIEGOWANIU"
+    elseif st=="error" or st=="unavailable" then
+        self.buying=false
+        self.buyMessage=self.en and "GOOGLE PLAY UNAVAILABLE - TRY AGAIN LATER"
+            or "GOOGLE PLAY NIEDOSTEPNY - SPROBUJ POZNIEJ"
+    end
 end
 
 local function demoInside(t,b)
@@ -6355,9 +6402,15 @@ end
 
 function DemoEndFilm:touchBuy(touch)
     if touch.state~=BEGAN then return end
+    if self.thanksAt then return end
     if demoInside(touch,self.buyButton) then
+        if self.buying then return end
         if gameAudioMenuClick then gameAudioMenuClick() end
-        if self.options.onBuy then
+        if FullGame and FullGame.canBuy and FullGame.canBuy() then
+            self.buyMessage=nil
+            self.buying=true
+            self.buySeq=FullGame.buy()
+        elseif self.options.onBuy then
             self.options.onBuy(self)
         else
             -- TEST (Codea): platnosci jeszcze nie ma.
@@ -6388,7 +6441,8 @@ function DemoEndFilm:update(dt)
     elseif s=="map" then self:updateMap(dt)
     elseif s=="reveal" then self:updateReveal(dt)
     elseif s=="shop" then self:updateShop(dt)
-    elseif s=="crew" then self:updateCrew(dt) end
+    elseif s=="crew" then self:updateCrew(dt)
+    elseif s=="buy" then self:updateBuy(dt) end
     if s~="buy" and self.shotTime>=self:shotLength()+INTRO_FADE then
         self:startShot(self.shotIndex+1)
     end
@@ -6447,7 +6501,7 @@ CampaignFilms.demoEnd = function(onFinished,options) return DemoEndFilm(onFinish
 
 -- TEST DEMO (Codea): przycisk FINAL / END STORY w menu FILMIKI odtwarza filmik KONIEC DEMO.
 -- Po testach ustawic false (albo usunac) - wtedy wraca scena finalowa.
-DEMO_FILM_TEST = true
+DEMO_FILM_TEST = false
 if DEMO_FILM_TEST then
     CampaignFilms.bonus = function(onFinished) return DemoEndFilm(onFinished) end
 end

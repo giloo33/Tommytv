@@ -1,5 +1,6 @@
--- WorldMapScreen.lua | 2026-12-09
+-- WorldMapScreen.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- DEMO GRY | pola od kolumny 3 blokowane w demo (demoBlocksColumn), znacznik ukonczenia kolumny 2
 -- SKARB SAVE | regular treasure saves run on entry (like RANDOM); dead getUnknownOutcome removed
 -- ASSET WARNINGS | legacy map icons (fight_ic, hp_ic, elite_ic, teammanager_ic, boss_ic, what_ic, lick_ic) read as asset["name"]: no Codea missing-asset warning
 -- READIMAGE | uses readImageCompat() instead of deprecated readImage (modern warning)
@@ -999,6 +1000,11 @@ function WorldMapScreen:startTravelTo(nodeId)
         return false
     end
 
+    -- DEMO: pola od kolumny 3 tylko w pelnej grze (pokazuje ekran zakupu).
+    if demoBlocksColumn and demoBlocksColumn(toNode.column) then
+        return false
+    end
+
     self.selectedNodeId =
         nodeId
 
@@ -1126,6 +1132,7 @@ function WorldMapScreen:resolveNodeAfterIntro(selected,effectiveType)
             self.arrivedVisualNodeId=nil
             self:markPendingTravelEdge(selected.id)
             self.completed[selected.id]=true
+            if tonumber(selected.column)==2 then self.demoColumn2Done=true end
             self:updateReachable()
         else
             self.randomOutcomes[selected.id]=revealScreen.selectedRewardId
@@ -1165,6 +1172,7 @@ function WorldMapScreen:resolveNodeAfterIntro(selected,effectiveType)
     self.arrivedVisualNodeId = nil
     self:markPendingTravelEdge(selected.id)
     self.completed[selected.id] = true
+    if tonumber(selected.column)==2 then self.demoColumn2Done=true end
 
     if effectiveType == "treasure" then
         self:updateReachable()
@@ -1220,6 +1228,7 @@ function WorldMapScreen:completeBattleNode(nodeId,deferSave)
 
     self.currentNodeId = node.id
     self.completed[node.id] = true
+    if tonumber(node.column)==2 then self.demoColumn2Done=true end
     self.selectedNodeId = nil
     self.arrivedVisualNodeId = nil
 
