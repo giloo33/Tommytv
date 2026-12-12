@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- DEMO FIX | filmik KONIEC DEMO: warunek z zapisu runu (pole kolumny 2+ zaliczone, demoEndShown), nie gubi sie po walce
 -- DEMO GRY | FullGame (zakup full_game przez Google Play), filmik KONIEC DEMO po kolumnie 2, kolumny 3+ tylko w pelnej grze
 -- DEMO PODGLAD | przycisk FINAL w FILMIKACH = DEMO, zawsze odblokowany gdy DEMO_FILM_TEST
 -- V45 | FREE +3/+5/+8 RESPECT: lecacy napis +N RSP z karty do tablicy
@@ -12116,7 +12117,14 @@ end
 -- Wywolywane przez mape przy probie wejscia na pole z kolumny 3+.
 function demoBlocksColumn(column)
     if FullGame.isOwned() or (tonumber(column) or 0) < 3 then return false end
-    openDemoEndFilm(true, "map")
+    local map = worldMapScreen
+    local fullFilm = map and not map.demoEndShown
+    if fullFilm then
+        map.demoEndShown = true
+        map.demoColumn2Done = nil
+        if map.exportRunState then saveCurrentRunFromMap(map:exportRunState()) end
+    end
+    openDemoEndFilm(not fullFilm, "map")
     return true
 end
 
@@ -12128,13 +12136,19 @@ end
 -- Po zaliczeniu pola w kolumnie 2 (i wszystkich jego ekranach) - filmik.
 function checkDemoEndTrigger()
     local map = worldMapScreen
-    if not map or not map.demoColumn2Done then return end
+    if not map or map.demoEndShown then return end
     if FullGame.isOwned() then map.demoColumn2Done = nil return end
+    -- Warunek z zapisu runu: Izzy stoi na zaliczonym polu z kolumny 2+.
+    -- (Sam znacznik demoColumn2Done ginal, bo po walce mapa jest odtwarzana z zapisu.)
+    local cur = map.nodeById and map.nodeById[map.currentNodeId]
+    local col = cur and tonumber(cur.column) or 0
+    if not map.demoColumn2Done and not (col >= 2 and map.completed and map.completed[map.currentNodeId]) then return end
     if map.travel or map.pendingAutoTravel or map.zomoTravel or map.nodeIntroScreen
         or map.healScreen or map.teamManagerScreen or map.treasureScreen or map.exitConfirm then return end
     if newCardUnlockScreen or runDeckScreen or isRunOverlayActive() then return end
     if isScreenPixelTransitionActive and isScreenPixelTransitionActive() then return end
     map.demoColumn2Done = nil
+    map.demoEndShown = true
     if map.exportRunState then saveCurrentRunFromMap(map:exportRunState()) end
     openDemoEndFilm(false, "map")
 end

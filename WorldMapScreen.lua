@@ -1,5 +1,6 @@
 -- WorldMapScreen.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- DEMO FIX | demoEndShown zapisywane w stanie runu (filmik KONIEC DEMO dziala tez po walce)
 -- DEMO GRY | pola od kolumny 3 blokowane w demo (demoBlocksColumn), znacznik ukonczenia kolumny 2
 -- SKARB SAVE | regular treasure saves run on entry (like RANDOM); dead getUnknownOutcome removed
 -- ASSET WARNINGS | legacy map icons (fight_ic, hp_ic, elite_ic, teammanager_ic, boss_ic, what_ic, lick_ic) read as asset["name"]: no Codea missing-asset warning
@@ -1314,7 +1315,8 @@ function WorldMapScreen:exportRunState()
         randomOutcomes =
             self:getRandomOutcomes(),
         extraLifeNodeId = self.extraLifeNodeId,
-        extraLifeUsed = self.extraLifeUsed == true
+        extraLifeUsed = self.extraLifeUsed == true,
+        demoEndShown = self.demoEndShown == true
     }
 end
 
@@ -1379,6 +1381,7 @@ function WorldMapScreen:applyRunState(state)
         (type(state.extraLifeNodeId)=="string" and self.nodeById[state.extraLifeNodeId])
         and state.extraLifeNodeId or nil
     self.extraLifeUsed = state.extraLifeUsed == true
+    self.demoEndShown = state.demoEndShown == true
 
     self.completed = {
         start = true
