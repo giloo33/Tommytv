@@ -1,5 +1,6 @@
--- Main.lua | 2026-12-11
+-- Main.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ANDROID V26 | bez trybu B; przelacznik WARSTWA obok FPS (szukanie ramek); pamiec wynikow ulepszen klas; siatka pikseli bez nowych punktow co klatke; tlo menu z pikseli jednym rysowaniem
 -- ANDROID V25 | autotest wylaczony (zadnych zmian ustawien probkowania); TRYB A/B obok FPS: B = klatka gry przez jeden bufor w fizycznej rozdzielczosci, wyswietlany 1:1
 -- ANDROID V24 | autotest: osobno wygladzanie i ramka, nazwy pol samplera; licznik na pasku, lamany, chowany dotknieciem FPS; piksele bez przesuwania listy; _G bez funkcji __index; uklad reki raz na klatke
 -- ANDROID V23 | autotest ramek na starcie (mipmapy / clamp / pelne UV / odsuniecie, skale 1:1, pomniejszenie, powiekszenie, ulamkowe przesuniecie, obrot) z wynikiem w liczniku; kopie co 16 px tylko dla plam krwi; deszcz wylaczony; piksele spod nog o polowe mniej; piksele piasku i krwi jedna siatka; rewersy kart jako gotowy obrazek
@@ -488,7 +489,7 @@ if SPRITE_BAKE_ENABLED then
     -- Wszystkie obrazki trafiaja na ekran tedy (wariant rysowania).
     local function rawSprite(img, x, y, w, h, ...)
         local ev = EDGE_VARIANT
-        if ev == 1 or x == nil then return engineSprite(img, x, y, w, h, ...) end
+        if ev == 1 or x == nil or WARSTWA == 3 or WARSTWA == 4 then return engineSprite(img, x, y, w, h, ...) end
         local ok, res = pcall(meshSprite, img, x, y, w, h, ev == 3)
         if ok and res then MESH_STATS.ok = MESH_STATS.ok + 1; return end
         if not ok then MESH_STATS.err = tostring(res):gsub("^.-:%d+: ", ""):sub(1, 40) end
@@ -728,7 +729,8 @@ if SPRITE_BAKE_ENABLED then
 
     sprite = function(src, x, y, w, h, ...)
         PROF.spr = PROF.spr + 1
-        if src == nil or not SPRITE_BAKE_ENABLED or BAKE_VARIANT == 5 or x == nil then
+        if src == nil or not SPRITE_BAKE_ENABLED or BAKE_VARIANT == 5 or x == nil
+            or WARSTWA == 2 or WARSTWA == 4 then
             return rawSprite(src, x, y, w, h, ...)
         end
         if SM.mode ~= CENTER and SM.mode ~= CORNER then return rawSprite(src, x, y, w, h, ...) end
@@ -1477,6 +1479,7 @@ local function drawFpsCounter()
             BS.n or 0, BS.w or 0, BS.h or 0,
             tostring(SPRITE_BAKE_STATS and SPRITE_BAKE_STATS.live or 0),
             math.floor(collectgarbage("count") / 1024), ENGINE_TEXT and " ATLAS" or " LITERY")
+            .. " | PIKS " .. tostring(BS.api or "-")
         profAcc.draw, profAcc.spr, profAcc.txt, profAcc.shp, profAcc.txtT = 0, 0, 0, 0, 0
         profAcc.upd, profAcc.hero, profAcc.slow, profAcc.miss = 0, 0, 0, 0
         fpsAcc, fpsFrames = 0, 0
@@ -1486,9 +1489,9 @@ local function drawFpsCounter()
     textMode(CORNER)
     pcall(hotUpdate, dt)
     if COUNTER_HIDDEN then
-        fill(0, 0, 0, 170); noStroke(); rectMode(CORNER); rect(0, HEIGHT - 20, 140, 20)
+        fill(0, 0, 0, 170); noStroke(); rectMode(CORNER); rect(0, HEIGHT - 20, 175, 20)
         fill(255, 255, 0); fontSize(14)
-        text(string.format("FPS %2d TRYB %s", fpsShown, RENDER_MODE or "A"), 4, HEIGHT - 18)
+        text(string.format("FPS %2d WARSTWA %d", fpsShown, WARSTWA or 1), 4, HEIGHT - 18)
         popStyle()
         return
     end
@@ -1514,9 +1517,9 @@ local function drawFpsCounter()
         if line ~= "" then parts[#parts + 1] = line end
         for _, l in ipairs(parts) do rows[#rows + 1] = {l, r, g, b, size} end
     end
-    add(string.format("FPS %2d TRYB %s  ", fpsShown, RENDER_MODE or "A") .. profShown
-        .. ((RENDER_MODE == "B" and RENDER_B) and (" | BUFOR " .. tostring(RENDER_B.w) .. "x" .. tostring(RENDER_B.h) .. " k=" .. string.format("%.2f", RENDER_B.k or 0)) or "")
-        .. ((RENDER_B and RENDER_B.err) and (" | B BLAD " .. RENDER_B.err) or ""), 255, 255, 0, 14)
+    add(string.format("FPS %2d WARSTWA %d  ", fpsShown, WARSTWA or 1) .. profShown, 255, 255, 0, 14)
+    add("WARSTWA " .. tostring(WARSTWA or 1) .. ": " .. tostring(WARSTWA_NAMES[WARSTWA or 1] or "?")
+        .. "  (dotknij WARSTWA, aby zmienic)", 255, 140, 0, 14)
     add(hotShown, 0, 255, 255, 11)
     add(hotShown2, 0, 255, 255, 11)
     add(hotShown3, 255, 150, 255, 11)
@@ -1923,10 +1926,14 @@ function installAndroidDiag()
             pcall(installGlobalIndexFix)
             pcall(installHandLayoutCache)
             -- v25: autotest wylaczony (bez zmian ustawien probkowania)
-            pcall(installRenderModeB)
+            -- v26: tryb B usuniety (ramki byly w obu trybach)
         end
 
         if not _G.__bloodFix and GroundBlood then pcall(installGroundBloodFix) end
+        if not layerSwitchInstalled and (_G.__bloodFix or not GroundBlood) then
+            layerSwitchInstalled = true
+            pcall(installLayerSwitch)
+        end
         if not profTimersOn and not loading then profTimersOn = true; pcall(installProfTimers) end
         if processCardBgQueue then pcall(processCardBgQueue, 2) end
         if processIconQueue then pcall(processIconQueue, 3) end
@@ -1994,10 +2001,10 @@ function installAndroidDiag()
             return
         end
         -- v24: dotkniecie "FPS" w lewym gornym rogu chowa / pokazuje licznik
-        if t and t.x and t.y > HEIGHT - 26 and t.x < 135 then
+        if t and t.x and t.y > HEIGHT - 26 and t.x < 175 then
             if t.state == ENDED then
                 if t.x < 60 then COUNTER_HIDDEN = not COUNTER_HIDDEN
-                else RENDER_MODE = (RENDER_MODE == "B") and "A" or "B" end
+                else WARSTWA = (WARSTWA or 1) % #WARSTWA_NAMES + 1 end
             end
             return
         end
@@ -2534,7 +2541,16 @@ local function newArenaClassFlatTable()
     }
 end
 
+SEQ_OK = {}
 local function ensureArenaSequentialUpgradeTables()
+    -- v26 (Android): tabele juz sprawdzone i niezmienione - bez petli
+    local acu = arenaCardUpgrades
+    local SQ = SEQ_OK
+    if IS_MODERN_RUNTIME and acu and acu == SQ.a
+        and acu.damageFlatByClass == SQ.d and acu.hpFlatByClass == SQ.h
+        and SQ.d and SQ.h then
+        return
+    end
     arenaCardUpgrades = arenaCardUpgrades or {}
 
     arenaCardUpgrades.damageFlatByClass =
@@ -2553,6 +2569,9 @@ local function ensureArenaSequentialUpgradeTables()
             arenaCardUpgrades.hpFlatByClass[className] = 0
         end
     end
+    SEQ_OK.a = arenaCardUpgrades
+    SEQ_OK.d = arenaCardUpgrades.damageFlatByClass
+    SEQ_OK.h = arenaCardUpgrades.hpFlatByClass
 end
 
 function getArenaSequentialDamageFlat(classOrHero)
@@ -2861,6 +2880,61 @@ function getPermanentClassUpgrade(classOrHero)
     end
 
     return effective
+end
+
+-- v26 (Android): wynik getPermanentClassUpgrade zapamietany dla klasy.
+-- Uzywany ponownie tylko gdy wszystkie dane wejsciowe sa takie same
+-- (te same tabele i te same wartosci), wiec karty BUILD / TA ARENA
+-- dzialaja od razu. Wynik jest tylko czytany przez gre.
+if IS_MODERN_RUNTIME then
+    local rawGetPermanentClassUpgrade = getPermanentClassUpgrade
+    local memo = {}
+    local AF = {"damageMultiplier", "hpMultiplier", "attackSpeedMultiplier",
+        "bleedDamageFlat", "supportEffectMultiplier"}
+    local function className(classOrHero)
+        if type(classOrHero) == "table" then return getHeroDevelopmentClass(classOrHero) end
+        if type(classOrHero) == "string" and not (permanentClassUpgrades or {})[classOrHero] then
+            return getHeroDevelopmentClass(classOrHero)
+        end
+        return classOrHero
+    end
+    function getPermanentClassUpgrade(classOrHero)
+        local c = className(classOrHero)
+        local pcu = permanentClassUpgrades
+        local base = c and pcu and pcu[c] or nil
+        if not base then return rawGetPermanentClassUpgrade(classOrHero) end
+        local arena = arenaCardUpgrades
+        local dft = arena and arena.damageFlatByClass
+        local hft = arena and arena.hpFlatByClass
+        local e = memo[c]
+        if e and e.base == base and e.arena == arena and e.dft == dft and e.hft == hft then
+            local same = true
+            local snap, cnt = e.snap, 0
+            for k, v in pairs(base) do
+                cnt = cnt + 1
+                if snap[k] ~= v then same = false; break end
+            end
+            if same and cnt == e.cnt then
+                local av = e.av
+                if arena then
+                    for k = 1, #AF do
+                        if arena[AF[k]] ~= av[k] then same = false; break end
+                    end
+                end
+                if same and dft and dft[c] ~= e.dv then same = false end
+                if same and hft and hft[c] ~= e.hv then same = false end
+                if same then return e.res end
+            end
+        end
+        local res = rawGetPermanentClassUpgrade(classOrHero)
+        if not res then return res end
+        e = {base = base, arena = arena, dft = dft, hft = hft, res = res,
+            snap = {}, cnt = 0, av = {}, dv = dft and dft[c], hv = hft and hft[c]}
+        for k, v in pairs(base) do e.snap[k] = v; e.cnt = e.cnt + 1 end
+        if arena then for k = 1, #AF do e.av[k] = arena[AF[k]] end end
+        memo[c] = e
+        return res
+    end
 end
 
 function getSupportPowerMultiplier()
@@ -14288,7 +14362,75 @@ function installGroundBloodFix()
         end
         return white or nil
     end
+    -- v26: siatka pikseli bez nowych punktow co klatke. Najpierw prostokaty
+    -- siatki (addRect/setRect/setRectColor) - obiekty zostaja w siatce;
+    -- gdy silnik ich nie ma: stare tablice punktow uzywane ponownie.
     local uvC
+    local RECT_API = nil  -- nil = nieznane, true/false po pierwszej probie
+    local function drawRects(e, list, rectOf)
+        local m = e.m
+        if not e.rectInit then
+            e.rectInit = true; e.nr = 0
+            pcall(function() m.vertices = {} end)
+        end
+        local n = 0
+        for _, p in ipairs(list) do
+            local x, y, w, h, r, g, b, a = rectOf(p)
+            if w and w > 0 and h > 0 and a > 0 then
+                n = n + 1
+                local cr, cg, cb = conv(r, g, b)
+                if n > e.nr then
+                    m:addRect(x, y, w, h)
+                    m:setRectTex(n, 0.375, 0.375, 0.25, 0.25)
+                    e.nr = n
+                else
+                    m:setRect(n, x, y, w, h)
+                end
+                m:setRectColor(n, cr, cg, cb, a)
+            end
+        end
+        -- nadmiarowe prostokaty z poprzednich klatek: zerowy rozmiar
+        local used = e.used or 0
+        for k = n + 1, used do m:setRect(k, -9999, -9999, 0, 0) end
+        e.used = n
+        if n > 0 then m:draw() end
+        return n
+    end
+    local function drawArrays(e, list, rectOf)
+        uvC = uvC or vec2(0.5, 0.5)
+        local V, C, T = e.V, e.C, e.T
+        if not V then V, C, T = {}, {}, {}; e.V, e.C, e.T = V, C, T end
+        local cc = e.cc or {}; e.cc = cc
+        local n = 0
+        for _, p in ipairs(list) do
+            local x, y, w, h, r, g, b, a = rectOf(p)
+            if w and w > 0 and h > 0 and a > 0 then
+                local x0, y0 = x - w * 0.5, y - h * 0.5
+                local x1, y1 = x0 + w, y0 + h
+                local key = r * 16777216 + g * 65536 + b * 256 + a
+                local c = cc[key]
+                if not c then
+                    local cr, cg, cb = conv(r, g, b)
+                    c = color(cr, cg, cb, a); cc[key] = c
+                    e.ccn = (e.ccn or 0) + 1
+                    if e.ccn > 512 then e.cc = {}; e.ccn = 0; cc = e.cc end
+                end
+                local a0, a1, a2, a3 = vec2(x0, y0), vec2(x1, y0), vec2(x1, y1), vec2(x0, y1)
+                V[n + 1], V[n + 2], V[n + 3], V[n + 4], V[n + 5], V[n + 6] = a0, a1, a2, a0, a2, a3
+                for k = 1, 6 do C[n + k] = c; T[n + k] = uvC end
+                n = n + 6
+            end
+        end
+        for k = n + 1, (e.alen or 0) do V[k], C[k], T[k] = nil, nil, nil end
+        e.alen = n
+        if n == 0 then return 0 end
+        local m = e.m
+        m.vertices = V
+        m.texCoords = T
+        m.colors = C
+        m:draw()
+        return n / 6
+    end
     local function batchDraw(key, list, rectOf)
         local tex = whiteTex()
         if not tex then return false end
@@ -14299,30 +14441,24 @@ function installGroundBloodFix()
         slot.i = slot.i + 1
         local e = slot.list[slot.i]
         if not e then e = {m = mesh()}; e.m.texture = tex; slot.list[slot.i] = e end
-        uvC = uvC or vec2(0.5, 0.5)
-        local V, C, T, n = {}, {}, {}, 0
-        for _, p in ipairs(list) do
-            local x, y, w, h, r, g, b, a = rectOf(p)
-            if w and w > 0 and h > 0 and a > 0 then
-                local x0, y0 = x - w * 0.5, y - h * 0.5
-                local x1, y1 = x0 + w, y0 + h
-                local cr, cg, cb = conv(r, g, b)
-                local c = color(cr, cg, cb, a)
-                local a0, a1, a2, a3 = vec2(x0, y0), vec2(x1, y0), vec2(x1, y1), vec2(x0, y1)
-                V[n + 1], V[n + 2], V[n + 3], V[n + 4], V[n + 5], V[n + 6] = a0, a1, a2, a0, a2, a3
-                for k = 1, 6 do C[n + k] = c; T[n + k] = uvC end
-                n = n + 6
+        local n
+        if RECT_API ~= false then
+            local ok, res = pcall(drawRects, e, list, rectOf)
+            if ok then
+                RECT_API = true; n = res
+                BLOOD_STATS.api = "prostokaty"
+            else
+                RECT_API = false
+                BLOOD_STATS.api = "tablice (" .. tostring(res):gsub("^.-:%d+: ", ""):sub(1, 24) .. ")"
+                -- swieza siatka dla tablic
+                e = {m = mesh()}; e.m.texture = tex; slot.list[slot.i] = e
             end
         end
-        if n == 0 then return true end
-        local m = e.m
-        m.vertices = V
-        m.texCoords = T
-        m.colors = C
-        m:draw()
-        BLOOD_STATS.bat = (BLOOD_STATS.bat or 0) + n / 6
+        if RECT_API == false then n = drawArrays(e, list, rectOf) end
+        BLOOD_STATS.bat = (BLOOD_STATS.bat or 0) + (n or 0)
         return true
     end
+    PIXEL_BATCH = batchDraw
     local EVS = function() return EFFECT_VISUAL_SCALE or 2 end
     local floor = math.floor
     local origDust = GroundBlood.drawDustParticles
@@ -14361,6 +14497,64 @@ function installGroundBloodFix()
             local ok, done = pcall(batchDraw, "part", self.particles, partRect)
             if ok and done then return end
             return origPart(self)
+        end
+    end
+end
+
+-- v26 (Android): PRZELACZNIK WARSTW - szukanie zrodla ramek. Dotkniecie
+-- "WARSTWA" obok FPS przelacza: 1 wszystko, 2 bez kopii, 3 bez siatki,
+-- 4 bez kopii i siatki, 5 bez plotow, 6 bez krwi i pikseli, 7 bez kart i HUD.
+WARSTWA = 1
+WARSTWA_NAMES = {
+    "wszystko widoczne",
+    "obrazki bez kopii (oryginal przez siatke)",
+    "obrazki bez siatki (sprite silnika, z kopiami)",
+    "bez kopii i bez siatki (czysty sprite silnika)",
+    "bez plotow wrogow",
+    "bez krwi i pikseli",
+    "bez kart w rece i HUD",
+}
+function installLayerSwitch()
+    if not IS_MODERN_RUNTIME then return end
+    local function hideIf(n, f)
+        if type(f) ~= "function" then return f end
+        return function(...)
+            if WARSTWA == n then return end
+            return f(...)
+        end
+    end
+    drawEnemyFenceOverlay = hideIf(5, drawEnemyFenceOverlay)
+    drawEnemyFenceDrops = hideIf(5, drawEnemyFenceDrops)
+    if GroundBlood then
+        for _, nm in ipairs({"draw", "drawEffects", "drawParticles", "drawDustParticles"}) do
+            if type(GroundBlood[nm]) == "function" then GroundBlood[nm] = hideIf(6, GroundBlood[nm]) end
+        end
+    end
+    drawBattleHeroUI = hideIf(7, drawBattleHeroUI)
+    -- v26: tlo z ciemnych pikseli (menu, CARDS, TEAM MANAGER) jednym
+    -- rysowaniem siatki zamiast 250 prostokatow. Ten sam ruch i kolory.
+    if MainMenu and type(MainMenu.drawBackgroundPixels) == "function" and PIXEL_BATCH then
+        local orig = MainMenu.drawBackgroundPixels
+        local floor, sin = math.floor, math.sin
+        local t = 0
+        local function bgRect(p)
+            local size = p.size or 20
+            local margin = size * 1.5
+            local spanX = GAME_W + margin * 2
+            local spanY = GAME_H + margin * 2
+            local x = ((p.x + (p.vx or 0) * t + margin) % spanX) - margin
+            local y = ((p.y + (p.vy or 0) * t + margin) % spanY) - margin
+            local pulse = 0.82 + 0.18 * sin(t * 0.45 + (p.phase or 0))
+            local shade = floor((p.shade or 16) * pulse + 0.5)
+            return x, y, size, size, shade, shade, shade, p.alpha or 120
+        end
+        MainMenu.drawBackgroundPixels = function(self)
+            local list = self and self.backgroundPixels
+            if not list or #list == 0 then return end
+            t = ElapsedTime or 0
+            local ok, done = pcall(PIXEL_BATCH, "menuBg", list, bgRect)
+            if ok and done then return end
+            return orig(self)
         end
     end
 end
