@@ -1,6 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- DEMO FILM | glos demo_09 na ekranie zakupu || filmik KONIEC DEMO; glosy demo_01..08 _pl/_eng; TEST: przycisk FINAL w FILMIKACH = DEMO (DEMO_FILM_TEST), zawsze odblokowany
+-- DEMO FILM | karty 50 px nizej, 2 wrogow przed Izzym, izzyalc2 przy biciu || glos demo_09 na ekranie zakupu || filmik KONIEC DEMO; glosy demo_01..08 _pl/_eng; TEST: przycisk FINAL w FILMIKACH = DEMO (DEMO_FILM_TEST), zawsze odblokowany
 -- FILM 05 | dinner scene: table at the vertical screen centre, Izzy 205 px lower (feet on the chair-leg line)
 -- HERO FILM VOICE | new-hero welcome/bio voice retried every 0.15 s for 1.2 s when it fails to start (no free channel); source kept referenced
 -- FILM 13B | SCENA SPECJALNA replaced by the new scene (Izzy face, solo run, crew talk, crew run, Franco + Angela), voices 13sc_01..06 pl/eng; old brawl scene and final_01..03 voices removed
@@ -5831,8 +5831,9 @@ function DemoEndFilm:setupChase()
     self.chaseEnemies={}
     for i=1,8 do
         local def=DEMO_CHASE_ENEMIES[math.random(#DEMO_CHASE_ENEMIES)]
-        local row=(i-1)%2
-        local slot=math.floor((i-1)/2)
+        -- 2 wrogow na linii przed Izzym (row 0), 6 za nim (row 1)
+        local row=(i<=2) and 0 or 1
+        local slot=(i<=2) and 0 or math.floor((i-3)/2)
         local side=(i%2==0) and 1 or -1
         self.chaseEnemies[i]={
             walk=demoFrames(def.walk),hit=demoFrames(def.hit),
@@ -5845,6 +5846,7 @@ function DemoEndFilm:setupChase()
     end
     self.chaseScroll=0
     self.hitClock=0
+    self.izzyOuch=false
     self.particles={}
 end
 
@@ -5877,6 +5879,15 @@ function DemoEndFilm:updateChase(dt)
             for _,e in ipairs(self.chaseEnemies) do e.x=e.x+W*.48*dt end
         else
             self.hitClock=self.hitClock+dt
+            if not self.izzyOuch and t>=DEMO_CHASE_CATCH+.25 then
+                self.izzyOuch=true
+                if sound and asset and not (isGameAudioEnabled and not isGameAudioEnabled()) then
+                    pcall(function()
+                        local clip=asset.izzyalc2 or asset["izzyalc2.wav"]
+                        if clip then sound(clip,getGameSfxVolume and getGameSfxVolume() or 1) end
+                    end)
+                end
+            end
             if self.hitClock>=.22 then
                 self.hitClock=0
                 self:playHitSound()
@@ -5924,7 +5935,7 @@ function DemoEndFilm:drawChase()
             img=introWalk(e.walk,t*1.9+e.phase)
             facing=-1                -- biegna w prawo
         end
-        actors[#actors+1]={img=img,x=e.x,y=y0+e.row*38,facing=facing}
+        actors[#actors+1]={img=img,x=e.x,y=y0+e.row*38,facing=facing,depth=y0+e.row*38}
     end
     local izzy,izzyY=nil,y0+19
     if running then izzy=introWalk(self.art.walk,t*1.9) or self.art.stand
@@ -5934,8 +5945,8 @@ function DemoEndFilm:drawChase()
         izzy=self.izzyDead or self.art.stand
         izzyY=y0+19-DEMO_IZZY_DOWN
     end
-    actors[#actors+1]={img=izzy,x=W*.5,y=izzyY,facing=1}
-    table.sort(actors,function(a,b) return a.y>b.y end)
+    actors[#actors+1]={img=izzy,x=W*.5,y=izzyY,facing=1,depth=y0+19}
+    table.sort(actors,function(a,b) return (a.depth or a.y)>(b.depth or b.y) end)
     for _,a in ipairs(actors) do
         BlackArenaIntroPreview.drawActor(self,a.img,a.x,a.y,a.facing)
     end
@@ -6101,13 +6112,14 @@ function DemoEndFilm:drawBuild()
             local pop=1+.18*math.sin(math.pi*p)
             local s=DEMO_CARD_SCALE*(.55+.45*p)*pop
             pushStyle();tint(255,255*p)
-            self:drawCardFace(id,xs[i],self.height*.52,s,s,(i-2)*-2.5,false)
+            self:drawCardFace(id,xs[i],self.height*.52-50,s,s,(i-2)*-2.5,false)
             popStyle()
         end
     end
 end
 
 -- 6. KARTY Z ACHIEVEMENTOW -------------------------------------------
+local DEMO_CARD_Y_DROP=50   -- karty BUILD i z achievementow 50 px nizej
 local DEMO_REVEAL_CARDS={
     {id="free_respect_5",color={97,201,255}},
     {id="free_arena_damage_x2",color={255,200,60}},
@@ -6130,7 +6142,7 @@ function DemoEndFilm:updateReveal(dt)
         local start=.2+(i-1)*spread
         if not self.flipDone[i] and self.shotTime>=start+.42 then
             self.flipDone[i]=true
-            self:spawnBurst(self.width*({.285,.5,.715})[i],self.height*.52,card.color)
+            self:spawnBurst(self.width*({.285,.5,.715})[i],self.height*.52-DEMO_CARD_Y_DROP,card.color)
         end
     end
     if not self.rewardAt and self.shotTime>=self.voices[5].seconds+.15 then
@@ -6161,7 +6173,7 @@ function DemoEndFilm:drawReveal()
         local p=introClamp(t/.42)
         local sx=math.abs(math.cos(math.pi*p))
         local back=p<.5
-        self:drawCardFace(card.id,xs[i],self.height*.52,DEMO_CARD_SCALE*math.max(.02,sx),DEMO_CARD_SCALE,0,back)
+        self:drawCardFace(card.id,xs[i],self.height*.52-DEMO_CARD_Y_DROP,DEMO_CARD_SCALE*math.max(.02,sx),DEMO_CARD_SCALE,0,back)
     end
     noStroke();rectMode(CENTER)
     for _,p in ipairs(self.particles or {}) do
