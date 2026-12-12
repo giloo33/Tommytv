@@ -1,0 +1,169 @@
+-- main.lua | 2026-12-12
+-- Hooligan Numer Jeden by Tomasz Ortyl
+-- LOVE PORT | start gry: pliki Codea w kolejnosci z Info.plist, setup(), draw(), dotyk, pauza
+
+io.stdout:setvbuf("no")
+local C = require("codea")
+local lg = love.graphics
+
+-- kolejnosc plikow jak w Codea (Info.plist "Buffer Order")
+local ORDER = require("order")
+
+local started, setupDone = false, false
+local t0
+local TEST = {}   -- automatyczne testy (zrzuty) tylko na komputerze
+TRACE = os.getenv("CODEA_TRACE") ~= nil
+
+-- w testach na komputerze blad konczy gre (zamiast niebieskiego ekranu)
+if os.getenv("CODEA_TEST") then
+    function love.errorhandler(msg)
+        print("BLAD KRYTYCZNY: " .. tostring(msg) .. "\n" .. debug.traceback())
+        return nil
+    end
+end
+
+local function guard(f, ...)
+    local ok, err = xpcall(f, debug.traceback, ...)
+    if not ok then C.reportError(err) end
+    return ok
+end
+
+local function computeScale()
+    local pw, ph = lg.getPixelDimensions()
+    local s
+    if love.system.getOS() == "Android" or love.system.getOS() == "iOS" then
+        s = love.window.getDPIScale()
+    else
+        s = tonumber(os.getenv("CODEA_SCALE") or "") or 2
+    end
+    if not s or s <= 0 then s = 1 end
+    C.resize(pw, ph, s)
+end
+
+function love.load(args)
+    love.filesystem.setIdentity("HooliganNumberOne")
+    computeScale()
+    C.indexAssets()
+    C.loadData()
+    if not love.audio or not pcall(function() love.audio.setVolume(1) end) then C.audioOK = false end
+    for _, a in ipairs(args or {}) do
+        local k, v = a:match("^%-%-(%w+)=(.*)$")
+        if k then TEST[k] = v end
+    end
+    t0 = love.timer.getTime()
+    ElapsedTime, DeltaTime = 0, 1 / 60
+    for _, name in ipairs(ORDER) do
+        local path = C.dir .. "/" .. name
+        if TRACE then print("load", name) end
+        local chunk, err = love.filesystem.load(path)
+        if not chunk then C.reportError(err)
+        else guard(chunk) end
+    end
+    started = true
+end
+
+local frames = 0
+function love.update(dt)
+    DeltaTime = math.min(dt, 0.1)
+    ElapsedTime = love.timer.getTime() - t0
+end
+
+local function drawErrors()
+    if #C.errors == 0 then return end
+    lg.origin(); lg.setCanvas(); lg.setScissor()
+    lg.setBlendMode("alpha")
+    lg.setColor(0, 0, 0, 0.8)
+    lg.rectangle("fill", 0, 0, C.PW, math.min(C.PH, 40 + 22 * #C.errors * 6))
+    lg.setColor(1, 0.3, 0.3, 1)
+    lg.setFont(C.getFont("Helvetica", 18))
+    lg.printf(table.concat(C.errors, "\n\n"):sub(1, 3000), 10, 10, C.PW - 20)
+    C.dirty = true
+end
+
+function love.draw()
+    if not started then return end
+    C.beginFrame()
+    if not setupDone then
+        setupDone = true
+        if setup then guard(setup) end
+    end
+    local tD = love.timer.getTime()
+    if draw then guard(draw) end
+    tD = love.timer.getTime() - tD
+    C.prof = C.prof or {n = 0, t = 0}
+    C.prof.n, C.prof.t = C.prof.n + 1, C.prof.t + tD
+    if C.showFps then
+        lg.origin(); lg.setCanvas(); lg.setScissor(); lg.setBlendMode("alpha")
+        lg.setColor(0, 0, 0, 0.6); lg.rectangle("fill", 0, 0, 300, 26)
+        lg.setColor(1, 1, 0, 1); lg.setFont(C.getFont("VCROSDMono", 20))
+        lg.print(string.format("FPS %d  KLATKA %.1f ms", love.timer.getFPS(), (C.lastMs or 0)), 6, 3)
+        C.dirty = true
+    end
+    if C.prof.n >= 60 then C.lastMs = C.prof.t / C.prof.n * 1000; C.prof.n, C.prof.t = 0, 0 end
+    lg.setCanvas(); lg.setScissor(); lg.origin()
+    C.dirty = true
+    drawErrors()
+    C.flushData()
+    frames = frames + 1
+    if TEST.shots then TEST.step(frames) end
+end
+
+function love.resize(w, h) computeScale() end
+
+-- dotyk (telefon) i mysz (komputer)
+function love.touchpressed(id, x, y) C.touch(id, x, y, BEGAN) end
+function love.touchmoved(id, x, y) C.touch(id, x, y, MOVING) end
+function love.touchreleased(id, x, y) C.touch(id, x, y, ENDED) end
+local mouseDown = false
+function love.mousepressed(x, y, b, istouch) if istouch then return end; mouseDown = true; C.touch("mouse", x, y, BEGAN) end
+function love.mousemoved(x, y, dx, dy, istouch) if istouch or not mouseDown then return end; C.touch("mouse", x, y, MOVING) end
+function love.mousereleased(x, y, b, istouch) if istouch then return end; mouseDown = false; C.touch("mouse", x, y, ENDED) end
+
+-- pauza: minimalizacja / powrot (jak appDidPause w wersji Android)
+function love.focus(f)
+    if not f then
+        C.flushData(true)
+        if appWillPause then guard(appWillPause) end
+    else
+        if appDidResume then guard(appDidResume) end
+    end
+end
+function love.visible(v)
+    C.pauseAudio(not v)
+    if not v then C.flushData(true) end
+end
+function love.quit() C.flushData(true); return false end
+
+-- przycisk Wstecz na Androidzie = dotkniecie nic nie robi (gra ma wlasne menu)
+function love.keypressed(key) end
+
+------------------------------------------------------------------------
+-- TESTY NA KOMPUTERZE: --shots=plik_scenariusza (zrzuty + dotkniecia)
+------------------------------------------------------------------------
+function TEST.step(f)
+    if not TEST.plan then
+        TEST.plan = {}
+        for line in love.filesystem.lines(TEST.shots) do
+            local fr, cmd, a1, a2 = line:match("^(%d+)%s+(%w+)%s*(%S*)%s*(%S*)")
+            if fr then TEST.plan[#TEST.plan + 1] = {tonumber(fr), cmd, a1, a2} end
+        end
+        TEST.i = 1
+    end
+    while TEST.plan[TEST.i] and TEST.plan[TEST.i][1] <= f do
+        local p = TEST.plan[TEST.i]
+        TEST.i = TEST.i + 1
+        if p[2] == "shot" then
+            lg.captureScreenshot(function(img) img:encode("png", p[3] .. ".png") end)
+        elseif p[2] == "tap" then
+            local x, y = tonumber(p[3]) * C.S, C.PH - tonumber(p[4]) * C.S
+            C.touch("t", x, y, BEGAN); C.touch("t", x, y, ENDED)
+        elseif p[2] == "fps" then
+            print(string.format("FPS %d frame %d gra %.1f ms/klatke", love.timer.getFPS(), f, C.lastMs or 0))
+        elseif p[2] == "lua" then
+            local code = p[3]:gsub("_", " ")
+            guard(load(code))
+        elseif p[2] == "quit" then
+            love.event.quit()
+        end
+    end
+end
