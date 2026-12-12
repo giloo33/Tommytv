@@ -1,5 +1,6 @@
--- BattleCardHUD.lua | 2026-12-11
+-- BattleCardHUD.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- HAND DIM 158 | nieaktywne karty w rece 158/255 (bylo 210, -25%); blokada + brak respektu = jedna nakladka
 -- ANDROID V20 | FREE / ARENA o 20% mniejsze (35 / 40), bez obrysu
 -- ANDROID PLAIN CARDS | gladkie tla kart (HERO kremowe, TACTICAL czerwone, BUILD bez kratki, zlota 242,184,48). V16: bez nazwy klasy na kartach HERO, dobrany rozmiar napisow zapamietany. V19: wiekszy prosty napis FREE / TA ARENA, prosty rewers bez ramy, L-ek i obwodek. iPad bez zmian
 -- SPEED COLOR | card play caption and card hop color for SPEED: light blue (90,200,255) instead of black
@@ -6430,8 +6431,11 @@ function BattleCardHUD:drawCardLock(card)
     pushStyle()
     rectMode(CORNER)
     noStroke()
-    fill(0, 0, 0, 210)
-    rect(0, 0, self.CARD_W, self.CARD_H)
+    -- Karta juz przygaszona (brak respektu / cooldown) nie dostaje drugiej nakladki.
+    if not self._cardAlreadyDimmed then
+        fill(0, 0, 0, 158)
+        rect(0, 0, self.CARD_W, self.CARD_H)
+    end
     font(self.fontName)
     textMode(CENTER)
     fill(255,255,255,255)
@@ -6485,9 +6489,10 @@ function BattleCardHUD:drawCardAt(card, x, y, scaleValue, angleValue, alphaValue
         -- Draw in the card's own coordinates, without switching away from the arena render target.
         rectMode(CORNER)
         noStroke()
-        fill(0, 0, 0, 210 * faceAlpha / 255)
+        fill(0, 0, 0, 158 * faceAlpha / 255)
         rect(0, 0, self.CARD_W, self.CARD_H)
     end
+    self._cardAlreadyDimmed = unavailable
 
     -- Cooldown pozostaje czytelny nad przygaszona karta.
     self:drawHeroAvailabilityOverlay(card)
@@ -6495,6 +6500,7 @@ function BattleCardHUD:drawCardAt(card, x, y, scaleValue, angleValue, alphaValue
     self:drawCardLock(
         card
     )
+    self._cardAlreadyDimmed = false
 
     noTint()
     popStyle()

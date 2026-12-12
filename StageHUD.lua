@@ -1,5 +1,6 @@
--- StageHUD.lua | 2026-12-07
+-- StageHUD.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- WAVE END BLINK | koniec areny: ostatnia fala (np. 04) miga czerwono/czarno i drga zamiast 00
 -- FINAL MINIS PULSE | max wave number (04) pulses +25% every 1.5 s during the last two minis of the last wave
 -- HERO-ONLY DECK COUNTER V1 | DECK shows remaining HERO cards only
 -- IZZY HUD 14 SEGMENTS | visual only, maxHP unchanged
@@ -1550,14 +1551,8 @@ function StageHUD:getWaveTargetValue(
     -- gdy fala 10 zostala zakonczona i nie ma juz enemy.
     ------------------------------------------------
 
-    if
-        gateAssaultStarted == true
-        and
-        value >= waveCount
-    then
-
-        value = 0
-    end
+    -- Po ostatniej fali licznik zostaje na ostatniej fali
+    -- (miga czerwono/czarno w drawWaveInfo), nie przechodzi na 00.
 
     return value
 end
@@ -1828,6 +1823,29 @@ function StageHUD:drawWaveInfo(
     ------------------------------------------------
 
     local scaleValue = 1.0
+
+    -- Koniec areny (szturm na brame): ostatnia fala miga czerwono/czarno,
+    -- mocno pulsuje i drga.
+    if
+        self.waveDisplayedValue == waveCount
+        and
+        gateAssaultStarted == true
+    then
+        local t = ElapsedTime or 0
+        local red = math.floor(t * 4) % 2 == 0
+        local s = 1.0 + 0.20 * (0.5 + 0.5 * math.sin(t * 14))
+        self:drawWaveNumber(
+            self.waveDisplayedValue,
+            currentX + math.sin(t * 53) * 6,
+            currentY + math.cos(t * 47) * 5,
+            s,
+            255,
+            red and 235 or 0,
+            red and 35 or 0,
+            red and 35 or 0
+        )
+        return
+    end
 
     if
         self.waveDisplayedValue == waveCount

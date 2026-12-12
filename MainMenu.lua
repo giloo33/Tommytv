@@ -1,5 +1,6 @@
--- MainMenu.lua | 2026-12-09
+-- MainMenu.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- BG PIXELS | kwadraty w tle: 188 zamiast 250, jasnosc 22-50 zamiast 8-28 (widoczne na AMOLED)
 -- RELEASE | creator (TWORCA) button removed from main menu; DeveloperScreen.lua kept (holds the films)
 -- BONUS SCENE | entering FILMIKI no longer auto-plays the bonus scene; it plays only from the SCENA FINALOWA button
 -- FILM 13 | FILMIKI: FILMIK 13 (Bolo defeat finale) bottom-left, SCENA FINALOWA moved bottom-right
@@ -334,11 +335,11 @@ end
 --   background(0); MainMenu.drawBackgroundPixels(self)
 function MainMenu.createBackgroundPixels()
     local pixels = {}
-    for i=1,250 do
+    for i=1,188 do
         local size = math.random(10,78)
         local speed = math.random(6,24)
         local angle = math.random() * math.pi * 2
-        local shade = math.random(8,28)
+        local shade = math.random(22,50)
         table.insert(pixels,{
             x = math.random() * GAME_W,
             y = math.random() * GAME_H,
