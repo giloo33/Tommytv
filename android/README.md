@@ -13,3 +13,6 @@ if (url != null && url.startsWith("hno://billing/")) {
 Gra (Main.lua, `FullGame`) wysyła `love.system.openURL("hno://billing/init|buy?dir=<katalog zapisu>")`.
 Java zapisuje wynik do `billing.txt` w katalogu zapisu: `owned=0/1`, `status=...`, `price=...`, `seq=N`.
 Produkt w Google Play Console: jednorazowy, ID `full_game`.
+
+## android/love/
+Warstwa LÖVE (main.lua, codea.lua, conf.lua, order.lua) z assets/ buildu Androida. RELEASE: licznik FPS wylaczony (C.showFps=false w main.lua).
