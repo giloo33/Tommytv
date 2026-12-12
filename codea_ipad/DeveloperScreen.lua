@@ -1,6 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- DEMO FILM | karty 50 px nizej, 2 wrogow przed Izzym, izzyalc2 przy biciu || glos demo_09 na ekranie zakupu || filmik KONIEC DEMO; glosy demo_01..08 _pl/_eng; TEST: przycisk FINAL w FILMIKACH = DEMO (DEMO_FILM_TEST), zawsze odblokowany
+-- DEMO FILM | ekran zakupu z muzyka filmiku 10 || karty 50 px nizej, 2 wrogow przed Izzym, izzyalc2 przy biciu || glos demo_09 na ekranie zakupu || filmik KONIEC DEMO; glosy demo_01..08 _pl/_eng; TEST: przycisk FINAL w FILMIKACH = DEMO (DEMO_FILM_TEST), zawsze odblokowany
 -- FILM 05 | dinner scene: table at the vertical screen centre, Izzy 205 px lower (feet on the chair-leg line)
 -- HERO FILM VOICE | new-hero welcome/bio voice retried every 0.15 s for 1.2 s when it fails to start (no free channel); source kept referenced
 -- FILM 13B | SCENA SPECJALNA replaced by the new scene (Izzy face, solo run, crew talk, crew run, Franco + Angela), voices 13sc_01..06 pl/eng; old brawl scene and final_01..03 voices removed
@@ -6255,6 +6255,7 @@ end
 -- 9. EKRAN ZAKUPU -----------------------------------------------------
 function DemoEndFilm:setupBuy()
     self:playVoice(9)            -- "Wyskakuj z gotowki, ziom! Ekipa czeka!"
+    self.musicId="storytheme_07_12" -- ekran zakupu: muzyka z filmiku 10
     self.captionY=self.height-115 -- napis nad logo, nie na nim
     self.logo,self.logoW,self.logoH=GameTitleLogo.load()
     self.buyButton={x=self.width*.5,y=self.height*.36,w=1240,h=150}

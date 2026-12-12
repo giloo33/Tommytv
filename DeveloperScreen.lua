@@ -1,6 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- DEMO FILM | karty 50 px nizej, 2 wrogow przed Izzym, izzyalc2 przy biciu || glos demo_09 na ekranie zakupu || filmik KONIEC DEMO (poscig, twarz, worek, mapa, karty BUILD, karty z achievementow, sklep z butami, bieg ekipy, ekran zakupu); glosy demo_01..08 _pl/_eng; TEST: FINAL w FILMIKACH odtwarza ten filmik (DEMO_FILM_TEST)
+-- DEMO FILM | ekran zakupu z muzyka filmiku 10 || karty 50 px nizej, 2 wrogow przed Izzym, izzyalc2 przy biciu || glos demo_09 na ekranie zakupu || filmik KONIEC DEMO (poscig, twarz, worek, mapa, karty BUILD, karty z achievementow, sklep z butami, bieg ekipy, ekran zakupu); glosy demo_01..08 _pl/_eng; TEST: FINAL w FILMIKACH odtwarza ten filmik (DEMO_FILM_TEST)
 -- STARTUP V21 | logo na ekranie startowym o 30% wieksze (srodek na 81% wysokosci)
 -- STARTUP V20 | Izzy z workiem o 8% nizej (sznurek nie wchodzi na logo), napis KREATYWNY TOMEK o 10% wiekszy (88)
 -- STARTUP SCREEN | ekran startowy 4 s: logo 30% mniejsze u gory, Izzy z workiem na srodku, na dole KREATYWNY TOMEK PREZENTUJE (czerwony), potem menu
@@ -6287,6 +6287,7 @@ end
 -- 9. EKRAN ZAKUPU -----------------------------------------------------
 function DemoEndFilm:setupBuy()
     self:playVoice(9)            -- "Wyskakuj z gotowki, ziom! Ekipa czeka!"
+    self.musicId="storytheme_07_12" -- ekran zakupu: muzyka z filmiku 10
     self.captionY=self.height-115 -- napis nad logo, nie na nim
     self.logo,self.logoW,self.logoH=GameTitleLogo.load()
     self.buyButton={x=self.width*.5,y=self.height*.36,w=1240,h=150}
