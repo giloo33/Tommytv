@@ -1,6 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- DEMO FILM | ekran zakupu z muzyka filmiku 10 || karty 50 px nizej, 2 wrogow przed Izzym, izzyalc2 przy biciu || glos demo_09 na ekranie zakupu || filmik KONIEC DEMO; glosy demo_01..08 _pl/_eng; TEST: przycisk FINAL w FILMIKACH = DEMO (DEMO_FILM_TEST), zawsze odblokowany
+-- FILM 11 | bieg: 9 ziomali, po kwestii Izzy staje, ekipa podchodzi, "O Jezu... moja pikawa" || DEMO FILM | ekran zakupu z muzyka filmiku 10 || karty 50 px nizej, 2 wrogow przed Izzym, izzyalc2 przy biciu || glos demo_09 na ekranie zakupu || filmik KONIEC DEMO; glosy demo_01..08 _pl/_eng; TEST: przycisk FINAL w FILMIKACH = DEMO (DEMO_FILM_TEST), zawsze odblokowany
 -- FILM 05 | dinner scene: table at the vertical screen centre, Izzy 205 px lower (feet on the chair-leg line)
 -- HERO FILM VOICE | new-hero welcome/bio voice retried every 0.15 s for 1.2 s when it fails to start (no free channel); source kept referenced
 -- FILM 13B | SCENA SPECJALNA replaced by the new scene (Izzy face, solo run, crew talk, crew run, Franco + Angela), voices 13sc_01..06 pl/eng; old brawl scene and final_01..03 voices removed
@@ -4532,7 +4532,8 @@ local ESTATE_RUN_VOICES = {
         {2.99,"BOLO OPLACIL MUNDUROWYCH..."},
         {4.63,"WIEC MAJA POSILKI!"},
         {5.98,"RAZEM! RAZ DWA!"}
-    }}
+    }},
+    {name="demo_08_pl",seconds=3.318,captions={{0,"O JEZU..."},{.90,"MOJA..."},{2.00,"PIKAWA..."}}}
 }
 
 local ESTATE_RUN_VOICES_UK = {
@@ -4543,7 +4544,8 @@ local ESTATE_RUN_VOICES_UK = {
         {3.836,"BOLO'S PAID OFF THE COPPERS."},
         {5.37,"NOW THEY'VE GOT BACKUP!"},
         {6.77,"KEEP TOGETHER! ONE, TWO!"}
-    }}
+    }},
+    {name="demo_08_eng",seconds=2.926,captions={{0,"OH..."},{.40,"GOD..."},{1.75,"MY TICKER..."}}}
 }
 
 function EstateRunPreview:init(onBack)
@@ -4561,20 +4563,20 @@ function EstateRunPreview:init(onBack)
     local choices={}
     local pacePhase,paceRate
     for _,hero in ipairs(StoryCrewHeroes) do choices[#choices+1]=hero end
-    for index=1,math.min(6,#choices) do
+    -- 9 ziomali za Izzym, w luzniejszym, losowym szyku.
+    for index=1,math.min(9,#choices) do
         local hero=table.remove(choices,math.random(#choices))
         local row=(index-1)%2
         local column=math.floor((index-1)/2)
-        if row==0 then
-            pacePhase=math.random()*math.pi*2
-            paceRate=1.4+math.random()*.55
-        end
+        pacePhase=math.random()*math.pi*2
+        paceRate=1.2+math.random()*.8
         local frames=boxingFrames(hero.prefix.."_walk",4)
         self.runners[#self.runners+1]={
             frames=frames,idle=introImage(hero.prefix.."_idle_01"),
-            x=self.width*(.5-.095-column*.12-row*.014),
+            x=self.width*(.5-.085-column*.095-row*.02+(math.random()-.5)*.035),
             y=INTRO_CREW_Y+2+row*38,phase=math.random()*.35,
-            pacePhase=pacePhase+row*math.pi,paceRate=paceRate
+            pacePhase=pacePhase,paceRate=paceRate,
+            approach=self.width*(.025+math.random()*.03)
         }
     end
     table.sort(self.runners,function(a,b) return a.y>b.y end)
@@ -4588,7 +4590,18 @@ function EstateRunPreview:update(dt)
         if self.elapsed>=.35 then self:playLine(1) end
     elseif self.fading then
         if self.shotTime>=INTRO_FADE+.15 then self:close() end
-    elseif self.shotTime>=self.voices[1].seconds then
+    elseif self.line==1 then
+        -- Po kwestii biegna jeszcze 1 s, potem Izzy staje, ziomale podchodza blizej.
+        if self.shotTime>=self.voices[1].seconds+1.0 and not self.stopAt then
+            self.stopAt=self.elapsed
+            self.stopScroll=math.floor(self.elapsed*ESTATE_SCROLL_SPEED)%ESTATE_TILE_WIDTH
+            for _,r in ipairs(self.runners) do
+                local drift=r.paceRate and 42*math.sin(self.elapsed*r.paceRate+r.pacePhase) or 0
+                r.stopX=r.x+drift
+            end
+        end
+        if self.stopAt and self.elapsed>=self.stopAt+.9 then self:playLine(2) end
+    elseif self.shotTime>=self.voices[2].seconds+.5 then
         self:stopVoice()
         self.fading=true
         self.shotTime=0
@@ -4617,14 +4630,27 @@ function EstateRunPreview:draw()
     noSmooth()
     noTint()
     spriteMode(CENTER)
-    self:drawTiles(math.floor(self.elapsed*ESTATE_SCROLL_SPEED)%ESTATE_TILE_WIDTH)
+    self:drawTiles(self.stopScroll or math.floor(self.elapsed*ESTATE_SCROLL_SPEED)%ESTATE_TILE_WIDTH)
     drawStoryAtmosphere(self,true)
 
     for _,runner in ipairs(self.runners) do
-        local drift=runner.paceRate and 42*math.sin(self.elapsed*runner.paceRate+runner.pacePhase) or 0
-        local t=self.elapsed*1.7+runner.phase+drift*.004
-        local frame=introWalk(runner.frames,t) or runner.idle
-        BlackArenaIntroPreview.drawActor(self,frame,runner.x+drift,runner.y,1)
+        local frame,x
+        if self.stopAt then
+            -- Izzy stoi; reszta w 0.8 s podchodzi troche blizej i staje.
+            local p=introClamp((self.elapsed-self.stopAt)/.8)
+            x=runner.stopX+(runner.approach or 0)*p
+            if p<1 and runner.approach then
+                frame=introWalk(runner.frames,self.elapsed*1.2+runner.phase) or runner.idle
+            else
+                frame=runner.idle
+            end
+        else
+            local drift=runner.paceRate and 42*math.sin(self.elapsed*runner.paceRate+runner.pacePhase) or 0
+            local t=self.elapsed*1.7+runner.phase+drift*.004
+            frame=introWalk(runner.frames,t) or runner.idle
+            x=runner.x+drift
+        end
+        BlackArenaIntroPreview.drawActor(self,frame,x,runner.y,1)
     end
 
     if self.fading then
