@@ -45,6 +45,7 @@ function love.load(args)
     computeScale()
     C.indexAssets()
     C.loadData()
+    C.showFps = true  -- wersja probna: licznik FPS widoczny
     if not love.audio or not pcall(function() love.audio.setVolume(1) end) then C.audioOK = false end
     for _, a in ipairs(args or {}) do
         local k, v = a:match("^%-%-(%w+)=(.*)$")
@@ -94,9 +95,10 @@ function love.draw()
     C.prof.n, C.prof.t = C.prof.n + 1, C.prof.t + tD
     if C.showFps then
         lg.origin(); lg.setCanvas(); lg.setScissor(); lg.setBlendMode("alpha")
-        lg.setColor(0, 0, 0, 0.6); lg.rectangle("fill", 0, 0, 300, 26)
-        lg.setColor(1, 1, 0, 1); lg.setFont(C.getFont("VCROSDMono", 20))
-        lg.print(string.format("FPS %d  KLATKA %.1f ms", love.timer.getFPS(), (C.lastMs or 0)), 6, 3)
+        local fs = math.floor(14 * (ContentScaleFactor or 2))
+        lg.setColor(0, 0, 0, 0.6); lg.rectangle("fill", 0, 0, fs * 16, fs + 8)
+        lg.setColor(1, 1, 0, 1); lg.setFont(C.getFont("VCROSDMono", fs))
+        lg.print(string.format("FPS %d  GRA %.1f ms", love.timer.getFPS(), (C.lastMs or 0)), 6, 4)
         C.dirty = true
     end
     if C.prof.n >= 60 then C.lastMs = C.prof.t / C.prof.n * 1000; C.prof.n, C.prof.t = 0, 0 end
@@ -157,6 +159,9 @@ function TEST.step(f)
         elseif p[2] == "tap" then
             local x, y = tonumber(p[3]) * C.S, C.PH - tonumber(p[4]) * C.S
             C.touch("t", x, y, BEGAN); C.touch("t", x, y, ENDED)
+        elseif p[2] == "down" or p[2] == "move" or p[2] == "up" then
+            local x, y = tonumber(p[3]) * C.S, C.PH - tonumber(p[4]) * C.S
+            C.touch("d", x, y, p[2] == "down" and BEGAN or (p[2] == "move" and MOVING or ENDED))
         elseif p[2] == "fps" then
             print(string.format("FPS %d frame %d gra %.1f ms/klatke", love.timer.getFPS(), f, C.lastMs or 0))
         elseif p[2] == "lua" then
