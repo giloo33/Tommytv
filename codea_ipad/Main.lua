@@ -9919,7 +9919,7 @@ local function openMenuFilm(id)
         -- TEST: podglad filmiku KONIEC DEMO zawsze dostepny (DEMO_FILM_TEST).
         if DEMO_FILM_TEST then
             stopIzzyVoice()
-            return openCampaignScene("bonus",returnToFilms)
+            return openCampaignScene("bonus",returnToFilms,"menutheme")
         end
         if not achievementManager or not achievementManager:isCompleted("story_all_films") then return false end
         stopIzzyVoice()
@@ -16250,6 +16250,9 @@ local BATTLE_MUSIC_FADE_SECONDS = 5
 
 local function gameAudioPlaybackMusicVolume()
     local volume = getGameMusicVolume()
+    if gameState == "story_intro" and storyIntroScreen and storyIntroScreen.musicScale then
+        volume = volume * storyIntroScreen.musicScale
+    end
     if GameAudio.currentMusic == "gametheme" and GameAudio.battleMusicStartedAt then
         local elapsed = gameAudioNow() - GameAudio.battleMusicStartedAt
         return volume * gameAudioClamp(elapsed / BATTLE_MUSIC_FADE_SECONDS,0,1)

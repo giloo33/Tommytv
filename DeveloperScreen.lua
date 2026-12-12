@@ -5715,7 +5715,9 @@ local DEMO_CHASE_ENEMIES = {
 }
 local DEMO_CHASE_CATCH = 3.0     -- kiedy wrogowie dopadaja Izzy'ego
 local DEMO_CHASE_BEAT = 1.6      -- jak dlugo go okladaja
-local DEMO_CHASE_END = 7.4       -- dlugosc ujecia 1
+local DEMO_CHASE_END = 6.9       -- dlugosc ujecia 1
+local DEMO_CHASE_RISE = 1.0      -- po ilu s od odejscia wrogow Izzy wstaje
+local DEMO_IZZY_DOWN = 30        -- lezacy Izzy nizej o 30 px
 
 DemoEndFilm = class()
 DemoEndFilm.playVoice = BonusFilm.playVoice
@@ -5724,6 +5726,7 @@ DemoEndFilm.drawLineCaption = BonusFilm.drawLineCaption
 
 function DemoEndFilm:init(onFinished,options)
     self.onFinished=onFinished
+    self.musicScale=.40          -- muzyka menu cicho (40%) pod filmikiem
     self.options=options or {}
     self.width=GAME_W or 2560
     self.height=GAME_H or 1440
@@ -5872,6 +5875,18 @@ function DemoEndFilm:setupChase()
     end
     self.chaseScroll=0
     self.hitClock=0
+    self.particles={}
+end
+
+-- Krew z pikseli przy uderzeniu (bez plam na ziemi).
+function DemoEndFilm:spawnBlood(x,y)
+    local reds={{200,20,30},{150,10,20},{235,45,45}}
+    for _=1,16 do
+        local a=math.pi*(.15+math.random()*.7)
+        local v=260+math.random()*420
+        self.particles[#self.particles+1]={x=x+math.random(-30,30),y=y,vx=math.cos(a)*v,vy=math.sin(a)*v,
+            life=.45+math.random()*.35,age=0,size=math.random(8,14),c=reds[math.random(#reds)]}
+    end
 end
 
 function DemoEndFilm:updateChase(dt)
@@ -5895,8 +5910,16 @@ function DemoEndFilm:updateChase(dt)
             if self.hitClock>=.22 then
                 self.hitClock=0
                 self:playHitSound()
+                self:spawnBlood(W*.5,INTRO_CREW_Y+2+19-DEMO_IZZY_DOWN+40)
             end
         end
+    end
+    for i=#self.particles,1,-1 do
+        local p=self.particles[i]
+        p.age=p.age+dt
+        p.x=p.x+p.vx*dt;p.y=p.y+p.vy*dt
+        p.vx=p.vx*.95;p.vy=p.vy-1500*dt
+        if p.age>=p.life then table.remove(self.particles,i) end
     end
 end
 
@@ -5933,13 +5956,23 @@ function DemoEndFilm:drawChase()
         end
         actors[#actors+1]={img=img,x=e.x,y=y0+e.row*38,facing=facing}
     end
-    local izzy
+    local izzy,izzyY=nil,y0+19
     if running then izzy=introWalk(self.art.walk,t*1.9) or self.art.stand
-    else izzy=self.izzyDead or self.art.stand end
-    actors[#actors+1]={img=izzy,x=W*.5,y=y0+19,facing=1}
+    elseif t>=DEMO_CHASE_CATCH+DEMO_CHASE_BEAT+DEMO_CHASE_RISE then
+        izzy=introWalk(self.art.idle,t*.42) or self.art.stand
+    else
+        izzy=self.izzyDead or self.art.stand
+        izzyY=y0+19-DEMO_IZZY_DOWN
+    end
+    actors[#actors+1]={img=izzy,x=W*.5,y=izzyY,facing=1}
     table.sort(actors,function(a,b) return a.y>b.y end)
     for _,a in ipairs(actors) do
         BlackArenaIntroPreview.drawActor(self,a.img,a.x,a.y,a.facing)
+    end
+    noStroke();rectMode(CENTER)
+    for _,p in ipairs(self.particles or {}) do
+        fill(p.c[1],p.c[2],p.c[3],255*(1-p.age/p.life))
+        rect(math.floor(p.x/4)*4,math.floor(p.y/4)*4,p.size,p.size)
     end
     if t>DEMO_CHASE_CATCH+DEMO_CHASE_BEAT+.3 then
         local a=255*introClamp((t-DEMO_CHASE_CATCH-DEMO_CHASE_BEAT-.3)/.35)
@@ -5965,9 +5998,12 @@ function DemoEndFilm:updateBag(dt)
         box.elapsed=box.elapsed+dt
         if not self.boxStopped then
             self.boxStopped=true
-            local first=box.phases and box.phases[1]
-            self.boxRestX=first and first.from or 0
-            self.boxFacing=first and first.facing or 1
+            -- Z miejsca, w ktorym byl: dwa kroki do tylu (twarza do worka) i stoi.
+            local _,x,_,facing=box:pose()
+            self.boxFromX=x or 0
+            self.boxFacing=facing or 1
+            self.boxRestX=self.boxFromX-self.boxFacing*24
+            self.boxStopAt=box.elapsed
             self:playVoice(2)
         end
     end
@@ -5981,7 +6017,12 @@ function DemoEndFilm:drawBag()
     if self.boxStopped then
         local film=self
         box.pose=function(b)
-            return introWalk(b.idle,b.elapsed*.42) or b.stand,film.boxRestX,0,film.boxFacing
+            local p=introClamp((b.elapsed-film.boxStopAt)/.5)
+            local x=film.boxFromX+(film.boxRestX-film.boxFromX)*p
+            if p<1 then
+                return introWalk(b.walk,(.5-(b.elapsed-film.boxStopAt))) or b.stand,x,0,film.boxFacing
+            end
+            return introWalk(b.idle,b.elapsed*.42) or b.stand,x,0,film.boxFacing
         end
     else
         box.pose=nil
