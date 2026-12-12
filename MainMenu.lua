@@ -1,5 +1,6 @@
 -- MainMenu.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- V42 | FILMIKI: czerwony naglowek, siatka 3x4 bialych pol (ODBLOKUJ na czerwono), zlota SCENA FINALOWA, BACK jako napis, falowanie; podpis AUTOR: KREATYWNY TOMEK
 -- BG PIXELS | kwadraty w tle: 188 zamiast 250, jasnosc 22-50 zamiast 8-28 (widoczne na AMOLED)
 -- RELEASE | creator (TWORCA) button removed from main menu; DeveloperScreen.lua kept (holds the films)
 -- BONUS SCENE | entering FILMIKI no longer auto-plays the bonus scene; it plays only from the SCENA FINALOWA button
@@ -117,16 +118,18 @@ function MainMenu:init(onStart,onContinue,onCards,onCreator,hasContinue,onFilm,o
 
     -- Pod dwiema kolumnami: FILMIK 13 (pokonanie Bolo) z lewej,
     -- SCENA FINALOWA (nagroda za 12 filmikow) z prawej.
-    self.bonusFilmButton={x=GAME_W*.5+390,y=GAME_H*.75-6*140,w=700,h=96}
+    -- V42: siatka 3 x 4 (rzedami), pod nia FILMIK 13 + SCENA FINALOWA.
     self.filmButtons={}
     for column=1,AchievementData.storyFilmCount do
-        local side=column<=6 and -1 or 1
+        local col=(column-1)%3
+        local row=math.floor((column-1)/3)
         self.filmButtons[column]={
-            x=GAME_W*.5+side*390,y=GAME_H*.75-((column-1)%6)*140,w=610,h=96
+            x=GAME_W*.5+(col-1)*720,y=1075-row*150,w=640,h=112,floatPhase=column*.7
         }
     end
     local finalFilm=AchievementData.finalFilmId or 13
-    self.filmButtons[finalFilm]={x=GAME_W*.5-390,y=GAME_H*.75-6*140,w=610,h=96}
+    self.filmButtons[finalFilm]={x=GAME_W*.5-380,y=1075-4*150,w=680,h=112,floatPhase=13*.7}
+    self.bonusFilmButton={x=GAME_W*.5+380,y=1075-4*150,w=680,h=112,floatPhase=14*.7}
 
     self.polishButton = {
         x=GAME_W*0.50,y=GAME_H*0.66,w=720,h=100
@@ -455,6 +458,17 @@ function MainMenu:drawMain()
     )
 
     self:drawFreeFightButton()
+    self:drawAuthorCredit()
+end
+
+-- V42: podpis autora pod ostatnim przyciskiem (styl komunikatu o przerwanej grze).
+function MainMenu:drawAuthorCredit()
+    if (self.freeFightHint or 0)>0 then return end
+    local b=self.freeFightButton
+    local en=Localization.currentLanguage=="EN"
+    pushStyle();font(self.fontName);textMode(CENTER);fill(235,40,40);fontSize(34)
+    text(en and "BY KREATYWNY TOMEK" or "AUTOR: KREATYWNY TOMEK",b.x,b.y-b.h*.5-42)
+    popStyle()
 end
 
 -- WOLNA ARENA: zablokowana = czerwony przycisk z informacja jak odblokowac.
@@ -572,38 +586,49 @@ end
 
 function MainMenu:drawFilms()
     local en=Localization.currentLanguage=="EN"
+    local t=ElapsedTime or 0
+    local function bob(b)
+        return b.y+math.sin(t*self.floatSpeed+(b.floatPhase or 0))*self.floatAmplitude
+    end
     pushStyle()
     font(self.fontName)
     textMode(CENTER)
     rectMode(CENTER)
     noStroke()
-    fontSize(76)
-    fill(255)
+    -- Naglowek: czerwony prostokat, bialy napis.
+    fill(200,28,38,255);rect(GAME_W*.5,GAME_H*.87,900,150)
+    fill(255);fontSize(96)
     text(en and "CUTSCENES" or "FILMIKI",GAME_W*.5,GAME_H*.87)
-    for column,button in ipairs(self.filmButtons) do
+    for column,button in pairs(self.filmButtons) do
         local unlocked=achievementManager and achievementManager:isStoryFilmUnlocked(column)
-        fill(0,0,0,225)
-        rect(button.x,button.y,button.w,button.h)
-        if unlocked then fill(97,225,151) else fill(245,95,95) end
-        fontSize(64)
-        text((en and "SCENE " or "FILMIK ")..column,button.x,button.y)
+        local y=bob(button)
+        fill(255);rect(button.x,y,button.w,button.h)
+        fontSize(60)
+        if unlocked then
+            fill(0);text((en and "SCENE " or "FILMIK ")..column,button.x,y)
+        else
+            fill(220,25,35);text(en and "UNLOCK" or "ODBLOKUJ",button.x,y)
+        end
     end
-    -- Zablokowana: czerwone pole (jak WOLNA ARENA w menu glownym).
+    -- SCENA FINALOWA: zloto-pomaranczowa; zablokowana przygaszona.
     local b=self.bonusFilmButton
+    local y=bob(b)
     local bonusUnlocked=achievementManager and achievementManager:isCompleted("story_all_films")
     if bonusUnlocked then
-        fill(0,0,0,225);rect(b.x,b.y,b.w,b.h)
-        fill(97,225,151);fontSize(64)
-        text(en and "FINAL SCENE" or "SCENA FINALOWA",b.x,b.y)
+        fill(255,170,30,255);rect(b.x,y,b.w,b.h)
+        fill(0);fontSize(60)
+        text(en and "FINAL SCENE" or "SCENA FINALOWA",b.x,y)
     else
-        fill(200,28,38,255);rect(b.x,b.y,b.w,b.h)
-        fill(255);fontSize(50)
-        text(en and "FINAL SCENE" or "SCENA FINALOWA",b.x,b.y+16)
-        fontSize(22)
-        text(en and "LOCKED - BEAT THE GAME + UNLOCK ALL 12 SCENES" or "ZABLOKOWANE - UKONCZ GRE + ODKRYJ 12 FILMIKOW",b.x,b.y-28)
+        fill(140,88,22,255);rect(b.x,y,b.w,b.h)
+        fill(255,255,255,215);fontSize(48)
+        text(en and "FINAL SCENE" or "SCENA FINALOWA",b.x,y+18)
+        fontSize(21)
+        text(en and "LOCKED - BEAT THE GAME + UNLOCK ALL 12 SCENES" or "ZABLOKOWANE - UKONCZ GRE + ODKRYJ 12 FILMIKOW",b.x,y-30)
     end
+    -- BACK: sam duzy bialy napis.
+    fill(255);fontSize(84)
+    text(L("back"),self.backButton.x,bob(self.backButton))
     popStyle()
-    self:drawButton(self.backButton,L("back"),true)
 end
 
 function MainMenu:draw()

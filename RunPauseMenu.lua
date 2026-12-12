@@ -1,5 +1,6 @@
--- RunPauseMenu.lua | 2026-12-05
+-- RunPauseMenu.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- V42 | przyciski +15% (828x120, napis 62); MENU GLOWNE czerwone z bialym napisem; TAK w potwierdzeniu czerwone z bialym napisem
 -- MODERN FIX | pause menu dim 85% (217/255, was 210 = 82%), rect also covers the screen edges
 -- EXIT CONFIRM | MENU GLOWNE asks first (pulsing question, TAK/NIE): on the map the run is saved, in battle the run is abandoned, in WOLNA ARENA the fight ends with the score
 -- Pause and in-game audio options.
@@ -14,11 +15,11 @@ function RunPauseMenu:init(onResume,onDeck,onQuit)
     self.fontName="VCROSDMono"
     self.view="pause"
     self.buttons={
-        {key="resume",labelPL="WZNOW",labelEN="RESUME",x=GAME_W*.5,y=GAME_H*.65,w=720,h=104},
-        {key="deck",labelPL="DECK",labelEN="DECK",x=GAME_W*.5,y=GAME_H*.545,w=720,h=104},
-        {key="development",labelPL="ROZWOJ EKIPY",labelEN="TEAM PROGRESS",x=GAME_W*.5,y=GAME_H*.44,w=720,h=104},
-        {key="options",labelPL="OPCJE",labelEN="OPTIONS",x=GAME_W*.5,y=GAME_H*.335,w=720,h=104},
-        {key="quit",labelPL="MENU GLOWNE",labelEN="MAIN MENU",x=GAME_W*.5,y=GAME_H*.23,w=720,h=104}
+        {key="resume",labelPL="WZNOW",labelEN="RESUME",x=GAME_W*.5,y=GAME_H*.65,w=828,h=120},
+        {key="deck",labelPL="DECK",labelEN="DECK",x=GAME_W*.5,y=GAME_H*.545,w=828,h=120},
+        {key="development",labelPL="ROZWOJ EKIPY",labelEN="TEAM PROGRESS",x=GAME_W*.5,y=GAME_H*.44,w=828,h=120},
+        {key="options",labelPL="OPCJE",labelEN="OPTIONS",x=GAME_W*.5,y=GAME_H*.335,w=828,h=120},
+        {key="quit",labelPL="MENU GLOWNE",labelEN="MAIN MENU",x=GAME_W*.5,y=GAME_H*.23,w=828,h=120}
     }
     self.sliders={
         {key="music",labelPL="MUZYKA",labelEN="MUSIC",x=GAME_W*.5,y=GAME_H*.57,w=900,h=100},
@@ -58,12 +59,14 @@ function RunPauseMenu:drawConfirm(isPL)
     fontSize(40);fill(lineColor[1],lineColor[2],lineColor[3])
     text(line1,GAME_W*.5,GAME_H*.49)
     fill(255);text(line2,GAME_W*.5,GAME_H*.44)
-    rectMode(CENTER);fill(255)
+    rectMode(CENTER)
+    fill(200,28,38)
     rect(self.confirmYes.x,self.confirmYes.y,self.confirmYes.w,self.confirmYes.h)
+    fill(255)
     rect(self.confirmNo.x,self.confirmNo.y,self.confirmNo.w,self.confirmNo.h)
-    fill(0);fontSize(60)
-    text(isPL and "TAK" or "YES",self.confirmYes.x,self.confirmYes.y)
-    text(isPL and "NIE" or "NO",self.confirmNo.x,self.confirmNo.y)
+    fontSize(60)
+    fill(255);text(isPL and "TAK" or "YES",self.confirmYes.x,self.confirmYes.y)
+    fill(0);text(isPL and "NIE" or "NO",self.confirmNo.x,self.confirmNo.y)
 end
 
 function RunPauseMenu:open()
@@ -94,8 +97,12 @@ function RunPauseMenu:setSlider(slider,x)
 end
 
 function RunPauseMenu:drawButton(b,isPL)
-    rectMode(CENTER);fill(255);rect(b.x,b.y,b.w,b.h)
-    fill(0);fontSize(54);text(isPL and b.labelPL or b.labelEN,b.x,b.y)
+    -- V42: MENU GLOWNE czerwone z bialym napisem, reszta biala.
+    rectMode(CENTER)
+    if b.key=="quit" then fill(200,28,38) else fill(255) end
+    rect(b.x,b.y,b.w,b.h)
+    if b.key=="quit" then fill(255) else fill(0) end
+    fontSize(62);text(isPL and b.labelPL or b.labelEN,b.x,b.y)
 end
 
 function RunPauseMenu:draw()

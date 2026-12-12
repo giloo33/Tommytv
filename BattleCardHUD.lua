@@ -1,5 +1,6 @@
 -- BattleCardHUD.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- V42 | liczby odliczania na kartach (HERO, BUILD, FREE, GOLD, karta aktywna) czerwone 235,25,35 z czarna obwodka
 -- HAND DIM 158 | nieaktywne karty w rece 158/255 (bylo 210, -25%); blokada + brak respektu = jedna nakladka
 -- ANDROID V20 | FREE / ARENA o 20% mniejsze (35 / 40), bez obrysu
 -- ANDROID PLAIN CARDS | gladkie tla kart (HERO kremowe, TACTICAL czerwone, BUILD bez kratki, zlota 242,184,48). V16: bez nazwy klasy na kartach HERO, dobrany rozmiar napisow zapamietany. V19: wiekszy prosty napis FREE / TA ARENA, prosty rewers bez ramy, L-ek i obwodek. iPad bez zmian
@@ -2318,29 +2319,15 @@ function BattleCardHUD:drawPendingCountdown(slot, slotIndex)
 
     -- Delikatny ciemny cien, zeby cyfra byla czytelna
     -- niezaleznie od tekstu/tla samej karty.
-    fill(
-        0,
-        0,
-        0,
-        190
-    )
-    text(
-        tostring(seconds),
-        3,
-        -3
-    )
-
-    fill(
-        255,
-        255,
-        255,
-        255
-    )
-    text(
-        tostring(seconds),
-        0,
-        0
-    )
+    -- V42: czerwona liczba z czarna obwodka.
+    local secText = tostring(seconds)
+    fill(0, 0, 0, 190)
+    text(secText, -2, 0)
+    text(secText, 2, 0)
+    text(secText, 0, -2)
+    text(secText, 0, 2)
+    fill(235, 25, 35, 255)
+    text(secText, 0, 0)
     popStyle()
 
     popMatrix()
@@ -6417,7 +6404,7 @@ function BattleCardHUD:drawHeroAvailabilityOverlay(card)
         text(cooldownText, cooldownX, cooldownY - 2)
         text(cooldownText, cooldownX, cooldownY + 2)
 
-        fill(20, 70, 235, 255)
+        fill(235, 25, 35, 255)
         text(cooldownText, cooldownX, cooldownY)
         popStyle()
     end
@@ -6438,9 +6425,17 @@ function BattleCardHUD:drawCardLock(card)
     end
     font(self.fontName)
     textMode(CENTER)
-    fill(255,255,255,255)
     fontSize(62)
-    text(tostring(math.ceil(lock)), self.CARD_W * 0.5, self.CARD_H * 0.70)
+    -- V42: czerwona liczba z czarna obwodka (jak cooldown HERO).
+    local lockText = tostring(math.ceil(lock))
+    local lx, ly = self.CARD_W * 0.5, self.CARD_H * 0.70
+    fill(0, 0, 0, 190)
+    text(lockText, lx - 2, ly)
+    text(lockText, lx + 2, ly)
+    text(lockText, lx, ly - 2)
+    text(lockText, lx, ly + 2)
+    fill(235, 25, 35, 255)
+    text(lockText, lx, ly)
     popStyle()
 end
 

@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- LOVE V42 | KONTYNUUJ szary od razu po utracie runu; komunikat STCHORZYLES!; bez ekranu startowego (od razu menu)
 -- ANDROID V26 | bez trybu B; przelacznik WARSTWA obok FPS (szukanie ramek); pamiec wynikow ulepszen klas; siatka pikseli bez nowych punktow co klatke; tlo menu z pikseli jednym rysowaniem
 -- ANDROID V25 | autotest wylaczony (zadnych zmian ustawien probkowania); TRYB A/B obok FPS: B = klatka gry przez jeden bufor w fizycznej rozdzielczosci, wyswietlany 1:1
 -- ANDROID V24 | autotest: osobno wygladzanie i ramka, nazwy pol samplera; licznik na pasku, lamany, chowany dotknieciem FPS; piksele bez przesuwania listy; _G bez funkcji __index; uklad reki raz na klatke
@@ -14751,6 +14752,7 @@ function runGuardTick()
             if PlaytestStats and PlaytestStats.add then pcall(PlaytestStats.add, PlaytestStats, "runsQuit") end
             if resetRunDevelopment then pcall(resetRunDevelopment) end
             sm:clearRun()
+            if mainMenu then mainMenu.hasContinue = false end
             RG.notice = 6
         end
         return
@@ -14777,7 +14779,7 @@ function runGuardDrawNotice()
     rect(W * .5, H * .93, W, H * .1)
     font("VCROSDMono"); textMode(CENTER); fontSize(math.max(14, H * .035))
     fill(235, 40, 40)
-    text(en and "BATTLE WAS INTERRUPTED - RUN LOST" or "WALKA ZOSTALA PRZERWANA - RUN UTRACONY", W * .5, H * .93)
+    text(en and "BOTTLED IT! YOU LEGGED IT - RUN OVER" or "STCHORZYLES! UCIEKLES - KONIEC RUNU", W * .5, H * .93)
     popStyle()
 end
 function installRunGuard()
@@ -14908,7 +14910,8 @@ function setup()
         end
     }
 
-    if StartupLoadingScreen then
+    -- V42: bez ekranu startowego - kroki od razu, potem menu glowne.
+    if StartupLoadingScreen and SHOW_STARTUP_SCREEN then
         gameState = "startup_loading"
         startupLoader = StartupLoadingScreen(steps,function()
             startupLoader = nil

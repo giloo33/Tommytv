@@ -1,5 +1,6 @@
--- ArenaTipScreen.lua | 2026-12-11
+-- ArenaTipScreen.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- V42 | GO (porady i 3-2-1) jak w filmikach: bialy prostokat 470x130, czarne GO 72; szary gdy nieaktywny
 -- ANDROID V19 | bez strzalek miedzy kartami, GO jako duzy prosty bialy napis z wiekszym polem klikniecia. iPad bez zmian
 -- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
 -- 10 ekranow porad przed arena + tryb loading / READY 3 2 1 + losowy tekst + GO.
@@ -92,18 +93,13 @@ function ArenaTipScreen:init(onBack,onContinue,options)
         if ok then self.arrowAsset = result end
     end
 
+    -- V42: GO jak w filmikach (bialy prostokat 470x130, czarne GO).
     self.goButton = {
         x = GAME_W * 0.5,
-        y = 118,
-        w = 260,
-        h = 112
+        y = 140,
+        w = 470,
+        h = 130
     }
-    -- Android (maly ekran): wieksze pole klikniecia GO.
-    if IS_MODERN_RUNTIME then
-        self.goButton.y = 130
-        self.goButton.w = 480
-        self.goButton.h = 200
-    end
 
     self.leftButton = {
         x = GAME_W * 0.5 - 235,
@@ -442,18 +438,18 @@ function ArenaTipScreen:drawGoButton()
         or (self.phase == "tip" and self.loadingReady)
         or self.phase == "action"
 
-    -- Android: prosty, duzy, bialy napis GO (bez tla i obwodki).
-    if IS_MODERN_RUNTIME then
-        pushStyle()
-        font(self.fontName)
-        textMode(CENTER)
-        fontSize(140)
-        fill(255,255,255,active and 255 or 110)
-        text("GO",self.goButton.x,self.goButton.y)
-        popStyle()
-        return
-    end
-    self:drawSmallButton(self.goButton,"GO",active)
+    local b=self.goButton
+    pushStyle()
+    rectMode(CENTER)
+    noStroke()
+    fill(active and 255 or 150)
+    rect(b.x,b.y,b.w,b.h)
+    font(self.fontName)
+    textMode(CENTER)
+    fontSize(72)
+    fill(0)
+    text("GO",b.x,b.y)
+    popStyle()
 end
 
 function ArenaTipScreen:drawPreviewButtons()

@@ -1,5 +1,6 @@
 -- RespectHUD.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- V42 | lecace -N w kolorze aktualnego respektu (niebieski); liczba RESPECT zmienia sie przy dolocie -N i +N (logika bez zmian)
 -- RESPECT COLORS | aktualny respekt niebieski, maksymalny czerwony (zamiana)
 -- FILE INFO: 2026-08-22 02:00
 -- RespectHUD.lua
@@ -250,7 +251,7 @@ function RespectHUD:drawFlyingCosts()
             alpha = 255 * (1 - dissolveT)
         end
 
-        fill(235, 25, 35, alpha)
+        fill(20, 70, 235, alpha)
         fontSize(size)
         text(
             "-" .. string.format("%d", math.floor(fx.amount + 0.0001)),
@@ -483,9 +484,20 @@ function RespectHUD:draw()
     font(self.fontName)
     textMode(CENTER)
 
+    -- V42: liczba zmienia sie dopiero, gdy lecace -N / +N doleci do tablicy.
+    -- Logika gry (respect) zmienia sie od razu; to tylko wyswietlanie.
+    local shown = respect or 0
+    for _, fx in ipairs(self.flyingCosts) do
+        if not fx.hitTriggered then shown = shown + (fx.amount or 0) end
+    end
+    for _, fx in ipairs(self.flyingGains) do
+        if not fx.hitTriggered then shown = shown - (fx.amount or 0) end
+    end
+    shown = math.max(0, math.min(respectMax or shown, shown))
+
     fill(20, 70, 235, 255)
     fontSize(self.numberFontSize * (1 + 0.13 * pulse))
-    text(string.format("%02d", math.floor((respect or 0) + 0.001)), currentX, currentY)
+    text(string.format("%02d", math.floor(shown + 0.001)), currentX, currentY)
 
     local maxPulse = 0
 

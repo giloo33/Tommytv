@@ -1,5 +1,6 @@
--- TeamManagerScreen.lua | 2026-12-08
+-- TeamManagerScreen.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- V42 | kwadrat usuwania HERO czerwony ~50% z bialym X (bez czarnej obwodki i turkusowego X)
 -- ASSET WARNINGS | cancel_cl_x / cancel_cl_X read as asset["name"]: no Codea missing-asset warning
 -- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
 -- TEAM MANAGER V4 | no top BACK; GO same 75px style as RESET
@@ -496,69 +497,13 @@ function TeamManagerScreen:drawCancelIcon(info)
     rectMode(CENTER)
     noStroke()
 
-    fill(0,0,0,220)
-
-    rect(
-        x,
-        y,
-        size+18,
-        size+18
-    )
-
-    noFill()
-    stroke(0,0,0,220)
-    strokeWidth(5)
-
-    rect(
-        x,
-        y,
-        size+18,
-        size+18
-    )
-
-    local cancelAsset =
-        asset
-        and
-        (
-            asset["cancel_cl_x"]
-            or asset["cancel_cl_X"]
-        )
-        or nil
-
-    if cancelAsset then
-
-        spriteMode(CENTER)
-        tint(30,230,240,255)
-
-        sprite(
-            cancelAsset,
-            x,
-            y,
-            size,
-            size
-        )
-
-        noTint()
-
-    else
-
-        stroke(30,230,240,255)
-        strokeWidth(8)
-
-        line(
-            x-size*0.27,
-            y-size*0.27,
-            x+size*0.27,
-            y+size*0.27
-        )
-
-        line(
-            x-size*0.27,
-            y+size*0.27,
-            x+size*0.27,
-            y-size*0.27
-        )
-    end
+    -- V42: czerwony kwadrat ~50% z bialym X (jak w wyborze druzyny).
+    fill(220,30,30,128)
+    rect(x,y,size+18,size+18)
+    stroke(255)
+    strokeWidth(8)
+    line(x-size*0.27,y-size*0.27,x+size*0.27,y+size*0.27)
+    line(x-size*0.27,y+size*0.27,x+size*0.27,y-size*0.27)
 
     popStyle()
 

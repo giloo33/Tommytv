@@ -1,5 +1,6 @@
--- TeamSelectCarouselScreen.lua | 2026-12-05
+-- TeamSelectCarouselScreen.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- V42 | kwadrat usuwania czerwony ~50%; licznik HEROES czerwony z bialym napisem przy 24-26
 -- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
 -- REBUILD V2 | dual rollover HERO + TACTICAL | 2560x1440
 -- +/-3 deg card tilt, gentle bob, max 6 copies, remove X, white enlarged counters
@@ -177,11 +178,11 @@ function TeamSelectCarouselScreen:drawPixelArrow(r,dir,small)
     popStyle()
 end
 
-function TeamSelectCarouselScreen:drawButton(r,label,active,size)
+function TeamSelectCarouselScreen:drawButton(r,label,active,size,red)
     pushStyle()
     rectMode(CENTER)
     noStroke()
-    fill(active == false and 150 or 255)
+    if red then fill(200,28,38) else fill(active == false and 150 or 255) end
     rect(r.x,r.y,r.w,r.h)
 
     font(self.fontName)
@@ -192,7 +193,7 @@ function TeamSelectCarouselScreen:drawButton(r,label,active,size)
     if width > r.w-36 then
         fontSize(fontPx*(r.w-36)/width)
     end
-    fill(0)
+    fill(red and 255 or 0)
     text(label,r.x,r.y)
     popStyle()
 end
@@ -312,7 +313,7 @@ function TeamSelectCarouselScreen:drawRemoveX(r,visible)
     local cx=r.x
     local cy=r.y-r.h*0.5+30
     pushStyle()
-    rectMode(CENTER); noStroke(); fill(0,0,0,77)
+    rectMode(CENTER); noStroke(); fill(220,30,30,128)
     rect(cx,cy,size+22,size+22)
     stroke(255); strokeWidth(7)
     line(cx-17,cy-17,cx+17,cy+17)
@@ -420,7 +421,7 @@ function TeamSelectCarouselScreen:drawBottom()
 
     local heroLabel = en and "HEROES" or "HERO"
     local tacticLabel = en and "TACTICS" or "TACTIC"
-    self:drawButton(hr,string.format("%s %d/%d",heroLabel,#self.heroDeck,self.maxHeroCards),true,66)
+    self:drawButton(hr,string.format("%s %d/%d",heroLabel,#self.heroDeck,self.maxHeroCards),true,66,heroReady)
     self:drawButton(tr,string.format("%s %d/%d",tacticLabel,#self.selectedTactical,self.maxTacticalCards),true,66)
 
     ------------------------------------------------

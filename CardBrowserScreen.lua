@@ -1,5 +1,6 @@
--- CardBrowserScreen.lua | 2026-12-05
+-- CardBrowserScreen.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- V42 | naglowek KARTY/CARDS i RUN DECK w pulsujacym czerwonym prostokacie; kolor wybranej kategorii: HERO bialy, BUILD zolty, TACTICAL czerwony, FREE blekitny
 -- MODERN FIX | menu screens use clearScreenBlack() instead of background(0): in Codea modern background() no longer covered the game underneath
 -- AWAY DAYS: HOOLIGAN REVENGE
 -- NEW CARD GALLERY
@@ -431,18 +432,31 @@ function CardBrowserScreen:drawMenu()
     pushStyle()
     font(self.fontName)
     textMode(CENTER)
-    -- Tytul 100 px, delikatnie pulsujacy (jak TEAM MANAGER).
-    fontSize(100 * (1 + 0.03 * math.sin((ElapsedTime or 0) * 2.4)))
-    fill(255)
+    -- V42: tytul w pulsujacym czerwonym prostokacie (jak FILMIKI).
+    local pulse = 1 + 0.03 * math.sin((ElapsedTime or 0) * 2.4)
     local en = self:getLanguage()=="EN"
-    local title = self.runDeckMode and (en and "RUN DECK" or "TALIA RUNU")
+    local title = self.runDeckMode and "RUN DECK"
         or (en and "CARDS" or "KARTY")
+    rectMode(CENTER)
+    noStroke()
+    fill(200,28,38,255)
+    rect(GAME_W*.5,GAME_H*.87,900*pulse,150*pulse)
+    fontSize(96 * pulse)
+    fill(255)
     text(title,GAME_W*.5,GAME_H*.87)
     fontSize(self.menuFontSize)
 
+    -- Wybrana kategoria w kolorze rodziny kart, reszta biala.
+    local tabColors = {
+        hero = {255,255,255},
+        build = {255,220,40},
+        tactical = {235,25,35},
+        free = {90,200,255}
+    }
     for i,item in ipairs(self.menuLayout) do
-        if self.category == item.key then
-            fill(97,225,151)
+        local c = self.category == item.key and tabColors[item.key] or nil
+        if c then
+            fill(c[1],c[2],c[3],255)
         else
             fill(255,255,255,255)
         end
