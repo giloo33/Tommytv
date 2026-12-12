@@ -1,6 +1,6 @@
 -- MainMenu.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- V43 | FINAL/END STORY srebrny (odblokowany z blyskiem); podpowiedz po dotknieciu zablokowanego filmiku (fade 0.5/2.5/0.5, szybka zmiana 0.15), rozmiar 46
+-- V46 | FINAL: pikselowy blysk jak na kartach (tez zablokowany) || V43 | FINAL/END STORY srebrny (odblokowany z blyskiem); podpowiedz po dotknieciu zablokowanego filmiku (fade 0.5/2.5/0.5, szybka zmiana 0.15), rozmiar 46
 -- V42 | FILMIKI: czerwony naglowek, siatka 3x4 bialych pol (ODBLOKUJ na czerwono), zlota SCENA FINALOWA, BACK jako napis, falowanie; podpis AUTOR: KREATYWNY TOMEK
 -- BG PIXELS | kwadraty w tle: 188 zamiast 250, jasnosc 22-50 zamiast 8-28 (widoczne na AMOLED)
 -- RELEASE | creator (TWORCA) button removed from main menu; DeveloperScreen.lua kept (holds the films)
@@ -611,38 +611,51 @@ function MainMenu:drawFilms()
             fill(220,25,35);text(en and "UNLOCK" or "ODBLOKUJ",button.x,y)
         end
     end
-    -- V43: FINAL / END STORY srebrny; odblokowany jasniejszy z przechodzacym blyskiem.
+    -- V46: FINAL / END STORY srebrny + pikselowy ukosny blysk jak na kartach w HUD
+    -- (0.4 s co 2 s); zablokowany przygaszony ze slabszym blyskiem.
     local b=self.bonusFilmButton
     local y=bob(b)
     local bonusUnlocked=achievementManager and achievementManager:isCompleted("story_all_films")
     local label=en and "END STORY" or "FINAL"
-    if bonusUnlocked then
-        fill(196,199,206,255);rect(b.x,y,b.w,b.h)
-        -- Blysk: jasny pas przesuwa sie od lewej do prawej co 3.5 s.
-        local cycle=(t%3.5)/0.9
-        if cycle<1 then
-            local left=b.x-b.w*.5
-            local cx=left-60+(b.w+120)*cycle
-            for k,band in ipairs({{70,45},{40,80},{14,130}}) do
-                local x0=math.max(left,cx-band[1]*.5)
-                local x1=math.min(left+b.w,cx+band[1]*.5)
-                if x1>x0 then
-                    fill(255,255,255,band[2])
-                    rect((x0+x1)*.5,y,x1-x0,b.h)
-                end
-            end
-        end
-        fill(0);fontSize(60)
-        text(label,b.x,y)
-    else
-        fill(118,120,126,255);rect(b.x,y,b.w,b.h)
-        fill(62,63,68,255);fontSize(60)
-        text(label,b.x,y)
-    end
+    if bonusUnlocked then fill(196,199,206,255) else fill(118,120,126,255) end
+    rect(b.x,y,b.w,b.h)
+    self:drawFinalShine(b,y,t,bonusUnlocked and 1 or .55)
+    if bonusUnlocked then fill(0) else fill(62,63,68,255) end
+    fontSize(60)
+    text(label,b.x,y)
     self:drawFilmHint()
     -- BACK: sam duzy bialy napis.
     fill(255);fontSize(84)
     text(L("back"),self.backButton.x,bob(self.backButton))
+    popStyle()
+end
+
+-- V46: ukosny pas swiatla z pikselowych schodkow 12 px (jak drawBuildShine kart).
+function MainMenu:drawFinalShine(b,cy,t,strength)
+    local period,sweep=2.0,0.40
+    local lt=(t or 0)%period
+    if lt>sweep then return end
+    local p=lt/sweep
+    local W,H=b.w,b.h
+    local slope=.45
+    local travel=W+H*slope+120
+    local center=-60+travel*p
+    local fade=math.sin(p*math.pi)*(strength or 1)
+    local left,bottom=b.x-W*.5,cy-H*.5
+    pushStyle();rectMode(CORNER);noStroke()
+    for _,layer in ipairs({{54,80},{26,170}}) do
+        local half,alpha=layer[1]*.5,layer[2]*fade
+        fill(255,255,255,alpha)
+        local yy=0
+        while yy<H do
+            local h=math.min(12,H-yy)
+            local cx=center-(yy+h*.5)*slope
+            local x0=math.max(0,cx-half)
+            local x1=math.min(W,cx+half)
+            if x1>x0 then rect(left+x0,bottom+yy,x1-x0,h) end
+            yy=yy+12
+        end
+    end
     popStyle()
 end
 
