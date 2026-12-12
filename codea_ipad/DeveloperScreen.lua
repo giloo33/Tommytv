@@ -1,6 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- DEMO FILM | filmik KONIEC DEMO; glosy demo_01..08 _pl/_eng; TEST: przycisk FINAL w FILMIKACH = DEMO (DEMO_FILM_TEST), zawsze odblokowany
+-- DEMO FILM | glos demo_09 na ekranie zakupu || filmik KONIEC DEMO; glosy demo_01..08 _pl/_eng; TEST: przycisk FINAL w FILMIKACH = DEMO (DEMO_FILM_TEST), zawsze odblokowany
 -- FILM 05 | dinner scene: table at the vertical screen centre, Izzy 205 px lower (feet on the chair-leg line)
 -- HERO FILM VOICE | new-hero welcome/bio voice retried every 0.15 s for 1.2 s when it fails to start (no free channel); source kept referenced
 -- FILM 13B | SCENA SPECJALNA replaced by the new scene (Izzy face, solo run, crew talk, crew run, Franco + Angela), voices 13sc_01..06 pl/eng; old brawl scene and final_01..03 voices removed
@@ -5388,7 +5388,7 @@ function BonusFilm:drawLineCaption()
     local finish=nextCue and nextCue[1] or line.seconds
     local alpha=255*math.min(introClamp((t-cue[1])/.18),introClamp((finish-t)/.26))
     font("VCROSDMono");textMode(CENTER);fontSize(103)
-    drawIntroCaption(cue[2],103,self.elapsed,alpha,self.width*.5,self.height-250,
+    drawIntroCaption(cue[2],103,self.elapsed,alpha,self.width*.5,self.captionY or (self.height-250),
         self.width*.92,textSize(cue[2]),255,255,255)
 end
 
@@ -5660,6 +5660,7 @@ local DEMO_FILM_VOICES = {
         {name="demo_06_pl",seconds=2.429,captions={{0,"POZNAJ CALA"},{1.10,"HISTORIE IZZIEGO."}}},
         {name="demo_07_pl",seconds=2.194,captions={{0,"WALCZ O HONOR EKIPY!"}}},
         {name="demo_08_pl",seconds=3.318,captions={{0,"O JEZU..."},{.90,"MOJA..."},{2.00,"PIKAWA..."}}},
+        {name="demo_09_pl",seconds=3.239,captions={{0,"WYSKAKUJ Z GOTOWKI, ZIOM!"},{1.85,"EKIPA CZEKA!"}}},
         reward={name="izzy_skarb_nagroda",seconds=2.038,captions={{0,"TA KARTA TRAFIA DO TWOJEGO DECKU!"}}}
     },
     EN = {
@@ -5671,6 +5672,7 @@ local DEMO_FILM_VOICES = {
         {name="demo_06_eng",seconds=2.351,captions={{0,"DISCOVER IZZY'S"},{1.10,"WHOLE STORY."}}},
         {name="demo_07_eng",seconds=2.116,captions={{0,"FIGHT FOR THE CREW'S HONOR!"}}},
         {name="demo_08_eng",seconds=2.926,captions={{0,"OH..."},{.40,"GOD..."},{1.75,"MY TICKER..."}}},
+        {name="demo_09_eng",seconds=3.082,captions={{0,"COUGH UP THE CASH, BRO!"},{1.60,"THE CREW'S WAITING!"}}},
         reward={name="Easy_Skarb_Nagroda_UK",seconds=2.508,captions={{0,"THIS CARD GOES INTO YOUR DECK!"}}}
     }
 }
@@ -6135,10 +6137,10 @@ function DemoEndFilm:updateReveal(dt)
         self.rewardAt=self.shotTime
         self:stopVoice()
         local line=self.voices.reward
-        local saved=self.voices[9]
-        self.voices[9]=line
-        self:playVoice(9)
-        self.voices[9]=saved
+        local saved=self.voices[10]
+        self.voices[10]=line
+        self:playVoice(10)
+        self.voices[10]=saved
     end
     for i=#self.particles,1,-1 do
         local p=self.particles[i]
@@ -6240,6 +6242,8 @@ end
 
 -- 9. EKRAN ZAKUPU -----------------------------------------------------
 function DemoEndFilm:setupBuy()
+    self:playVoice(9)            -- "Wyskakuj z gotowki, ziom! Ekipa czeka!"
+    self.captionY=self.height-115 -- napis nad logo, nie na nim
     self.logo,self.logoW,self.logoH=GameTitleLogo.load()
     self.buyButton={x=self.width*.5,y=self.height*.36,w=1240,h=150}
     self.menuButton={x=self.width*.5,y=self.height*.17,w=520,h=120}
