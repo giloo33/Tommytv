@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-11
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- ANDROID V25 | autotest wylaczony (zadnych zmian ustawien probkowania); TRYB A/B obok FPS: B = klatka gry przez jeden bufor w fizycznej rozdzielczosci, wyswietlany 1:1
 -- ANDROID V24 | autotest: osobno wygladzanie i ramka, nazwy pol samplera; licznik na pasku, lamany, chowany dotknieciem FPS; piksele bez przesuwania listy; _G bez funkcji __index; uklad reki raz na klatke
 -- ANDROID V23 | autotest ramek na starcie (mipmapy / clamp / pelne UV / odsuniecie, skale 1:1, pomniejszenie, powiekszenie, ulamkowe przesuniecie, obrot) z wynikiem w liczniku; kopie co 16 px tylko dla plam krwi; deszcz wylaczony; piksele spod nog o polowe mniej; piksele piasku i krwi jedna siatka; rewersy kart jako gotowy obrazek
 -- ANDROID V22 | kopie obrazkow w rozmiarach co 16 px (test na kreski przy brzegach); HUD walki (RESPECT, CARDS, WAVE, MENU/IZZY/DECK, zycie Izzy) jako gotowe obrazki; licznik funkcji samej logiki (LOGIKA)
@@ -596,7 +597,8 @@ if SPRITE_BAKE_ENABLED then
         engineSprite(src, pad - srcPad * sx, pad - srcPad * sy, srcFullW * sx, srcFullH * sy)
         rawPopStyle()
         rawPopMatrix()
-        rawSetContext()
+        -- v25: w trybie B powrot do bufora klatki, nie na ekran
+        if RENDER_B and RENDER_B.active and RENDER_B.buf then rawSetContext(RENDER_B.buf) else rawSetContext() end
         if EDGE_APPLY_SAMPLER then EDGE_APPLY_SAMPLER(rt) end
         return rt
     end
@@ -1484,9 +1486,9 @@ local function drawFpsCounter()
     textMode(CORNER)
     pcall(hotUpdate, dt)
     if COUNTER_HIDDEN then
-        fill(0, 0, 0, 170); noStroke(); rectMode(CORNER); rect(0, HEIGHT - 20, 70, 20)
+        fill(0, 0, 0, 170); noStroke(); rectMode(CORNER); rect(0, HEIGHT - 20, 140, 20)
         fill(255, 255, 0); fontSize(14)
-        text("FPS " .. fpsShown, 4, HEIGHT - 18)
+        text(string.format("FPS %2d TRYB %s", fpsShown, RENDER_MODE or "A"), 4, HEIGHT - 18)
         popStyle()
         return
     end
@@ -1512,14 +1514,14 @@ local function drawFpsCounter()
         if line ~= "" then parts[#parts + 1] = line end
         for _, l in ipairs(parts) do rows[#rows + 1] = {l, r, g, b, size} end
     end
-    add("FPS " .. fpsShown .. "  " .. profShown, 255, 255, 0, 14)
+    add(string.format("FPS %2d TRYB %s  ", fpsShown, RENDER_MODE or "A") .. profShown
+        .. ((RENDER_MODE == "B" and RENDER_B) and (" | BUFOR " .. tostring(RENDER_B.w) .. "x" .. tostring(RENDER_B.h) .. " k=" .. string.format("%.2f", RENDER_B.k or 0)) or "")
+        .. ((RENDER_B and RENDER_B.err) and (" | B BLAD " .. RENDER_B.err) or ""), 255, 255, 0, 14)
     add(hotShown, 0, 255, 255, 11)
     add(hotShown2, 0, 255, 255, 11)
     add(hotShown3, 255, 150, 255, 11)
-    if EDGE_TEST and IS_MODERN_RUNTIME and gameState ~= "battle" then
-        add("RAMKI: " .. tostring(EDGE_TEST.status) .. " | odczyt " .. tostring(EDGE_TEST.read or "-") .. " | wstawka " .. tostring(EDGE_INSET_MODE) .. " | piksele siatka " .. tostring(BLOOD_STATS and BLOOD_STATS.bat or 0) .. " | globalne " .. tostring(GLOBAL_INDEX_FIX), 255, 255, 120, 11)
-        add(EDGE_TEST.api, 255, 255, 120, 11)
-        for _, l in ipairs(EDGE_TEST.lines) do add(l, 255, 255, 120, 11) end
+    if IS_MODERN_RUNTIME and gameState ~= "battle" then
+        add("RAMKI: autotest wylaczony, sampler bez zmian | wstawka " .. tostring(EDGE_INSET_MODE) .. " | globalne " .. tostring(GLOBAL_INDEX_FIX), 255, 255, 120, 11)
     end
     local y = HEIGHT
     local hts = {}
@@ -1920,9 +1922,10 @@ function installAndroidDiag()
             pcall(installHudCache)
             pcall(installGlobalIndexFix)
             pcall(installHandLayoutCache)
-            pcall(startEdgeAutotest)
+            -- v25: autotest wylaczony (bez zmian ustawien probkowania)
+            pcall(installRenderModeB)
         end
-        if stepEdgeAutotest then pcall(stepEdgeAutotest) end
+
         if not _G.__bloodFix and GroundBlood then pcall(installGroundBloodFix) end
         if not profTimersOn and not loading then profTimersOn = true; pcall(installProfTimers) end
         if processCardBgQueue then pcall(processCardBgQueue, 2) end
@@ -1941,7 +1944,16 @@ function installAndroidDiag()
         PROF.upd, PROF.hero, PROF.slow = 0, 0, 0
         if ASSET_STATS then ASSET_STATS.miss = 0 end
         hotStart()
+        local inB = false
+        if renderBBegin then
+            local okB, resB = pcall(renderBBegin)
+            inB = okB and resB
+        end
         gameDraw(...)
+        if inB then
+            local okE, errE = pcall(renderBEnd)
+            if not okE then RENDER_B.err = tostring(errE):gsub("^.-:%d+: ", ""):sub(1, 40); RENDER_MODE = "A" end
+        end
         hotStop()
         -- v21: wejscie na mape swiata - brakujace kopie obrazkow robione od
         -- razu (wiekszy budzet), a niegotowa klatka zakryta na czarno,
@@ -1982,8 +1994,11 @@ function installAndroidDiag()
             return
         end
         -- v24: dotkniecie "FPS" w lewym gornym rogu chowa / pokazuje licznik
-        if t and t.x and t.x < 90 and t.y > HEIGHT - 26 then
-            if t.state == ENDED then COUNTER_HIDDEN = not COUNTER_HIDDEN end
+        if t and t.x and t.y > HEIGHT - 26 and t.x < 135 then
+            if t.state == ENDED then
+                if t.x < 60 then COUNTER_HIDDEN = not COUNTER_HIDDEN
+                else RENDER_MODE = (RENDER_MODE == "B") and "A" or "B" end
+            end
             return
         end
         if gameTouched then return gameTouched(t, ...) end
@@ -14347,6 +14362,69 @@ function installGroundBloodFix()
             if ok and done then return end
             return origPart(self)
         end
+    end
+end
+
+-- v25 (Android): TRYB B - cala klatka gry rysowana najpierw do jednego
+-- bufora w fizycznej rozdzielczosci ekranu (bufor tworzony raz), potem
+-- wyswietlana 1:1 jednym rysowaniem. Przelaczanie: "TRYB A/B" obok FPS.
+RENDER_MODE = "A"
+RENDER_B = {k = 1, active = false}
+function installRenderModeB()
+    if not IS_MODERN_RUNTIME or _G.__renderB then return end
+    _G.__renderB = true
+    local RB = RENDER_B
+    local k = 2
+    pcall(function() if type(ContentScaleFactor) == "number" and ContentScaleFactor > 0 then k = ContentScaleFactor end end)
+    RB.k = k
+    local pSC, pRM, pSc, pPush, pPop = setContext, resetMatrix, scale, pushMatrix, popMatrix
+    local eng = SPRITE_ENGINE or sprite
+    -- powrot "na ekran" w czasie trybu B = powrot do bufora
+    setContext = function(img, ...)
+        if RB.active then
+            if img == nil then RB.cur = RB.buf; return pSC(RB.buf) end
+            RB.cur = img
+        end
+        return pSC(img, ...)
+    end
+    -- resetMatrix w buforze przywraca skale ekranu (punkty -> piksele)
+    resetMatrix = function(...)
+        local r = pRM(...)
+        if RB.active and RB.cur == RB.buf then pSc(RB.k, RB.k); MATRIX_SCALE = 1 end
+        return r
+    end
+    function renderBBegin()
+        if RENDER_MODE ~= "B" then return false end
+        local W, H = math.floor(WIDTH * RB.k + 0.5), math.floor(HEIGHT * RB.k + 0.5)
+        if not RB.buf or RB.w ~= W or RB.h ~= H then
+            local ok, img = pcall(image, W, H)
+            if not ok or not img then RB.err = "bufor"; RENDER_MODE = "A"; return false end
+            RB.buf, RB.w, RB.h = img, W, H
+        end
+        RB.active = true
+        RB.cur = RB.buf
+        pSC(RB.buf)
+        background(0, 0, 0, 255)
+        pPush()
+        pRM()
+        pSc(RB.k, RB.k)
+        MATRIX_SCALE = 1
+        return true
+    end
+    function renderBEnd()
+        if not RB.active then return end
+        RB.active = false
+        pPop()
+        pSC()
+        pPush()
+        pRM()
+        MATRIX_SCALE = 1
+        pushStyle()
+        spriteMode(CORNER)
+        noTint()
+        eng(RB.buf, 0, 0, WIDTH, HEIGHT)
+        popStyle()
+        pPop()
     end
 end
 
