@@ -1,5 +1,6 @@
 -- BattleCardHUD.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- V47 | bez litery R przy FREE +3; bez starego komunikatu BUILD; napis efektu z biala obwodka
 -- V45 | tort odliczania 20% mniejszy (kolko 86) i polprzezroczysty (tort 170, tlo 120, obwodka 140)
 -- V44 | odliczanie na kartach jako cytrynowy tort (stoper) w czarnym kolku z biala obwodka, 62% wysokosci karty; bez liczb
 -- V42 | liczby odliczania na kartach (HERO, BUILD, FREE, GOLD, karta aktywna) czerwone 235,25,35 z czarna obwodka
@@ -6739,7 +6740,7 @@ CARD_PLAY_CAPTION = {
     grow = 0.60,        -- koncowy rozmiar = size * (1 + grow)
     time = 1.65,        -- jak caly napis ZA MALO RESPEKTU
     fullAlpha = 0.25,   -- tyle sekund pelnej widocznosci, potem zanik
-    outline = 2         -- cienka czarna obwodka (przy 120 px)
+    outline = 3         -- V47: biala obwodka (przy 120 px)
 }
 
 -- Nazwy statystyk w napisie (oryginalne, bez tlumaczenia).
@@ -6916,8 +6917,8 @@ function BattleCardHUD:drawCardUpgradeFx()
     size = size * growth
     fontSize(size)
     local o = math.max(1, c.outline * size / c.size)
-    fill(0, 0, 0, alpha)
-    for _,off in ipairs({{-o,0},{o,0},{0,-o},{0,o}}) do text(fx.text, x + off[1], y + off[2]) end
+    fill(255, 255, 255, alpha)
+    for _,off in ipairs({{-o,0},{o,0},{0,-o},{0,o},{-o,-o},{o,o},{-o,o},{o,-o}}) do text(fx.text, x + off[1], y + off[2]) end
     local col = fx.color or {255,255,255}
     fill(col[1], col[2], col[3], alpha)
     text(fx.text, x, y)
@@ -8537,7 +8538,7 @@ function BattleCardHUD:touched(touch)
                 end
 
                 if activated then
-                    self:startFreeRespectBurst()
+                    -- V47: bez duzej litery R (napis +3 RSP wystarcza).
                 end
             else
 
@@ -8881,7 +8882,8 @@ function BattleCardHUD:touched(touch)
 
             -- BUILD: duzy ekranowy komunikat potwierdzajacy dokladnie
             -- jaki rozwoj zostal wlasnie zagrany.
-            self:showBuildNotice(card)
+            -- V47: stary komunikat BUILD (od dolu, w kolorze klasy) usuniety;
+            -- zostaje jeden napis efektu (CARD_PLAY_CAPTION).
 
             if playClassBuildUpgradePulse then
                 playClassBuildUpgradePulse(card.id)

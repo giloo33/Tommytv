@@ -1,5 +1,6 @@
 -- RespectHUD.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- V47 | -N RSP: licznik spada od razu, napis lukiem odlatuje z licznika za lewa krawedz; FREE +N RSP lukiem jak +1/+3 z walki
 -- V45 | wszystkie napisy respektu niebieskie; -N RSP i +N RSP (FREE) wylatuja z karty w rozmiarze 95, +20% w locie, znikaja nad licznikiem
 -- V42 | lecace -N w kolorze aktualnego respektu (niebieski); liczba RESPECT zmienia sie przy dolocie -N i +N (logika bez zmian)
 -- RESPECT COLORS | aktualny respekt niebieski, maksymalny czerwony (zamiana)
@@ -127,44 +128,30 @@ function RespectHUD:update(dt)
     end
 end
 
--- TYLKO animacja. Faktyczne odjecie RESPECT robi Main/spawnTest*.
+-- V47: wydanie RESPECT. Licznik spada od razu (respect juz odjety);
+-- "-N RSP" powieksza sie na liczbie, potem lukiem w gore i w lewo
+-- wylatuje za lewa krawedz na wysokosci srodka ekranu, od polowy drogi zanika.
 function RespectHUD:animateSpend(amount, sourceX, sourceY)
-    if not amount or amount <= 0 or not sourceX or not sourceY then return end
-
-    local targetX, targetY = self:getCurrentNumberPosition()
+    if not amount or amount <= 0 then return end
+    local x0, y0 = self:getCurrentNumberPosition()
+    self.numberPulse = self.numberPulseDuration
     table.insert(self.flyingCosts, {
         amount = amount,
-        startX = sourceX,
-        startY = sourceY,
-        targetX = targetX,
-        targetY = targetY,
+        startX = x0,
+        startY = y0,
         t = 0,
-        travelDuration = 0.58,
-        dissolveDuration = 0.24,
-        duration = 0.82,
+        swellDuration = 0.15,
+        flightDuration = 0.90,
+        duration = 1.05,
         sign = -1,
-        hitTriggered = false
+        outbound = true,
+        hitTriggered = true
     })
 end
 
--- V45: zysk RESPECT z zagranej karty (FREE +3/+5/+8): ten sam lot co koszt.
+-- V47: FREE +3/+5/+8 - ten sam lot lukiem co +1/+3 z walki.
 function RespectHUD:animateCardGain(amount, sourceX, sourceY)
-    amount = math.floor(tonumber(amount) or 0)
-    if amount <= 0 then return end
-    local targetX, targetY = self:getCurrentNumberPosition()
-    table.insert(self.flyingCosts, {
-        amount = amount,
-        startX = sourceX or GAME_W * 0.5,
-        startY = sourceY or GAME_H * 0.35,
-        targetX = targetX,
-        targetY = targetY,
-        t = 0,
-        travelDuration = 0.58,
-        dissolveDuration = 0.24,
-        duration = 0.82,
-        sign = 1,
-        hitTriggered = false
-    })
+    self:animateGain(amount, sourceX or GAME_W * 0.5, sourceY or GAME_H * 0.35)
 end
 
 function RespectHUD:animateGain(amount, sourceX, sourceY, label)
@@ -237,51 +224,29 @@ function RespectHUD:drawFlyingCosts()
     pushStyle()
     font(self.fontName)
     textMode(CENTER)
-
+    local baseSize = self.numberFontSize * 0.88
     for _, fx in ipairs(self.flyingCosts) do
-        local travelP = math.min(1, fx.t / fx.travelDuration)
-        local e = respectEaseOutCubic(travelP)
-
-        local x = fx.startX + (fx.targetX - fx.startX) * e
-        local y = fx.startY + (fx.targetY - fx.startY) * e
-
-        -- Lekki luk w locie. Przy samym trafieniu cyfra jest juz
-        -- dokladnie na czerwonej liczbie RESPECT.
-        if travelP < 1 then
-            y = y + math.sin(travelP * math.pi) * 35
+        local x, y, size, alpha = fx.startX, fx.startY, baseSize, 255
+        if fx.t < fx.swellDuration then
+            -- Powiekszenie w miejscu (95 -> 114).
+            local p = fx.t / fx.swellDuration
+            size = baseSize * (1 + 0.20 * (1 - (1 - p) * (1 - p)))
+        else
+            local p = math.min(1, (fx.t - fx.swellDuration) / fx.flightDuration)
+            local e = p * p * (3 - 2 * p)
+            -- Krzywa: najpierw lekko w gore, potem w dol i w lewo za ekran.
+            local cx, cy = fx.startX - 40, fx.startY + 230
+            local ex, ey = -260, (GAME_H or 1440) * 0.5
+            local u = 1 - e
+            x = u * u * fx.startX + 2 * u * e * cx + e * e * ex
+            y = u * u * fx.startY + 2 * u * e * cy + e * e * ey
+            size = baseSize * (1.20 - 0.35 * e)
+            if p > 0.5 then alpha = 255 * (1 - (p - 0.5) / 0.5) end
         end
-
-        -- V45: napis wylatuje w rozmiarze 95, w polowie lotu rosnie o 20%,
-        -- przy tablicy wraca do 95 i znika jak napis z walki.
-        local baseSize = self.numberFontSize * 0.88
-        local size = baseSize * (1 + 0.20 * math.sin(travelP * math.pi))
-
-        local alpha = 255
-
-        -- Po trafieniu nie leci dalej: siedzi na liczbie RESPECT,
-        -- lekko sie rozlewa/powieksza i zanika.
-        if fx.t >= fx.travelDuration then
-            local dissolveT = math.min(
-                1,
-                (fx.t - fx.travelDuration) / fx.dissolveDuration
-            )
-
-            x = fx.targetX
-            y = fx.targetY
-            size = baseSize * (1 + 0.22 * dissolveT)
-            alpha = 255 * (1 - dissolveT)
-        end
-
         fill(20, 70, 235, alpha)
         fontSize(size)
-        text(
-            ((fx.sign or -1) > 0 and "+" or "-")
-            .. string.format("%d", math.floor(fx.amount + 0.0001)) .. " RSP",
-            x,
-            y
-        )
+        text("-" .. string.format("%d", math.floor(fx.amount + 0.0001)) .. " RSP", x, y)
     end
-
     popStyle()
 end
 
@@ -510,7 +475,7 @@ function RespectHUD:draw()
     -- Logika gry (respect) zmienia sie od razu; to tylko wyswietlanie.
     local shown = respect or 0
     for _, fx in ipairs(self.flyingCosts) do
-        if not fx.hitTriggered then shown = shown - (fx.sign or -1) * (fx.amount or 0) end
+        if not fx.hitTriggered and not fx.outbound then shown = shown - (fx.sign or -1) * (fx.amount or 0) end
     end
     for _, fx in ipairs(self.flyingGains) do
         if not fx.hitTriggered then shown = shown - (fx.amount or 0) end

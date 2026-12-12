@@ -1,5 +1,6 @@
 -- StageHUD.lua | 2026-12-12
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- V47 | +N HP Izzy: czarny -> czerwony w polowie lotu, luk, 52 -> 120, biala obwodka, trafia w pasek i znika
 -- WAVE END BLINK | koniec areny: ostatnia fala (np. 04) miga czerwono/czarno i drga zamiast 00
 -- FINAL MINIS PULSE | max wave number (04) pulses +25% every 1.5 s during the last two minis of the last wave
 -- HERO-ONLY DECK COUNTER V1 | DECK shows remaining HERO cards only
@@ -207,8 +208,8 @@ function StageHUD:init()
     self.floatFontSize = 46.0
 
     self.izzyHealGainFX = {}
-    self.izzyHealTravelDuration = 0.52
-    self.izzyHealHoldDuration = 0.34
+    self.izzyHealTravelDuration = 0.60
+    self.izzyHealHoldDuration = 0.25
 end
 
 function StageHUD:yFromTop(h)
@@ -1102,6 +1103,7 @@ function StageHUD:drawIzzyLife(izzyUnit)
         self:getIzzyLivingSegments(
             izzyUnit
         )
+    self._izzyLivingSeen = living
 
     local centerH =
         (self.izzyLifeTopH + self.izzyLifeBottomH) * 0.5
@@ -1233,6 +1235,9 @@ function StageHUD:animateIzzyHealGain(amount, sourceX, sourceY, label)
     })
 end
 
+-- V47: "+N HP" startuje czarny na karcie, lukiem leci do paska zycia,
+-- rosnie 52 -> 120, w polowie lotu zmienia kolor na czerwony, biala obwodka;
+-- trafia w pasek (pasek pulsuje) i znika.
 function StageHUD:drawIzzyHealGains()
     if #self.izzyHealGainFX == 0 then
         return
@@ -1245,39 +1250,34 @@ function StageHUD:drawIzzyHealGains()
     for _, item in ipairs(self.izzyHealGainFX) do
         local travel = item.travel or self.izzyHealTravelDuration
         local hold = item.hold or self.izzyHealHoldDuration
+        local t = item.timer or 0
+        local x, y, size, alpha, mix
 
-        local x, y, alpha, scale
-
-        if (item.timer or 0) <= travel then
-            local p = math.min(1, math.max(0, (item.timer or 0) / travel))
-            local ease = 1 - (1 - p) * (1 - p)
-            x = item.sourceX + (item.targetX - item.sourceX) * ease
-            y = item.sourceY + (item.targetY - item.sourceY) * ease + math.sin(p * math.pi) * 24
+        if t <= travel then
+            local p = math.min(1, math.max(0, t / travel))
+            local e = 1 - (1 - p) * (1 - p) * (1 - p)
+            x = item.sourceX + (item.targetX - item.sourceX) * e
+            y = item.sourceY + (item.targetY - item.sourceY) * e + math.sin(p * math.pi) * 120
+            size = 52 + (120 - 52) * p
             alpha = 255
-            scale = 0.90 + 0.18 * math.sin(p * math.pi)
+            mix = math.min(1, math.max(0, (p - 0.35) / 0.30))
         else
-            local p = math.min(1, math.max(0, ((item.timer or 0) - travel) / hold))
+            local d = math.min(1, math.max(0, (t - travel) / hold))
             x = item.targetX
-            y = item.targetY + 16 + p * 14
-            alpha = 255 * (1 - p)
-            scale = 1.08 - 0.10 * p
+            y = item.targetY
+            size = 120 * (1 + 0.15 * d)
+            alpha = 255 * (1 - d)
+            mix = 1
         end
 
-        noStroke()
-        fill(60, 230, 60, alpha * 0.18)
-        ellipse(x, y, 150 * scale, 150 * scale)
-
-        -- Victory heal ma zaczynac duzy i agresywny, potem maleje
-        -- w locie do paska HP Izziego.
-        local travelP=math.min(1,math.max(0,(item.timer or 0)/(travel or 1)))
-        local bigScale=1.0+(1-travelP)*2.6
-        pushMatrix()
-        translate(x,y)
-        rotate(-7*(1-travelP))
-        fill(255,255,255,alpha)
-        fontSize(40 * scale * bigScale)
-        text(item.label or "+HP",0,0)
-        popMatrix()
+        fontSize(size)
+        local o = math.max(2, 3 * size / 120)
+        fill(255, 255, 255, alpha)
+        for _,off in ipairs({{-o,0},{o,0},{0,-o},{0,o},{-o,-o},{o,o},{-o,o},{o,-o}}) do
+            text(item.label or "+HP", x + off[1], y + off[2])
+        end
+        fill(235 * mix, 25 * mix, 35 * mix, alpha)
+        text(item.label or "+HP", x, y)
     end
 
     popStyle()
@@ -1391,6 +1391,13 @@ function StageHUD:update(dt)
     for i = #self.izzyHealGainFX, 1, -1 do
         local item = self.izzyHealGainFX[i]
         item.timer = (item.timer or 0) + dt
+        if not item.hit and item.timer >= (item.travel or self.izzyHealTravelDuration) then
+            item.hit = true
+            if (self._izzyLivingSeen or 0) > 0 then
+                self.izzyLifePulseSegment = self._izzyLivingSeen
+                self.izzyLifePulseTimer = self.izzyLifePulseDuration
+            end
+        end
 
         if item.timer >= ((item.travel or self.izzyHealTravelDuration) + (item.hold or self.izzyHealHoldDuration)) then
             table.remove(self.izzyHealGainFX, i)
