@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-13
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- SAMOUCZEK AUTO | raz u kazdego, kto go nie widzial: po intro (tez po GRAJ) przed wyborem druzyny, znacznik hooligans_tutorial_seen; FILMIKI: przycisk SAMOUCZEK
 -- SAMOUCZEK | zaczepy GameTutorial (dt w walce, nakladka, dotyk)
 -- DEMO FIX | filmik KONIEC DEMO: warunek z zapisu runu (pole kolumny 2+ zaliczone, demoEndShown), nie gubi sie po walce
 -- DEMO GRY | FullGame (zakup full_game przez Google Play), filmik KONIEC DEMO po kolumnie 2, kolumny 3+ tylko w pelnej grze
@@ -11960,6 +11961,16 @@ local function isStoryIntroWatched()
     return ok and v == true
 end
 
+-- SAMOUCZEK: sam raz u kazdego, kto go jeszcze nie widzial (po intro, przed wyborem druzyny).
+TUTORIAL_SEEN_KEY = "hooligans_tutorial_seen"
+function isTutorialSeen()
+    local ok,v = pcall(readLocalData,TUTORIAL_SEEN_KEY)
+    return ok and v == true
+end
+function resetTutorialSeen()
+    if saveLocalData then pcall(saveLocalData,TUTORIAL_SEEN_KEY,nil) end
+end
+
 function openStoryIntro()
     local scenes=CAMPAIGN_INTRO_SCENES
     local index=0
@@ -11984,6 +11995,14 @@ function openTeamSelectForNewGame()
     if saveManager and saveManager.hasActiveRun and saveManager:hasActiveRun() then
         if PlaytestStats then PlaytestStats:add("runsQuit") end
         saveManager:clearRun()
+    end
+    -- Samouczek sam raz u kazdego, kto go jeszcze nie widzial (tez po GRAJ w intro).
+    if GameTutorial and not isTutorialSeen() then
+        if stopIzzyVoice then stopIzzyVoice() end
+        if GameTutorial:start(function()
+            if saveLocalData then pcall(saveLocalData,TUTORIAL_SEEN_KEY,true) end
+            openTeamSelectFromMenu()
+        end) then return end
     end
     openTeamSelectFromMenu()
 end
@@ -12158,6 +12177,12 @@ local function openMenuFilm(id)
     local function returnToFilms() gameState="main_menu" end
     -- SCENA SPECJALNA nie gra sama: tylko przycisk SCENA FINALOWA (bonusReplay).
     if id=="bonus" then return false end
+    -- SAMOUCZEK z FILMIKOW: zawsze dostepny, po nim powrot do listy.
+    if id=="tutorial" then
+        if not GameTutorial then return false end
+        stopIzzyVoice()
+        return GameTutorial:start(returnToFilms)
+    end
     -- SCENA FINALOWA z listy FILMIKI: ponowne obejrzenie po zdobyciu nagrody.
     if id=="bonusReplay" then
         if not achievementManager or not achievementManager:isCompleted("story_all_films") then return false end

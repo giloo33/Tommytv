@@ -1,5 +1,6 @@
--- MainMenu.lua | 2026-12-12
+-- MainMenu.lua | 2026-12-13
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- SAMOUCZEK | FILMIKI: przycisk SAMOUCZEK / TUTORIAL (cytrynowe tlo, granatowy napis) pod FILMIK 13 / FINAL; podpowiedz pod nim
 -- DEMO GRY | przycisk PELNA WERSJA zamiast podpisu (gdy gra nie kupiona); FINAL w FILMIKACH znow zwykly
 -- DEMO PODGLAD | przycisk FINAL w FILMIKACH = DEMO, zawsze odblokowany gdy DEMO_FILM_TEST
 -- V46 | FINAL: pikselowy blysk jak na kartach (tez zablokowany) || V43 | FINAL/END STORY srebrny (odblokowany z blyskiem); podpowiedz po dotknieciu zablokowanego filmiku (fade 0.5/2.5/0.5, szybka zmiana 0.15), rozmiar 46
@@ -133,6 +134,8 @@ function MainMenu:init(onStart,onContinue,onCards,onCreator,hasContinue,onFilm,o
     local finalFilm=AchievementData.finalFilmId or 13
     self.filmButtons[finalFilm]={x=GAME_W*.5-380,y=1075-4*150,w=680,h=112,floatPhase=13*.7}
     self.bonusFilmButton={x=GAME_W*.5+380,y=1075-4*150,w=680,h=112,floatPhase=14*.7}
+    -- SAMOUCZEK: na srodku pod FILMIK 13 / FINAL, zawsze dostepny.
+    self.tutorialFilmButton={x=GAME_W*.5,y=1075-5*150,w=680,h=112,floatPhase=15*.7}
 
     self.polishButton = {
         x=GAME_W*0.50,y=GAME_H*0.66,w=720,h=100
@@ -646,6 +649,12 @@ function MainMenu:drawFilms()
     if bonusUnlocked then fill(0) else fill(62,63,68,255) end
     fontSize(60)
     text(label,b.x,y)
+    -- SAMOUCZEK: cytrynowe tlo, granatowy napis.
+    local tb=self.tutorialFilmButton
+    local ty=bob(tb)
+    fill(255,244,110,255);rect(tb.x,ty,tb.w,tb.h)
+    fill(22,36,120,255);fontSize(60)
+    text(en and "TUTORIAL" or "SAMOUCZEK",tb.x,ty)
     self:drawFilmHint()
     -- BACK: sam duzy bialy napis.
     fill(255);fontSize(84)
@@ -706,7 +715,8 @@ end
 
 function MainMenu:drawFilmHint()
     local dt=DeltaTime or 0
-    local y=self.bonusFilmButton.y-self.bonusFilmButton.h*.5-70
+    local tb=self.tutorialFilmButton
+    local y=tb.y-tb.h*.5-52
     pushStyle();font(self.fontName);textMode(CENTER);fontSize(46)
     local sw=self.filmHintSwitch
     if sw then
@@ -750,6 +760,11 @@ function MainMenu:touched(touch)
             return true
         end
         local en=Localization.currentLanguage=="EN"
+        if self:isInside(touch,self.tutorialFilmButton) then
+            if gameAudioMenuClick then gameAudioMenuClick() end
+            if self.onFilm then self.onFilm("tutorial") end
+            return true
+        end
         if self:isInside(touch,self.bonusFilmButton) then
             if achievementManager and achievementManager:isCompleted("story_all_films") then
                 if gameAudioMenuClick then gameAudioMenuClick() end
