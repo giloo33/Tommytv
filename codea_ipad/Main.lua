@@ -1,6 +1,6 @@
 -- Main.lua | 2026-12-13
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- SAMOUCZEK | zaczepy GameTutorial (dt w walce, nakladka, dotyk); TUTORIAL_TEST: SCENA FINALOWA w FILMIKACH = podglad samouczka
+-- SAMOUCZEK | zaczepy GameTutorial (dt w walce, nakladka, dotyk); podglad w menu TWORCA (SAMOUCZEK), TUTORIAL_TEST: tez SCENA FINALOWA w FILMIKACH
 -- DEMO PODGLAD | przycisk SCENA FINALOWA w FILMIKACH = DEMO, zawsze odblokowany gdy DEMO_FILM_TEST
 -- FRANCO EARLY | columns 1-4 Franco counter scales by column (S 3+1 / 4+2 / 5+2, smaller reserve); ZOMO/Bolo unchanged
 -- FREE HERO FIX | nextHeroRespectFree reset with arena card upgrades (no 0 RESPECT carry-over to Team Manager / next arena)
@@ -10192,6 +10192,14 @@ end
 local function openDeveloperCampaignPreview(finaleOnly)
     local function returnToDeveloper()
         gameState="developer_menu"
+    end
+    -- SAMOUCZEK: podglad z menu TWORCA, po nim powrot do menu TWORCA.
+    if finaleOnly=="tutorial" then
+        if GameTutorial then
+            if stopIzzyVoice then stopIzzyVoice() end
+            GameTutorial:start(function() openDeveloperMenu() end)
+        end
+        return
     end
     -- Scena specjalna (nagroda za 12 filmikow) - podglad bez achievementu.
     if finaleOnly=="bonus" then

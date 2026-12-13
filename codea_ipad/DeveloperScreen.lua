@@ -1,6 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-13
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- SAMOUCZEK | GameTutorial: punkt 1 (respekt, koszt karty, zagranie Kozla), lapka tutorial_hand, DALEJ/POMIN; TUTORIAL_TEST = podglad w FILMIKACH
+-- SAMOUCZEK | GameTutorial: punkt 1 (respekt, koszt karty, zagranie Kozla), lapka tutorial_hand, DALEJ/POMIN; podglad w menu TWORCA (SAMOUCZEK)
 -- FILM 11 | bieg: 9 ziomali, po kwestii Izzy staje, ekipa podchodzi, "O Jezu... moja pikawa" || DEMO FILM | ekran zakupu z muzyka filmiku 10 || karty 50 px nizej, 2 wrogow przed Izzym, izzyalc2 przy biciu || glos demo_09 na ekranie zakupu || filmik KONIEC DEMO; glosy demo_01..08 _pl/_eng; TEST: przycisk FINAL w FILMIKACH = DEMO (DEMO_FILM_TEST), zawsze odblokowany
 -- FILM 05 | dinner scene: table at the vertical screen centre, Izzy 205 px lower (feet on the chair-leg line)
 -- HERO FILM VOICE | new-hero welcome/bio voice retried every 0.15 s for 1.2 s when it fails to start (no free channel); source kept referenced
@@ -195,6 +195,7 @@ function DeveloperScreen:init(saveManager,onBack,onZomoTest,onBoloTest,onCampaig
     self.campaignPreviewButton = {x=420,y=GAME_H*.72,w=620,h=80}
     self.finalePreviewButton = {x=420,y=GAME_H*.64,w=620,h=80}
     self.bonusFilmButton = {x=420,y=GAME_H*.56,w=620,h=80}
+    self.tutorialButton = {x=420,y=GAME_H*.48,w=620,h=80}
     self.defeatTestButton = {x=GAME_W*.82,y=GAME_H*.72,w=620,h=80}
     self.randomTestButton = {x=GAME_W*.82,y=GAME_H*.80,w=620,h=80}
     self.testDefeatScreen = nil
@@ -819,6 +820,7 @@ function DeveloperScreen:draw()
         self:drawStoryMenuButton(self.campaignPreviewButton,"INTRO + 01-12")
         self:drawStoryMenuButton(self.finalePreviewButton,en and "BOLO FINALE (13)" or "FINAL PO BOLO (13)")
         self:drawStoryMenuButton(self.bonusFilmButton,en and "BONUS SCENE" or "SCENA SPECJALNA")
+        self:drawStoryMenuButton(self.tutorialButton,en and "TUTORIAL" or "SAMOUCZEK")
     end
 
     pushStyle()
@@ -1027,6 +1029,11 @@ function DeveloperScreen:touched(touch)
         if self:isInside(touch,self.bonusFilmButton) then
             if gameAudioMenuClick then gameAudioMenuClick() end
             self.onCampaignPreview("bonus")
+            return true
+        end
+        if self:isInside(touch,self.tutorialButton) then
+            if gameAudioMenuClick then gameAudioMenuClick() end
+            self.onCampaignPreview("tutorial")
             return true
         end
         local finaleOnly=self:isInside(touch,self.finalePreviewButton)
@@ -7049,5 +7056,6 @@ function GT:draw()
     popStyle()
 end
 
--- TEST SAMOUCZKA (Codea): przycisk SCENA FINALOWA w FILMIKACH uruchamia samouczek.
-TUTORIAL_TEST = true
+-- TEST SAMOUCZKA (Codea): podglad w menu TWORCA (przycisk SAMOUCZEK).
+-- true = dodatkowo przycisk SCENA FINALOWA w FILMIKACH uruchamia samouczek.
+TUTORIAL_TEST = false
