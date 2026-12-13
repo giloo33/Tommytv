@@ -1,6 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-13
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- SAMOUCZEK | pelny scenariusz punkty 1-11 (respekt, karty, wrogowie, BUILD, GOLD, BLUE, taktyka, brama, CARDS, zycie, plansze klas, koniec); podglad w menu TWORCA (SAMOUCZEK)
+-- SAMOUCZEK V2 | 3 respektu na start, BUILD: kolor=klasa + symbole + koszt, GOLD: patrz HP, lapka na poleglych, POMIN na dole po lewej, napisy +10%, plansze klas z odkrywaniem; podglad w menu TWORCA
 -- FILM 11 | bieg: 9 ziomali, po kwestii Izzy staje, ekipa podchodzi, "O Jezu... moja pikawa" || DEMO FILM | ekran zakupu z muzyka filmiku 10 || karty 50 px nizej, 2 wrogow przed Izzym, izzyalc2 przy biciu || glos demo_09 na ekranie zakupu || filmik KONIEC DEMO; glosy demo_01..08 _pl/_eng; TEST: przycisk FINAL w FILMIKACH = DEMO (DEMO_FILM_TEST), zawsze odblokowany
 -- FILM 05 | dinner scene: table at the vertical screen centre, Izzy 205 px lower (feet on the chair-leg line)
 -- HERO FILM VOICE | new-hero welcome/bio voice retried every 0.15 s for 1.2 s when it fails to start (no free channel); source kept referenced
@@ -6471,12 +6471,12 @@ GT.HAND_W = 248
 GT.HAND_TIP_X = 24
 GT.HAND_TIP_Y = 52.8
 
-GT.CAPTION_SIZE = 80
-GT.CAPTION_LINE = 96
+GT.CAPTION_SIZE = 88
+GT.CAPTION_LINE = 106
 GT.CAPTION_X = 1280
 GT.CAPTION_Y = 700
 GT.NEXT_BOX = {x=2300,y=175,w=380,h=130}
-GT.SKIP_BOX = {x=2330,y=1150,w=260,h=90}
+GT.SKIP_BOX = {x=260,y=175,w=380,h=130}
 GT.TOUCH_ID = 9001
 GT.AUTO_LINE = 2.5
 
@@ -6510,24 +6510,17 @@ GT.TEXT = {
         moreCards = {"JESLI MASZ RESPEKT,", "MOZESZ ZAGRAC", "INNE KARTY."},
         order = {"NASZA EKIPA", "ROBI PORZADEK."},
         build = {"KARTY BUILD ROZWIJAJA", "HERO DANEJ KLASY."},
-        classes = {
-            {"CZERWONE - BLEED", "BLEED"},
-            {"NIEBIESKIE - MELEE", "MELEE"},
-            {"ZIELONE - TANK", "TANK"},
-            {"ZOLTE - RANGED", "RANGED"},
-            {"FIOLETOWE - SUPPORT", "SUPPORT"}
-        },
-        changes = {"ZMIENIAJA ONE:"},
+        classColor = {"KOLOR KARTY = KLASA HERO."},
         stats = {
-            {"HP - ZYCIE", "HP"},
-            {"DMG - OBRAZENIA", "DMG"},
-            {"SPD - CZAS CIOSU", "SPD"},
-            {"OVR - ZASIEG CIOSU", "OVR"},
-            {"-R - KOSZT ZAGRANIA", "R"}
+            "ZMIENIAJA ONE:",
+            {seg = {{"DMG", "SILE,"}, {"HP", "ZYCIE,"}}},
+            {seg = {{"SPD", "SZYBKOSC CIOSU,"}}},
+            {seg = {{"R", "CENE,"}, {"OVR", "ZASIEG."}}}
         },
-        buildPlay = {"ZAGRAJ JA JAK", "KAZDA INNA KARTE."},
+        buildCost = {"KOSZT KARTY BUILD", "TO 3 RESPEKT."},
         gold1 = {"KARTY GOLD", "ZAGRASZ ZA FREE."},
         gold2 = {"ZMIENIAJA ONE", "WSZYSTKICH HERO."},
+        gold3 = {"POPATRZ, JAK", "ROSNIE HP."},
         blue1 = {"KARTY BLUE", "TEZ SA ZA FREE."},
         blue2 = {"MAJA OGOLNY EFEKT."},
         tactic1 = {"KARTY TAKTYKI: MAX 3.", "KAZDA ZAGRASZ", "RAZ NA CALY RUN."},
@@ -6545,7 +6538,7 @@ GT.TEXT = {
             SUPPORT = {"DZIEWCZYNY Z SUPPORTU", "POMAGAJA NA ARENIE."},
             MELEE = {"MELEE TEZ SA WAZNI.", "UZUPELNIAJA EKIPE."}
         },
-        ready = {"TERAZ JESTES GOTOWY!"},
+        ready = {"POKAZ, JAKI Z CIEBIE", "CHULIGAN!!!"},
         kickoff = {"CZAS NA ROZROBE!"},
         once = "TEN SAMOUCZEK POJAWIA SIE TYLKO RAZ"
     },
@@ -6559,24 +6552,17 @@ GT.TEXT = {
         moreCards = {"IF YOU HAVE RESPECT,", "YOU CAN PLAY", "MORE CARDS."},
         order = {"OUR CREW", "CLEANS UP."},
         build = {"BUILD CARDS LEVEL UP", "HEROES OF ONE CLASS."},
-        classes = {
-            {"RED - BLEED", "BLEED"},
-            {"BLUE - MELEE", "MELEE"},
-            {"GREEN - TANK", "TANK"},
-            {"YELLOW - RANGED", "RANGED"},
-            {"PURPLE - SUPPORT", "SUPPORT"}
-        },
-        changes = {"THEY CHANGE:"},
+        classColor = {"CARD COLOR = HERO CLASS."},
         stats = {
-            {"HP - HEALTH", "HP"},
-            {"DMG - DAMAGE", "DMG"},
-            {"SPD - HIT TIME", "SPD"},
-            {"OVR - HIT RANGE", "OVR"},
-            {"-R - PLAY COST", "R"}
+            "THEY CHANGE:",
+            {seg = {{"DMG", "DAMAGE,"}, {"HP", "HEALTH,"}}},
+            {seg = {{"SPD", "HIT SPEED,"}}},
+            {seg = {{"R", "COST,"}, {"OVR", "RANGE."}}}
         },
-        buildPlay = {"PLAY IT LIKE", "ANY OTHER CARD."},
+        buildCost = {"A BUILD CARD COSTS", "3 RESPECT."},
         gold1 = {"GOLD CARDS", "ARE FREE TO PLAY."},
         gold2 = {"THEY CHANGE", "ALL YOUR HEROES."},
+        gold3 = {"WATCH THE HP", "GO UP."},
         blue1 = {"BLUE CARDS", "ARE FREE TOO."},
         blue2 = {"THEY HAVE A", "GENERAL EFFECT."},
         tactic1 = {"TACTIC CARDS: MAX 3.", "EACH CAN BE PLAYED", "ONCE PER RUN."},
@@ -6594,7 +6580,7 @@ GT.TEXT = {
             SUPPORT = {"THE SUPPORT GIRLS", "HELP OUT ON THE ARENA."},
             MELEE = {"MELEE GUYS MATTER TOO.", "THEY ROUND OUT THE CREW."}
         },
-        ready = {"NOW YOU'RE READY!"},
+        ready = {"SHOW THEM WHAT", "A HOOLIGAN YOU ARE!!!"},
         kickoff = {"TIME TO KICK OFF!"},
         once = "THIS TUTORIAL SHOWS ONLY ONCE"
     }
@@ -6721,7 +6707,8 @@ function GT:start(onDone)
         izzy.facing = 1
     end
     if IzzyArenaStart then IzzyArenaStart.arena, IzzyArenaStart.izzy = enemies, izzy end
-    respect = 0
+    -- 3 respektu na start: starczy na Kozla, kolejnych hero i BUILD.
+    respect = 3
 
     self:installGuards()
 
@@ -6893,6 +6880,15 @@ function GT:cardsTarget()
     return 1600, 1010
 end
 
+-- Niebieska liczba poleglych hero (lapka ponizej, liczba widoczna).
+function GT:fallenTarget()
+    if stageHUD and stageHUD.getCardsUsedNumberPosition then
+        local x, y = stageHUD:getCardsUsedNumberPosition()
+        return x + 10, y - 62
+    end
+    return 1760, 1000
+end
+
 function GT:lifeTarget()
     if stageHUD and stageHUD.getIzzyLifeBarTarget then
         local x, y = stageHUD:getIzzyLifeBarTarget()
@@ -7033,6 +7029,8 @@ function GT:updateAct(dt)
         if (a.kind == "hero" or a.kind == "melee") and a.cardId then
             local cost = getHeroRespectCost and getHeroRespectCost(a.cardId) or 0
             if (respect or 0) < cost then respect = cost end
+        elseif a.kind == "blue" and a.id and a.id:find("_build_") then
+            if (respect or 0) < 3 then respect = 3 end
         end
         a.px, a.py = a.x, a.y
         a.step, a.t = 5, 0
@@ -7363,30 +7361,38 @@ GT["phase_4A"] = function(self, dt, t)
     end
 end
 
--- Kolory klas i statystyki: linie zmieniaja sie same co 2.5 s.
+-- Kolor karty = klasa, potem co zmieniaja (symbole), potem koszt.
 GT["phase_4B"] = function(self, dt, t)
-    local L = self:lang()
-    local list = {}
-    for _, l in ipairs(L.classes) do list[#list + 1] = l end
-    local nClasses = #list
-    for _, l in ipairs(L.stats) do list[#list + 1] = l end
-    if self.phaseStep > #list then return end
-    local idx = math.floor(t / self.AUTO_LINE) + 1
-    if idx > #list then
-        self.phaseStep = #list + 1
-        self:sayWait(L.buildPlay, "4C", {delay = .6})
-    elseif idx ~= self.phaseStep then
-        self.phaseStep = idx
-        if idx <= nClasses then
-            self:say({list[idx]})
-        else
-            self:say({L.changes[1], list[idx]})
-        end
+    if self.phaseStep == 0 then
+        self:sayWait(self:lang().classColor, "4S")
+        self.phaseStep = 1
+    end
+end
+
+GT["phase_4S"] = function(self, dt, t)
+    if self.phaseStep == 0 then
+        self:sayWait(self:lang().stats, "4K", {delay = 1.4})
+        self.phaseStep = 1
+    end
+end
+
+GT["phase_4K"] = function(self, dt, t)
+    if self.phaseStep == 0 then
+        self:pointAt(self:respectTarget())
+        self:sayWait(self:lang().buildCost, "4C")
+        self.phaseStep = 1
     end
 end
 
 GT["phase_4C"] = function(self, dt, t)
     if self.phaseStep == 0 then
+        self.phaseStep = 1
+        -- Lapka wraca z licznika na trzymana karte i ja zagrywa.
+        local a = self.act
+        if a then self:moveHand(a.x, a.y, .4) end
+        self.phaseStep = 3
+    elseif self.phaseStep == 3 and self:handArrived() then
+        self.hand.pressed = true
         self.phaseStep = 1
         self:releaseHeld(function()
             self:unfreeze()
@@ -7402,19 +7408,23 @@ end
 ------------------------------------------------------------------
 -- PUNKT 5-6: GOLD i BLUE (za free)
 ------------------------------------------------------------------
-local function gtFreeCardPhases(prefix, id, text1, text2, after)
+local function gtFreeCardPhases(prefix, id, texts, runTime, after)
+    -- Napis 1 przy wyciagnietej karcie, kolejne po DALEJ, na koniec zagranie.
     GT["phase_" .. prefix .. "A"] = function(self, dt, t)
         if self.phaseStep == 0 then
             self.phaseStep = 1
+            self.freeTextIndex = 1
             self:playCard{kind = "blue", id = id, hold = true, target = {1150, 640}, onHeld = function()
-                self:say(self:lang()[text1])
-                self:waitFor(prefix .. "B", .9)
+                self:say(self:lang()[texts[1]])
+                self:waitFor(#texts > 1 and (prefix .. "B") or (prefix .. "C"), .9)
             end}
         end
     end
     GT["phase_" .. prefix .. "B"] = function(self, dt, t)
         if self.phaseStep == 0 then
-            self:sayWait(self:lang()[text2], prefix .. "C")
+            self.freeTextIndex = (self.freeTextIndex or 1) + 1
+            local last = self.freeTextIndex >= #texts
+            self:sayWait(self:lang()[texts[self.freeTextIndex]], last and (prefix .. "C") or (prefix .. "B"))
             self.phaseStep = 1
         end
     end
@@ -7426,17 +7436,18 @@ local function gtFreeCardPhases(prefix, id, text1, text2, after)
                 self.stepAt = self.phaseTime
                 self.phaseStep = 2
             end)
-        elseif self.phaseStep == 2 and t > self.stepAt + 1.2 then
+        elseif self.phaseStep == 2 and t > self.stepAt + runTime then
             after(self)
         end
     end
 end
 
-gtFreeCardPhases("5", "free_arena_hp_x15", "gold1", "gold2", function(self)
+-- GOLD: dluzej w ruchu, zeby bylo widac rosnace HP na kartach.
+gtFreeCardPhases("5", "free_arena_hp_x15", {"gold1", "gold2", "gold3"}, 2.2, function(self)
     self:freeze()
     self:setPhase("6A")
 end)
-gtFreeCardPhases("6", "free_quick_street", "blue1", "blue2", function(self)
+gtFreeCardPhases("6", "free_quick_street", {"blue1", "blue2"}, 1.2, function(self)
     self:setPhase("6D")
 end)
 
@@ -7571,8 +7582,11 @@ GT["phase_9A"] = function(self, dt, t)
             for _, id in ipairs({"wariat","jobless"}) do table.insert(dm.heroDiscard, id) end
         end
         self:pointAt(self:cardsTarget())
-        self:sayWait(self:lang().deck1, "9B")
+        self:sayWait(self:lang().deck1, "9B", {delay = 1.8})
         self.phaseStep = 1
+    elseif self.phaseStep == 1 and t > 1.3 then
+        self:pointAt(self:fallenTarget())
+        self.phaseStep = 2
     end
 end
 
@@ -7685,7 +7699,35 @@ function GT:drawCaption(c, fadeOut)
         local y = ((n + 1) * .5 - i) * self.CAPTION_LINE
         local str, tag = line, nil
         if type(line) == "table" then str, tag = line[1], line[2] end
-        if tag and not self.CLASS_TEXT[tag] then
+        if type(line) == "table" and line.seg then
+            -- Symbole z kart + slowa w jednej linii, wysrodkowane.
+            local function tw(x) if textSize then return (textSize(x)) end return #x * 53 end
+            -- Szerokosc i skala symbolu (DMG / OVR to trzy litery).
+            local ICON = {DMG = {160, 1.0}, OVR = {160, 1.0}, HP = {105, 1.3}, SPD = {100, 1.3}, R = {80, 1.5}}
+            local gapIcon, gapSeg = 24, 64
+            local total = 0
+            for k, sg in ipairs(line.seg) do
+                local ic = ICON[sg[1]] or {100, 1.6}
+                total = total + ic[1] + gapIcon + tw(sg[2]) + (k > 1 and gapSeg or 0)
+            end
+            local x = -total * .5
+            for k, sg in ipairs(line.seg) do
+                if k > 1 then x = x + gapSeg end
+                local ic = ICON[sg[1]] or {100, 1.6}
+                local iconW = ic[1]
+                pushMatrix()
+                translate(x + iconW * .5, y)
+                scale(ic[2])
+                self:drawStatIcon(sg[1], 0, 0, 1)
+                popMatrix()
+                font("VCROSDMono")
+                fontSize(self.CAPTION_SIZE)
+                local w = tw(sg[2])
+                textMode(CENTER)
+                self:drawOutlined(sg[2], x + iconW + gapIcon + w * .5, y, 255, 255, 255, alpha)
+                x = x + iconW + gapIcon + w
+            end
+        elseif tag and not self.CLASS_TEXT[tag] then
             -- Statystyka: ikona z kart po lewej od napisu.
             local w = #str * 48
             if textSize then w = textSize(str) end
@@ -7704,7 +7746,7 @@ function GT:drawCaption(c, fadeOut)
         end
     end
     if c.small then
-        fontSize(46)
+        fontSize(51)
         local y = ((n + 1) * .5 - n) * self.CAPTION_LINE - 95
         self:drawOutlined(c.small, 0, y, 255, 255, 255, alpha)
     end
@@ -7779,16 +7821,21 @@ function GT:isHeroOpen(id)
     return info and info.startUnlocked == true
 end
 
-function GT:drawBoardCard(id, x, y, sc)
+function GT:isBaseHero(id)
+    local info = HeroRoster and HeroRoster.data and HeroRoster.data[id]
+    return info and info.startUnlocked == true
+end
+
+function GT:drawBoardCard(id, x, y, sc, face, sx)
     local hud = battleCardHUD
     if not hud then return end
     pushMatrix()
     translate(x, y)
-    scale(sc)
+    scale(sc * (sx or 1), sc)
     translate(-hud.CARD_W * .5, -hud.CARD_H * .5)
     local savedRespect = respect
     respect = 999
-    if self:isHeroOpen(id) and hud.drawHeroCardFace then
+    if face and hud.drawHeroCardFace then
         hud:drawHeroCardFace(id, nil)
     elseif hud.drawLockedCardBack then
         hud:drawLockedCardBack(true)
@@ -7808,26 +7855,36 @@ function GT:drawBoard()
 
     local plate = self.CLASS_PLATE[b.cls] or {200, 28, 38}
     local a = 255 * gtClamp(b.t / .3)
-    self:drawRedPlate(b.cls, GAME_W * .5, 1240, 700, 140, 100, a, plate)
+    self:drawRedPlate(b.cls, GAME_W * .5, 1240, 740, 150, 110, a, plate)
 
+    -- Jak plansze LUCK: najpierw rewersy, po 0.5 s odwracaja sie
+    -- tylko hero dostepni na starcie gry; reszta zostaje rewersem.
     local n = #b.heroes
     local gap = 400
     local sc = 1.2
     local startX = GAME_W * .5 - (n - 1) * gap * .5
     for i, id in ipairs(b.heroes) do
-        local ct = b.t - .25 - (i - 1) * .3
+        local ct = b.t - .15 - (i - 1) * .12
         if ct > 0 then
-            local p = gtBack(ct / .45)
             local x = startX + (i - 1) * gap
-            local y = 790 - 90 * (1 - gtEaseOut(ct / .45))
-            self:drawBoardCard(id, x, y, sc * math.max(.2, p))
-            -- Blysk przy wejsciu karty.
-            if ct < .35 then
-                local f = 1 - ct / .35
+            local pop = math.max(.2, gtBack(ct / .35))
+            local face, sx = false, 1
+            local flipAt = .5 + .35 + (i - 1) * .25
+            if self:isBaseHero(id) then
+                local fp = gtClamp((b.t - flipAt) / .32)
+                sx = math.abs(math.cos(fp * math.pi))
+                face = fp >= .5
+                if fp <= 0 then sx = 1 end
+            end
+            self:drawBoardCard(id, x, 790, sc * pop, face, math.max(.02, sx))
+            -- Blysk przy odkryciu karty.
+            local ft = b.t - (flipAt + .16)
+            if self:isBaseHero(id) and ft > 0 and ft < .4 then
+                local f = 1 - ft / .4
                 rectMode(CENTER)
                 noStroke()
-                fill(255, 255, 255, 200 * f)
-                rect(x, y, 260 * sc * (1 + .25 * (1 - f)), 372 * sc * (1 + .25 * (1 - f)))
+                fill(255, 255, 255, 210 * f)
+                rect(x, 790, 260 * sc * (1 + .2 * (1 - f)), 372 * sc * (1 + .2 * (1 - f)))
             end
         end
     end
@@ -7855,10 +7912,10 @@ function GT:draw()
     if self.nextVisible then
         local a = 255 * gtClamp(self.nextTime / .25)
         local b = self.NEXT_BOX
-        self:drawRedPlate(L.next, b.x, b.y, b.w, b.h, 72, a)
+        self:drawRedPlate(L.next, b.x, b.y, b.w, b.h, 79, a)
     end
 
-    -- POMIN: maly bialy przycisk w prawym gornym rogu.
+    -- POMIN: bialy przycisk na dole po lewej (lustro DALEJ).
     local sb = self.SKIP_BOX
     rectMode(CENTER)
     noStroke()
@@ -7866,7 +7923,7 @@ function GT:draw()
     rect(sb.x, sb.y, sb.w, sb.h)
     font("VCROSDMono")
     textMode(CENTER)
-    fontSize(50)
+    fontSize(79)
     fill(0, 0, 0, 255)
     text(L.skip, sb.x, sb.y)
 
