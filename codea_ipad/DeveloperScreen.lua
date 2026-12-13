@@ -1,6 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-13
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- SAMOUCZEK V2 | 3 respektu na start, BUILD: kolor=klasa + symbole + koszt, GOLD: patrz HP, lapka na poleglych, POMIN na dole po lewej, napisy +10%, plansze klas z odkrywaniem; podglad w menu TWORCA
+-- SAMOUCZEK V3 | opis karty na starcie: karta Kozla wyciagnieta nad reke, lapka na DMG, HP, RESPEKT i pasek klasy, potem wraca do reki; reszta jak V2
 -- FILM 11 | bieg: 9 ziomali, po kwestii Izzy staje, ekipa podchodzi, "O Jezu... moja pikawa" || DEMO FILM | ekran zakupu z muzyka filmiku 10 || karty 50 px nizej, 2 wrogow przed Izzym, izzyalc2 przy biciu || glos demo_09 na ekranie zakupu || filmik KONIEC DEMO; glosy demo_01..08 _pl/_eng; TEST: przycisk FINAL w FILMIKACH = DEMO (DEMO_FILM_TEST), zawsze odblokowany
 -- FILM 05 | dinner scene: table at the vertical screen centre, Izzy 205 px lower (feet on the chair-leg line)
 -- HERO FILM VOICE | new-hero welcome/bio voice retried every 0.15 s for 1.2 s when it fails to start (no free channel); source kept referenced
@@ -6504,6 +6504,10 @@ GT.TEXT = {
         title = "JAK GRAC",
         next = "DALEJ", skip = "POMIN", yes = "TAK", no = "NIE",
         skipQ = {"POMINAC SAMOUCZEK?", "NIE ZOBACZYSZ GO", "JUZ WIECEJ."},
+        aDmg = {"TO JEST DMG,", "CZYLI SILA CIOSU."},
+        aHp = {"TO JEST HP,", "CZYLI ZYCIE."},
+        aRsp = {"TO JEST RESPEKT,", "CZYLI KOSZT KARTY."},
+        aBand = {"A TO JEST", {"KOLOR KLASY.", "TANK"}},
         respect = {"TO JEST RESPEKT.", "TYM PLACISZ", "ZA SWOJA EKIPE."},
         cost = {"TYLE KOSZTUJE", "ZAGRANIE TEJ KARTY."},
         drag = {"PRZECIAGNIJ KARTE", "NA ARENE, A HERO", "RUSZY DO WALKI."},
@@ -6546,6 +6550,10 @@ GT.TEXT = {
         title = "HOW TO PLAY",
         next = "NEXT", skip = "SKIP", yes = "YES", no = "NO",
         skipQ = {"SKIP THE TUTORIAL?", "YOU WON'T SEE IT", "AGAIN."},
+        aDmg = {"THIS IS DMG,", "THE HIT DAMAGE."},
+        aHp = {"THIS IS HP,", "THE HEALTH."},
+        aRsp = {"THIS IS RESPECT,", "THE CARD COST."},
+        aBand = {"AND THIS IS", {"THE CLASS COLOR.", "TANK"}},
         respect = {"THIS IS RESPECT.", "YOU PAY WITH IT", "FOR YOUR CREW."},
         cost = {"THIS IS WHAT IT COSTS", "TO PLAY THIS CARD."},
         drag = {"DRAG THE CARD", "ONTO THE ARENA,", "AND YOUR HERO JOINS IN."},
@@ -6729,6 +6737,7 @@ function GT:start(onDone)
     self.handFrom = nil
     self.handFade = false
     self.act = nil
+    self.anat = nil
     self.ring = nil
     self.board = nil
     self.feeding = false
@@ -6739,6 +6748,7 @@ end
 
 function GT:finish(skipped)
     if not self.active then return end
+    self:releaseAnatomy()
     self:releaseFakeTouch()
     self.active = false
     self.frozen = false
@@ -7227,7 +7237,146 @@ end
 -- PUNKT 1: respekt, koszt, zagranie
 ------------------------------------------------------------------
 GT["phase_title"] = function(self, dt, t)
-    if t > 2.6 then self:setPhase("1A") end
+    if t > 2.6 then self:setPhase("0A") end
+end
+
+------------------------------------------------------------------
+-- PUNKT 0: OPIS KARTY (karta Kozla wyciagnieta nad reke)
+------------------------------------------------------------------
+-- Gdzie stoi karta: x jak karta taktyki, y w polowie miedzy taktyka a reka.
+function GT:anatomyTarget()
+    local hud = battleCardHUD
+    local x, topY = 844, 858
+    if hud and hud.tacticalSlots and hud.tacticalSlots[1] then
+        local tx, ty, _, ts = hud:getTacticalVisualTransform(hud.tacticalSlots[1], 1)
+        if tx then x = tx; topY = ty - hud.CARD_H * .5 * (ts or 1) end
+    end
+    local handTop = 276
+    if hud and battleDeckManager then
+        for i = 1, #battleDeckManager:getHand() do
+            local _, vy = hud:getCardVisualPose(i)
+            if vy then handTop = math.max(handTop, vy + hud.CARD_H * .5) end
+        end
+    end
+    return x, (topY + handTop) * .5
+end
+
+-- Punkt na karcie (lokalne wspolrzedne karty 260x372, y w gore) -> ekran.
+function GT:anatomyPoint(lx, ly)
+    local hud = battleCardHUD
+    local an = self.anat
+    if not hud or not an then return 1280, 600 end
+    local cy, s = hud:getDragVisualPose(an.y, hud:getFanY(an.slot))
+    local cx = hud.dragX or an.x
+    return cx + (lx - hud.CARD_W * .5) * s, cy + (ly - hud.CARD_H * .5) * s
+end
+
+function GT:anatomyCaption(lines)
+    local hud = battleCardHUD
+    local an = self.anat
+    local s = (hud and hud.dragScale or 1.25) + .035
+    local x = (hud and hud.dragX or 844) + 130 * s + 640
+    local cy = an and an.cy or 600
+    self:sayWait(lines, nil, {x = x, y = cy + 40})
+end
+
+-- Lapka wskazuje punkt na karcie, napis po prawej, DALEJ -> nastepna faza.
+local function gtAnatomyPhase(name, lx, ly, key, nextPhase)
+    GT["phase_" .. name] = function(self, dt, t)
+        if self.phaseStep == 0 then
+            self.phaseStep = 1
+            self.hand.pressed = false
+            self:moveHand(self:anatomyPoint(lx, ly))
+            self:anatomyCaption(self:lang()[key])
+            self.waitNext = nextPhase
+        end
+    end
+end
+
+GT["phase_0A"] = function(self, dt, t)
+    local hud = battleCardHUD
+    if self.phaseStep == 0 then
+        local slot = self:findHandSlot("hero", "sasha")
+        local gx, gy = self:cardGrab(slot)
+        if not gx then
+            if t > 4 then self:setPhase("1A") end
+            return
+        end
+        self:pointAt(gx, gy)
+        self.anat = {slot = slot}
+        self.phaseStep = 1
+    elseif self.phaseStep == 1 then
+        if not self:handArrived() or (hud and hud.handTransition) then return end
+        local an = self.anat
+        local gx, gy = self:cardGrab(an.slot)
+        if not gx then self.anat = nil; self:setPhase("1A"); return end
+        an.sx, an.sy, an.x, an.y = gx, gy, gx, gy
+        an.oldScale = hud.dragScale
+        hud.dragScale = 1.25
+        self.hand.x, self.hand.y = gx, gy
+        self.hand.pressed = true
+        self:fakeTouch(BEGAN, gx, gy)
+        an.down = true
+        local tx, cy = self:anatomyTarget()
+        an.tx, an.cy = tx, cy
+        -- Srodek karty = dotyk + uniesienie wizualne.
+        an.ty = cy - (hud.dragLiftVisual or 18)
+        an.t = 0
+        self.phaseStep = 2
+    elseif self.phaseStep == 2 then
+        local an = self.anat
+        an.t = an.t + dt
+        local p = gtEaseInOut(an.t / .75)
+        an.x = an.sx + (an.tx - an.sx) * p
+        an.y = an.sy + (an.ty - an.sy) * p
+        self:fakeTouch(MOVING, an.x, an.y)
+        self.hand.x, self.hand.y = an.x, an.y
+        if an.t >= .75 then
+            self.phaseStep = 3
+            self:setPhase("0B")
+        end
+    end
+end
+
+-- Pozycje z ukladu karty hero (prawa kolumna: DMG, HP, RESPEKT; pasek u gory).
+gtAnatomyPhase("0B", 236, 296, "aDmg", "0C")
+gtAnatomyPhase("0C", 236, 225, "aHp", "0D")
+gtAnatomyPhase("0D", 236, 161, "aRsp", "0E")
+gtAnatomyPhase("0E", 222, 354, "aBand", "0F")
+
+-- Karta wraca do reki, lecimy dalej z punktem 1.
+GT["phase_0F"] = function(self, dt, t)
+    local an = self.anat
+    if not an then self:setPhase("1A"); return end
+    if self.phaseStep == 0 then
+        self.phaseStep = 1
+        self.handFade = true
+        an.px, an.py, an.t = an.x, an.y, 0
+    elseif self.phaseStep == 1 then
+        an.t = an.t + dt
+        local p = gtEaseInOut(an.t / .5)
+        an.x = an.px + (an.sx - an.px) * p
+        an.y = an.py + (an.sy - an.py) * p
+        self:fakeTouch(MOVING, an.x, an.y)
+        if an.t >= .5 then
+            self:releaseAnatomy()
+            self.phaseStep = 2
+        end
+    elseif self.phaseStep == 2 and t > .95 then
+        self:setPhase("1A")
+    end
+end
+
+function GT:releaseAnatomy()
+    local an = self.anat
+    if not an then return end
+    if an.down then
+        self:fakeTouch(ENDED, an.x, an.y)
+        an.down = false
+    end
+    if battleCardHUD and an.oldScale then battleCardHUD.dragScale = an.oldScale end
+    self.hand.pressed = false
+    self.anat = nil
 end
 
 GT["phase_1A"] = function(self, dt, t)
