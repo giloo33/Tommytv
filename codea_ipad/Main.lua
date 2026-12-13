@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-13
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- SAMOUCZEK AUTO | raz po intro przed wyborem druzyny (tylko gdy intro ogladane pierwszy raz), znacznik hooligans_tutorial_seen; FILMIKI: przycisk SAMOUCZEK
 -- SAMOUCZEK | zaczepy GameTutorial (dt w walce, nakladka, dotyk); podglad w menu TWORCA (SAMOUCZEK), TUTORIAL_TEST: tez SCENA FINALOWA w FILMIKACH
 -- DEMO PODGLAD | przycisk SCENA FINALOWA w FILMIKACH = DEMO, zawsze odblokowany gdy DEMO_FILM_TEST
 -- FRANCO EARLY | columns 1-4 Franco counter scales by column (S 3+1 / 4+2 / 5+2, smaller reserve); ZOMO/Bolo unchanged
@@ -9867,9 +9868,19 @@ local function isStoryIntroWatched()
     return ok and v == true
 end
 
+-- SAMOUCZEK: pokazywany sam tylko raz, po pierwszym intro, przed wyborem druzyny.
+local TUTORIAL_SEEN_KEY = "hooligans_tutorial_seen"
+local tutorialAutoPending = false
+local function isTutorialSeen()
+    local ok,v = pcall(readLocalData,TUTORIAL_SEEN_KEY)
+    return ok and v == true
+end
+
 function openStoryIntro()
     local scenes=CAMPAIGN_INTRO_SCENES
     local index=0
+    -- Gracz, ktory juz kiedys obejrzal intro, nie dostaje samouczka automatycznie.
+    tutorialAutoPending = GameTutorial ~= nil and not isStoryIntroWatched() and not isTutorialSeen()
     -- Drugi i kazdy kolejny start: obok DALEJ pojawia sie GRAJ.
     if CutsceneSkip then CutsceneSkip.playShortcut = isStoryIntroWatched() end
     local function advance()
@@ -9891,6 +9902,14 @@ function openTeamSelectForNewGame()
     if saveManager and saveManager.hasActiveRun and saveManager:hasActiveRun() then
         if PlaytestStats then PlaytestStats:add("runsQuit") end
         saveManager:clearRun()
+    end
+    if tutorialAutoPending and GameTutorial then
+        tutorialAutoPending = false
+        if stopIzzyVoice then stopIzzyVoice() end
+        if GameTutorial:start(function()
+            if saveLocalData then pcall(saveLocalData,TUTORIAL_SEEN_KEY,true) end
+            openTeamSelectFromMenu()
+        end) then return end
     end
     openTeamSelectFromMenu()
 end
@@ -9915,6 +9934,12 @@ local function openMenuFilm(id)
     local function returnToFilms() gameState="main_menu" end
     -- SCENA SPECJALNA nie gra sama: tylko przycisk SCENA FINALOWA (bonusReplay).
     if id=="bonus" then return false end
+    -- SAMOUCZEK z FILMIKOW: zawsze dostepny, po nim powrot do listy.
+    if id=="tutorial" then
+        if not GameTutorial then return false end
+        stopIzzyVoice()
+        return GameTutorial:start(returnToFilms)
+    end
     -- SCENA FINALOWA z listy FILMIKI: ponowne obejrzenie po zdobyciu nagrody.
     if id=="bonusReplay" then
         -- TEST: podglad SAMOUCZKA (TUTORIAL_TEST) pod przyciskiem SCENA FINALOWA.
