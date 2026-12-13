@@ -1,5 +1,6 @@
--- Main.lua | 2026-12-12
+-- Main.lua | 2026-12-13
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- SAMOUCZEK | zaczepy GameTutorial (dt w walce, nakladka, dotyk); TUTORIAL_TEST: SCENA FINALOWA w FILMIKACH = podglad samouczka
 -- DEMO PODGLAD | przycisk SCENA FINALOWA w FILMIKACH = DEMO, zawsze odblokowany gdy DEMO_FILM_TEST
 -- FRANCO EARLY | columns 1-4 Franco counter scales by column (S 3+1 / 4+2 / 5+2, smaller reserve); ZOMO/Bolo unchanged
 -- FREE HERO FIX | nextHeroRespectFree reset with arena card upgrades (no 0 RESPECT carry-over to Team Manager / next arena)
@@ -9916,6 +9917,11 @@ local function openMenuFilm(id)
     if id=="bonus" then return false end
     -- SCENA FINALOWA z listy FILMIKI: ponowne obejrzenie po zdobyciu nagrody.
     if id=="bonusReplay" then
+        -- TEST: podglad SAMOUCZKA (TUTORIAL_TEST) pod przyciskiem SCENA FINALOWA.
+        if TUTORIAL_TEST and GameTutorial then
+            stopIzzyVoice()
+            return GameTutorial:start(function() openMainMenu() end)
+        end
         -- TEST: podglad filmiku KONIEC DEMO zawsze dostepny (DEMO_FILM_TEST).
         if DEMO_FILM_TEST then
             stopIzzyVoice()
@@ -17784,6 +17790,11 @@ function draw()
         dt = 0
     end
 
+    -- SAMOUCZEK: gra stoi (dt = 0), samouczek liczy wlasny czas.
+    if gameState == "battle" and GameTutorial and GameTutorial.active then
+        dt = GameTutorial:battleDt(dt or 0)
+    end
+
     if gameState == "battle" and not pendingStageClearData and not stageClearScreen
         and not defeatScreen and not pendingIzzyDefeatHandExit
         and achievementManager and achievementManager.battleState then
@@ -18212,6 +18223,7 @@ function drawBattleArenaFrame()
         stageClearScreen:draw()
     end
 
+    if GameTutorial and GameTutorial.active then GameTutorial:draw() end
     if runPauseMenu and runPauseMenu:isActive() then runPauseMenu:draw() end
     if runDeckScreen then runDeckScreen:draw() end
 
@@ -18330,6 +18342,9 @@ function touched(touch)
 
     -- Ekran ladowania przy starcie nie reaguje na dotyk.
     if startupLoader then return end
+
+    -- SAMOUCZEK przejmuje dotyk (DALEJ / POMIN); lapka gra sztucznym dotykiem.
+    if GameTutorial and GameTutorial.active and GameTutorial:touched(touch) then return end
 
     -- Podczas globalnego przejscia ekranowego blokujemy wszystkie dotkniecia,
     -- aby pod czarnymi pikselami nie wykonac podwojnego klikniecia.

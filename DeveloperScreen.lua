@@ -1,5 +1,6 @@
--- DeveloperScreen.lua | 2026-12-12
+-- DeveloperScreen.lua | 2026-12-13
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- SAMOUCZEK | GameTutorial: punkt 1 (respekt, koszt karty, zagranie Kozla), lapka tutorial_hand, DALEJ/POMIN
 -- DEMO GRY | ekran zakupu: platnosc Google Play, CHWILECZKE..., DZIEKI! GRA ODBLOKOWANA; DEMO_FILM_TEST wylaczony
 -- FILM 11 | bieg: 9 ziomali, po kwestii Izzy staje, ekipa podchodzi, "O Jezu... moja pikawa" || DEMO FILM | ekran zakupu z muzyka filmiku 10 || karty 50 px nizej, 2 wrogow przed Izzym, izzyalc2 przy biciu || glos demo_09 na ekranie zakupu || filmik KONIEC DEMO (poscig, twarz, worek, mapa, karty BUILD, karty z achievementow, sklep z butami, bieg ekipy, ekran zakupu); glosy demo_01..08 _pl/_eng; TEST: FINAL w FILMIKACH odtwarza ten filmik (DEMO_FILM_TEST)
 -- STARTUP V21 | logo na ekranie startowym o 30% wieksze (srodek na 81% wysokosci)
@@ -6530,4 +6531,606 @@ function CampaignFilms.create(id,onFinished)
     local scene=constructor(onFinished)
     if id>=1 and id<=6 then return FlashbackFilm(scene) end
     return scene
+end
+
+
+------------------------------------------------------------------
+-- SAMOUCZEK "JAK GRAC" (GameTutorial)
+-- Prawdziwa walka w trybie pokazowym: staly uklad reki, gra stoi
+-- w waznych momentach, lapka zagrywa karty sztucznym dotykiem,
+-- napisy wylatuja od Izziego i czekaja na DALEJ.
+-- Zaczepy w Main.lua: draw (dt), draw (nakladka), touched.
+------------------------------------------------------------------
+GameTutorial = GameTutorial or {active=false}
+local GT = GameTutorial
+
+-- Czubek palca w PNG tutorial_hand (248x248), od lewego gornego rogu.
+GT.HAND_W = 248
+GT.HAND_TIP_X = 24
+GT.HAND_TIP_Y = 52.8
+
+GT.CAPTION_SIZE = 80
+GT.CAPTION_LINE = 96
+GT.CAPTION_X = 1280
+GT.CAPTION_Y = 700
+GT.NEXT_BOX = {x=2300,y=175,w=380,h=130}
+GT.SKIP_BOX = {x=2330,y=1150,w=260,h=90}
+GT.TOUCH_ID = 9001
+
+GT.TEXT = {
+    PL = {
+        title = "JAK GRAC",
+        next = "DALEJ", skip = "POMIN", yes = "TAK", no = "NIE",
+        skipQ = {"POMINAC SAMOUCZEK?", "NIE ZOBACZYSZ GO", "JUZ WIECEJ."},
+        respect = {"TO JEST RESPEKT.", "TYM PLACISZ", "ZA SWOJA EKIPE."},
+        cost = {"TYLE KOSZTUJE", "ZAGRANIE TEJ KARTY."},
+        drag = {"PRZECIAGNIJ KARTE", "NA ARENE, A HERO", "RUSZY DO WALKI."},
+        endPreview = {"KONIEC PUNKTU 1"}
+    },
+    EN = {
+        title = "HOW TO PLAY",
+        next = "NEXT", skip = "SKIP", yes = "YES", no = "NO",
+        skipQ = {"SKIP THE TUTORIAL?", "YOU WON'T SEE IT", "AGAIN."},
+        respect = {"THIS IS RESPECT.", "YOU PAY WITH IT", "FOR YOUR CREW."},
+        cost = {"THIS IS WHAT IT COSTS", "TO PLAY THIS CARD."},
+        drag = {"DRAG THE CARD", "ONTO THE ARENA,", "AND YOUR HERO JOINS IN."},
+        endPreview = {"END OF PART 1"}
+    }
+}
+
+local function gtClamp(v) return math.max(0, math.min(1, v)) end
+local function gtEaseOut(t) t = gtClamp(t); return 1 - (1 - t) * (1 - t) end
+local function gtEaseInOut(t) t = gtClamp(t); return t * t * (3 - 2 * t) end
+local function gtBack(t)
+    t = gtClamp(t)
+    local c = 1.6
+    return 1 + (c + 1) * (t - 1) ^ 3 + c * (t - 1) ^ 2
+end
+local GT_OUTLINE = {{-4,0},{4,0},{0,-4},{0,4},{-3,-3},{3,3},{-3,3},{3,-3}}
+
+function GT:lang()
+    local en = Localization and Localization.currentLanguage == "EN"
+    return en and self.TEXT.EN or self.TEXT.PL
+end
+
+function GT:handImage()
+    if self._hand == nil then
+        local ok, img = pcall(function() return readImageCompat(asset["tutorial_hand"]) end)
+        self._hand = (ok and img) or false
+    end
+    return self._hand or nil
+end
+
+------------------------------------------------------------------
+-- START / KONIEC
+------------------------------------------------------------------
+function GT:start(onDone)
+    self.onDone = onDone
+    resetBattleRunForTeamSelect("STANDARD")
+    developerBossTestActive = false
+    activeMapBattleNodeId = nil
+    activeMapBattleNodeType = "tutorial"
+    activeMapBattleTier = 1
+    activeMapBattleColumn = 1
+    activeNormalFightScenarioFamily = "TUTORIAL"
+
+    -- Talia: hero z reki + Bimber jako pierwsza dobierana karta.
+    selectedBattleHeroDeck = {"ojciec","sebix","sasha","maria","wariat","chudy","chudy","jobless"}
+    selectedBattleHeroes = getUniqueHeroIds(selectedBattleHeroDeck)
+    selectedBattleTacticCards = {"tactical_army"}
+    selectedBattleBlueDeck = selectedBattleTacticCards
+
+    -- Fale wroga ustawi samouczek sam; na razie brama zamknieta.
+    LEVEL_1_WAVES = {{randomGroups={1}, randomEnemyKinds={"pala"}, spawnInterval=.5, nextDelay=1, overlapLiving=0}}
+    setupBattleHeroButtons()
+    levelWaveWaitTimer = 99999
+
+    local dm = battleDeckManager
+    local function card(kind, id)
+        local c = dm:makeCard(kind, id)
+        c.lockRemaining = 0
+        return c
+    end
+    dm.hand = {
+        card("hero", "sebix"),
+        card("blue", "free_quick_street"),
+        card("hero", "sasha"),
+        card("blue", "free_arena_hp_x15"),
+        card("hero", "maria"),
+        card("hero", "wariat"),
+        card("blue", "tank_build_damage_x125")
+    }
+    -- Bimber wchodzi jako pierwszy po zagraniu Kozla.
+    if dm.heroDrawPile then
+        for i = #dm.heroDrawPile, 1, -1 do
+            if dm.heroDrawPile[i] == "ojciec" then table.remove(dm.heroDrawPile, i) end
+        end
+        table.insert(dm.heroDrawPile, "ojciec")
+        table.insert(dm.heroDrawPile, 1, "ojciec")
+    end
+    for k in pairs(heroCooldownRemaining or {}) do heroCooldownRemaining[k] = 0 end
+
+    if GameArenaOpeningVoice then GameArenaOpeningVoice.pending = false end
+    if izzy then
+        izzy.x = izzy.homeX or izzy.x
+        izzy.state = "stand"
+        izzy.isMoving = false
+        izzy.facing = 1
+    end
+    if IzzyArenaStart then IzzyArenaStart.arena, IzzyArenaStart.izzy = enemies, izzy end
+    respect = 0
+
+    gameState = "battle"
+    self.active = true
+    self.frozen = true
+    self.phase = "title"
+    self.phaseTime = 0
+    self.time = 0
+    self.caption = nil
+    self.oldCaptions = {}
+    self.nextVisible = false
+    self.nextTime = 0
+    self.skipAsk = false
+    self.hand = {x = GAME_W + 300, y = 300, alpha = 0, pressed = false}
+    self.handFrom = nil
+    self.drag = nil
+    self.ring = nil
+    self.feeding = false
+    return true
+end
+
+function GT:finish(skipped)
+    if not self.active then return end
+    self:releaseFakeTouch()
+    self.active = false
+    self.frozen = false
+    resetBattleRunForTeamSelect()
+    if resetRunDevelopment then resetRunDevelopment() end
+    if stopIzzyVoice then stopIzzyVoice() end
+    local done = self.onDone
+    self.onDone = nil
+    if done then done(skipped == true) end
+end
+
+------------------------------------------------------------------
+-- SZTUCZNY DOTYK (lapka gra jak palec gracza)
+------------------------------------------------------------------
+function GT:fakeTouch(state, gx, gy)
+    self.feeding = true
+    local sx = GAME_VIEW_X + gx * GAME_SCALE
+    local sy = GAME_VIEW_Y + gy * GAME_SCALE
+    pcall(touched, {x = sx, y = sy, state = state, id = self.TOUCH_ID, tapCount = 1, deltaX = 0, deltaY = 0})
+    self.feeding = false
+end
+
+function GT:releaseFakeTouch()
+    if self.drag and self.drag.down then
+        self:fakeTouch(ENDED, self.drag.x, self.drag.y)
+        self.drag.down = false
+    end
+end
+
+------------------------------------------------------------------
+-- NAPISY OD IZZIEGO
+------------------------------------------------------------------
+function GT:say(lines)
+    if self.caption then
+        self.caption.fading = 0
+        table.insert(self.oldCaptions, self.caption)
+    end
+    local sx, sy = 400, 640
+    if izzy then sx, sy = izzy.x or sx, (izzy.y or 400) + 250 end
+    self.caption = {lines = lines, t = 0, sx = sx, sy = sy}
+    self.nextVisible = false
+end
+
+function GT:clearCaption()
+    if self.caption then
+        self.caption.fading = 0
+        table.insert(self.oldCaptions, self.caption)
+        self.caption = nil
+    end
+end
+
+function GT:showNext()
+    if not self.nextVisible then
+        self.nextVisible = true
+        self.nextTime = 0
+    end
+end
+
+------------------------------------------------------------------
+-- LAPKA
+------------------------------------------------------------------
+function GT:moveHand(tx, ty, duration)
+    local h = self.hand
+    self.handFrom = {x = h.x, y = h.y, tx = tx, ty = ty, t = 0, d = duration or .6}
+end
+
+function GT:updateHand(dt)
+    local h = self.hand
+    if self.handFade then
+        h.alpha = math.max(0, h.alpha - dt * 700)
+        if h.alpha <= 0 then self.handFade = false end
+    else
+        h.alpha = math.min(255, h.alpha + dt * 900)
+    end
+    local m = self.handFrom
+    if m then
+        m.t = m.t + dt
+        local p = gtEaseInOut(m.t / m.d)
+        h.x = m.x + (m.tx - m.x) * p
+        h.y = m.y + (m.ty - m.y) * p
+        if m.t >= m.d then self.handFrom = nil end
+    end
+end
+
+function GT:handArrived()
+    return self.handFrom == nil
+end
+
+------------------------------------------------------------------
+-- POZYCJE NA EKRANIE
+------------------------------------------------------------------
+function GT:respectTarget()
+    if respectHUD and respectHUD.getCurrentNumberPosition then
+        local x, y = respectHUD:getCurrentNumberPosition()
+        return x + 62, y - 30
+    end
+    return 460, 1030
+end
+
+function GT:findHandSlot(kind, id)
+    local hand = battleDeckManager and battleDeckManager:getHand() or {}
+    for slot = 1, 8 do
+        local c = hand[slot]
+        if c and c.kind == kind and c.id == id then return slot end
+    end
+    return nil
+end
+
+-- Punkt chwytu karty: nisko, przy nazwie, zeby lapka nie zaslaniala kosztu.
+function GT:cardCenter(slot)
+    if not battleCardHUD or not slot then return nil end
+    local x, y = battleCardHUD:getCardVisualPose(slot)
+    if not x then return nil end
+    return x - 40, math.max(14, y - 90)
+end
+
+------------------------------------------------------------------
+-- ZACZEPY Z MAIN.LUA
+------------------------------------------------------------------
+-- Wywolywane raz na klatke w walce; zwraca dt dla logiki walki.
+function GT:battleDt(dt)
+    if not self.active then return dt end
+    dt = dt or 0
+    self:update(dt)
+    if not self.active then return dt end
+    if self.frozen then
+        if izzy and izzy.updateIdleAnimation and izzy.state == "stand" then izzy:updateIdleAnimation(dt) end
+        if battleCardHUD and battleCardHUD.update then battleCardHUD:update(dt) end
+        return 0
+    end
+    return dt
+end
+
+-- Wszystkie prawdziwe dotkniecia ida do samouczka (DALEJ / POMIN).
+function GT:touched(touch)
+    if not self.active or self.feeding then return false end
+    if touch.state ~= BEGAN then return true end
+    local gt = gameTouch(touch)
+    local function inside(b, scaleV)
+        scaleV = scaleV or 1
+        return math.abs(gt.x - b.x) <= b.w * .5 * scaleV and math.abs(gt.y - b.y) <= b.h * .5 * scaleV
+    end
+    if self.skipAsk then
+        if inside({x = 1080, y = 560, w = 300, h = 120}) then
+            self.skipAsk = false
+            self:finish(true)
+        elseif inside({x = 1480, y = 560, w = 300, h = 120}) then
+            self.skipAsk = false
+        end
+        return true
+    end
+    if inside(self.SKIP_BOX, 1.15) then
+        self.skipAsk = true
+        return true
+    end
+    if self.nextVisible and self.nextTime > .25 and inside(self.NEXT_BOX, 1.15) then
+        self.nextVisible = false
+        if playGameSound then pcall(playGameSound, "ui_click") end
+        self:onNext()
+        return true
+    end
+    return true
+end
+
+------------------------------------------------------------------
+-- SCENARIUSZ
+------------------------------------------------------------------
+function GT:setPhase(name)
+    self.phase = name
+    self.phaseTime = 0
+    self.phaseStep = 0
+end
+
+function GT:onNext()
+    if self.phase == "1A" then
+        self:clearCaption()
+        self:setPhase("1B")
+    elseif self.phase == "1B" then
+        self:clearCaption()
+        self.ring = nil
+        self:setPhase("1C")
+    elseif self.phase == "1C_end" then
+        self:finish(false)
+    end
+end
+
+function GT:update(dt)
+    if self.skipAsk then return end
+    self.time = self.time + dt
+    self.phaseTime = self.phaseTime + dt
+    if self.nextVisible then self.nextTime = self.nextTime + dt end
+    if self.caption then self.caption.t = self.caption.t + dt end
+    for i = #self.oldCaptions, 1, -1 do
+        local c = self.oldCaptions[i]
+        c.fading = c.fading + dt
+        if c.fading > .35 then table.remove(self.oldCaptions, i) end
+    end
+    self:updateHand(dt)
+    local L = self:lang()
+    local t = self.phaseTime
+
+    -- Respekt rosnie, choc reszta gry stoi.
+    if self.frozen and (self.phase == "title" or self.phase == "1A" or self.phase == "1B") then
+        if updateRespect then updateRespect(dt) end
+    end
+
+    if self.phase == "title" then
+        if t > 2.6 then self:setPhase("1A") end
+
+    elseif self.phase == "1A" then
+        if self.phaseStep == 0 then
+            self:say(L.respect)
+            local tx, ty = self:respectTarget()
+            self.hand.x, self.hand.y = 1500, 300
+            self:moveHand(tx, ty, .8)
+            self.phaseStep = 1
+        elseif self.phaseStep == 1 and t > 1.0 then
+            self:showNext()
+            self.phaseStep = 2
+        end
+
+    elseif self.phase == "1B" then
+        local slot = self:findHandSlot("hero", "sasha")
+        if self.phaseStep == 0 then
+            local x, y = self:cardCenter(slot)
+            if x then self:moveHand(x, y, .7) end
+            self.phaseStep = 1
+        elseif self.phaseStep == 1 and self:handArrived() then
+            local x, y = self:cardCenter(slot)
+            self.hand.pressed = true
+            self.drag = {sx = x, sy = y, x = x, y = y, down = true, t = 0}
+            self:fakeTouch(BEGAN, x, y)
+            self.phaseStep = 2
+        elseif self.phaseStep == 2 then
+            local d = self.drag
+            d.t = d.t + dt
+            local p = gtEaseOut(d.t / .35)
+            d.x, d.y = d.sx, d.sy + 75 * p
+            self:fakeTouch(MOVING, d.x, d.y)
+            self.hand.x, self.hand.y = d.x, d.y
+            if d.t >= .35 then
+                self:say(L.cost)
+                self.ring = {t = 0}
+                self.phaseStep = 3
+                self.stepTime = 0
+            end
+        elseif self.phaseStep == 3 then
+            self.stepTime = self.stepTime + dt
+            if self.stepTime > .9 then self:showNext(); self.phaseStep = 4 end
+        end
+
+    elseif self.phase == "1C" then
+        local d = self.drag
+        if self.phaseStep == 0 then
+            self:say(L.drag)
+            self.stepTime = 0
+            self.phaseStep = 1
+        elseif self.phaseStep == 1 then
+            self.stepTime = self.stepTime + dt
+            if self.stepTime > 1.0 and d then
+                -- Na wszelki wypadek respekt musi wystarczyc na zagranie.
+                local cost = getHeroRespectCost and getHeroRespectCost("sasha") or 0
+                if (respect or 0) < cost then respect = cost end
+                d.px, d.py, d.t = d.x, d.y, 0
+                self.phaseStep = 2
+            end
+        elseif self.phaseStep == 2 then
+            d.t = d.t + dt
+            local dur = 1.0
+            local p = gtEaseInOut(d.t / dur)
+            local tx, ty = 760, 470
+            -- Najpierw w gore, potem w bok: karta nie miesza sie w wachlarzu.
+            local up = gtEaseOut(math.min(1, p * 1.8))
+            d.x = d.px + (tx - d.px) * p
+            d.y = d.py + (ty - d.py) * up
+            self:fakeTouch(MOVING, d.x, d.y)
+            self.hand.x, self.hand.y = d.x, d.y
+            if d.t >= dur then
+                self:fakeTouch(ENDED, d.x, d.y)
+                d.down = false
+                self.hand.pressed = false
+                self.frozen = false
+                self.stepTime = 0
+                self.phaseStep = 3
+                self.handFade = true
+            end
+        elseif self.phaseStep == 3 then
+            self.stepTime = self.stepTime + dt
+            if self.stepTime > 1.0 and self.caption then self:clearCaption() end
+            if self.stepTime > 2.4 then
+                self.frozen = true
+                self:say(L.endPreview)
+                self:setPhase("1C_end")
+            end
+        end
+
+    elseif self.phase == "1C_end" then
+        if t > .9 then self:showNext() end
+    end
+
+    if self.ring then self.ring.t = self.ring.t + dt end
+end
+
+------------------------------------------------------------------
+-- RYSOWANIE
+------------------------------------------------------------------
+function GT:drawOutlined(str, x, y, r, g, b, a)
+    fill(0, 0, 0, a)
+    for _, o in ipairs(GT_OUTLINE) do text(str, x + o[1], y + o[2]) end
+    fill(r, g, b, a)
+    text(str, x, y)
+end
+
+function GT:drawCaption(c, fadeOut)
+    local appear = gtBack(c.t / .45)
+    local alpha = 255 * gtClamp(c.t / .25)
+    local rise = 0
+    if fadeOut then
+        alpha = 255 * (1 - gtClamp(c.fading / .3))
+        rise = 40 * gtClamp(c.fading / .3)
+        appear = 1
+    end
+    if alpha <= 0 then return end
+    local p = gtEaseOut(c.t / .45)
+    if fadeOut then p = 1 end
+    local cx = c.sx + (self.CAPTION_X - c.sx) * p
+    local cy = c.sy + (self.CAPTION_Y - c.sy) * p + rise
+    local pulse = 1 + .025 * math.sin(self.time * 5.2)
+    local s = math.max(.12, .15 + .85 * appear) * pulse
+    local n = #c.lines
+    pushMatrix()
+    translate(cx, cy)
+    scale(s)
+    font("VCROSDMono")
+    textMode(CENTER)
+    fontSize(self.CAPTION_SIZE)
+    for i, line in ipairs(c.lines) do
+        local y = ((n + 1) * .5 - i) * self.CAPTION_LINE
+        self:drawOutlined(line, 0, y, 255, 255, 255, alpha)
+    end
+    popMatrix()
+end
+
+function GT:drawRedPlate(label, x, y, w, h, size, alpha)
+    local pulse = 1 + .04 * math.sin(self.time * 4.2)
+    rectMode(CENTER)
+    noStroke()
+    fill(200, 28, 38, alpha or 255)
+    rect(x, y, w * pulse, h * pulse)
+    font("VCROSDMono")
+    textMode(CENTER)
+    fontSize(size * pulse)
+    fill(255, 255, 255, alpha or 255)
+    text(label, x, y)
+end
+
+function GT:drawHand()
+    local h = self.hand
+    if h.alpha <= 0 then return end
+    local img = self:handImage()
+    local s = h.pressed and .9 or 1
+    local w = self.HAND_W * s
+    local left = h.x - self.HAND_TIP_X * s
+    local bottom = h.y + self.HAND_TIP_Y * s - w
+    if h.pressed then
+        noFill()
+        stroke(255, 255, 255, 160)
+        strokeWidth(6)
+        ellipse(h.x, h.y, 70 + 12 * math.sin(self.time * 8))
+        noStroke()
+    end
+    if img then
+        tint(255, 255, 255, h.alpha)
+        spriteMode(CORNER)
+        sprite(img, left, bottom, w, w)
+        noTint()
+    else
+        fill(255, 255, 255, h.alpha)
+        noStroke()
+        ellipse(h.x, h.y, 40)
+    end
+end
+
+function GT:drawCostRing()
+    local r = self.ring
+    if not r or not battleCardHUD or not battleCardHUD.dragActive or not battleCardHUD.getDragVisualPose then return end
+    local hud = battleCardHUD
+    local fanY = hud:getFanY(hud.dragSlot)
+    local y, sc = hud:getDragVisualPose(hud.dragY or fanY, fanY)
+    local x = hud.dragX
+    -- Koszt RESPECT na karcie hero: srodek (195.9; 211.15 od gory).
+    local cx = x + (195.9 - hud.CARD_W * .5) * sc
+    local cy = y + ((hud.CARD_H - 211.15) - hud.CARD_H * .5) * sc
+    local pulse = 1 + .12 * math.sin(r.t * 7)
+    noFill()
+    stroke(255, 230, 40, 255)
+    strokeWidth(8)
+    ellipse(cx, cy, 105 * sc * pulse)
+    noStroke()
+end
+
+function GT:draw()
+    if not self.active then return end
+    local L = self:lang()
+    pushStyle()
+
+    if self.phase == "title" then
+        local a = 255 * math.min(gtClamp(self.phaseTime / .3), gtClamp((2.6 - self.phaseTime) / .4))
+        self:drawRedPlate(L.title, GAME_W * .5, GAME_H * .56, 900, 150, 110, a)
+    end
+
+    self:drawCostRing()
+
+    for _, c in ipairs(self.oldCaptions) do self:drawCaption(c, true) end
+    if self.caption then self:drawCaption(self.caption, false) end
+
+    self:drawHand()
+
+    if self.nextVisible then
+        local a = 255 * gtClamp(self.nextTime / .25)
+        local b = self.NEXT_BOX
+        self:drawRedPlate(L.next, b.x, b.y, b.w, b.h, 72, a)
+    end
+
+    -- POMIN: maly bialy przycisk w prawym gornym rogu.
+    local sb = self.SKIP_BOX
+    rectMode(CENTER)
+    noStroke()
+    fill(255, 255, 255, 235)
+    rect(sb.x, sb.y, sb.w, sb.h)
+    font("VCROSDMono")
+    textMode(CENTER)
+    fontSize(50)
+    fill(0, 0, 0, 255)
+    text(L.skip, sb.x, sb.y)
+
+    if self.skipAsk then
+        fill(0, 0, 0, 190)
+        rect(GAME_W * .5, GAME_H * .5, GAME_W + 40, GAME_H + 40)
+        fontSize(self.CAPTION_SIZE)
+        for i, line in ipairs(L.skipQ) do
+            self:drawOutlined(line, GAME_W * .5, 900 - (i - 1) * self.CAPTION_LINE, 255, 255, 255, 255)
+        end
+        self:drawRedPlate(L.yes, 1080, 560, 300, 120, 64, 255)
+        fill(255, 255, 255, 235)
+        rect(1480, 560, 300, 120)
+        fontSize(64)
+        fill(0, 0, 0, 255)
+        text(L.no, 1480, 560)
+    end
+
+    popStyle()
 end

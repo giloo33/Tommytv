@@ -1,5 +1,6 @@
--- Main.lua | 2026-12-12
+-- Main.lua | 2026-12-13
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- SAMOUCZEK | zaczepy GameTutorial (dt w walce, nakladka, dotyk)
 -- DEMO FIX | filmik KONIEC DEMO: warunek z zapisu runu (pole kolumny 2+ zaliczone, demoEndShown), nie gubi sie po walce
 -- DEMO GRY | FullGame (zakup full_game przez Google Play), filmik KONIEC DEMO po kolumnie 2, kolumny 3+ tylko w pelnej grze
 -- DEMO PODGLAD | przycisk FINAL w FILMIKACH = DEMO, zawsze odblokowany gdy DEMO_FILM_TEST
@@ -21256,6 +21257,11 @@ function draw()
         dt = 0
     end
 
+    -- SAMOUCZEK: gra stoi (dt = 0), samouczek liczy wlasny czas.
+    if gameState == "battle" and GameTutorial and GameTutorial.active then
+        dt = GameTutorial:battleDt(dt or 0)
+    end
+
     if gameState == "battle" and not pendingStageClearData and not stageClearScreen
         and not defeatScreen and not pendingIzzyDefeatHandExit
         and achievementManager and achievementManager.battleState then
@@ -21689,6 +21695,7 @@ function drawBattleArenaFrame()
         stageClearScreen:draw()
     end
 
+    if GameTutorial and GameTutorial.active then GameTutorial:draw() end
     if runPauseMenu and runPauseMenu:isActive() then runPauseMenu:draw() end
     if runDeckScreen then runDeckScreen:draw() end
 
@@ -21807,6 +21814,9 @@ function touched(touch)
 
     -- Ekran ladowania przy starcie nie reaguje na dotyk.
     if startupLoader then return end
+
+    -- SAMOUCZEK przejmuje dotyk (DALEJ / POMIN); lapka gra sztucznym dotykiem.
+    if GameTutorial and GameTutorial.active and GameTutorial:touched(touch) then return end
 
     -- Podczas globalnego przejscia ekranowego blokujemy wszystkie dotkniecia,
     -- aby pod czarnymi pikselami nie wykonac podwojnego klikniecia.
