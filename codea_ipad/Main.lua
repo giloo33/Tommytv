@@ -1,5 +1,6 @@
 -- Main.lua | 2026-12-13
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- HUD Z ANDROIDA | FREE +3/+5/+8 RESPECT: napis +N RSP leci lukiem z karty do tablicy (V45)
 -- SAMOUCZEK AUTO | raz u kazdego, kto go nie widzial: po intro (tez po GRAJ) przed wyborem druzyny, znacznik hooligans_tutorial_seen (reset w menu TWORCA); FILMIKI: przycisk SAMOUCZEK
 -- SAMOUCZEK | zaczepy GameTutorial (dt w walce, nakladka, dotyk); podglad w menu TWORCA (SAMOUCZEK), TUTORIAL_TEST: tez SCENA FINALOWA w FILMIKACH
 -- DEMO PODGLAD | przycisk SCENA FINALOWA w FILMIKACH = DEMO, zawsze odblokowany gdy DEMO_FILM_TEST
@@ -4175,28 +4176,15 @@ function activateBlueCard(cardId, sourceX, sourceY, pendingExtraCopies, effectPo
         return queueBurningBins(2, 2.0)
     end
 
-    if cardId == "free_respect_3" then
-        -- FREE kosztuje 0 i daje dokladnie +3 RESPECT.
-        respect = math.min(
-            respectMax or 15,
-            (respect or 0) + 3
-        )
-        return true
-    end
-
-    if cardId == "free_respect_5" then
-        respect = math.min(
-            respectMax or 15,
-            (respect or 0) + 5
-        )
-        return true
-    end
-
-    if cardId == "free_respect_8" then
-        respect = math.min(
-            respectMax or 15,
-            (respect or 0) + 8
-        )
+    -- V45: FREE +3/+5/+8 RESPECT - napis "+N RSP" leci z karty do tablicy.
+    local freeRespectGain = ({free_respect_3=3, free_respect_5=5, free_respect_8=8})[cardId]
+    if freeRespectGain then
+        local before = respect or 0
+        respect = math.min(respectMax or 15, before + freeRespectGain)
+        local gained = math.max(0, respect - before)
+        if gained > 0 and respectHUD and respectHUD.animateCardGain then
+            respectHUD:animateCardGain(gained, sourceX, sourceY)
+        end
         return true
     end
 
