@@ -1,6 +1,6 @@
 -- Main.lua | 2026-12-13
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- SAMOUCZEK AUTO | raz po intro przed wyborem druzyny (tylko gdy intro ogladane pierwszy raz), znacznik hooligans_tutorial_seen; FILMIKI: przycisk SAMOUCZEK
+-- SAMOUCZEK AUTO | raz u kazdego, kto go nie widzial: po intro (tez po GRAJ) przed wyborem druzyny, znacznik hooligans_tutorial_seen (reset w menu TWORCA); FILMIKI: przycisk SAMOUCZEK
 -- SAMOUCZEK | zaczepy GameTutorial (dt w walce, nakladka, dotyk); podglad w menu TWORCA (SAMOUCZEK), TUTORIAL_TEST: tez SCENA FINALOWA w FILMIKACH
 -- DEMO PODGLAD | przycisk SCENA FINALOWA w FILMIKACH = DEMO, zawsze odblokowany gdy DEMO_FILM_TEST
 -- FRANCO EARLY | columns 1-4 Franco counter scales by column (S 3+1 / 4+2 / 5+2, smaller reserve); ZOMO/Bolo unchanged
@@ -9870,17 +9870,17 @@ end
 
 -- SAMOUCZEK: pokazywany sam tylko raz, po pierwszym intro, przed wyborem druzyny.
 local TUTORIAL_SEEN_KEY = "hooligans_tutorial_seen"
-local tutorialAutoPending = false
 local function isTutorialSeen()
     local ok,v = pcall(readLocalData,TUTORIAL_SEEN_KEY)
     return ok and v == true
+end
+function resetTutorialSeen()
+    if saveLocalData then pcall(saveLocalData,TUTORIAL_SEEN_KEY,nil) end
 end
 
 function openStoryIntro()
     local scenes=CAMPAIGN_INTRO_SCENES
     local index=0
-    -- Gracz, ktory juz kiedys obejrzal intro, nie dostaje samouczka automatycznie.
-    tutorialAutoPending = GameTutorial ~= nil and not isStoryIntroWatched() and not isTutorialSeen()
     -- Drugi i kazdy kolejny start: obok DALEJ pojawia sie GRAJ.
     if CutsceneSkip then CutsceneSkip.playShortcut = isStoryIntroWatched() end
     local function advance()
@@ -9903,8 +9903,8 @@ function openTeamSelectForNewGame()
         if PlaytestStats then PlaytestStats:add("runsQuit") end
         saveManager:clearRun()
     end
-    if tutorialAutoPending and GameTutorial then
-        tutorialAutoPending = false
+    -- Samouczek sam raz u kazdego, kto go jeszcze nie widzial (tez po GRAJ w intro).
+    if GameTutorial and not isTutorialSeen() then
         if stopIzzyVoice then stopIzzyVoice() end
         if GameTutorial:start(function()
             if saveLocalData then pcall(saveLocalData,TUTORIAL_SEEN_KEY,true) end

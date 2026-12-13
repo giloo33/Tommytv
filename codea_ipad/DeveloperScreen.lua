@@ -1,5 +1,6 @@
 -- DeveloperScreen.lua | 2026-12-13
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- RESET SAMOUCZKA | przycisk w menu TWORCA kasuje znacznik samouczka (znow wyskoczy sam przy nowej grze)
 -- SAMOUCZEK V3 | opis karty na starcie: karta Kozla wyciagnieta nad reke, lapka na DMG, HP, RESPEKT i pasek klasy, potem wraca do reki; reszta jak V2
 -- FILM 11 | bieg: 9 ziomali, po kwestii Izzy staje, ekipa podchodzi, "O Jezu... moja pikawa" || DEMO FILM | ekran zakupu z muzyka filmiku 10 || karty 50 px nizej, 2 wrogow przed Izzym, izzyalc2 przy biciu || glos demo_09 na ekranie zakupu || filmik KONIEC DEMO; glosy demo_01..08 _pl/_eng; TEST: przycisk FINAL w FILMIKACH = DEMO (DEMO_FILM_TEST), zawsze odblokowany
 -- FILM 05 | dinner scene: table at the vertical screen centre, Izzy 205 px lower (feet on the chair-leg line)
@@ -196,6 +197,7 @@ function DeveloperScreen:init(saveManager,onBack,onZomoTest,onBoloTest,onCampaig
     self.finalePreviewButton = {x=420,y=GAME_H*.64,w=620,h=80}
     self.bonusFilmButton = {x=420,y=GAME_H*.56,w=620,h=80}
     self.tutorialButton = {x=420,y=GAME_H*.48,w=620,h=80}
+    self.tutorialResetButton = {x=420,y=GAME_H*.40,w=620,h=80}
     self.defeatTestButton = {x=GAME_W*.82,y=GAME_H*.72,w=620,h=80}
     self.randomTestButton = {x=GAME_W*.82,y=GAME_H*.80,w=620,h=80}
     self.testDefeatScreen = nil
@@ -821,6 +823,9 @@ function DeveloperScreen:draw()
         self:drawStoryMenuButton(self.finalePreviewButton,en and "BOLO FINALE (13)" or "FINAL PO BOLO (13)")
         self:drawStoryMenuButton(self.bonusFilmButton,en and "BONUS SCENE" or "SCENA SPECJALNA")
         self:drawStoryMenuButton(self.tutorialButton,en and "TUTORIAL" or "SAMOUCZEK")
+        local resetOk=self.tutorialResetAt and (ElapsedTime or 0)-self.tutorialResetAt<2
+        self:drawStoryMenuButton(self.tutorialResetButton,
+            resetOk and (en and "RESET DONE" or "ZRESETOWANO") or (en and "RESET TUTORIAL" or "RESET SAMOUCZKA"))
     end
 
     pushStyle()
@@ -1034,6 +1039,13 @@ function DeveloperScreen:touched(touch)
         if self:isInside(touch,self.tutorialButton) then
             if gameAudioMenuClick then gameAudioMenuClick() end
             self.onCampaignPreview("tutorial")
+            return true
+        end
+        -- Kasuje znacznik: samouczek znow wyskoczy sam przy nowej grze (po intro).
+        if self:isInside(touch,self.tutorialResetButton) then
+            if gameAudioMenuClick then gameAudioMenuClick() end
+            if resetTutorialSeen then resetTutorialSeen() end
+            self.tutorialResetAt=ElapsedTime or 0
             return true
         end
         local finaleOnly=self:isInside(touch,self.finalePreviewButton)
