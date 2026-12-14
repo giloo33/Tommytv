@@ -2,7 +2,7 @@
 # patch_love_android.py | 2026-12-14
 # KierO by Tomasz Ortyl
 # ANDROID | poprawki w love-android 11.5a (mozna uruchamiac wielokrotnie):
-#  - nowsze Gradle/AGP (JDK 21), compileSdk/targetSdk 35, minSdk 24,
+#  - nowsze Gradle/AGP (JDK 21), compileSdk/targetSdk 36, minSdk 24,
 #  - ML Kit Document Scanner, podpis wydania z keystore.properties,
 #  - GameActivity: kiero:// -> KierOBridgeActivity, wciecia paskow systemowych (Android 15+).
 import re, sys, pathlib
@@ -19,13 +19,13 @@ def edit(rel, fn):
 
 # Gradle + AGP
 edit("gradle/wrapper/gradle-wrapper.properties",
-     lambda s: re.sub(r"gradle-[0-9.]+-bin\.zip", "gradle-8.9-bin.zip", s))
+     lambda s: re.sub(r"gradle-[0-9.]+-bin\.zip", "gradle-8.13-bin.zip", s))
 edit("build.gradle",
-     lambda s: re.sub(r"com\.android\.tools\.build:gradle:[0-9.]+", "com.android.tools.build:gradle:8.7.3", s))
+     lambda s: re.sub(r"com\.android\.tools\.build:gradle:[0-9.]+", "com.android.tools.build:gradle:8.11.1", s))
 
 def sdk(s):
-    s = re.sub(r"compileSdk \d+", "compileSdk 35", s)
-    s = re.sub(r"targetSdk \d+", "targetSdk 35", s)
+    s = re.sub(r"compileSdk \d+", "compileSdk 36", s)
+    s = re.sub(r"targetSdk \d+", "targetSdk 36", s)
     return s
 edit("love/build.gradle", sdk)
 
