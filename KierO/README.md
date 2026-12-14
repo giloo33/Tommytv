@@ -78,4 +78,7 @@ KIERO_TEST_IMAGE=zdjecie.jpg love /tmp/kiero     # "Z galerii"/"Zrób zdjęcie" 
 - Jednorazowy zakup w Google Play: produkt w aplikacji o ID **`full_version`**
   (`android/app/src/main/java/.../KierOBilling.java`, na bazie HnoBilling z Hooligan).
   Zakup jest przywracany automatycznie przy każdym starcie (np. po reinstalacji).
+- „Mam kod dostępu” na ekranie zakupu: kod dla recenzentów Google Play odblokowuje pełną wersję.
+  W aplikacji jest tylko skrót SHA-256 kodu (`REVIEW_CODE_SHA256` w `love/license.lua`); sam kod
+  jest tylko w Play Console (Dostęp do aplikacji). Nowy kod = nowy skrót + aktualizacja w konsoli.
 - Test na komputerze: `KIERO_TRIAL_USED=15 love /tmp/kiero` (15 dni próby minęło).

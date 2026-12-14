@@ -20,6 +20,16 @@ local billing = { status = "idle", price = "", seq = -1 }
 local pollClock = 0
 L.visible = false      -- ekran zakupu na wierzchu
 L.closable = true      -- w okresie probnym mozna zamknac
+L.codeEntry = false    -- wpisywanie kodu dostepu (dla recenzentow Google Play)
+local codeError = nil
+-- kod dostepu dla recenzentow Google Play (w aplikacji tylko skrot SHA-256)
+local REVIEW_CODE_SHA256 = "4bf24228faca7bc7c0f8b05b1dee28867d20815a2fe444c9747f25435e5a94b4"
+
+local function checkCode(text)
+    local code = (text or ""):gsub("%s+", ""):upper()
+    local hex = love.data.encode("string", "hex", love.data.hash("sha256", code))
+    return hex == REVIEW_CODE_SHA256
+end
 
 local function save()
     lfs.write(FILE, json.encode(state))
@@ -113,6 +123,7 @@ function L.update(dt)
 end
 
 function L.blocking() return L.visible end
+function L.editing() return L.visible and L.codeEntry end
 
 ------------------------------------------------------------------------
 -- EKRAN ZAKUPU
@@ -194,6 +205,52 @@ function L.draw(W, H, safeTop, safeBottom)
     end
     y = y + wrapCenter(font("regular", 15 * u), body, cx + 8 * u, y, cw - 16 * u, { 0.92, 0.9, 1, 0.92 }) + 34 * u
 
+    if L.codeEntry then
+        -- pole kodu dostepu (wysoko, nad klawiatura)
+        f = nil
+        local ih = 52 * u
+        lg.setColor(24 / 255, 33 / 255, 50 / 255, 1)
+        lg.rectangle("fill", cx, y, cw, ih, 12 * u, 12 * u, 24)
+        local fi = font("bold", 18 * u)
+        lg.setFont(fi)
+        local typed = keyboard.text or ""
+        local shown = typed ~= "" and typed or "Wpisz kod"
+        lg.setColor(1, 1, 1, typed ~= "" and 1 or 0.45)
+        lg.print(shown .. (typed ~= "" and "|" or ""), math.floor(cx + 16 * u), math.floor(y + (ih - fi:getHeight()) / 2 + 0.5))
+        buttons[#buttons + 1] = { x = cx, y = y, w = cw, h = ih, action = function() keyboard.show() end }
+        y = y + ih + 12 * u
+        local half = (cw - 10 * u) / 2
+        local bh2 = 48 * u
+        local fb = font("bold", 15 * u)
+        lg.setFont(fb)
+        lg.setColor(24 / 255, 33 / 255, 50 / 255, 0.55)
+        lg.rectangle("fill", cx, y, half, bh2, 12 * u, 12 * u, 24)
+        lg.setColor(21 / 255, 142 / 255, 242 / 255, 1)
+        lg.rectangle("fill", cx + half + 10 * u, y, half, bh2, 12 * u, 12 * u, 24)
+        lg.setColor(1, 1, 1, 1)
+        local ty = math.floor(y + (bh2 - fb:getHeight()) / 2 + 0.5)
+        lg.print("Anuluj", math.floor(cx + (half - fb:getWidth("Anuluj")) / 2), ty)
+        lg.print("OK", math.floor(cx + half + 10 * u + (half - fb:getWidth("OK")) / 2), ty)
+        buttons[#buttons + 1] = { x = cx, y = y, w = half, h = bh2, action = function()
+            L.codeEntry = false codeError = nil keyboard.hide()
+        end }
+        buttons[#buttons + 1] = { x = cx + half + 10 * u, y = y, w = half, h = bh2, action = function()
+            if checkCode(keyboard.text) then
+                state.owned = true
+                save()
+                L.codeEntry = false codeError = nil
+                keyboard.hide()
+                L.visible = false
+            else
+                codeError = "Nieprawidłowy kod."
+            end
+        end }
+        y = y + bh2 + 14 * u
+        if codeError then wrapCenter(font("regular", 13 * u), codeError, cx, y, cw, { 1, 0.85, 0.85, 1 }) end
+        lg.pop()
+        return
+    end
+
     -- przycisk Kup
     local bh = 54 * u
     local price = billing.price ~= "" and (" · " .. billing.price) or ""
@@ -226,7 +283,22 @@ function L.draw(W, H, safeTop, safeBottom)
     y = y + rh + 18 * u
 
     local st = statusText()
-    if st then wrapCenter(font("regular", 13 * u), st, cx, y, cw, { 1, 1, 1, 0.8 }) end
+    if st then y = y + wrapCenter(font("regular", 13 * u), st, cx, y, cw, { 1, 1, 1, 0.8 }) + 10 * u end
+
+    -- kod dostepu (np. dla recenzentow Google Play)
+    f = font("regular", 14 * u)
+    lg.setFont(f)
+    lg.setColor(1, 1, 1, 0.75)
+    t = "Mam kod dostępu"
+    local tw = f:getWidth(t)
+    lg.print(t, math.floor((W - tw) / 2 + 0.5), math.floor(y + 0.5))
+    lg.rectangle("fill", math.floor((W - tw) / 2 + 0.5), math.floor(y + f:getHeight() + 1), tw, math.max(1, u))
+    buttons[#buttons + 1] = { x = cx, y = y - 10 * u, w = cw, h = f:getHeight() + 20 * u, action = function()
+        L.codeEntry = true
+        codeError = nil
+        keyboard.text = ""
+        keyboard.show()
+    end }
 
     -- zamknij (tylko w okresie probnym)
     if L.closable and not expired then

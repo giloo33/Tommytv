@@ -65,7 +65,7 @@ function love.draw()
     C.updateSafeArea()
     C.beginFrame()
     if license.blocking() then
-        if keyboard.visible then keyboard.hide() end
+        if keyboard.visible and not license.editing() then keyboard.hide() end
         license.draw(C.PW, C.PH, viewer.safeArea.top, viewer.safeArea.bottom)
     elseif draw then
         draw()
