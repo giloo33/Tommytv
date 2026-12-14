@@ -3,7 +3,7 @@
 # KierO – strona sklepu Google Play (opisy)
 
 Limity Google Play: nazwa 30 znaków, krótki opis 80, pełny opis 4000.
-Każdy obcojęzyczny opis ma zdanie o języku aplikacji (polski) – usunąć po przetłumaczeniu aplikacji.
+Aplikacja ma 14 języków i wybór waluty – każdy opis kończy się zdaniem o tym.
 
 ---
 
@@ -41,6 +41,8 @@ PRYWATNOŚĆ
 Wszystkie dane zostają w Twoim telefonie. Bez konta, bez logowania, bez reklam.
 
 14 dni pełnej wersji za darmo, potem jednorazowy zakup – bez abonamentu.
+
+14 języków i Twoja waluta: polski, angielski, niemiecki, francuski, hiszpański, portugalski, włoski, rumuński, litewski, łotewski, serbski, turecki, ukraiński i rosyjski.
 ```
 
 ---
@@ -80,7 +82,7 @@ Tutti i dati restano sul tuo telefono. Nessun account, nessun login, nessuna pub
 
 14 giorni di versione completa gratis, poi un acquisto unico – nessun abbonamento.
 
-Lingua dell'app: polacco. Altre lingue in arrivo.
+14 lingue e la tua valuta: italiano, inglese, tedesco, francese, spagnolo, portoghese, polacco, rumeno, lituano, lettone, serbo, turco, ucraino e russo.
 ```
 
 ---
@@ -120,7 +122,7 @@ All your data stays on your phone. No account, no login, no ads.
 
 14 days of the full version free, then a one-time purchase – no subscription.
 
-App language: Polish. More languages coming soon.
+14 languages and your own currency: English, German, French, Spanish, Portuguese, Italian, Polish, Romanian, Lithuanian, Latvian, Serbian, Turkish, Ukrainian and Russian.
 ```
 
 ---
@@ -160,7 +162,7 @@ Alle Daten bleiben auf deinem Handy. Kein Konto, kein Login, keine Werbung.
 
 14 Tage Vollversion kostenlos, danach ein einmaliger Kauf – kein Abo.
 
-Sprache der App: Polnisch. Weitere Sprachen folgen.
+14 Sprachen und deine Währung: Deutsch, Englisch, Französisch, Spanisch, Portugiesisch, Italienisch, Polnisch, Rumänisch, Litauisch, Lettisch, Serbisch, Türkisch, Ukrainisch und Russisch.
 ```
 
 ---
@@ -200,7 +202,7 @@ KierO — планер для профессиональных водителе�
 
 14 дней полной версии бесплатно, затем разовая покупка — без подписки.
 
-Язык приложения: польский. Другие языки скоро.
+14 языков и ваша валюта: русский, украинский, английский, немецкий, французский, испанский, португальский, итальянский, польский, румынский, литовский, латышский, сербский и турецкий.
 ```
 
 ---
@@ -240,7 +242,7 @@ Visi duomenys lieka jūsų telefone. Be paskyros, be prisijungimo, be reklamų.
 
 14 dienų pilnos versijos nemokamai, vėliau vienkartinis pirkimas – be prenumeratos.
 
-Programos kalba: lenkų. Kitos kalbos – netrukus.
+14 kalbų ir jūsų valiuta: lietuvių, latvių, anglų, vokiečių, prancūzų, ispanų, portugalų, italų, lenkų, rumunų, serbų, turkų, ukrainiečių ir rusų.
 ```
 
 ---
@@ -280,7 +282,7 @@ Visi dati paliek jūsu tālrunī. Bez konta, bez pieteikšanās, bez reklāmām.
 
 14 dienas pilnā versija bez maksas, pēc tam vienreizējs pirkums – bez abonementa.
 
-Lietotnes valoda: poļu. Citas valodas drīzumā.
+14 valodas un jūsu valūta: latviešu, lietuviešu, angļu, vācu, franču, spāņu, portugāļu, itāļu, poļu, rumāņu, serbu, turku, ukraiņu un krievu.
 ```
 
 ---
@@ -320,7 +322,7 @@ KierO — планер для професійних водіїв. Рахує д
 
 14 днів повної версії безкоштовно, потім разова покупка — без підписки.
 
-Мова застосунку: польська. Інші мови — незабаром.
+14 мов і ваша валюта: українська, російська, англійська, німецька, французька, іспанська, португальська, італійська, польська, румунська, литовська, латиська, сербська й турецька.
 ```
 
 ---
@@ -360,7 +362,7 @@ Toate datele rămân în telefonul tău. Fără cont, fără autentificare, făr
 
 14 zile de versiune completă gratuit, apoi o achiziție unică – fără abonament.
 
-Limba aplicației: poloneză. Alte limbi în curând.
+14 limbi și moneda ta: română, engleză, germană, franceză, spaniolă, portugheză, italiană, poloneză, lituaniană, letonă, sârbă, turcă, ucraineană și rusă.
 ```
 
 ---
@@ -400,7 +402,7 @@ Svi podaci ostaju u tvom telefonu. Bez naloga, bez prijave, bez reklama.
 
 14 dana pune verzije besplatno, zatim jednokratna kupovina – bez pretplate.
 
-Jezik aplikacije: poljski. Ostali jezici uskoro.
+14 jezika i tvoja valuta: srpski, engleski, nemački, francuski, španski, portugalski, italijanski, poljski, rumunski, litvanski, letonski, turski, ukrajinski i ruski.
 ```
 
 ---
@@ -440,7 +442,7 @@ Todos los datos se quedan en tu móvil. Sin cuenta, sin inicio de sesión, sin a
 
 14 días de versión completa gratis, después una compra única – sin suscripción.
 
-Idioma de la app: polaco. Más idiomas próximamente.
+14 idiomas y tu moneda: español, inglés, alemán, francés, portugués, italiano, polaco, rumano, lituano, letón, serbio, turco, ucraniano y ruso.
 ```
 
 ---
@@ -480,7 +482,7 @@ Todos os dados ficam no seu telemóvel. Sem conta, sem início de sessão, sem a
 
 14 dias de versão completa grátis, depois uma compra única – sem subscrição.
 
-Idioma da app: polaco. Mais idiomas em breve.
+14 idiomas e a sua moeda: português, inglês, alemão, francês, espanhol, italiano, polaco, romeno, lituano, letão, sérvio, turco, ucraniano e russo.
 ```
 
 ---
@@ -520,7 +522,7 @@ Toutes les données restent sur votre téléphone. Pas de compte, pas de connexi
 
 14 jours de version complète gratuits, puis un achat unique – sans abonnement.
 
-Langue de l'application : polonais. D'autres langues arrivent bientôt.
+14 langues et votre devise : français, anglais, allemand, espagnol, portugais, italien, polonais, roumain, lituanien, letton, serbe, turc, ukrainien et russe.
 ```
 
 ---
@@ -560,5 +562,5 @@ Tüm verileriniz telefonunuzda kalır. Hesap yok, giriş yok, reklam yok.
 
 14 gün tam sürüm ücretsiz, ardından tek seferlik satın alma – abonelik yok.
 
-Uygulama dili: Lehçe. Diğer diller yakında.
+14 dil ve kendi para biriminiz: Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, Portekizce, İtalyanca, Lehçe, Rumence, Litvanca, Letonca, Sırpça, Ukraynaca ve Rusça.
 ```

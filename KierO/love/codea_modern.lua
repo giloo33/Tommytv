@@ -43,8 +43,8 @@ end
 -- CZCIONKI
 ------------------------------------------------------------------------
 local fontFiles = {
-    regular = { "fonts/Heros-Regular.otf", "fonts/Symbols-Regular.ttf" },
-    bold = { "fonts/Heros-Bold.otf", "fonts/Symbols-Bold.ttf" },
+    regular = { "fonts/Heros-Regular.otf", "fonts/Cyr-Regular.ttf", "fonts/Symbols-Regular.ttf" },
+    bold = { "fonts/Heros-Bold.otf", "fonts/Cyr-Bold.ttf", "fonts/Symbols-Bold.ttf" },
 }
 local fontCache = {}
 local function fontKind(name)
@@ -62,10 +62,11 @@ local function getFont(name, px)
     if not f then
         local files = fontFiles[kind]
         f = lg.newFont(files[1], px, "normal")
-        local fb = lg.newFont(files[2], px, "normal")
-        f:setFallbacks(fb)
+        local fallbacks = {}
+        for i = 2, #files do fallbacks[#fallbacks + 1] = lg.newFont(files[i], px, "normal") end
+        f:setFallbacks(unpack(fallbacks))
         f:setFilter("linear", "linear")
-        fontCache[key] = { font = f, fallback = fb }
+        fontCache[key] = { font = f, fallbacks = fallbacks }
         f = fontCache[key]
     end
     return f.font

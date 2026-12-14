@@ -9,8 +9,9 @@ Aplikacja z Codea Modern (planer kierowcy) uruchamiana na Androidzie przez LÖVE
 ## Foldery
 | Folder | Co jest w środku |
 |---|---|
-| `codea/` | projekt Codea: `Main.lua`, `Info.plist`, obrazki. Ten sam `Main.lua` działa w Codea (iPad/iPhone) i w LÖVE. |
-| `love/` | warstwa LÖVE: `main.lua`, `conf.lua`, `codea_modern.lua` (API Codea Modern), `bridge.lua` (most do Androida), `json.lua`, `fonts/` (Roboto i symbole z DejaVu), `stage.sh`. |
+| `codea/` | projekt Codea: `Main.lua`, `Lang*.lua` (języki), `PdfFont.lua`, `Info.plist`, obrazki. Te same pliki działają w Codea (iPad/iPhone) i w LÖVE. |
+| `love/` | warstwa LÖVE: `main.lua`, `conf.lua`, `codea_modern.lua` (API Codea Modern), `bridge.lua` (most do Androida), `json.lua`, `fonts/` (TeX Gyre Heros, cyrylica z Liberation Sans, symbole z DejaVu), `stage.sh`. |
+| `tools/` | `make_pdf_font.py` – generuje `codea/PdfFont.lua`. |
 | `android/` | nakładka na love-android 11.5a: manifest, `KierOBridgeActivity.java`, ikony, `gradle.properties`, `patch_love_android.py`, `build.sh`. |
 
 ## Budowanie
@@ -40,6 +41,22 @@ keyPassword=...
 - `viewer.alert`, `viewer.safeArea`, dotyk (`touched`).
 - Lua 5.4 → LuaJIT: `LEFT | TOP` zamieniane przy wczytaniu na `bit.bor(LEFT,TOP)`.
 - Po 2 s bez dotyku ok. 10 klatek/s (oszczędza baterię).
+
+## Języki i waluty
+
+- `codea/Lang.lua` – lista 14 języków i 15 walut, funkcje `T()`, `TF()` (z `%d`/`%s`),
+  `TD()` (format daty) i `TP()` (odmiana: 1 / 2–4 / 5+). Kluczem tłumaczenia jest polski napis.
+- `codea/Lang_<kod>.lua` – tłumaczenia (en, de, fr, es, pt, it, ro, lt, lv, sr, tr, uk, ru).
+  Napisy rysowane przez `text()`/`textSize()` tłumaczą się same; PDF, podpisy zdjęć,
+  Kalendarz i komunikaty wołają `T()` jawnie. Nowy napis w `Main.lua` = nowy klucz we
+  wszystkich plikach `Lang_*.lua`.
+- Wybór języka: przy pierwszym uruchomieniu (przed pytaniem kierowca/pracodawca),
+  potem Profil → Język. Waluta: Profil → Waluta (domyślna wg języka, bez przeliczania kwot).
+  Zapis w `storage.project["kiero-settings"]`.
+- PDF ma osadzony font (`codea/PdfFont.lua`, wycinek Liberation Sans, generuje
+  `tools/make_pdf_font.py`), więc działa też cyrylica i litery bałtyckie/tureckie.
+- Na Androidzie cyrylicę rysuje `love/fonts/Cyr-*.ttf` (Liberation Sans), symbole walut
+  ₺ ₽ – `love/fonts/Symbols-*.ttf`.
 
 ## Most do Androida (`bridge.lua` + `KierOBridgeActivity.java`)
 | W aplikacji | Android |

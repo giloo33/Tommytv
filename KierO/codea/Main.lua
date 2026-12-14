@@ -61,6 +61,8 @@ local documentShade, contactShade = {42,57,82}, {56,73,101}
 local welcome
 local settingsShade={73,91,122}
 local profile,profileDraft,profileField={first="",last=""},nil,nil
+-- Język i waluta (Lang.lua): {lang="pl",currency="PLN"}; picker = otwarta lista wyboru.
+local settings,picker
 local function driverName()
     return (profile.first.." "..profile.last):match("^%s*(.-)%s*$")
 end
@@ -88,6 +90,7 @@ function setup()
     profile,profileDraft,profileField={first="",last=""},nil,nil
     local notes,migrated={},false
     tripHistory={}
+    settings,picker=nil,nil
     activeTrip, receiptTrip, flow, tripDraft, flowError = nil, nil, nil, nil, nil
     for _, key in ipairs(storage.project:keys()) do
         local date = key:match("^note%-(%d%d%d%d%-%d%d%-%d%d)$")
@@ -99,6 +102,8 @@ function setup()
             memos=storage.project[key] or {}
         elseif key=="driver-profile" then
             profile=storage.project[key]
+        elseif key=="kiero-settings" then
+            settings=storage.project[key]
         elseif key=="kiro-memo-import" then migrated=storage.project[key]
         elseif date then
             notes[date] = storage.project[key]
@@ -119,9 +124,11 @@ function setup()
     if activeTrip and activeTrip.routeWeek then
         selected=(tonumber(os.date("%w"))-tonumber(os.date("%w",activeTrip.start)))%7+1
     end
+    setLanguage(settings and settings.lang or "pl")
+    setCurrency(settings and settings.currency or defaultCurrency())
     welcome=nil
     if profile.welcomeDone~=true or not profile.first:find("%S") or not profile.last:find("%S") then
-        welcome="role"
+        welcome=settings and "role" or "lang"
         screen="Witaj"
     end
 end
@@ -146,6 +153,18 @@ local function label(value,x,y,size,c,bold)
     local width, height = textSize(value)
     text(value,x,y,math.ceil(width)+4,math.ceil(height)+2)
     return width
+end
+
+-- Napis zmniejszany, aż zmieści się w maxWidth (dłuższe słowa w innych językach).
+local function fitLabel(value,x,y,size,c,bold,maxWidth)
+    local fitted=size
+    style.font(bold and "HelveticaNeue-Bold" or "HelveticaNeue")
+    style.fontSize(fitted)
+    while fitted>7 and textSize(value)>maxWidth do
+        fitted=fitted-0.5
+        style.fontSize(fitted)
+    end
+    return label(value,x,y+(size-fitted)/2,fitted,c,bold)
 end
 
 local function drawEntryIcon(marker,x,y,size,foreground)
@@ -242,9 +261,7 @@ local function tripTotals(trip,untilDate)
 end
 
 local function money(cents)
-    local sign = cents<0 and "−" or ""
-    cents = math.abs(cents)
-    return sign..string.format("%d,%02d zł",math.floor(cents/100),cents%100)
+    return moneyText(cents)
 end
 
 local function entryTotal(trip,key)
@@ -273,12 +290,7 @@ local function persistTrips()
 end
 
 local function fullWeeksLabel(weeks)
-    local lastDigit, lastTwo = weeks%10, weeks%100
-    if weeks==1 then return "(1 pełny tydzień)" end
-    if lastDigit>=2 and lastDigit<=4 and (lastTwo<12 or lastTwo>14) then
-        return "("..weeks.." pełne tygodnie)"
-    end
-    return "("..weeks.." pełnych tygodni)"
+    return TP(weeks,"(%d pełny tydzień)","(%d pełne tygodnie)","(%d pełnych tygodni)")
 end
 
 local function stat(x,y,title,value,accent,trip,kind)
@@ -305,7 +317,7 @@ end
 local function button(x,y,w,h,title,background,action,foreground)
     box(x,y,w,h,background,9)
     target(x,y,w,h,action)
-    label(title,x+10,y+(h-15)/2,13,foreground or white,true)
+    fitLabel(title,x+10,y+(h-15)/2,13,foreground or white,true,w-16)
 end
 
 local function openTripFlow()
@@ -336,9 +348,9 @@ local function drawTrip(top)
     label(count,32,y+23,30,white,true)
     label(fullWeeksLabel(math.floor(count/7)),32,y+8,11,muted)
     for index=0,2 do dot(201,y+27+index*14,muted,3) end
-    label("Start",220,y+49,12,white,true)
+    fitLabel("Start",220,y+49,12,white,true,47)
     label(os.date("%d.%m.%Y",activeTrip.start),270,y+48,14,white,true)
-    label("Dzisiaj",220,y+22,12,lime,true)
+    fitLabel("Dzisiaj",220,y+22,12,lime,true,47)
     label(os.date("%d.%m.%Y",today),270,y+21,14,lime,true)
 end
 
@@ -383,7 +395,7 @@ local function appendAmounts(rows,date,kind,title,color)
     local function collect(trip)
         for _,entry in ipairs(trip[kind.key] or {}) do
             if entry.date==date then
-                local value = money(entry.amount):gsub(",00 zł$"," zł")
+                local value = moneyShort(entry.amount)
                 amounts[#amounts+1] = value
             end
         end
@@ -450,7 +462,7 @@ local function drawDailyNotes(top)
     scroll.offset = math.min(scroll.limit,scroll.offset)
     scroll.low,scroll.high = panelTop-height,panelTop
     box(18,scroll.low,354,height,ink)
-    label(days[weekdayIndex(date)].." · "..os.date("%d.%m",date),30,top-548,13,muted,true)
+    label(T(days[weekdayIndex(date)]).." · "..os.date("%d.%m",date),30,top-548,13,muted,true)
     for i=1,visible do
         local row = rows[scroll.offset+i]
         local y = top-574-(i-1)*25
@@ -537,7 +549,7 @@ local function drawDashboard(top)
     stat(18,y,"ZAROBIONE",payout)
     box(201,y,171,76,card)
     local function counter(title,marker,rowY,count,color)
-        label(title,215,rowY,12,color,true)
+        fitLabel(title,215,rowY,12,color,true,76)
         drawEntryIcon(marker,295,rowY-2,18,white)
         label("X"..count,321,rowY,12,white,true)
     end
@@ -548,11 +560,11 @@ local function drawDashboard(top)
 
     local short={"pn.","wt.","śr.","czw.","pt.","sob.","nd."}
     local first=firstWeekday()
-    local heading=(activeTrip and activeTrip.routeWeek and "Tydzień trasy " or "Kalendarz ")
-        ..short[first].."–"..short[(first+5)%7+1]
+    local heading=T(activeTrip and activeTrip.routeWeek and "Tydzień trasy" or "Kalendarz").." "
+        ..T(short[first]).."–"..T(short[(first+5)%7+1])
     local chosen=dayDate(selected)
     local t=os.date("*t",chosen)
-    if monthView then heading=months[t.month].." "..t.year end
+    if monthView then heading=T(months[t.month]).." "..t.year end
     style.font("HelveticaNeue-Bold")
     local titleSize=20
     style.fontSize(titleSize)
@@ -635,7 +647,7 @@ local function drawDashboard(top)
             if routeTile then tile,foreground = routeTile,routeInk end
             if selected==day then box(x-2,y-2,tileWidth+4,58,white) end
             box(x,y,tileWidth,54,tile)
-            dayLine(days[weekday],x,y+31,tileWidth-(memoDates[date] and 14 or 0),12,foreground,tile,"★",bonusCounts[date] or 0)
+            dayLine(T(days[weekday]),x,y+31,tileWidth-(memoDates[date] and 14 or 0),12,foreground,tile,"★",bonusCounts[date] or 0)
             dayLine(os.date("%d.%m",date),x,y+9,tileWidth-10,16,foreground,tile,"−",advanceCounts[date] or 0,otherDays[date])
             if memoDates[date] then
                 dot(x+tileWidth-11,y+43,white,10)
@@ -669,7 +681,7 @@ local function drawMonth(x,top,w,calendar,title,selectDay,bonuses,advances,costs
     label(title,x+12,top-37,20,white,true)
     button(x+10,top-90,37,37,"‹",card,function() monthShift(calendar,-1) end)
     button(x+w-47,top-90,37,37,"›",card,function() monthShift(calendar,1) end)
-    label(months[calendar.month].." "..calendar.year,x+54,top-79,14,white,true)
+    label(T(months[calendar.month]).." "..calendar.year,x+54,top-79,14,white,true)
 
     local first = noon(calendar.year,calendar.month,1)
     local offset = (tonumber(os.date("%w",first))+6)%7
@@ -741,7 +753,7 @@ local function drawStartDate(x,top,w)
         else tripDraft.selected=date end
     end)
     local date = tripDraft.selected
-    label(date and os.date("Start · %d.%m.%Y",date) or "Wybierz dzień",x+12,top-361,13,lime,true)
+    label(date and TD("Start · %d.%m.%Y",date) or "Wybierz dzień",x+12,top-361,13,lime,true)
     button(x+10,top-416,82,43,"Anuluj",card,function() flow=nil end)
     local conflict = startConflict(date,date)
     if conflict then
@@ -814,9 +826,9 @@ local function drawOngoing(x,top,w)
     local d=tripDraft
     local trip=d.pending
     label("Czy trasa trwa nadal?",x+12,top-43,19,white,true)
-    label(os.date("Start · %d.%m.%Y",trip.start),x+12,top-83,14,lime,true)
-    label("Stawka dzienna · "..money(trip.rate),x+12,top-111,13,white,true)
-    label("Pierwszy dzień · "..money(trip.firstRate),x+12,top-136,13,white,true)
+    label(TD("Start · %d.%m.%Y",trip.start),x+12,top-83,14,lime,true)
+    label(T("Stawka dzienna").." · "..money(trip.rate),x+12,top-111,13,white,true)
+    label(T("Pierwszy dzień").." · "..money(trip.firstRate),x+12,top-136,13,white,true)
     local conflict=startConflict(trip.start)
     button(x+10,top-210,w-20,46,"Tak, trwa nadal",conflict and card or blue,function()
         if not conflict then activateTrip(true) end
@@ -828,7 +840,7 @@ local function drawOngoing(x,top,w)
     end)
     if conflict then
         label("Kolejna trasa już istnieje.",x+12,top-306,13,orange,true)
-        label(os.date("Wybierz koniec przed %d.%m.%Y",conflict.start),x+12,top-333,12,white,true)
+        label(TD("Wybierz koniec przed %d.%m.%Y",conflict.start),x+12,top-333,12,white,true)
     end
     button(x+10,top-481,w-20,42,"Wróć",card,function() flow="rate" end)
 end
@@ -836,7 +848,7 @@ end
 local function drawRates(x,top,w)
     label("Start trasy",x+12,top-37,20,white,true)
     label(os.date("%d.%m.%Y",tripDraft.selected),x+12,top-61,12,muted,true)
-    button(x+10,top-112,w-20,41,(tripDraft.rate=="" and (tripDraft.field=="rate" and "" or "Wpisz stawkę dzienną") or tripDraft.rate.." zł"),
+    button(x+10,top-112,w-20,41,(tripDraft.rate=="" and (tripDraft.field=="rate" and "" or "Wpisz stawkę dzienną") or moneyInput(tripDraft.rate)),
         tripDraft.field=="rate" and blue or card,function() tripDraft.field="rate" end)
     label("Pierwszy dzień: pełna stawka?",x+12,top-141,13,white,true)
     local half = (w-28)/2
@@ -847,7 +859,7 @@ local function drawRates(x,top,w)
         tripDraft.full,tripDraft.field,flowError=false,nil,nil
     end)
     if not tripDraft.full then
-        local title = tripDraft.firstRate=="" and (tripDraft.field=="firstRate" and "" or "Kwota pierwszej dniówki") or tripDraft.firstRate.." zł"
+        local title = tripDraft.firstRate=="" and (tripDraft.field=="firstRate" and "" or "Kwota pierwszej dniówki") or moneyInput(tripDraft.firstRate)
         button(x+10,top-234,w-20,39,title,tripDraft.field=="firstRate" and blue or card,
             function() tripDraft.field="firstRate" end)
     end
@@ -874,7 +886,7 @@ local function finishProblem(date)
             latest=math.max(latest,entry.date)
         end
     end
-    if latest>date then return os.date("Późniejszy wpis w rozliczeniu · %d.%m.%Y",latest) end
+    if latest>date then return TD("Późniejszy wpis w rozliczeniu · %d.%m.%Y",latest) end
 end
 
 local function cancelFinish()
@@ -890,13 +902,13 @@ local function drawFinishDate(x,top,w)
         d.selected=date
         d.full,d.focused=nil,false
     end)
-    label(os.date("Start · %d.%m.%Y",activeTrip.start),x+12,top-362,12,muted,true)
-    label(os.date("Ostatni dzień · %d.%m.%Y",d.selected),x+12,top-388,14,white,true)
+    label(TD("Start · %d.%m.%Y",activeTrip.start),x+12,top-362,12,muted,true)
+    label(TD("Ostatni dzień · %d.%m.%Y",d.selected),x+12,top-388,14,white,true)
     if problem then
         label(problem,x+12,top-417,11,orange,true)
     else
         local count=tripTotals(activeTrip,d.selected)
-        label("Liczba dni: "..count,x+12,top-415,14,lime,true)
+        label(TF("Liczba dni: %d",count),x+12,top-415,14,lime,true)
     end
     local canGoBack=d.origin
     for _,kind in ipairs(allKinds) do
@@ -920,8 +932,8 @@ local function drawFinishRate(x,top,w)
     local activeTrip=tripDraft.pending or activeTrip
     local d=tripDraft
     label("Ostatnia dniówka",x+12,top-37,20,white,true)
-    label(os.date("Koniec · %d.%m.%Y",d.selected),x+12,top-62,12,muted,true)
-    label("Pełna stawka · "..money(activeTrip.rate),x+12,top-88,13,white,true)
+    label(TD("Koniec · %d.%m.%Y",d.selected),x+12,top-62,12,muted,true)
+    label(T("Pełna stawka").." · "..money(activeTrip.rate),x+12,top-88,13,white,true)
     if d.selected==activeTrip.start then
         label("To jedyna dniówka tej trasy.",x+12,top-112,12,orange,true)
     end
@@ -934,7 +946,7 @@ local function drawFinishRate(x,top,w)
         d.full,flowError=false,nil
     end)
     if not d.full then
-        local title=d.raw=="" and (d.focused and "" or "Kwota ostatniej dniówki") or d.raw.." zł"
+        local title=d.raw=="" and (d.focused and "" or "Kwota ostatniej dniówki") or moneyInput(d.raw)
         button(x+10,top-234,w-20,39,title,d.focused and blue or card,function()
             d.focused,flowError=true,nil
         end)
@@ -947,7 +959,7 @@ local function drawFinishRate(x,top,w)
     button(x+92,top-481,w-102,42,d.origin and "Dalej" or "Podsumowanie",blue,function()
         local amount=d.full and activeTrip.rate or parseRate(d.raw)
         if not amount or amount>activeTrip.rate then
-            flowError="Wpisz kwotę od 0 do "..money(activeTrip.rate)
+            flowError=TF("Wpisz kwotę od 0 do %s",money(activeTrip.rate))
             return
         end
         local preview={}
@@ -1029,9 +1041,14 @@ end
 
 local function centeredButton(x,y,w,title,background,action)
     box(x,y,w,43,background,9)
+    local size=14
     style.font("HelveticaNeue-Bold")
-    style.fontSize(14)
-    label(title,x+(w-textSize(title))/2,y+13,14,white,true)
+    style.fontSize(size)
+    while size>8 and textSize(title)>w-14 do
+        size=size-0.5
+        style.fontSize(size)
+    end
+    label(title,x+(w-textSize(title))/2,y+13+(14-size)/2,size,white,true)
     target(x,y,w,43,action)
 end
 
@@ -1143,7 +1160,7 @@ local function drawEntryForm(x,top,w)
     label(entryDraft.kind.add,x+12,top-37,20,white,true)
     label(os.date("%d.%m.%Y",entryDraft.selected),x+12,top-65,13,lime,true)
     box(x+10,top-127,w-20,45,card)
-    label(entryDraft.amount=="" and "Wpisz kwotę" or entryDraft.amount.." zł",x+20,top-111,15,white,true)
+    label(entryDraft.amount=="" and "Wpisz kwotę" or moneyInput(entryDraft.amount),x+20,top-111,15,white,true)
     label(entryDraft.kind.note,x+12,top-153,13,white,true)
     local preview = entryDraft.note=="" and "Dodaj notatkę" or shortenedNote(entryDraft.note,w-44)
     button(x+10,top-206,w-20,41,preview,card,function()
@@ -1364,7 +1381,7 @@ local function drawPayment(x,top,w)
     end
     button(x+138,top-174,w-148,36,"Popraw sumę",p.edit and blue or card,function() switch(true) end)
     box(x+10,top-232,w-20,46,card,9)
-    label(p.raw=="" and (p.edit and "Łącznie otrzymano" or "Kwota nowej raty") or p.raw.." zł",x+20,top-217,15,white,true)
+    label(p.raw=="" and (p.edit and "Łącznie otrzymano" or "Kwota nowej raty") or moneyInput(p.raw),x+20,top-217,15,white,true)
     drawAmountKeys(x,top,w,p.raw,function(value) p.raw,p.error=value,nil end)
     if p.error then label(p.error,x+12,top-426,12,orange,true) end
     button(x+10,top-481,80,42,"Wróć",card,back)
@@ -1406,7 +1423,7 @@ local function drawReceipt(x,top,w,trip,closing)
     local red = {255,104,104}
     local colors = {yellow,red,credit,red}
     for i,kind in ipairs(allKinds) do
-        local title = names[i].." ("..#(trip[kind.key] or {})..")"
+        local title = T(names[i]).." ("..#(trip[kind.key] or {})..")"
         earningsRow(x,top-147-i*25,w,title,entryTotal(trip,kind.key),colors[i],14)
     end
     receiptRule(x,top-261,w)
@@ -1414,7 +1431,7 @@ local function drawReceipt(x,top,w,trip,closing)
     if not trip.summary and not trip.settled and (trip.received or 0)>0 then
         local total=netPay(trip,earned)
         label("Częściowo rozliczone",x+22,top-296,13,white,true)
-        label("Otrzymano "..money(trip.received).." z "..money(total),x+22,top-314,12,white)
+        label(TF("Otrzymano %s z %s",money(trip.received),money(total)),x+22,top-314,12,white)
         label("Pozostało",x+22,top-339,14,white,true)
         style.font("HelveticaNeue-Bold")
         style.fontSize(20)
@@ -1472,23 +1489,61 @@ local function drawTripFlow(top)
     else drawFinish(x,top,w) end
 end
 
--- PDF 1.4. The same custom encoding is used for all three standard fonts.
-local pdfPolish = "ąćęłńóśźżĄĆĘŁŃÓŚŹŻ"
-local pdfGlyphs = "/aogonek /cacute /eogonek /lslash /nacute /oacute /sacute /zacute /zdotaccent /Aogonek /Cacute /Eogonek /Lslash /Nacute /Oacute /Sacute /Zacute /Zdotaccent"
-local pdfCodes = {}
-local codeIndex = 160
-for letter in pdfPolish:gmatch(characterPattern) do
-    pdfCodes[letter] = string.char(codeIndex)
-    codeIndex = codeIndex+1
+-- PDF 1.4 z osadzonym fontem (PdfFont.lua: Liberation Sans, Type0 / Identity-H),
+-- żeby rozliczenie działało we wszystkich językach (cyrylica, litery bałtyckie, tureckie).
+-- Pogrubienie: obrys glifu (tryb renderowania 2) zamiast drugiego fontu.
+local pdfGlyphs,pdfFontData
+local pdfReplace={["₺"]="TL",["₽"]="RUB",["★"]="*",["✓"]="v"}
+
+local function pdfMetrics()
+    if not pdfGlyphs then
+        pdfGlyphs={}
+        for cp,gid,w in PDF_FONT.metrics:gmatch("(%x+):(%x+):(%x+)") do
+            pdfGlyphs[tonumber(cp,16)]={tonumber(gid,16),tonumber(w,16)}
+        end
+    end
+    return pdfGlyphs
 end
 
-local function pdfText(value)
-    return (tostring(value):gsub(characterPattern,function(ch)
-        if pdfCodes[ch] then return pdfCodes[ch] end
-        if ch=="−" or ch=="–" then return "-" end
-        if ch=="(" or ch==")" or ch=="\\" then return "\\"..ch end
-        return #ch==1 and ch or "?"
-    end))
+local function base64Decode(text)
+    local map={}
+    local abc="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+    for i=1,64 do map[abc:byte(i)]=i-1 end
+    local out={}
+    for i=1,#text,4 do
+        local a,b,c,d=text:byte(i,i+3)
+        local n=map[a]*262144+map[b]*4096+(map[c] or 0)*64+(map[d] or 0)
+        local x,y,z=math.floor(n/65536),math.floor(n/256)%256,n%256
+        if c==61 then out[#out+1]=string.char(x)
+        elseif d==61 then out[#out+1]=string.char(x,y)
+        else out[#out+1]=string.char(x,y,z) end
+    end
+    return table.concat(out)
+end
+
+local function codepoint(ch)
+    local b1,b2,b3,b4=ch:byte(1,4)
+    if #ch==1 then return b1
+    elseif #ch==2 then return (b1-192)*64+(b2-128)
+    elseif #ch==3 then return ((b1-224)*64+(b2-128))*64+(b3-128) end
+    return (((b1-240)*64+(b2-128))*64+(b3-128))*64+(b4-128)
+end
+
+-- Tekst jako glify szesnastkowo + szerokość w 1/1000 em.
+local function pdfRun(value,used)
+    local glyphs=pdfMetrics()
+    local hex,width={},0
+    for ch in tostring(value):gmatch(characterPattern) do
+        for c in (pdfReplace[ch] or ch):gmatch(characterPattern) do
+            local cp=codepoint(c)
+            local g=glyphs[cp] or glyphs[63]
+            if not glyphs[cp] then cp=63 end
+            hex[#hex+1]=string.format("%04X",g[1])
+            width=width+g[2]
+            if used then used[g[1]]={cp,g[2]} end
+        end
+    end
+    return table.concat(hex),width
 end
 
 local function receiptPDF(trip,asOf)
@@ -1500,13 +1555,18 @@ local function receiptPDF(trip,asOf)
     local azure,plum = "0.04 0.38 0.76","0.43 0.19 0.76"
     local red,positive = "0.74 0.13 0.16","0.02 0.42 0.28"
     local commands = {}
+    local used = {}
     local function emit(command) commands[#commands+1]=command end
     local function write(x,y,value,size,fontName,color)
-        emit(string.format("BT %s rg /%s %d Tf %d %d Td (%s) Tj ET",
-            color or navy,fontName or "F1",size,x,y,pdfText(value)))
+        local hex=pdfRun(T(value),used)
+        color=color or navy
+        local mode=(fontName=="F2" or fontName=="F3")
+            and string.format("%s RG %.2f w 2 Tr",color,size*0.035) or "0 Tr"
+        emit(string.format("BT %s rg %s /F1 %d Tf %d %d Td <%s> Tj ET",color,mode,size,x,y,hex))
     end
     local function right(y,value,size,color)
-        local width = #pdfText(value)*size*0.6
+        local _,units = pdfRun(T(value))
+        local width = units*size/1000+size*0.035
         write(math.floor(494-width+0.5),y,value,size,"F3",color)
     end
     local function rule(y)
@@ -1525,14 +1585,8 @@ local function receiptPDF(trip,asOf)
     else
         write(101,743,trip.summary and "Podsumowanie:" or "Rozliczenie trasy:",13,"F2",plum)
         local function nameSize(value)
-            local units=0
-            for ch in value:gmatch(characterPattern) do
-                if ch:match("[ iljtfI]") then units=units+0.4
-                elseif ch:match("[a-z]") and ch~="m" and ch~="w" then units=units+0.62
-                elseif ch:match("[MWmw]") then units=units+1
-                else units=units+0.81 end
-            end
-            return math.min(26,math.floor(390/math.max(1,units)))
+            local _,units=pdfRun(value)
+            return math.min(26,math.floor(380*1000/math.max(1,units)))
         end
         if nameSize(name)<16 and profile.first~="" and profile.last~="" then
             local size=math.min(18,nameSize(profile.first),nameSize(profile.last))
@@ -1562,7 +1616,7 @@ local function receiptPDF(trip,asOf)
         local sign = minus and "- " or "+ "
         local color = minus and red or positive
         if amount==0 then sign,color="",grey end
-        row(427-33*i,names[i].." ("..#(trip[kind.key] or {})..")",sign..money(amount),color)
+        row(427-33*i,T(names[i]).." ("..#(trip[kind.key] or {})..")",sign..money(amount),color)
     end
     rule(268)
     emit(azure.." rg 88 147 419 97 re f")
@@ -1577,20 +1631,44 @@ local function receiptPDF(trip,asOf)
     right(169,money(netPay(trip,earned)),26,"1 1 1")
     end
     rule(121)
-    write(101,91,os.date("Data eksportu  %d.%m.%Y"),10,"F1",grey)
+    write(101,91,TD("Data eksportu  %d.%m.%Y"),10,"F1",grey)
     right(91,"1 / 1",10,grey)
 
     local stream = table.concat(commands,"\n").."\n"
+    pdfFontData = pdfFontData or base64Decode(PDF_FONT.data)
+    local gids,widths,chars = {},{},{}
+    for gid in pairs(used) do gids[#gids+1]=gid end
+    table.sort(gids)
+    for i,gid in ipairs(gids) do
+        widths[#widths+1]=gid.." ["..used[gid][2].."]"
+        chars[#chars+1]=string.format("<%04X> <%04X>",gid,used[gid][1])
+    end
+    local cmap = {"/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n"
+        .."/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n"
+        .."/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n"
+        .."1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n"}
+    for i=1,#chars,100 do
+        local last=math.min(#chars,i+99)
+        cmap[#cmap+1]=(last-i+1).." beginbfchar\n"..table.concat(chars,"\n",i,last).."\nendbfchar\n"
+    end
+    cmap[#cmap+1]="endcmap\nCMapName currentdict /defineresource pop\nend\nend\n"
+    cmap=table.concat(cmap)
+    local fontName = "/KIEROA+"..PDF_FONT.name
     local objects = {
         "<< /Type /Catalog /Pages 2 0 R >>",
         "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R >> >> /Contents 4 0 R >>",
-        "<< /Length "..#stream.." >>\nstream\n"..stream.."endstream"
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
+        "<< /Length "..#stream.." >>\nstream\n"..stream.."endstream",
+        "<< /Type /Font /Subtype /Type0 /BaseFont "..fontName.." /Encoding /Identity-H /DescendantFonts [6 0 R] /ToUnicode 9 0 R >>",
+        "<< /Type /Font /Subtype /CIDFontType2 /BaseFont "..fontName
+            .." /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >>"
+            .." /FontDescriptor 7 0 R /DW 556 /W ["..table.concat(widths," ").."] /CIDToGIDMap /Identity >>",
+        "<< /Type /FontDescriptor /FontName "..fontName.." /Flags 32 /FontBBox ["..PDF_FONT.bbox.."]"
+            .." /ItalicAngle 0 /Ascent "..PDF_FONT.ascent.." /Descent "..PDF_FONT.descent
+            .." /CapHeight "..PDF_FONT.capHeight.." /StemV 80 /FontFile2 8 0 R >>",
+        "<< /Length "..#pdfFontData.." /Length1 "..#pdfFontData.." >>\nstream\n"..pdfFontData.."\nendstream",
+        "<< /Length "..#cmap.." >>\nstream\n"..cmap.."endstream"
     }
-    for _,name in ipairs({"Helvetica","Helvetica-Bold","Courier-Bold"}) do
-        objects[#objects+1]="<< /Type /Font /Subtype /Type1 /BaseFont /"..name.." /Encoding 8 0 R >>"
-    end
-    objects[8]="<< /Type /Encoding /BaseEncoding /WinAnsiEncoding /Differences [160 "..pdfGlyphs.."] >>"
     local data = "%PDF-1.4\n%\226\227\207\211\n"
     local offsets = {"0000000000 65535 f \n"}
     for index,object in ipairs(objects) do
@@ -1623,7 +1701,7 @@ end
 
 local function exportReceipt(trip)
     local asOf = trip.finish or todayNoon()
-    local filename = (trip.summary and "Podsumowanie_" or "")..receiptFilename(trip,asOf)
+    local filename = (trip.summary and T("Podsumowanie").."_" or "")..receiptFilename(trip,asOf)
     if LOVE_BRIDGE then
         -- Android (LÖVE): PDF trafia do pliku tymczasowego i do okna "Udostępnij".
         local ok,err = pcall(function()
@@ -1734,7 +1812,7 @@ local function drawHistoryCard(y,trip,today)
     local status = paymentStatus(trip)
     if not trip.finish then
         status = count==0 and "Zaplanowana" or "W trasie"
-        if count==0 then dates=os.date("Start %d.%m.%Y",trip.start) end
+        if count==0 then dates=TD("Start %d.%m.%Y",trip.start) end
     end
     local picked = removal and removal.selected[trip]
     box(18,y,354,129,picked and {133,36,61} or ink)
@@ -1748,7 +1826,7 @@ local function drawHistoryCard(y,trip,today)
         end
     end
     label(dates,32,y+99,15,white,true)
-    label("Dni w trasie: "..count,32,y+76,14,muted,true)
+    label(TF("Dni w trasie: %d",count),32,y+76,14,muted,true)
     box(27,y+9,336,59,picked and {181,38,60} or blue,9)
     local partial=not trip.settled and (trip.received or 0)>0
     label(partial and "POZOSTAŁO" or "SUMA DO WYPŁATY",39,y+45,11,white,true)
@@ -1797,7 +1875,7 @@ local function drawRemovalPrompt(top)
     local y=top-400
     box(18,y,354,187,ink)
     label("Usunąć wybrane trasy?",34,y+148,19,white,true)
-    label("Liczba tras: "..removal.count,34,y+117,14,white,true)
+    label(TF("Liczba tras: %d",removal.count),34,y+117,14,white,true)
     label("Usuniesz też powiązane rozliczenia.",34,y+94,13,muted)
     label("Tej operacji nie można cofnąć.",34,y+74,13,orange,true)
     centeredButton(32,y+15,158,"Wróć",card,function() removal.confirm=false end)
@@ -1833,7 +1911,7 @@ local function drawHistory(top)
     end
     if removal then
         centeredButton(18,footer,144,"Wróć",card,function() removal=nil end)
-        centeredButton(172,footer,200,"Usuń ("..removal.count..")",
+        centeredButton(172,footer,200,TF("Usuń (%d)",removal.count),
             removal.count>0 and deleteRed or card,function()
                 if removal.count>0 then removal.confirm=true scroll.drag=nil end
             end)
@@ -1855,6 +1933,69 @@ local function leaveProfile()
     profileDraft,profileField=nil,nil
 end
 
+local function saveSettings(lang,currencyCode)
+    settings={lang=lang,currency=currencyCode}
+    setLanguage(lang)
+    setCurrency(currencyCode)
+    storage.project["kiero-settings"]=settings
+    storage.project:flush()
+end
+
+-- Siatka przycisków wyboru (język lub waluta) na przyciemnionym tle.
+local function drawChoices(title,items,columns,top,plain)
+    if not plain then
+        style.fill(0,0,0,150)
+        rect(0,0,390,designHeight)
+        target(0,0,390,designHeight,function() end)
+    end
+    local rows=math.ceil(#items/columns)
+    local height=86+rows*51+(items.close and 51 or 0)
+    local y=math.min(top-10,designHeight/2+height/2)-height
+    box(18,y,354,height,ink)
+    label(title,34,y+height-44,20,white,true)
+    local w=(322-(columns-1)*10)/columns
+    for i,item in ipairs(items) do
+        local row,col=math.floor((i-1)/columns),(i-1)%columns
+        centeredButton(34+col*(w+10),y+height-106-row*51,w,item.label,
+            item.selected and blue or card,item.action)
+    end
+    if items.close then
+        centeredButton(34,y+16,322,"Anuluj",settingsShade,items.close)
+    end
+end
+
+local function languageChoices(done,close)
+    local items={close=close}
+    for _,l in ipairs(LANGS) do
+        items[#items+1]={label=l.name,selected=settings and settings.lang==l.code,action=function()
+            local keep=settings and settings.currency
+            saveSettings(l.code,keep or defaultCurrency(l.code))
+            done()
+        end}
+    end
+    return items
+end
+
+local function currencyChoices(done)
+    local items={close=done}
+    for _,c in ipairs(CURRENCIES) do
+        local name=c.symbol==c.code and c.code or c.code.." "..c.symbol
+        items[#items+1]={label=name,selected=currentCurrency()==c,action=function()
+            saveSettings(LANG,c.code)
+            done()
+        end}
+    end
+    return items
+end
+
+local function drawPicker(top)
+    if picker=="lang" then
+        drawChoices("Język",languageChoices(function() picker=nil end,function() picker=nil end),2,top)
+    elseif picker=="currency" then
+        drawChoices("Waluta",currencyChoices(function() picker=nil end),3,top)
+    end
+end
+
 local function drawProfile(top)
     if not profileDraft then profileDraft={first=profile.first,last=profile.last} end
     readProfileField()
@@ -1865,13 +2006,22 @@ local function drawProfile(top)
     else
         box(18,top-362,354,296,ink)
         if not profileField then
-            centeredButton(18,top-421,354,"Pokaż ekran powitalny",settingsShade,function()
+            local c=currentCurrency()
+            centeredButton(18,top-421,172,T("Język").." · "..languageName(),settingsShade,function()
+                leaveProfile()
+                picker="lang"
+            end)
+            centeredButton(200,top-421,172,T("Waluta").." · "..(c.symbol==c.code and c.code or c.code.." "..c.symbol),settingsShade,function()
+                leaveProfile()
+                picker="currency"
+            end)
+            centeredButton(18,top-472,354,"Pokaż ekran powitalny",settingsShade,function()
                 leaveProfile()
                 welcome,screen="role","Witaj"
             end)
             -- Android (LÖVE): okres próbny i zakup pełnej wersji.
             if LOVE_LICENSE and not LOVE_LICENSE.owned() then
-                centeredButton(18,top-472,354,LOVE_LICENSE.label(),blue,function()
+                centeredButton(18,top-523,354,LOVE_LICENSE.label(),blue,function()
                     leaveProfile()
                     LOVE_LICENSE.open()
                 end)
@@ -1925,6 +2075,14 @@ end
 
 local function drawWelcome(top)
     if welcome=="driver" then drawProfile(top) return end
+    if welcome=="lang" then
+        if entryIcons.logo then
+            style.spriteMode(CENTER)
+            sprite(entryIcons.logo,195,top-30,52*239/69,52)
+        end
+        drawChoices("Język · Language",languageChoices(function() welcome="role" end),2,top-70,true)
+        return
+    end
     local y=designHeight/2-136
     box(18,y,354,272,ink)
     local function center(title,dy,size,c)
@@ -1945,6 +2103,7 @@ local function drawWelcome(top)
         center("Jesteś kierowcą czy pracodawcą?",171,15,muted)
         centeredButton(36,y+96,318,"Kierowca",blue,function() welcome="driver" end)
         centeredButton(36,y+39,318,"Pracodawca",settingsShade,function() welcome="employer" end)
+        centeredButton(108,y-60,174,languageName(),settingsShade,function() welcome="lang" end)
     end
 end
 
@@ -1955,8 +2114,8 @@ local function periodBounds(mode,date)
     local t=os.date("*t",date)
     local span=({1,1,3,12})[mode]
     local m=1+math.floor((t.month-1)/span)*span
-    local title=months[m].." "..t.year
-    if mode==3 then title=({"I","II","III","IV"})[1+(m-1)/3].." kwartał "..t.year
+    local title=T(months[m]).." "..t.year
+    if mode==3 then title=TF("%s kwartał %d",({"I","II","III","IV"})[1+(m-1)/3],t.year)
     elseif mode==4 then title=tostring(t.year) end
     return noon(t.year,m,1),noon(t.year,m+span,0),title
 end
@@ -2044,7 +2203,7 @@ local function drawSummary(top)
         for i,field in ipairs({"first","last"}) do
             local key=field
             local date=r[key]
-            centeredButton(18+(i-1)*181,top-213,173,(i==1 and "Od  " or "Do  ")..os.date("%d.%m.%Y",date),card,function()
+            centeredButton(18+(i-1)*181,top-213,173,(i==1 and T("Od") or T("Do")).."  "..os.date("%d.%m.%Y",date),card,function()
                 local t=os.date("*t",date)
                 r.picker={year=t.year,month=t.month,selected=date,field=key}
             end)
@@ -2081,7 +2240,7 @@ local calendarSession
 local function calendarReminder(item)
     local function failed(reason)
         calendarSession=nil
-        viewer.alert("Notatka jest zapisana. Nie udało się otworzyć Kalendarza. "..tostring(reason),"Przypomnienie")
+        viewer.alert(T("Notatka jest zapisana. Nie udało się otworzyć Kalendarza.").." "..tostring(reason),"Przypomnienie")
     end
     if LOVE_BRIDGE then
         -- Android (LÖVE): ekran nowego wydarzenia w aplikacji Kalendarz.
@@ -2382,7 +2541,7 @@ local function photoAdded(batch,img)
 end
 
 local function caption(action,stamp)
-    return action.tag.."\n"..driverName().."\n"..os.date("%d.%m.%Y · %H:%M",stamp)
+    return T(action.tag).."\n"..driverName().."\n"..os.date("%d.%m.%Y · %H:%M",stamp)
 end
 
 local function shareImages(batch,signature)
@@ -2509,7 +2668,7 @@ drawDocuments=function(top)
         local y=top-386
         box(18,y,354,199,ink)
         label("Usunąć dokumenty?",34,y+157,19,white,true)
-        label("Wybrano: "..d.count,34,y+123,14,white,true)
+        label(TF("Wybrano: %d",d.count),34,y+123,14,white,true)
         label("Wszystkie zdjęcia z tych wpisów znikną.",34,y+97,13,muted)
         label("Rozliczenia pozostaną bez zmian.",34,y+76,13,orange)
         centeredButton(32,y+15,158,"Wróć",card,function() d.confirm=nil end)
@@ -2542,12 +2701,12 @@ drawDocuments=function(top)
         end
         centeredButton(18,footer+109,72,"‹",card,function() d.page=math.max(1,d.page-1) end)
         centeredButton(300,footer+109,72,"›",card,function() d.page=math.min(n,d.page+1) end)
-        label("Zdjęcie "..d.page.." / "..n,143,footer+122,14,white,true)
+        label(TF("Zdjęcie %d / %d",d.page,n),143,footer+122,14,white,true)
         centeredButton(18,footer+54,354,"Wyślij ponownie",blue,function()
             local batch={images={}}
             for i=1,n do
                 local img=i==d.page and d.img or readPage(doc,i)
-                if not img then viewer.alert("Brak zdjęcia nr "..i,"Nie można wysłać kompletu") return end
+                if not img then viewer.alert(TF("Brak zdjęcia nr %d",i),"Nie można wysłać kompletu") return end
                 batch.images[i]=img
             end
             shareImages(batch,doc.signature)
@@ -2576,7 +2735,7 @@ drawDocuments=function(top)
         dot(36,y+28,doc.kind=="CMR" and blue or doc.kind=="loading" and yellow or credit,9)
         label(docNames[doc.kind],51,y+30,14,white,true)
         label(os.date("%d.%m.%Y · %H:%M",doc.date),51,y+9,13,muted)
-        label("Zdjęcia: "..#doc.files,238,y+20,13,white,true)
+        label(TF("Zdjęcia: %d",#doc.files),238,y+20,13,white,true)
         if d.selecting then
             dot(348,y+27,white,18)
             dot(348,y+27,picked and deleteRed or ink,14)
@@ -2596,7 +2755,7 @@ drawDocuments=function(top)
     end
     if d.selecting then
         centeredButton(18,footer,150,"Wróć",ink,function() d.selecting=nil d.count=0 d.selected={} end)
-        centeredButton(178,footer,194,"Usuń ("..d.count..")",d.count>0 and deleteRed or card,function()
+        centeredButton(178,footer,194,TF("Usuń (%d)",d.count),d.count>0 and deleteRed or card,function()
             if d.count>0 then d.confirm=true end
         end)
     else
@@ -2760,7 +2919,7 @@ drawAction=function(top,action)
         label("Możesz dodać kilka zdjęć.",34,low+height/2-21,13,muted)
     end
     if batch.error or batch.saved then label(batch.error or batch.saved,19,footer+59,12,white,true)
-    elseif count>0 then label("Zdjęcie "..batch.page.." z "..count,18,footer+58,13,white,true) end
+    elseif count>0 then label(TF("Zdjęcie %d z %d",batch.page,count),18,footer+58,13,white,true) end
     local function save(send)
         local doc=archiveBatch(batch,action,signature)
         if not doc then return end
@@ -2777,7 +2936,7 @@ drawAction=function(top,action)
         batch.error=nil
     end)
     centeredButton(118,footer,105,"Zapisz",count>0 and blue or card,function() save(false) end)
-    centeredButton(231,footer,141,"Wyślij ("..count..")",count>0 and green or card,function() save(true) end)
+    centeredButton(231,footer,141,TF("Wyślij (%d)",count),count>0 and green or card,function() save(true) end)
 end
 
 end -- Aparat i archiwum
@@ -2904,6 +3063,7 @@ function draw()
     end)
     if removal and removal.confirm then drawRemovalPrompt(top) end
     if flow then drawTripFlow(top) end
+    if picker then drawPicker(top) end
 
     style.pop()
     matrix.pop()

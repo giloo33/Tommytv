@@ -239,7 +239,7 @@ public class KierOBridgeActivity extends Activity {
             send.setClipData(clip);
         }
         send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        Intent chooser = Intent.createChooser(send, "Udostępnij");
+        Intent chooser = Intent.createChooser(send, null);
         chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         try {
             startActivityForResult(chooser, REQ_SHARE);

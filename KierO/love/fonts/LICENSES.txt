@@ -4,3 +4,6 @@ Heros-Regular.otf, Heros-Bold.otf - TeX Gyre Heros (odpowiednik Helvetiki, ktore
 Symbols-Regular.ttf, Symbols-Bold.ttf - wycinek DejaVu Sans (strzalki, gwiazdka, znaczki),
   Bitstream Vera Fonts Copyright (c) 2003 Bitstream, Inc. / DejaVu changes are in public domain
   (https://dejavu-fonts.github.io/License.html)
+Cyr-Regular.ttf, Cyr-Bold.ttf - wycinek Liberation Sans 2.1.5 (cyrylica i znak hrywny),
+  Digitized data copyright (c) 2010 Google Corporation, (c) 2012 Red Hat, Inc.,
+  SIL Open Font License 1.1 (https://openfontlicense.org)

@@ -17,10 +17,19 @@ local function translate54(src)
     return (src:gsub("([%u][%w_]*)%s*|%s*([%u][%w_]*)", "bit.bor(%1,%2)"))
 end
 
+-- Zakładki projektu Codea (Lang.lua, Lang_*.lua, PdfFont.lua...), na końcu Main.lua.
 local function loadProject()
-    local src = assert(love.filesystem.read("project/Main.lua"), "Brak project/Main.lua")
-    local chunk = assert(loadstring(translate54(src), "@Main.lua"))
-    chunk()
+    local names = {}
+    for _, name in ipairs(love.filesystem.getDirectoryItems("project")) do
+        if name:match("%.lua$") and name ~= "Main.lua" then names[#names + 1] = name end
+    end
+    table.sort(names)
+    names[#names + 1] = "Main.lua"
+    for _, name in ipairs(names) do
+        local src = assert(love.filesystem.read("project/" .. name), "Brak project/" .. name)
+        local chunk = assert(loadstring(translate54(src), "@" .. name))
+        chunk()
+    end
 end
 
 local lastInput = 0

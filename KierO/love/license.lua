@@ -68,24 +68,26 @@ end
 
 function L.expired() return not L.owned() and L.daysLeft() <= 0 end
 
-local function daysWord(n)
-    if n == 1 then return "dzień" end
-    return "dni"
+-- tłumaczenia z Lang.lua (projekt Codea); przed jego wczytaniem po polsku
+local function tr(s) return T and T(s) or s end
+local function trp(n, one, few, many)
+    if TP then return TP(n, one, few, many) end
+    return string.format(n == 1 and one or many, n)
 end
 
 -- napis na przycisku w Profilu
 function L.label()
     local n = L.daysLeft()
-    if n <= 0 then return "Kup pełną wersję" end
-    return "Pełna wersja · próba: " .. n .. " " .. daysWord(n)
+    if n <= 0 then return tr("Kup pełną wersję") end
+    return trp(n, "Pełna wersja · próba: %d dzień", "Pełna wersja · próba: %d dni", "Pełna wersja · próba: %d dni")
 end
 
 -- tekst pod logo na ekranie startowym
 function L.splashNote()
     if L.owned() then return nil end
     local n = L.daysLeft()
-    if n <= 0 then return "Okres próbny minął" end
-    return "Wersja próbna · zostało " .. n .. " " .. daysWord(n)
+    if n <= 0 then return tr("Okres próbny minął") end
+    return trp(n, "Wersja próbna · został %d dzień", "Wersja próbna · zostały %d dni", "Wersja próbna · zostało %d dni")
 end
 
 function L.open()
@@ -144,13 +146,13 @@ local buttons = {}
 
 local function statusText()
     local s = billing.status
-    if not android then return "Zakup działa w aplikacji na Androidzie." end
-    if s == "buying" then return "Łączenie z Google Play…"
-    elseif s == "pending" then return "Płatność oczekuje na potwierdzenie."
-    elseif s == "cancel" then return "Zakup anulowany."
-    elseif s == "error" then return "Nie udało się. Sprawdź internet i spróbuj ponownie."
-    elseif s == "unavailable" then return "Google Play jest niedostępne. Spróbuj później."
-    elseif s == "notfound" then return "Nie znaleziono zakupu na tym koncie Google."
+    if not android then return tr("Zakup działa w aplikacji na Androidzie.") end
+    if s == "buying" then return tr("Łączenie z Google Play…")
+    elseif s == "pending" then return tr("Płatność oczekuje na potwierdzenie.")
+    elseif s == "cancel" then return tr("Zakup anulowany.")
+    elseif s == "error" then return tr("Nie udało się. Sprawdź internet i spróbuj ponownie.")
+    elseif s == "unavailable" then return tr("Google Play jest niedostępne. Spróbuj później.")
+    elseif s == "notfound" then return tr("Nie znaleziono zakupu na tym koncie Google.")
     end
     return nil
 end
@@ -192,16 +194,16 @@ function L.draw(W, H, safeTop, safeBottom)
     y = y + logo:getHeight() * sc + 44 * u
 
     local expired = L.expired()
-    local title = expired and "Okres próbny minął" or "Pełna wersja KierO"
+    local title = tr(expired and "Okres próbny minął" or "Pełna wersja KierO")
     y = y + wrapCenter(font("bold", 24 * u), title, cx, y, cw, { 1, 1, 1, 1 }) + 14 * u
     local body
     if expired then
-        body = "Twoje trasy, rozliczenia, notatki i dokumenty są bezpiecznie zapisane. "
-            .. "Kup pełną wersję, aby dalej korzystać z KierO."
+        body = tr("Twoje trasy, rozliczenia, notatki i dokumenty są bezpiecznie zapisane.") .. " "
+            .. tr("Kup pełną wersję, aby dalej korzystać z KierO.")
     else
         local d = L.daysLeft()
-        body = "Masz jeszcze " .. d .. " " .. daysWord(d) .. " pełnej wersji za darmo. "
-            .. "Jednorazowy zakup – bez abonamentu, na zawsze."
+        body = trp(d, "Masz jeszcze %d dzień pełnej wersji za darmo.", "Masz jeszcze %d dni pełnej wersji za darmo.", "Masz jeszcze %d dni pełnej wersji za darmo.")
+            .. " " .. tr("Jednorazowy zakup – bez abonamentu, na zawsze.")
     end
     y = y + wrapCenter(font("regular", 15 * u), body, cx + 8 * u, y, cw - 16 * u, { 0.92, 0.9, 1, 0.92 }) + 34 * u
 
@@ -214,7 +216,7 @@ function L.draw(W, H, safeTop, safeBottom)
         local fi = font("bold", 18 * u)
         lg.setFont(fi)
         local typed = keyboard.text or ""
-        local shown = typed ~= "" and typed or "Wpisz kod"
+        local shown = typed ~= "" and typed or tr("Wpisz kod")
         lg.setColor(1, 1, 1, typed ~= "" and 1 or 0.45)
         lg.print(shown .. (typed ~= "" and "|" or ""), math.floor(cx + 16 * u), math.floor(y + (ih - fi:getHeight()) / 2 + 0.5))
         buttons[#buttons + 1] = { x = cx, y = y, w = cw, h = ih, action = function() keyboard.show() end }
@@ -229,7 +231,7 @@ function L.draw(W, H, safeTop, safeBottom)
         lg.rectangle("fill", cx + half + 10 * u, y, half, bh2, 12 * u, 12 * u, 24)
         lg.setColor(1, 1, 1, 1)
         local ty = math.floor(y + (bh2 - fb:getHeight()) / 2 + 0.5)
-        lg.print("Anuluj", math.floor(cx + (half - fb:getWidth("Anuluj")) / 2), ty)
+        lg.print(tr("Anuluj"), math.floor(cx + (half - fb:getWidth(tr("Anuluj"))) / 2), ty)
         lg.print("OK", math.floor(cx + half + 10 * u + (half - fb:getWidth("OK")) / 2), ty)
         buttons[#buttons + 1] = { x = cx, y = y, w = half, h = bh2, action = function()
             L.codeEntry = false codeError = nil keyboard.hide()
@@ -242,7 +244,7 @@ function L.draw(W, H, safeTop, safeBottom)
                 keyboard.hide()
                 L.visible = false
             else
-                codeError = "Nieprawidłowy kod."
+                codeError = tr("Nieprawidłowy kod.")
             end
         end }
         y = y + bh2 + 14 * u
@@ -259,7 +261,7 @@ function L.draw(W, H, safeTop, safeBottom)
     local f = font("bold", 17 * u)
     lg.setFont(f)
     lg.setColor(1, 1, 1, 1)
-    local t = "Kup pełną wersję" .. price
+    local t = tr("Kup pełną wersję") .. price
     lg.print(t, math.floor(cx + (cw - f:getWidth(t)) / 2 + 0.5), math.floor(y + (bh - f:getHeight()) / 2 + 0.5))
     buttons[#buttons + 1] = { x = cx, y = y, w = cw, h = bh, action = function()
         billing.status = "buying"
@@ -274,7 +276,7 @@ function L.draw(W, H, safeTop, safeBottom)
     f = font("bold", 14 * u)
     lg.setFont(f)
     lg.setColor(1, 1, 1, 0.9)
-    t = "Przywróć zakup"
+    t = tr("Przywróć zakup")
     lg.print(t, math.floor(cx + (cw - f:getWidth(t)) / 2 + 0.5), math.floor(y + (rh - f:getHeight()) / 2 + 0.5))
     buttons[#buttons + 1] = { x = cx, y = y, w = cw, h = rh, action = function()
         billing.status = "buying"
@@ -289,7 +291,7 @@ function L.draw(W, H, safeTop, safeBottom)
     f = font("regular", 14 * u)
     lg.setFont(f)
     lg.setColor(1, 1, 1, 0.75)
-    t = "Mam kod dostępu"
+    t = tr("Mam kod dostępu")
     local tw = f:getWidth(t)
     lg.print(t, math.floor((W - tw) / 2 + 0.5), math.floor(y + 0.5))
     lg.rectangle("fill", math.floor((W - tw) / 2 + 0.5), math.floor(y + f:getHeight() + 1), tw, math.max(1, u))
@@ -307,7 +309,7 @@ function L.draw(W, H, safeTop, safeBottom)
         f = font("bold", 15 * u)
         lg.setFont(f)
         lg.setColor(1, 1, 1, 0.85)
-        t = "Nie teraz"
+        t = tr("Nie teraz")
         lg.print(t, math.floor((W - f:getWidth(t)) / 2 + 0.5), math.floor(zy + (zh - f:getHeight()) / 2 + 0.5))
         buttons[#buttons + 1] = { x = cx, y = zy, w = cw, h = zh, action = function() L.visible = false end }
     end
