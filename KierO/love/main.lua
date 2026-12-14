@@ -5,6 +5,7 @@
 
 local C = require("codea_modern")
 local B = require("bridge")
+local splash = require("splash")
 LOVE_BRIDGE = B
 
 local lg = love.graphics
@@ -32,6 +33,7 @@ function love.load()
     love.keyboard.setTextInput(false)
     C.loadStore()
     B.init()
+    splash.load()
     loadProject()
     if setup then setup() end
     poke()
@@ -45,19 +47,27 @@ function love.resize()
 end
 
 local driver = os.getenv("KIERO_SCRIPT") and require("testdriver")
-function love.update()
+function love.update(dt)
+    splash.update(dt)
     B.update()
     if driver then driver.step() poke() end
 end
 
 function love.draw()
+    if splash.active and not splash.showApp() then
+        splash.draw(C.PW, C.PH)
+        return
+    end
     C.updateSafeArea()
     C.beginFrame()
     if draw then draw() end
+    if splash.active then splash.draw(C.PW, C.PH) end
 end
 
 -- DOTYK (na Androidzie dotyk przychodzi tez jako mysz: pomijamy istouch)
 local mouseDown = false
+local touch = C.touch
+C.touch = function(...) if not splash.active then touch(...) end end
 function love.touchpressed(id, x, y) poke() C.touch(tostring(id), x, y, BEGAN) end
 function love.touchmoved(id, x, y) poke() C.touch(tostring(id), x, y, MOVING) end
 function love.touchreleased(id, x, y) poke() C.touch(tostring(id), x, y, ENDED) end
@@ -108,6 +118,7 @@ function love.run()
             lg.present()
         end
         local idle = love.timer.getTime() - lastInput > 2 and not B.busy() and not keyboard.visible
+            and not splash.active
         love.timer.sleep(idle and 0.09 or 0.001)
     end
 end

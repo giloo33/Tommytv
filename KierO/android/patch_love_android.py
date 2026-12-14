@@ -94,12 +94,21 @@ def game_activity(s):
             "        }\n\n"
             "        if (android.os.Build.VERSION.SDK_INT >= 28) {\n"
             "            getWindow().getAttributes().layoutInDisplayCutoutMode", 1)
+    if "KIERO_PORTRAIT" not in s:
+        s = s.replace(
+            "    @Keep\n    public static boolean openURLFromLOVE(String url) {",
+            "    // KIERO_PORTRAIT: zawsze pion (SDL chcialby SENSOR_PORTRAIT, czyli tez do gory nogami)\n"
+            "    @Override\n"
+            "    public void setOrientationBis(int w, int h, boolean resizable, String hint) {\n"
+            "        setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);\n"
+            "    }\n\n"
+            "    @Keep\n    public static boolean openURLFromLOVE(String url) {", 1)
     return s
 edit(GA, game_activity)
 
 # kontrola
 ga = (LA / GA).read_text(encoding="utf-8")
-assert "kiero://" in ga and "KIERO_INSETS" in ga, "GameActivity nie zostal poprawiony"
+assert "kiero://" in ga and "KIERO_INSETS" in ga and "KIERO_PORTRAIT" in ga, "GameActivity nie zostal poprawiony"
 ab = (LA / "app/build.gradle").read_text(encoding="utf-8")
 assert "mlkit-document-scanner" in ab and "KIERO_SIGNING" in ab, "app/build.gradle nie zostal poprawiony"
 print("OK")

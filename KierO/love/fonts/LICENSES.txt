@@ -1,5 +1,6 @@
-Roboto-Regular.ttf, Roboto-Bold.ttf - Copyright 2015 Google Inc., Apache License 2.0
-  (https://www.apache.org/licenses/LICENSE-2.0)
+Heros-Regular.otf, Heros-Bold.otf - TeX Gyre Heros (odpowiednik Helvetiki, ktorej uzywa Codea),
+  Copyright (C) 2006-2018 Boguslaw Jackowski and Janusz M. Nowacki (GUST e-foundry),
+  GUST Font License (http://www.gust.org.pl/projects/e-foundry/licenses)
 Symbols-Regular.ttf, Symbols-Bold.ttf - wycinek DejaVu Sans (strzalki, gwiazdka, znaczki),
   Bitstream Vera Fonts Copyright (c) 2003 Bitstream, Inc. / DejaVu changes are in public domain
   (https://dejavu-fonts.github.io/License.html)

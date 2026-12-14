@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: systemowy ekran startowy w kolorze tla, bez ikony (dalej ekran startowy KierO) -->
+<resources>
+    <style name="KierOTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/kiero_mid</item>
+        <item name="android:statusBarColor">@color/kiero_top</item>
+        <item name="android:navigationBarColor">@color/kiero_bottom</item>
+        <item name="android:windowSplashScreenBackground">@color/kiero_mid</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/kiero_splash_empty</item>
+    </style>
+</resources>

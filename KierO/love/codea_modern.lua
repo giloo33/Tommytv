@@ -43,8 +43,8 @@ end
 -- CZCIONKI
 ------------------------------------------------------------------------
 local fontFiles = {
-    regular = { "fonts/Roboto-Regular.ttf", "fonts/Symbols-Regular.ttf" },
-    bold = { "fonts/Roboto-Bold.ttf", "fonts/Symbols-Bold.ttf" },
+    regular = { "fonts/Heros-Regular.otf", "fonts/Symbols-Regular.ttf" },
+    bold = { "fonts/Heros-Bold.otf", "fonts/Symbols-Bold.ttf" },
 }
 local fontCache = {}
 local function fontKind(name)

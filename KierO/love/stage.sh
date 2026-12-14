@@ -7,9 +7,9 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 if [ $# -ge 2 ]; then SRC="$1"; OUT="$2"; else SRC="$HERE/../codea"; OUT="$1"; fi
 rm -rf "$OUT"; mkdir -p "$OUT/project" "$OUT/fonts"
-cp "$HERE"/main.lua "$HERE"/conf.lua "$HERE"/codea_modern.lua "$HERE"/bridge.lua "$HERE"/json.lua "$OUT/"
+cp "$HERE"/main.lua "$HERE"/conf.lua "$HERE"/codea_modern.lua "$HERE"/bridge.lua "$HERE"/json.lua "$HERE"/splash.lua "$HERE"/splash_logo.png "$OUT/"
 [ -n "${KIERO_TEST:-}" ] && cp "$HERE"/testdriver.lua "$OUT/"
-cp "$HERE"/fonts/*.ttf "$HERE"/fonts/*.txt "$OUT/fonts/"
+cp "$HERE"/fonts/*.ttf "$HERE"/fonts/*.otf "$HERE"/fonts/*.txt "$OUT/fonts/"
 cp "$SRC"/*.lua "$OUT/project/"
 for ext in png jpg; do
   ls "$SRC"/*.$ext >/dev/null 2>&1 && cp "$SRC"/*.$ext "$OUT/project/"
