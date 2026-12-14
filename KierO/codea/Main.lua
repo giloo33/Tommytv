@@ -1869,6 +1869,13 @@ local function drawProfile(top)
                 leaveProfile()
                 welcome,screen="role","Witaj"
             end)
+            -- Android (LÖVE): okres próbny i zakup pełnej wersji.
+            if LOVE_LICENSE and not LOVE_LICENSE.owned() then
+                centeredButton(18,top-472,354,LOVE_LICENSE.label(),blue,function()
+                    leaveProfile()
+                    LOVE_LICENSE.open()
+                end)
+            end
         end
     end
     for i,key in ipairs({"first","last"}) do

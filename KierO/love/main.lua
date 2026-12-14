@@ -6,6 +6,8 @@
 local C = require("codea_modern")
 local B = require("bridge")
 local splash = require("splash")
+local license = require("license")
+LOVE_LICENSE = license
 LOVE_BRIDGE = B
 
 local lg = love.graphics
@@ -33,6 +35,7 @@ function love.load()
     love.keyboard.setTextInput(false)
     C.loadStore()
     B.init()
+    license.load()
     splash.load()
     loadProject()
     if setup then setup() end
@@ -49,6 +52,7 @@ end
 local driver = os.getenv("KIERO_SCRIPT") and require("testdriver")
 function love.update(dt)
     splash.update(dt)
+    license.update(dt)
     B.update()
     if driver then driver.step() poke() end
 end
@@ -60,14 +64,23 @@ function love.draw()
     end
     C.updateSafeArea()
     C.beginFrame()
-    if draw then draw() end
+    if license.blocking() then
+        if keyboard.visible then keyboard.hide() end
+        license.draw(C.PW, C.PH, viewer.safeArea.top, viewer.safeArea.bottom)
+    elseif draw then
+        draw()
+    end
     if splash.active then splash.draw(C.PW, C.PH) end
 end
 
 -- DOTYK (na Androidzie dotyk przychodzi tez jako mysz: pomijamy istouch)
 local mouseDown = false
 local touch = C.touch
-C.touch = function(...) if not splash.active then touch(...) end end
+C.touch = function(id, x, y, state)
+    if splash.active then return end
+    if license.blocking() then license.touch(x, y, state) return end
+    touch(id, x, y, state)
+end
 function love.touchpressed(id, x, y) poke() C.touch(tostring(id), x, y, BEGAN) end
 function love.touchmoved(id, x, y) poke() C.touch(tostring(id), x, y, MOVING) end
 function love.touchreleased(id, x, y) poke() C.touch(tostring(id), x, y, ENDED) end

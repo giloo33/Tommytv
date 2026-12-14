@@ -68,3 +68,14 @@ KIERO_TEST_IMAGE=zdjecie.jpg love /tmp/kiero     # "Z galerii"/"Zrób zdjęcie" 
   (Android nie mówi, czy wydarzenie zapisano),
 - klawiatura przy notatkach i profilu,
 - dane po ponownym uruchomieniu (trasy, rozliczenia, notatki, dokumenty).
+
+## Okres próbny i zakup (Android)
+- 14 dni pełnej wersji od pierwszego uruchomienia (`love/license.lua`, plik `license.json`).
+  Cofnięcie zegara nie wydłuża próby. Ekran startowy pokazuje „Wersja próbna · zostało N dni”,
+  w Profilu jest przycisk zakupu.
+- Po 14 dniach ekran „Okres próbny minął” zasłania aplikację (dane zostają) – przyciski
+  „Kup pełną wersję” i „Przywróć zakup”.
+- Jednorazowy zakup w Google Play: produkt w aplikacji o ID **`full_version`**
+  (`android/app/src/main/java/.../KierOBilling.java`, na bazie HnoBilling z Hooligan).
+  Zakup jest przywracany automatycznie przy każdym starcie (np. po reinstalacji).
+- Test na komputerze: `KIERO_TRIAL_USED=15 love /tmp/kiero` (15 dni próby minęło).

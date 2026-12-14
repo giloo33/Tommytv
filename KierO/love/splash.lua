@@ -73,7 +73,14 @@ function S.draw(W, H)
     local text = "by Kreatywny Tomek"
     local ta = smooth((t - FADE_IN * 0.5) / FADE_IN) * out * 0.62
     lg.setColor(1, 1, 1, ta)
-    lg.print(text, math.floor((W - font:getWidth(text)) / 2 + 0.5), math.floor(ly + lh + H * 0.03 + 0.5))
+    local ty = math.floor(ly + lh + H * 0.03 + 0.5)
+    lg.print(text, math.floor((W - font:getWidth(text)) / 2 + 0.5), ty)
+    -- okres probny (LOVE_LICENSE z license.lua)
+    local note = LOVE_LICENSE and LOVE_LICENSE.splashNote()
+    if note then
+        lg.setColor(1, 1, 1, ta * 0.85)
+        lg.print(note, math.floor((W - font:getWidth(note)) / 2 + 0.5), math.floor(ty + font:getHeight() * 1.6))
+    end
     lg.pop()
 end
 
