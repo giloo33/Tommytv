@@ -522,3 +522,43 @@ Toutes les données restent sur votre téléphone. Pas de compte, pas de connexi
 
 Langue de l'application : polonais. D'autres langues arrivent bientôt.
 ```
+
+---
+
+## Turecki (tr-TR)
+**Nazwa:** KierO – şoför ajandası
+
+**Krótki opis:** Seferdeki günler, maaş, avanslar ve CMR tek yerde. Şoförler için ajanda.
+
+**Pełny opis:**
+```
+KierO, profesyonel şoförler için bir ajandadır. Seferdeki günleri ve maaşınızı hesaplar, primleri ve avansları takip eder; CMR belgelerini saniyeler içinde gönderirsiniz.
+
+SEFER VE MAAŞ
+• Tek dokunuşla sefer başlangıcı ve bitişi, seferdeki gün sayacı
+• Günlük ücret, ilk ve son gün için ayrı ücret
+• Maaş anında hesaplanır
+• Primler, avanslar ve diğer masraflar (+/−) takvimde kayıtlı
+• Sefer ve hesap geçmişi: ödendi, kısmen ödendi, ödenecek
+
+ÖZETLER VE PDF
+• Aylık, üç aylık, yıllık ve istediğiniz dönem için özetler
+• Gönderilmeye hazır PDF hesap dökümü
+
+BELGELER
+• Sayfaları otomatik kırpan CMR tarayıcı
+• İmzalı yükleme ve boşaltma fotoğrafları: ad, soyad, tarih ve saat
+• WhatsApp, e-posta veya başka bir uygulama ile operasyona gönderme
+• Telefonda belge arşivi
+
+NOTLAR
+• Günlere bağlı notlar, renkler, «yapılacak» ve «tamamlandı»
+• Telefon takviminde hatırlatıcı
+
+GİZLİLİK
+Tüm verileriniz telefonunuzda kalır. Hesap yok, giriş yok, reklam yok.
+
+14 gün tam sürüm ücretsiz, ardından tek seferlik satın alma – abonelik yok.
+
+Uygulama dili: Lehçe. Diğer diller yakında.
+```
