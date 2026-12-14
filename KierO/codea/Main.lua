@@ -1932,7 +1932,11 @@ local function drawWelcome(top)
         style.fontSize(size)
         label(title,195-textSize(title)/2,y+dy,size,c,true)
     end
-    center("Witaj w aplikacji KIRO",218,23,white)
+    if entryIcons.logo then
+        style.spriteMode(CENTER)
+        sprite(entryIcons.logo,195,y+272+56,52*239/69,52)
+    end
+    center("Witaj w aplikacji KierO",218,23,white)
     if welcome=="employer" then
         center("Pracodawca",158,18,white)
         center("W przygotowaniu",124,15,muted)
@@ -2086,7 +2090,7 @@ local function calendarReminder(item)
         if item.date==todayNoon() then start=math.max(start,(math.floor(os.time()/900)+1)*900) end
         calendarSession={}
         LOVE_BRIDGE.calendar({
-            title="KIRO · "..(item.title and item.title~="" and item.title or item.body:match("^[^\n]+") or ""),
+            title="KierO · "..(item.title and item.title~="" and item.title or item.body:match("^[^\n]+") or ""),
             notes=item.body,start=start,finish=start+900
         },function(saved,reason)
             calendarSession=nil
@@ -2112,7 +2116,7 @@ local function calendarReminder(item)
             local t=os.date("*t",item.date)
             local start=os.time{year=t.year,month=t.month,day=t.day,hour=9,min=0,sec=0}
             if item.date==todayNoon() then start=math.max(start,(math.floor(os.time()/900)+1)*900) end
-            event.title="KIRO · "..(item.title and item.title~="" and item.title or item.body:match("^[^\n]+") or "")
+            event.title="KierO · "..(item.title and item.title~="" and item.title or item.body:match("^[^\n]+") or "")
             event.notes=item.body
             event.startDate=objc.NSDate:dateWithTimeIntervalSince1970_(start)
             event.endDate=objc.NSDate:dateWithTimeIntervalSince1970_(start+900)
@@ -2228,7 +2232,7 @@ local function drawMemoPage(top)
         end
         target(30,y-293,330,103,function() typeIn("body") end)
         if m.original and m.original.calendar then
-            label("Zmiany dotyczą tylko notatki w KIRO.",32,y-338,13,muted)
+            label("Zmiany dotyczą tylko notatki w KierO.",32,y-338,13,muted)
         else
             centeredButton(30,y-351,330,m.remind and "Przypomnienie w Kalendarzu  ✓" or "Dodaj przypomnienie",m.remind and green or card,function() m.remind=not m.remind end)
             if m.remind then label("Godzinę ustawisz po zapisie w Kalendarzu.",32,y-376,13,muted) end
