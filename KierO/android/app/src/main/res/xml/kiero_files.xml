@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- KierO: pliki do udostepniania (katalog zapisu LOVE) i zdjecia z aparatu (cache) -->
+<paths>
+    <files-path name="save" path="save/" />
+    <cache-path name="camera" path="kiero_camera/" />
+</paths>

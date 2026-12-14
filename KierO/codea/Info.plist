@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Buffer Order</key>
+	<array>
+		<string>Main.lua</string>
+	</array>
+	<key>ProjectID</key>
+	<string>E6D3136B-EEA5-4180-BE04-2ECCE03A8C6B</string>
+	<key>Runtime Type</key>
+	<string>modern</string>
+</dict>
+</plist>

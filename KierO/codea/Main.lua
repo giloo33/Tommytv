@@ -1,0 +1,2929 @@
+-- TODO ANDROID | Lista kontrolna przed wydaniem aplikacji
+-- Android = LÖVE 11.5 (KierO/love + KierO/android). Gałęzie "if LOVE_BRIDGE" w openCapture,
+-- "Z galerii", exportReceipt i calendarReminder; na iPadzie (Codea) LOVE_BRIDGE = nil.
+-- Poniższe punkty są już zrobione w kodzie, ale nadal trzeba je sprawdzić na telefonie.
+-- [ ] Skaner CMR jest już w aplikacji. W openCapture zastąpić Apple VisionKit
+--     skanerem na Androida. Sprawdzić skany jednej i wielu stron oraz anulowanie.
+-- [ ] Aparat i galeria (openCapture, pick.photo) – sprawdzić uprawnienia,
+--     obrót zdjęć oraz wybór kilku załączników na fizycznym telefonie.
+-- [ ] Sprawdzić wszystkie miejsca zapisu i odczytu danych (storage.project,
+--     persistTrips, saveMemos, profil). Po ponownym uruchomieniu zweryfikować
+--     trasy, rozliczenia, raty, notatki i ustawienia.
+-- [ ] Android: utworzyć przy pierwszym zapisie trwały katalog danych aplikacji
+--     KIERO/{CMR,loading,unloading} (docFolder). Zachować nazwy niezależnie od języka:
+--     typ_RRRRMMDD_GGMMSS_zestaw_strona.jpg lub .png. Przenieść indeks kiero-documents.
+--     Sprawdzić ponowne uruchomienie, brak miejsca, eksport przez FileProvider,
+--     usuwanie wielu zestawów i zachowanie oryginałów w galerii oraz rozliczeń.
+-- [ ] Paragony i podsumowania PDF (exportReceipt) – zastąpić mechanizmy iOS.
+--     Sprawdzić pliki tymczasowe, wybór folderu, zapis i otwieranie PDF.
+-- [ ] WhatsApp na Androidzie (shareImages, caption) – sprawdzić wysyłkę CMR,
+--     załadunku i rozładunku. U odbiorcy potwierdzić komplet i kolejność zdjęć
+--     oraz podpis z rodzajem działania, imieniem, nazwiskiem, datą i godziną.
+--     Sprawdzić też anulowanie i udostępnianie bez zainstalowanego WhatsAppa.
+
+-- Pierwszy ekran planera kierowcy dla Codea Modern. Wklej do zakładki Main w Codea.
+local ink, card, blue, orange, white, muted, yellow, lime
+local monthView=false
+local hits, selected, weekOffset, menu, screen
+local days = {"Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota", "Niedziela"}
+local months = {"Styczeń","Luty","Marzec","Kwiecień","Maj","Czerwiec",
+    "Lipiec","Sierpień","Wrzesień","Październik","Listopad","Grudzień"}
+local weekdays = {"Pn","Wt","Śr","Cz","Pt","So","Nd"}
+local activeTrip, receiptTrip, tripHistory, flow, tripDraft
+local flowError, entryDraft
+local entryIcons = {}
+local bonusKind = {
+    key="bonuses",marker="★",title="Bonusy ★",dayTitle="Bonusy w tym dniu",
+    legend="★ Dzień z zapisanym bonusem",add="Dodaj bonus",save="Zapisz bonus",
+    remove="Usuń bonus",confirm="Usunąć ten bonus?",note="Za co ten bonus?:"
+}
+local advanceKind = {
+    key="advances",marker="−",title="Zaliczki −",dayTitle="Zaliczki w tym dniu",
+    legend="− Dzień z zapisaną zaliczką",add="Wzięta zaliczka",save="Zapisz zaliczkę",
+    remove="Usuń zaliczkę",confirm="Usunąć tę zaliczkę?",note="Notatka do zaliczki"
+}
+local green = {21,132,79}
+local credit = {125,232,164}
+local costPlus = {key="extrasPlus",marker="+",add="Dodaj do wypłaty",save="Zapisz kwotę",
+    note="Opis kosztu",dayTitle="Dodatkowe koszty (+)",remove="Usuń wpis",confirm="Usunąć ten wpis?"}
+local costMinus = {key="extrasMinus",marker="−",add="Odejmij od wypłaty",save="Zapisz kwotę",
+    note="Opis kosztu",dayTitle="Dodatkowe koszty (−)",remove="Usuń wpis",confirm="Usunąć ten wpis?"}
+local allKinds = {bonusKind,advanceKind,costPlus,costMinus}
+local settlementPage = 1
+local removal
+local historyScroll = {offset=0,limit=0,step=139}
+local routeRed = {244,77,77}
+local routeGold = {247,224,164}
+local routeBlue = {199,229,251}
+local routeEnd = {144,0,0}
+local routeWhite = {255,255,255}
+local documentShade, contactShade = {42,57,82}, {56,73,101}
+local welcome
+local settingsShade={73,91,122}
+local profile,profileDraft,profileField={first="",last=""},nil,nil
+local function driverName()
+    return (profile.first.." "..profile.last):match("^%s*(.-)%s*$")
+end
+local uiScale, left, bottom, designHeight
+
+local documents,docs
+local memos,memo
+function setup()
+    documents,docs={},nil
+    memos,memo={},nil
+    viewer.mode = FULLSCREEN
+    for marker,name in pairs({["★"]="bonus",["−"]="zaliczka",["±"]="inne",memo="notatki",logo="logo"}) do
+        local ok,icon = pcall(function()
+            return image.read(asset[name])
+        end)
+        entryIcons[marker] = ok and icon or nil
+    end
+    ink, card = {24,33,50}, {31,42,61}
+    blue, orange = {21,142,242}, {255,161,76}
+    white, muted, yellow = {250,249,255}, {189,202,224}, {255,213,78}
+    lime = {226,247,148}
+    weekOffset, menu, screen = 0, false, "Pulpit"
+    selected = (tonumber(os.date("%w")) + 6) % 7 + 1
+    removal = nil
+    profile,profileDraft,profileField={first="",last=""},nil,nil
+    local notes,migrated={},false
+    tripHistory={}
+    activeTrip, receiptTrip, flow, tripDraft, flowError = nil, nil, nil, nil, nil
+    for _, key in ipairs(storage.project:keys()) do
+        local date = key:match("^note%-(%d%d%d%d%-%d%d%-%d%d)$")
+        if key == "driver-trips" then
+            local state = storage.project[key]
+            activeTrip, tripHistory = state.active, state.history or {}
+        elseif key=="kiero-documents" then documents=storage.project[key] or {}
+        elseif key=="kiro-memos" then
+            memos=storage.project[key] or {}
+        elseif key=="driver-profile" then
+            profile=storage.project[key]
+        elseif key=="kiro-memo-import" then migrated=storage.project[key]
+        elseif date then
+            notes[date] = storage.project[key]
+        end
+    end
+    if not migrated and next(notes) then
+        for iso,body in pairs(notes) do
+            local y,m,d=iso:match("^(%d+)%-(%d+)%-(%d+)$")
+            if body:find("%S") then
+                table.insert(memos,{date=os.time{year=tonumber(y),month=tonumber(m),day=tonumber(d),hour=12},body=body})
+            end
+        end
+        storage.project["kiro-memos"]=memos
+        storage.project["kiro-memo-import"]=true
+        storage.project:flush()
+    end
+    monthView=activeTrip and activeTrip.monthView or false
+    if activeTrip and activeTrip.routeWeek then
+        selected=(tonumber(os.date("%w"))-tonumber(os.date("%w",activeTrip.start)))%7+1
+    end
+    welcome=nil
+    if profile.welcomeDone~=true or not profile.first:find("%S") or not profile.last:find("%S") then
+        welcome="role"
+        screen="Witaj"
+    end
+end
+
+local function box(x,y,w,h,c,r)
+    style.fill(table.unpack(c))
+    rect(x,y,w,h,r or 14)
+end
+
+local function dot(x,y,c,size)
+    style.shapeMode(CENTER)
+    style.fill(table.unpack(c))
+    ellipse(x,y,size,size)
+    style.shapeMode(CORNER)
+end
+
+local function label(value,x,y,size,c,bold)
+    value = tostring(value)
+    style.font(bold and "HelveticaNeue-Bold" or "HelveticaNeue")
+    style.fontSize(size)
+    style.fill(table.unpack(c or white))
+    local width, height = textSize(value)
+    text(value,x,y,math.ceil(width)+4,math.ceil(height)+2)
+    return width
+end
+
+local function drawEntryIcon(marker,x,y,size,foreground)
+    local icon = entryIcons[marker]
+    if icon then
+        style.spriteMode(CENTER)
+        sprite(icon,x+size/2,y+size/2,size,size)
+    else
+        label(marker,x,y,math.min(11,size),foreground,true)
+    end
+end
+
+local function target(x,y,w,h,action)
+    hits[#hits+1] = {x=x,y=y,w=w,h=h,action=action}
+end
+
+local function weekdayIndex(date)
+    return (tonumber(os.date("%w",date))+6)%7+1
+end
+
+local function firstWeekday()
+    return activeTrip and activeTrip.routeWeek and weekdayIndex(activeTrip.start) or 1
+end
+
+local function dayDate(day)
+    local today = os.date("*t")
+    local weekday = (today.wday + 6 - firstWeekday()) % 7
+    return os.time({year=today.year, month=today.month,
+        day=today.day-weekday+day-1+weekOffset*7, hour=12})
+end
+
+local function focusDate(date)
+    selected=(weekdayIndex(date)-firstWeekday())%7+1
+    weekOffset=0
+    weekOffset=math.floor((date-dayDate(selected))/604800+0.5)
+end
+
+local function dayKey()
+    return os.date("%Y-%m-%d",dayDate(selected))
+end
+
+local memoScreen="Przegląd"
+local function memoColor(item)
+    return item.color=="red" and {255,94,94} or item.color=="yellow" and yellow or white
+end
+local function memoDraft(date,item)
+    return {date=date,title=item and item.title or "",color=item and item.color or "white",body=item and item.body or ""}
+end
+local function beginNote(date,item)
+    memo={scroll={limit=0,offset=0,step=108},fromDashboard=true,original=item,draft=memoDraft(date,item)}
+    screen=memoScreen
+end
+
+local function noon(year,month,day)
+    return os.time({year=year,month=month,day=day,hour=12})
+end
+
+local function todayNoon()
+    local today = os.date("*t")
+    return noon(today.year,today.month,today.day)
+end
+
+local function tripColors(trip,date,endDate)
+    if date<trip.start or date>endDate then return nil end
+    if trip.finish==date then return routeEnd,routeWhite end
+    if trip.start==date then return routeRed,routeWhite end
+    return routeBlue,routeRed
+end
+
+local function calendarRouteColors(date,today,showHistory)
+    if date==today then return blue,routeWhite end
+    if activeTrip then
+        local background,foreground = tripColors(activeTrip,date,math.max(today,activeTrip.start))
+        if background then return background,foreground end
+    end
+    if not showHistory then return end
+    for index=#tripHistory,1,-1 do
+        local trip = tripHistory[index]
+        if date>trip.start and date<trip.finish then return routeGold,ink end
+        local background,foreground = tripColors(trip,date,trip.finish)
+        if background then return background,foreground end
+    end
+end
+
+local function tripTotals(trip,untilDate)
+    if trip.summary then return trip.days,trip.earned end
+    -- Round the difference between local noons to absorb DST shifts.
+    local count = math.max(0,math.floor((untilDate-trip.start)/86400+0.5)+1)
+    local earned = count>0 and trip.firstRate+(count-1)*trip.rate or 0
+    if count>0 and trip.lastRate and untilDate==trip.finish then
+        earned = count==1 and trip.lastRate or earned-trip.rate+trip.lastRate
+    end
+    return count,earned
+end
+
+local function money(cents)
+    local sign = cents<0 and "−" or ""
+    cents = math.abs(cents)
+    return sign..string.format("%d,%02d zł",math.floor(cents/100),cents%100)
+end
+
+local function entryTotal(trip,key)
+    local total = key=="bonuses" and (trip.bonus or 0) or 0
+    for _,entry in ipairs(trip[key] or {}) do total=total+entry.amount end
+    return total
+end
+
+local function addDailyEntries(totals,trip,key)
+    for _,entry in ipairs(trip[key] or {}) do
+        totals[entry.date] = (totals[entry.date] or 0) + entry.amount
+    end
+end
+
+local function openEntryCalendar(returnFlow)
+    local today = os.date("*t")
+    entryDraft = {year=today.year,month=today.month,selected=todayNoon(),
+        returnFlow=returnFlow}
+    flow,flowError="entryCalendar",nil
+end
+
+local function persistTrips()
+    local state = {active=activeTrip,history=tripHistory}
+    storage.project["driver-trips"] = state
+    storage.project:flush()
+end
+
+local function fullWeeksLabel(weeks)
+    local lastDigit, lastTwo = weeks%10, weeks%100
+    if weeks==1 then return "(1 pełny tydzień)" end
+    if lastDigit>=2 and lastDigit<=4 and (lastTwo<12 or lastTwo>14) then
+        return "("..weeks.." pełne tygodnie)"
+    end
+    return "("..weeks.." pełnych tygodni)"
+end
+
+local function stat(x,y,title,value,accent,trip,kind)
+    box(x,y,171,76,card)
+    local titleColor = accent or muted
+    local width = label(title,x+14,y+50,12,titleColor,true)
+    local count = trip and #(trip[kind.key] or {}) or 0
+    if count>0 then
+        local iconX = x+19+width
+        drawEntryIcon(kind.marker,iconX,y+48,17,titleColor)
+        if count>1 then
+            label("X"..count,iconX+20,y+50,12,titleColor,true)
+        end
+    end
+    local size = 26
+    style.fontSize(size)
+    while size>12 and textSize(value)>145 do
+        size=size-1
+        style.fontSize(size)
+    end
+    label(value,x+14,y+12,size,accent or white,true)
+end
+
+local function button(x,y,w,h,title,background,action,foreground)
+    box(x,y,w,h,background,9)
+    target(x,y,w,h,action)
+    label(title,x+10,y+(h-15)/2,13,foreground or white,true)
+end
+
+local function openTripFlow()
+    flowError = nil
+    if activeTrip then
+        local today = os.date("*t")
+        tripDraft = {year=today.year,month=today.month,selected=todayNoon()}
+        flow = "finishDate"
+    else
+        local today = os.date("*t")
+        tripDraft = {year=today.year,month=today.month,selected=todayNoon(),
+            rate="",firstRate="",full=true}
+        flow = "date"
+    end
+end
+
+local function drawTrip(top)
+    local y = top-152
+    box(18,y,354,83,ink)
+    label("DNI W TRASIE",32,y+59,12,muted,true)
+    if not activeTrip then
+        label("Brak aktywnej trasy",32,y+24,17,white,true)
+        button(232,y+21,126,41,"Start trasy",blue,openTripFlow)
+        return
+    end
+    local today = todayNoon()
+    local count = tripTotals(activeTrip,today)
+    label(count,32,y+23,30,white,true)
+    label(fullWeeksLabel(math.floor(count/7)),32,y+8,11,muted)
+    for index=0,2 do dot(201,y+27+index*14,muted,3) end
+    label("Start",220,y+49,12,white,true)
+    label(os.date("%d.%m.%Y",activeTrip.start),270,y+48,14,white,true)
+    label("Dzisiaj",220,y+22,12,lime,true)
+    label(os.date("%d.%m.%Y",today),270,y+21,14,lime,true)
+end
+
+local function netPay(trip,earned)
+    return earned+entryTotal(trip,"bonuses")-entryTotal(trip,"advances")
+        +entryTotal(trip,"extrasPlus")-entryTotal(trip,"extrasMinus")
+end
+
+local black = {0,0,0}
+local function dayLine(title,x,y,width,size,foreground,tile,marker,count,hasOther)
+    local suffix = count>1 and "X"..count or ""
+    style.font("HelveticaNeue-Bold")
+    style.fontSize(10)
+    local badgeWidth = suffix=="" and 0 or textSize(suffix)+6
+    local available = width-14-(hasOther and 16 or 0)-(count>0 and 18+badgeWidth or 0)
+    while size>8 do
+        style.fontSize(size)
+        if textSize(title)<=available then break end
+        size=size-1
+    end
+    local titleWidth = label(title,x+8,y,size,foreground,true)
+    local iconX = x+11+titleWidth
+    if hasOther then
+        drawEntryIcon("±",iconX,y-1,14,foreground)
+        iconX=iconX+16
+    end
+    if count==0 then return end
+    if marker=="−" then iconX=math.max(iconX,x+width/2) end
+    drawEntryIcon(marker,iconX,y-1,14,foreground)
+    if count>1 then
+        if tile==card or tile==routeEnd then
+            box(iconX+15,y-1,badgeWidth,14,white,4)
+        end
+        label(suffix,iconX+18,y,10,black,true)
+    end
+end
+
+local noteScroll = {offset=0,limit=0}
+
+local function appendAmounts(rows,date,kind,title,color)
+    local amounts = {}
+    local function collect(trip)
+        for _,entry in ipairs(trip[kind.key] or {}) do
+            if entry.date==date then
+                local value = money(entry.amount):gsub(",00 zł$"," zł")
+                amounts[#amounts+1] = value
+            end
+        end
+    end
+    if activeTrip then collect(activeTrip) end
+    for _,trip in ipairs(tripHistory) do
+        if date>=trip.start and date<=trip.finish then collect(trip) end
+    end
+    if #amounts==0 then return end
+    style.font("HelveticaNeue-Bold")
+    style.fontSize(14)
+    local line = title.." · "..amounts[1]
+    local marker = kind.marker
+    if kind==costPlus or kind==costMinus then marker="±" end
+    for i=2,#amounts do
+        local nextAmount = " + "..amounts[i]
+        if textSize(line..nextAmount)>300 then
+            rows[#rows+1]={value=line,color=color,marker=marker}
+            line,marker = "+ "..amounts[i],nil
+        else
+            line = line..nextAmount
+        end
+    end
+    rows[#rows+1]={value=line,color=color,marker=marker}
+end
+
+-- Match a leading byte and its continuation bytes as one character.
+local characterPattern = "[%z\1-\127\194-\244][\128-\191]*"
+
+local function shortenedNote(value,maxWidth)
+    style.font("HelveticaNeue")
+    style.fontSize(13)
+    local summary = (value or ""):gsub("%s+"," ")
+    if textSize(summary)<=maxWidth then return summary end
+    while summary~="" and textSize(summary.."…")>maxWidth do
+        local trimmed,removed = summary:gsub(characterPattern.."$","")
+        if removed==0 then break end
+        summary = trimmed
+    end
+    return summary.."…"
+end
+
+local function drawDailyNotes(top)
+    local date = dayDate(selected)
+    local rows = {}
+    appendAmounts(rows,date,bonusKind,"Bonus",lime)
+    appendAmounts(rows,date,advanceKind,"Zaliczka",muted)
+    appendAmounts(rows,date,costPlus,"Inne (+)",credit)
+    appendAmounts(rows,date,costMinus,"Inne (−)",orange)
+    for _,item in ipairs(memos) do
+        if item.date==date then
+            local title=item.title and item.title~="" and item.title or item.body
+            rows[#rows+1]={editable=true,item=item,value=shortenedNote(title,298)}
+        end
+    end
+    local visible = math.min(4,#rows)
+    local panelTop = top-523
+    local height = 40+visible*25
+    local scroll = noteScroll
+    if scroll.date~=date then
+        scroll.date,scroll.offset,scroll.drag = date,0,nil
+    end
+    scroll.limit = #rows-visible
+    scroll.offset = math.min(scroll.limit,scroll.offset)
+    scroll.low,scroll.high = panelTop-height,panelTop
+    box(18,scroll.low,354,height,ink)
+    label(days[weekdayIndex(date)].." · "..os.date("%d.%m",date),30,top-548,13,muted,true)
+    for i=1,visible do
+        local row = rows[scroll.offset+i]
+        local y = top-574-(i-1)*25
+        if row.editable then
+            if row.item then dot(37,y+7,blue,8) end
+            label(row.value,row.item and 50 or 30,y,13,row.item and memoColor(row.item) or white)
+            target(18,y-7,354,25,function() beginNote(date,row.item) end)
+        else
+            if row.marker then drawEntryIcon(row.marker,30,y-2,18,row.color) end
+            label(row.value,54,y,14,row.color,true)
+        end
+    end
+    if scroll.limit>0 then
+        local track = visible*25
+        local thumb = math.max(10,track*visible/#rows)
+        local shift = (track-thumb)*scroll.offset/scroll.limit
+        box(362,panelTop-30-thumb-shift,3,thumb,muted,1)
+    end
+end
+
+local function saveMemos()
+    storage.project["kiro-memos"]=memos
+    storage.project:flush()
+end
+
+local selectEntryDay
+local function dashboardDay(date)
+    local editable=activeTrip and date>=activeTrip.start
+    entryDraft={fromWeek=true,notesOnly=not editable}
+    flowError=nil
+    selectEntryDay(date)
+end
+
+local function dashboardMonth(top,date,today,bonuses,advances,others,marked)
+    local t=os.date("*t",date)
+    local offset=weekdayIndex(noon(t.year,t.month,1))-1
+    local last=os.date("*t",noon(t.year,t.month+1,0)).day
+    local rows=math.ceil((last+offset)/7)
+    local step=math.floor(203/rows)
+    local w=47
+    for i,name in ipairs(weekdays) do
+        label(name,33+(i-1)*51,top-302,11,white,true)
+    end
+    for day=1,last do
+        local current=noon(t.year,t.month,day)
+        local index=offset+day-1
+        local col=index%7
+        local x=18+col*51
+        local y=top-309-(math.floor(index/7)+1)*step
+        local h=step-4
+        local bg,fg=calendarRouteColors(current,today,true)
+        if not bg then
+            bg=col>=5 and orange or card
+            fg=col>=5 and ink or white
+        end
+        if current==date then box(x-2,y-2,w+4,h+4,lime,8) end
+        box(x,y,w,h,bg,6)
+        label(day,x+5,y+(h-14)/2,12,fg,true)
+        local cy=y+h/2
+        if bonuses[current] then drawEntryIcon("★",x+33,cy+1,12,fg) end
+        if advances[current] then drawEntryIcon("−",x+33,cy-13,12,fg) end
+        if others[current] then drawEntryIcon("±",x+21,cy-13,12,fg) end
+        if marked[current] then
+            dot(x+27,cy+7,white,11)
+            dot(x+27,cy+7,{36,101,197},9)
+        end
+        target(x-2,y-2,51,step,function()
+            focusDate(current)
+            dashboardDay(current)
+        end)
+    end
+end
+
+local function drawDashboard(top)
+    drawTrip(top)
+    local y = top-237
+    local payout = "—"
+    if activeTrip then
+        local _,earned = tripTotals(activeTrip,todayNoon())
+        payout = money(netPay(activeTrip,earned))
+        target(18,y,171,76,function() flow="earnings" end)
+        target(201,y,171,76,function() openEntryCalendar() end)
+    end
+    stat(18,y,"ZAROBIONE",payout)
+    box(201,y,171,76,card)
+    local function counter(title,marker,rowY,count,color)
+        label(title,215,rowY,12,color,true)
+        drawEntryIcon(marker,295,rowY-2,18,white)
+        label("X"..count,321,rowY,12,white,true)
+    end
+    local trip = activeTrip or {}
+    counter("BONUS","★",y+53,#(trip.bonuses or {}),lime)
+    counter("INNE","±",y+31,#(trip.extrasPlus or {})+#(trip.extrasMinus or {}),credit)
+    counter("ZALICZKI","−",y+9,#(trip.advances or {}),white)
+
+    local short={"pn.","wt.","śr.","czw.","pt.","sob.","nd."}
+    local first=firstWeekday()
+    local heading=(activeTrip and activeTrip.routeWeek and "Tydzień trasy " or "Kalendarz ")
+        ..short[first].."–"..short[(first+5)%7+1]
+    local chosen=dayDate(selected)
+    local t=os.date("*t",chosen)
+    if monthView then heading=months[t.month].." "..t.year end
+    style.font("HelveticaNeue-Bold")
+    local titleSize=20
+    style.fontSize(titleSize)
+    while titleSize>14 and textSize(heading)>238 do
+        titleSize=titleSize-1
+        style.fontSize(titleSize)
+    end
+    label(heading,18,top-280,titleSize,white,true)
+    target(18,top-(monthView and 286 or 312),242,monthView and 44 or 60,function()
+        if monthView then
+            monthView=false
+        elseif activeTrip and not activeTrip.routeWeek then
+            activeTrip.routeWeek=true
+        else
+            monthView=true
+        end
+        if activeTrip then
+            activeTrip.monthView=monthView
+            if monthView then activeTrip.routeWeek=false end
+            persistTrips()
+        end
+        focusDate(chosen)
+    end)
+    if not monthView then
+        label(os.date("%d.%m",dayDate(1)).." – "..os.date("%d.%m",dayDate(7)),18,top-304,13)
+    end
+    for _,option in ipairs({{270,"‹",-1},{325,"›",1}}) do
+        local x,glyph,delta=table.unpack(option)
+        local y=top-(monthView and 287 or 312)
+        box(x,y,47,44,ink)
+        label(glyph,x+17,y+2,27)
+        target(x,y,47,44,function()
+            if monthView then
+                local last=os.date("*t",noon(t.year,t.month+delta+1,0)).day
+                focusDate(noon(t.year,t.month+delta,math.min(t.day,last)))
+            else
+                weekOffset=weekOffset+delta
+            end
+        end)
+    end
+
+    local today = todayNoon()
+    local memoDates={}
+    for _,item in ipairs(memos) do memoDates[item.date]=true end
+    local bonusCounts,advanceCounts,otherDays = {},{},{}
+    local function collectMarkers(trip)
+        for _,entry in ipairs(trip.bonuses or {}) do
+            bonusCounts[entry.date]=(bonusCounts[entry.date] or 0)+1
+        end
+        for _,entry in ipairs(trip.advances or {}) do
+            advanceCounts[entry.date]=(advanceCounts[entry.date] or 0)+1
+        end
+        addDailyEntries(otherDays,trip,"extrasPlus")
+        addDailyEntries(otherDays,trip,"extrasMinus")
+    end
+    if activeTrip then collectMarkers(activeTrip) end
+    local firstDate=monthView and noon(t.year,t.month,1) or dayDate(1)
+    local lastDate=monthView and noon(t.year,t.month+1,0) or dayDate(7)
+    for _,past in ipairs(tripHistory) do
+        if past.finish>=firstDate and past.start<=lastDate then collectMarkers(past) end
+    end
+    if monthView then
+        dashboardMonth(top,chosen,today,bonusCounts,advanceCounts,otherDays,memoDates)
+        drawDailyNotes(top)
+        return
+    end
+    local day = 0
+    for row, columns in ipairs({3,2,2}) do
+        local tileWidth = (354-(columns-1)*8)/columns
+        for column=1,columns do
+            day = day+1
+            local index = day
+            local x = 18+(column-1)*(tileWidth+8)
+            local y = top-383-(row-1)*62
+            local date = dayDate(day)
+            local weekday=weekdayIndex(date)
+            local tile = weekday>=6 and orange or card
+            local foreground = weekday>=6 and ink or white
+            local routeTile,routeInk = calendarRouteColors(date,today,true)
+            if routeTile then tile,foreground = routeTile,routeInk end
+            if selected==day then box(x-2,y-2,tileWidth+4,58,white) end
+            box(x,y,tileWidth,54,tile)
+            dayLine(days[weekday],x,y+31,tileWidth-(memoDates[date] and 14 or 0),12,foreground,tile,"★",bonusCounts[date] or 0)
+            dayLine(os.date("%d.%m",date),x,y+9,tileWidth-10,16,foreground,tile,"−",advanceCounts[date] or 0,otherDays[date])
+            if memoDates[date] then
+                dot(x+tileWidth-11,y+43,white,10)
+                dot(x+tileWidth-11,y+43,{36,101,197},8)
+            end
+            target(x,y,tileWidth,54,function()
+                selected=index
+                dashboardDay(date)
+            end)
+        end
+    end
+
+    drawDailyNotes(top)
+end
+
+local function monthShift(calendar,delta)
+    local date = os.date("*t",noon(calendar.year,calendar.month+delta,1))
+    calendar.year,calendar.month = date.year,date.month
+    if calendar==entryDraft then
+        calendar.selected=noon(date.year,date.month,1)
+        if tripDraft and tripDraft.origin then
+            local range=tripDraft.preview
+            calendar.selected=math.max(range.start,math.min(range.finish,calendar.selected))
+            local t=os.date("*t",calendar.selected)
+            calendar.year,calendar.month=t.year,t.month
+        end
+    end
+end
+
+local function drawMonth(x,top,w,calendar,title,selectDay,bonuses,advances,costs)
+    label(title,x+12,top-37,20,white,true)
+    button(x+10,top-90,37,37,"‹",card,function() monthShift(calendar,-1) end)
+    button(x+w-47,top-90,37,37,"›",card,function() monthShift(calendar,1) end)
+    label(months[calendar.month].." "..calendar.year,x+54,top-79,14,white,true)
+
+    local first = noon(calendar.year,calendar.month,1)
+    local offset = (tonumber(os.date("%w",first))+6)%7
+    local last = tonumber(os.date("%d",noon(calendar.year,calendar.month+1,0)))
+    local cell = (w-20)/7
+    for index,name in ipairs(weekdays) do
+        label(name,x+14+(index-1)*cell,top-116,10,muted,true)
+    end
+    local today = todayNoon()
+    for day=1,last do
+        local date = noon(calendar.year,calendar.month,day)
+        local index = offset+day-1
+        local tx = x+10+(index%7)*cell
+        local ty = top-155-math.floor(index/7)*36
+        local picked = calendar.selected==date
+        if picked then box(tx-1,ty-1,cell-1,34,lime,7) end
+        local routeTile,routeInk = calendarRouteColors(date,today,calendar==tripDraft)
+        local range=tripDraft and tripDraft.origin and calendar==entryDraft and tripDraft.preview
+        local blocked=range and (date<range.start or date>range.finish)
+        if calendar.routePreview then
+            local route=calendar.routePreview
+            routeTile,routeInk=nil,nil
+            if date==route.start then
+                routeTile,routeInk=routeRed,routeWhite
+            elseif route.finish then
+                routeTile,routeInk=tripColors(route,date,route.finish)
+            end
+        elseif range then
+            if blocked then routeTile,routeInk=ink,muted
+            else routeTile,routeInk=tripColors(range,date,range.finish) end
+        end
+        box(tx,ty,cell-3,32,routeTile or (date==today and blue or card),6)
+        local hasBonus = bonuses and bonuses[date]
+        local hasAdvance = advances and advances[date]
+        local hasOther = costs and costs[date]
+        local hasEntries = hasBonus or hasAdvance or hasOther
+        label(day,tx+(hasEntries and 3 or 7),ty+(hasEntries and 16 or 8),hasEntries and 11 or 12,routeInk or white,true)
+        if calendar.memoDates and calendar.memoDates[date] then
+            local cx,cy=tx+cell-13,ty+17
+            if entryIcons.memo then
+                drawEntryIcon("memo",cx-7,cy-7,14,white)
+            else
+                dot(cx,cy,{7,36,98},13)
+                dot(cx,cy,{44,107,190},11)
+            end
+        end
+        if picked and not hasEntries then
+            style.fill(table.unpack(lime))
+            rect(tx+4,ty+6,cell-11,2,1)
+        end
+        if hasBonus then drawEntryIcon("★",tx+18,ty+17,13,routeInk or white) end
+        if hasOther then drawEntryIcon("±",tx+3,ty+2,13,routeInk or white) end
+        if hasAdvance then drawEntryIcon("−",tx+18,ty+2,13,routeInk or white) end
+        if not blocked then target(tx,ty,cell-3,32,function() selectDay(date) end) end
+    end
+end
+
+local function startConflict(date,endDate)
+    if not date then return nil end
+    local finish = endDate or math.max(date,todayNoon())
+    for _,trip in ipairs(tripHistory) do
+        if date<=trip.finish and finish>=trip.start then return trip end
+    end
+end
+
+local function drawStartDate(x,top,w)
+    drawMonth(x,top,w,tripDraft,"Dzień startu trasy",function(date)
+        if tripDraft.selected==date then tripDraft.selected=nil
+        else tripDraft.selected=date end
+    end)
+    local date = tripDraft.selected
+    label(date and os.date("Start · %d.%m.%Y",date) or "Wybierz dzień",x+12,top-361,13,lime,true)
+    button(x+10,top-416,82,43,"Anuluj",card,function() flow=nil end)
+    local conflict = startConflict(date,date)
+    if conflict then
+        label("W tych dniach byłeś już w trasie.",x+12,top-442,13,orange,true)
+        label(os.date("%d.%m.%Y",conflict.start).." – "..os.date("%d.%m.%Y",conflict.finish),
+            x+12,top-467,13,white,true)
+    elseif date then
+        button(x+102,top-416,w-112,43,"Potwierdź datę",blue,function() flow="rate" end)
+    end
+end
+
+local function parseRate(raw)
+    local whole,fraction = raw:match("^(%d+),(%d*)$")
+    if not whole then
+        whole,fraction = raw:match("^(%d+)$"),""
+    end
+    if not whole or #fraction>2 then return nil end
+    return tonumber(whole)*100+tonumber((fraction.."00"):sub(1,2))
+end
+
+local function activateTrip(ongoing)
+    if activeTrip or not tripDraft or not tripDraft.selected then return end
+    if startConflict(tripDraft.selected,tripDraft.selected) then
+        flow="date"
+        return
+    end
+    local rate = parseRate(tripDraft.rate)
+    if not rate or rate==0 then flowError="Wpisz stawkę większą od zera." return end
+    local firstRate = tripDraft.full and rate or parseRate(tripDraft.firstRate)
+    if not firstRate or firstRate>rate then
+        flowError = "Pierwsza dniówka: od 0 do pełnej stawki."
+        return
+    end
+    local trip={start=tripDraft.selected,rate=rate,firstRate=firstRate,bonus=0,documents=0}
+    if trip.start<=todayNoon() and not ongoing then
+        tripDraft.pending,tripDraft.field,flow,flowError=trip,nil,"ongoing",nil
+        return
+    end
+    if startConflict(trip.start) then return end
+    activeTrip=trip
+    persistTrips()
+    flow,tripDraft,flowError,menu,screen = nil,nil,nil,false,"Pulpit"
+end
+
+local function drawAmountKeys(x,top,w,rawValue,onChange)
+    local keys = {"1","2","3","4","5","6","7","8","9",",","0","⌫"}
+    local column = (w-32)/3
+    for index,key in ipairs(keys) do
+        button(x+10+((index-1)%3)*(column+6),top-279-math.floor((index-1)/3)*42,
+            column,37,key,card,function()
+                local raw = rawValue
+                if key=="⌫" then
+                    raw = raw:sub(1,-2)
+                elseif key=="," then
+                    if not raw:find(",",1,true) then raw=(raw=="" and "0" or raw).."," end
+                else
+                    local fraction = raw:match("^%d*,(%d*)$")
+                    if fraction then
+                        if #fraction<2 then raw=raw..key end
+                    elseif #raw<5 then
+                        raw=raw..key
+                    end
+                end
+                onChange(raw)
+            end)
+    end
+end
+
+local function drawOngoing(x,top,w)
+    local d=tripDraft
+    local trip=d.pending
+    label("Czy trasa trwa nadal?",x+12,top-43,19,white,true)
+    label(os.date("Start · %d.%m.%Y",trip.start),x+12,top-83,14,lime,true)
+    label("Stawka dzienna · "..money(trip.rate),x+12,top-111,13,white,true)
+    label("Pierwszy dzień · "..money(trip.firstRate),x+12,top-136,13,white,true)
+    local conflict=startConflict(trip.start)
+    button(x+10,top-210,w-20,46,"Tak, trwa nadal",conflict and card or blue,function()
+        if not conflict then activateTrip(true) end
+    end,conflict and muted or white)
+    button(x+10,top-268,w-20,46,"Nie, wybierz koniec trasy",blue,function()
+        local t=os.date("*t",trip.start)
+        tripDraft={pending=trip,origin=d,selected=trip.start,year=t.year,month=t.month}
+        flow,flowError="finishDate",nil
+    end)
+    if conflict then
+        label("Kolejna trasa już istnieje.",x+12,top-306,13,orange,true)
+        label(os.date("Wybierz koniec przed %d.%m.%Y",conflict.start),x+12,top-333,12,white,true)
+    end
+    button(x+10,top-481,w-20,42,"Wróć",card,function() flow="rate" end)
+end
+
+local function drawRates(x,top,w)
+    label("Start trasy",x+12,top-37,20,white,true)
+    label(os.date("%d.%m.%Y",tripDraft.selected),x+12,top-61,12,muted,true)
+    button(x+10,top-112,w-20,41,(tripDraft.rate=="" and (tripDraft.field=="rate" and "" or "Wpisz stawkę dzienną") or tripDraft.rate.." zł"),
+        tripDraft.field=="rate" and blue or card,function() tripDraft.field="rate" end)
+    label("Pierwszy dzień: pełna stawka?",x+12,top-141,13,white,true)
+    local half = (w-28)/2
+    button(x+10,top-187,half,36,"Tak",tripDraft.full and blue or card,function()
+        tripDraft.full,tripDraft.field,flowError=true,nil,nil
+    end)
+    button(x+18+half,top-187,half,36,"Nie",not tripDraft.full and blue or card,function()
+        tripDraft.full,tripDraft.field,flowError=false,nil,nil
+    end)
+    if not tripDraft.full then
+        local title = tripDraft.firstRate=="" and (tripDraft.field=="firstRate" and "" or "Kwota pierwszej dniówki") or tripDraft.firstRate.." zł"
+        button(x+10,top-234,w-20,39,title,tripDraft.field=="firstRate" and blue or card,
+            function() tripDraft.field="firstRate" end)
+    end
+    if tripDraft.field then
+        local field=tripDraft.field
+        drawAmountKeys(x,top,w,tripDraft[field],function(raw)
+            tripDraft[field],flowError=raw,nil
+        end)
+    end
+    if flowError then label(flowError,x+10,top-428,10,orange,true) end
+    button(x+10,top-481,72,42,"Wróć",card,function() flow,flowError="date",nil end)
+    button(x+92,top-481,w-102,42,tripDraft.selected>todayNoon() and "Zaplanuj trasę" or "Dalej",blue,function() activateTrip(false) end)
+end
+
+local function finishProblem(date)
+    local activeTrip=tripDraft.pending or activeTrip
+    if todayNoon()<activeTrip.start then return "Trasa jeszcze się nie rozpoczęła." end
+    if date<activeTrip.start then return "Wybierz dzień od daty startu." end
+    if date>todayNoon() then return "Wybierz dziś lub wcześniejszy dzień." end
+    if tripDraft.origin and startConflict(activeTrip.start,date) then return "W tych dniach byłeś już w trasie." end
+    local latest=date
+    for _,kind in ipairs(allKinds) do
+        for _,entry in ipairs(activeTrip[kind.key] or {}) do
+            latest=math.max(latest,entry.date)
+        end
+    end
+    if latest>date then return os.date("Późniejszy wpis w rozliczeniu · %d.%m.%Y",latest) end
+end
+
+local function cancelFinish()
+    flow,menu,tripDraft,flowError,entryDraft=nil,false,nil,nil,nil
+end
+
+local function drawFinishDate(x,top,w)
+    local activeTrip=tripDraft.pending or activeTrip
+    local d=tripDraft
+    local problem=finishProblem(d.selected)
+    d.routePreview={start=activeTrip.start,finish=not problem and d.selected or nil}
+    drawMonth(x,top,w,d,"Koniec trasy",function(date)
+        d.selected=date
+        d.full,d.focused=nil,false
+    end)
+    label(os.date("Start · %d.%m.%Y",activeTrip.start),x+12,top-362,12,muted,true)
+    label(os.date("Ostatni dzień · %d.%m.%Y",d.selected),x+12,top-388,14,white,true)
+    if problem then
+        label(problem,x+12,top-417,11,orange,true)
+    else
+        local count=tripTotals(activeTrip,d.selected)
+        label("Liczba dni: "..count,x+12,top-415,14,lime,true)
+    end
+    local canGoBack=d.origin
+    for _,kind in ipairs(allKinds) do
+        if #(activeTrip[kind.key] or {})>0 then canGoBack=false end
+    end
+    button(x+10,top-478,80,46,canGoBack and "Wróć" or "Anuluj",card,function()
+        if canGoBack then tripDraft,flow=d.origin,"ongoing" else cancelFinish() end
+    end)
+    button(x+98,top-478,w-108,46,"Zakończ trasę",problem and card or blue,function()
+        if finishProblem(d.selected) then return end
+        if d.full==nil then
+            local rate=d.selected==activeTrip.start and activeTrip.firstRate or activeTrip.rate
+            d.full=rate==activeTrip.rate
+            d.raw=d.full and "" or string.format("%.2f",rate/100):gsub("%.",",")
+        end
+        flow,flowError="finishRate",nil
+    end,problem and muted or white)
+end
+
+local function drawFinishRate(x,top,w)
+    local activeTrip=tripDraft.pending or activeTrip
+    local d=tripDraft
+    label("Ostatnia dniówka",x+12,top-37,20,white,true)
+    label(os.date("Koniec · %d.%m.%Y",d.selected),x+12,top-62,12,muted,true)
+    label("Pełna stawka · "..money(activeTrip.rate),x+12,top-88,13,white,true)
+    if d.selected==activeTrip.start then
+        label("To jedyna dniówka tej trasy.",x+12,top-112,12,orange,true)
+    end
+    label("Ostatni dzień: pełna stawka?",x+12,top-141,13,white,true)
+    local half=(w-28)/2
+    button(x+10,top-187,half,36,"Tak",d.full and blue or card,function()
+        d.full,d.focused,flowError=true,false,nil
+    end)
+    button(x+18+half,top-187,half,36,"Nie",not d.full and blue or card,function()
+        d.full,flowError=false,nil
+    end)
+    if not d.full then
+        local title=d.raw=="" and (d.focused and "" or "Kwota ostatniej dniówki") or d.raw.." zł"
+        button(x+10,top-234,w-20,39,title,d.focused and blue or card,function()
+            d.focused,flowError=true,nil
+        end)
+        if d.focused then
+            drawAmountKeys(x,top,w,d.raw,function(raw) d.raw,flowError=raw,nil end)
+        end
+    end
+    if flowError then label(flowError,x+10,top-428,11,orange,true) end
+    button(x+10,top-481,72,42,"Wróć",card,function() flow,flowError="finishDate",nil end)
+    button(x+92,top-481,w-102,42,d.origin and "Dalej" or "Podsumowanie",blue,function()
+        local amount=d.full and activeTrip.rate or parseRate(d.raw)
+        if not amount or amount>activeTrip.rate then
+            flowError="Wpisz kwotę od 0 do "..money(activeTrip.rate)
+            return
+        end
+        local preview={}
+        for key,value in pairs(activeTrip) do preview[key]=value end
+        preview.finish,preview.lastRate=d.selected,amount
+        if d.selected==preview.start then preview.firstRate=amount end
+        d.preview,flow=preview,"finish"
+        if d.origin then
+            for _,kind in ipairs(allKinds) do
+                activeTrip[kind.key]=activeTrip[kind.key] or {}
+                preview[kind.key]=activeTrip[kind.key]
+            end
+            openEntryCalendar("finish")
+            local t=os.date("*t",preview.start)
+            entryDraft.year,entryDraft.month,entryDraft.selected=t.year,t.month,preview.start
+        end
+    end)
+end
+
+local function closeTrip()
+    if flow~="finish" or not tripDraft or not tripDraft.preview then return end
+    if finishProblem(tripDraft.selected) then flow="finishDate" return end
+    settlementPage = 1
+    tripHistory[#tripHistory+1] = tripDraft.preview
+    table.sort(tripHistory,function(a,b) return a.start<b.start end)
+    receiptTrip = nil
+    activeTrip = nil
+    persistTrips()
+    historyScroll.offset,historyScroll.drag = 0,nil
+    weekOffset,selected = 0,(tonumber(os.date("%w"))+6)%7+1
+    noteScroll.offset,noteScroll.drag = 0,nil
+    entryDraft,tripDraft = nil,nil
+    flow,menu,screen = nil,false,"Historia tras"
+end
+
+local function historicalDraft()
+    return tripDraft and tripDraft.origin and tripDraft.preview
+end
+
+local memoKind={dayTitle="Notatka w tym dniu",remove="Usuń notatkę",confirm="Usunąć tę notatkę?"}
+local function entriesOn(date)
+    local activeTrip=historicalDraft() or activeTrip
+    local entries = {}
+    if entryDraft and entryDraft.fromWeek then
+        for index,item in ipairs(memos) do
+            if item.date==date then
+                entries[#entries+1]={kind=memoKind,index=index,entry=item}
+            end
+        end
+        if entryDraft.notesOnly then return entries end
+    end
+    for _,kind in ipairs(allKinds) do
+        for index,entry in ipairs(activeTrip[kind.key] or {}) do
+            if entry.date==date then
+                entries[#entries+1]={kind=kind,index=index,entry=entry}
+            end
+        end
+    end
+    return entries
+end
+
+local function openEntryForm()
+    entryDraft.amount,entryDraft.note = "",""
+    flow,flowError = "entryForm",nil
+end
+
+selectEntryDay=function(date)
+    entryDraft.selected,entryDraft.page = date,1
+    if flow=="costDate" then
+        flow="costSign"
+    elseif flow=="entryDate" then
+        openEntryForm()
+    elseif #entriesOn(date)>0 then
+        flow="entryList"
+    else
+        flow="entryDay"
+    end
+end
+
+local function centeredButton(x,y,w,title,background,action)
+    box(x,y,w,43,background,9)
+    style.font("HelveticaNeue-Bold")
+    style.fontSize(14)
+    label(title,x+(w-textSize(title))/2,y+13,14,white,true)
+    target(x,y,w,43,action)
+end
+
+local function returnFromEntryForm()
+    flowError=nil
+    if entryDraft.fromWeek then
+        flow=#entriesOn(entryDraft.selected)>0 and "entryList" or "entryDay"
+    else
+        flow="entryCalendar"
+    end
+end
+
+local function drawCostSign(x,top,w)
+    label("Dodatkowe koszty",x+12,top-42,20,white,true)
+    label(os.date("%d.%m.%Y",entryDraft.selected),x+12,top-76,14,lime,true)
+    label("Jak zmienić kwotę do wypłaty?",x+12,top-116,14,white,true)
+    local half = (w-28)/2
+    button(x+10,top-179,half,43,"Dodaj",yellow,function()
+        entryDraft.kind=costPlus
+        openEntryForm()
+    end,black)
+    button(x+18+half,top-179,half,43,"Odejmij",routeRed,function()
+        entryDraft.kind=costMinus
+        openEntryForm()
+    end)
+    centeredButton(x+10,top-237,w-20,"Wróć",card,returnFromEntryForm)
+end
+
+local function entryButtons(x,y,w,chooseDate)
+    local half = (w-28)/2
+    for i,kind in ipairs({bonusKind,advanceKind}) do
+        local bx = x+10+(i-1)*(half+8)
+        button(bx,y,half,43,kind.add,i==1 and yellow or routeRed,function()
+            entryDraft.kind=kind
+            if chooseDate then flow="entryDate" else openEntryForm() end
+        end,i==1 and black or white)
+    end
+    centeredButton(x+10,y-51,w-20,"Dodatkowe koszty",green,function()
+        flow=chooseDate and "costDate" or "costSign"
+    end)
+end
+
+local function backToEntries()
+    if entryDraft.fromWeek then
+        flow,entryDraft,flowError=nil,nil,nil
+        return
+    end
+    flow="entryCalendar"
+end
+
+local function drawEntryCalendar(x,top,w)
+    local activeTrip=historicalDraft() or activeTrip
+    local bonuses,advances = {},{}
+    addDailyEntries(bonuses,activeTrip,"bonuses")
+    addDailyEntries(advances,activeTrip,"advances")
+    local picking = flow=="entryDate" or flow=="costDate"
+    local title = flow=="costDate" and "Dodatkowe koszty" or (picking and entryDraft.kind.add or "Bonusy i zaliczki")
+    local costs = {}
+    addDailyEntries(costs,activeTrip,"extrasPlus")
+    addDailyEntries(costs,activeTrip,"extrasMinus")
+    if historicalDraft() and not picking then title="Bonusy, zaliczki i inne" end
+    drawMonth(x,top,w,entryDraft,title,selectEntryDay,bonuses,advances,costs)
+    if picking then
+        label("Wybierz dzień",x+12,top-366,14,lime,true)
+        button(x+10,top-425,w-20,43,"Wróć",card,backToEntries)
+        return
+    end
+    for i,item in ipairs({{"★","Bonusy"},{"±","Inne"},{"−","Zaliczki"}}) do
+        local bx = x+10+(i-1)*(w-20)/3
+        drawEntryIcon(item[1],bx+2,top-363,18,white)
+        label(item[2],bx+23,top-361,12,white,true)
+    end
+    entryButtons(x,top-420,w,true)
+    if historicalDraft() then
+        centeredButton(x+10,top-522,78,"Wróć",card,function() flow,entryDraft="finishRate",nil end)
+        centeredButton(x+96,top-522,w-106,"Podsumowanie",blue,function() flow="finish" end)
+        return
+    end
+    centeredButton(x+10,top-522,w-20,"Zamknij",card,function()
+        flow,entryDraft=entryDraft.returnFlow,nil
+    end)
+end
+
+local function saveEntry()
+    local activeTrip=historicalDraft() or activeTrip
+    if historicalDraft() and (entryDraft.selected<activeTrip.start or entryDraft.selected>activeTrip.finish) then
+        flowError="Wybierz dzień w zakresie trasy."
+        return
+    end
+    local amount = parseRate(entryDraft.amount)
+    if not amount or amount==0 then flowError="Wpisz kwotę większą od zera." return end
+    activeTrip[entryDraft.kind.key] = activeTrip[entryDraft.kind.key] or {}
+    local entry = {date=entryDraft.selected,amount=amount,note=entryDraft.note}
+    activeTrip[entryDraft.kind.key][#activeTrip[entryDraft.kind.key]+1]=entry
+    if historicalDraft() then flow,flowError="entryCalendar",nil return end
+    persistTrips()
+    focusDate(entry.date)
+    if entryDraft.fromWeek then
+        for page,item in ipairs(entriesOn(entry.date)) do
+            if item.entry==entry then entryDraft.page=page break end
+        end
+        flow,flowError="entryList",nil
+        return
+    end
+    flow,flowError = "entryCalendar",nil
+end
+
+local function drawEntryForm(x,top,w)
+    label(entryDraft.kind.add,x+12,top-37,20,white,true)
+    label(os.date("%d.%m.%Y",entryDraft.selected),x+12,top-65,13,lime,true)
+    box(x+10,top-127,w-20,45,card)
+    label(entryDraft.amount=="" and "Wpisz kwotę" or entryDraft.amount.." zł",x+20,top-111,15,white,true)
+    label(entryDraft.kind.note,x+12,top-153,13,white,true)
+    local preview = entryDraft.note=="" and "Dodaj notatkę" or shortenedNote(entryDraft.note,w-44)
+    button(x+10,top-206,w-20,41,preview,card,function()
+        flow="entryNote"
+        keyboard.show()
+        keyboard.text=entryDraft.note
+    end)
+    drawAmountKeys(x,top,w,entryDraft.amount,function(raw) entryDraft.amount,flowError=raw,nil end)
+    if flowError then label(flowError,x+10,top-428,11,orange,true) end
+    button(x+10,top-481,76,42,"Wróć",card,returnFromEntryForm)
+    button(x+96,top-481,w-106,42,entryDraft.kind.save,blue,saveEntry)
+end
+
+local function drawEntryNote(x,top,w)
+    label(entryDraft.kind.note,x+12,top-38,17,white,true)
+    box(x+10,top-150,w-20,92,card)
+    style.font("HelveticaNeue")
+    style.fontSize(13)
+    style.fill(table.unpack(white))
+    style.textAlign(LEFT | TOP)
+    text(keyboard.text or "",x+18,top-143,w-36,76)
+    style.textAlign(LEFT | BOTTOM)
+    button(x+10,top-201,85,41,"Anuluj",card,function() keyboard.hide() flow="entryForm" end)
+    button(x+105,top-201,w-115,41,"Zapisz notatkę",blue,function()
+        entryDraft.note=(keyboard.text or ""):match("^%s*(.-)%s*$")
+        keyboard.hide()
+        flow="entryForm"
+    end)
+end
+
+local function dayActions(x,y,w)
+    if not entryDraft.notesOnly then
+        entryButtons(x,y,w,false)
+        y=y-102
+    end
+    if entryDraft.fromWeek then
+        centeredButton(x+10,y,w-20,"Dodaj notatkę",blue,function()
+            local date=entryDraft.selected
+            backToEntries()
+            beginNote(date)
+        end)
+        y=y-51
+    end
+    centeredButton(x+10,y,w-20,"Wróć",card,backToEntries)
+end
+
+local function drawEntryList(x,top,w)
+    local activeTrip=historicalDraft() or activeTrip
+    local indexes = entriesOn(entryDraft.selected)
+    local page = math.min(entryDraft.page,#indexes)
+    local item = indexes[page]
+    entryDraft.kind = item.kind
+    local index,entry = item.index,item.entry
+    label(entryDraft.kind.dayTitle,x+12,top-37,19,white,true)
+    label(os.date("%d.%m.%Y",entryDraft.selected),x+12,top-64,13,lime,true)
+    box(x+10,top-210,w-20,131,card)
+    if item.kind==memoKind then
+        local title=entry.title and entry.title~="" and entry.title or "Notatka"
+        label(shortenedNote(title,w-48),x+22,top-108,13,memoColor(entry),true)
+        style.font("HelveticaNeue")
+        style.fontSize(13)
+        style.fill(table.unpack(white))
+        style.textAlign(LEFT | TOP)
+        text(entry.body or "",x+22,top-176,w-44,60)
+        style.textAlign(LEFT | BOTTOM)
+        label("Dotknij, aby edytować",x+22,top-200,11,muted)
+        if flow~="entryDelete" then
+            target(x+10,top-210,w-20,131,function()
+                backToEntries()
+                beginNote(entry.date,entry)
+            end)
+        end
+    else
+    label(money((entryDraft.kind==advanceKind or entryDraft.kind==costMinus) and -entry.amount or entry.amount),x+22,top-113,23,lime,true)
+    label(entryDraft.kind.note,x+22,top-142,12,muted,true)
+    style.font("HelveticaNeue")
+    style.fontSize(13)
+    style.fill(table.unpack(white))
+    style.textAlign(LEFT | TOP)
+    text((not entry.note or entry.note=="") and "Brak opisu" or entry.note,x+22,top-201,w-44,50)
+    style.textAlign(LEFT | BOTTOM)
+    end
+    if #indexes>1 and flow~="entryDelete" then
+        label(page.." / "..#indexes,x+109,top-244,13,muted,true)
+        if page>1 then
+            button(x+10,top-256,57,39,"‹",card,function() entryDraft.page=page-1 end)
+        end
+        if page<#indexes then
+            button(x+w-67,top-256,57,39,"›",card,function() entryDraft.page=page+1 end)
+        end
+    end
+    if flow=="entryDelete" then
+        if item.kind==memoKind and entry.calendar then
+            label("Wydarzenie w Kalendarzu pozostanie.",x+12,top-259,11,orange)
+        end
+        label(entryDraft.kind.confirm,x+12,top-289,14,white,true)
+        button(x+10,top-343,83,43,"Anuluj",card,function() flow="entryList" end)
+        button(x+103,top-343,w-113,43,"Potwierdź usunięcie",orange,function()
+            if item.kind==memoKind then
+                if memos[index]~=entry then return end
+                table.remove(memos,index)
+                saveMemos()
+            else
+                table.remove(activeTrip[entryDraft.kind.key],index)
+                if not historicalDraft() then persistTrips() end
+            end
+            entryDraft.page=math.max(1,math.min(page,#indexes-1))
+            flow=#indexes>1 and "entryList" or (entryDraft.fromWeek and "entryDay" or "entryCalendar")
+        end,ink)
+    else
+        button(x+10,top-316,w-20,43,entryDraft.kind.remove,orange,function() flow="entryDelete" end,ink)
+        dayActions(x,top-372,w)
+    end
+end
+
+local function earningsRow(x,y,w,title,amount,color,size)
+    local value = money(amount)
+    style.font("HelveticaNeue-Bold")
+    style.fontSize(size)
+    local available = w-36-textSize(title)
+    while textSize(value)>available and size>10 do
+        size=size-1
+        style.fontSize(size)
+    end
+    local right = x+w-16
+    local valueX = right-textSize(value)
+    label(title,x+16,y,size,color,true)
+    label(value,valueX,y,size,color,true)
+end
+
+local function drawEarnings(x,top,w)
+    local count,earned = tripTotals(activeTrip,todayNoon())
+    local bonuses = entryTotal(activeTrip,"bonuses")
+    local advances = entryTotal(activeTrip,"advances")
+    local total = earned+bonuses
+    local payout = netPay(activeTrip,earned)
+    local half = (w-28)/2
+    label("Zarobione",x+12,top-72,20,white,true)
+    box(x+10,top-167,half,73,card)
+    box(x+18+half,top-167,half,73,card)
+    label("DNI W TRASIE",x+19,top-119,10,muted,true)
+    label(count,x+19,top-154,20,white,true)
+    label("PO ZALICZKACH",x+27+half,top-119,10,muted,true)
+    local value = money(payout)
+    style.font("HelveticaNeue-Bold")
+    local size = 15
+    style.fontSize(size)
+    while textSize(value)>half-16 and size>9 do
+        size=size-1
+        style.fontSize(size)
+    end
+    label(value,x+w-19-textSize(value),top-154,size,lime,true)
+
+    earningsRow(x,top-198,w,"Z dniówek",earned,white,14)
+    earningsRow(x,top-225,w,"+ Bonusy",bonuses,white,14)
+    style.fill(table.unpack(contactShade))
+    rect(x+16,top-238,w-32,1)
+    earningsRow(x,top-264,w,"= Razem",total,white,15)
+    earningsRow(x,top-292,w,"− Zaliczki",advances,orange,14)
+    earningsRow(x,top-315,w,"Inne (+/−)",entryTotal(activeTrip,"extrasPlus")-entryTotal(activeTrip,"extrasMinus"),credit,13)
+    box(x+10,top-362,w-20,39,card,9)
+    earningsRow(x,top-353,w,"Do wypłaty",payout,lime,16)
+
+    button(x+10,top-414,w-20,44,"Wzięta zaliczka",blue,function()
+        openEntryCalendar("earnings")
+    end)
+    drawEntryIcon(advanceKind.marker,x+118,top-403,22,white)
+    button(x+10,top-472,87,42,"Wróć",card,function() flow=nil end)
+end
+
+local function receiptRule(x,y,w)
+    for dx=16,w-16,6 do dot(x+dx,y,muted,1.6) end
+end
+
+local function receiptText(x,y,w,title,value)
+    label(title,x+16,y,13,muted,true)
+    label(value,x+w-16-textSize(value),y,13,white,true)
+end
+
+local function receiptRates(trip)
+    if trip.summary then
+        return {{"Liczba tras",tostring(trip.trips)},{"Rozliczone",money(trip.paid)},{"Nierozliczone",money(trip.unpaid)}}
+    end
+    local rows={{"Stawka dzienna",trip.rate}}
+    local single=trip.finish==trip.start
+    if trip.firstRate~=trip.rate then
+        rows[#rows+1]={single and "Jedyna dniówka" or "Pierwsza dniówka",trip.firstRate}
+    end
+    if not single and trip.lastRate and trip.lastRate~=trip.rate then
+        rows[#rows+1]={"Ostatnia dniówka",trip.lastRate}
+    end
+    return rows
+end
+
+local payment
+local function paymentStatus(trip)
+    if trip.settled then return "Rozliczone" end
+    if (trip.received or 0)>0 then return "Częściowo rozliczone" end
+    return "Nierozliczone"
+end
+
+local function openPayment(trip,total)
+    payment={total=total,raw="",edit=trip.settled or false}
+    flow="payment"
+end
+
+local function drawPayment(x,top,w)
+    local p=payment
+    local received=receiptTrip.settled and p.total or receiptTrip.received or 0
+    local function back() flow,payment=nil,nil end
+    label("Rozliczenie w ratach",x+12,top-40,19,white,true)
+    receiptText(x,top-72,w,"Należność",money(p.total))
+    receiptText(x,top-98,w,"Otrzymano",money(received))
+    receiptText(x,top-124,w,"Pozostało",money(p.total-received))
+    local function switch(edit) p.edit,p.raw,p.error=edit,"",nil end
+    if not receiptTrip.settled then
+        button(x+10,top-174,121,36,"Dodaj ratę",not p.edit and blue or card,function() switch(false) end)
+    end
+    button(x+138,top-174,w-148,36,"Popraw sumę",p.edit and blue or card,function() switch(true) end)
+    box(x+10,top-232,w-20,46,card,9)
+    label(p.raw=="" and (p.edit and "Łącznie otrzymano" or "Kwota nowej raty") or p.raw.." zł",x+20,top-217,15,white,true)
+    drawAmountKeys(x,top,w,p.raw,function(value) p.raw,p.error=value,nil end)
+    if p.error then label(p.error,x+12,top-426,12,orange,true) end
+    button(x+10,top-481,80,42,"Wróć",card,back)
+    button(x+98,top-481,w-108,42,"Zapisz",green,function()
+        if not payment then return end
+        local amount=parseRate(p.raw)
+        if not amount or (not p.edit and amount==0) then p.error="Wpisz kwotę raty." return end
+        local sum=p.edit and amount or received+amount
+        if sum>p.total then p.error="Kwota przekracza należność." return end
+        receiptTrip.received=sum
+        receiptTrip.settled=sum==p.total
+        persistTrips()
+        back()
+    end)
+end
+
+local function drawReceipt(x,top,w,trip,closing)
+    local finish = trip.finish or todayNoon()
+    local count,earned = tripTotals(trip,finish)
+    box(x,top-361,w,361,ink)
+    local rates=receiptRates(trip)
+    local step=math.floor(108/(3+#rates))
+    local y=top-21
+    receiptText(x,y,w,trip.summary and "Od" or "Start",os.date("%d.%m.%Y",trip.start))
+    local endTitle = (trip.finish or closing) and "Koniec" or "Dzisiaj"
+    if trip.summary then endTitle="Do" end
+    if count==0 and not trip.summary then
+        receiptText(x,y-step,w,"Status","Zaplanowana")
+    else
+        receiptText(x,y-step,w,endTitle,os.date("%d.%m.%Y",finish))
+    end
+    receiptText(x,y-2*step,w,"Dni w trasie",tostring(count))
+    for index,rate in ipairs(rates) do
+        receiptText(x,y-(index+2)*step,w,rate[1],trip.summary and rate[2] or money(rate[2]))
+    end
+    receiptRule(x,top-122,w)
+    earningsRow(x,top-147,w,"Dniówki",earned,white,14)
+    local names = {"+ Bonusy","− Zaliczki","+ Inne","− Inne"}
+    local red = {255,104,104}
+    local colors = {yellow,red,credit,red}
+    for i,kind in ipairs(allKinds) do
+        local title = names[i].." ("..#(trip[kind.key] or {})..")"
+        earningsRow(x,top-147-i*25,w,title,entryTotal(trip,kind.key),colors[i],14)
+    end
+    receiptRule(x,top-261,w)
+    box(x+10,top-351,w-20,77,blue,10)
+    if not trip.summary and not trip.settled and (trip.received or 0)>0 then
+        local total=netPay(trip,earned)
+        label("Częściowo rozliczone",x+22,top-296,13,white,true)
+        label("Otrzymano "..money(trip.received).." z "..money(total),x+22,top-314,12,white)
+        label("Pozostało",x+22,top-339,14,white,true)
+        style.font("HelveticaNeue-Bold")
+        style.fontSize(20)
+        local amount=money(total-trip.received)
+        label(amount,x+w-22-textSize(amount),top-341,20,white,true)
+        return
+    end
+    label(trip.summary and "ŁĄCZNIE PO POTRĄCENIACH" or "SUMA DO WYPŁATY",x+22,top-298,13,white,true)
+    local payout = money(netPay(trip,earned))
+    local available = w-44
+    if trip.finish and not closing and not trip.summary then
+        local status = paymentStatus(trip)
+        local width = label(status,x+22,top-334,12,white,true)
+        available = available-width-12
+    end
+    local size = 28
+    style.fontSize(size)
+    while size>12 and textSize(payout)>available do
+        size=size-1
+        style.fontSize(size)
+    end
+    label(payout,x+w-22-textSize(payout),top-339,size,white,true)
+end
+
+local function drawFinish(x,top,w)
+    drawReceipt(x,top-14,w,tripDraft.preview,true)
+    label("Potwierdź zakończenie trasy.",x+14,top-411,14,white,true)
+    button(x+10,top-478,72,46,"Anuluj",card,cancelFinish)
+    button(x+87,top-478,58,46,"Wróć",card,function() flow=tripDraft.origin and "entryCalendar" or "finishRate" end)
+    button(x+150,top-478,w-160,46,tripDraft.origin and "Zapisz trasę" or "Zakończ trasę",orange,closeTrip,ink)
+end
+
+local function drawTripFlow(top)
+    hits = {}
+    style.fill(0,0,0,120)
+    rect(0,0,390,designHeight)
+    local x,w = 94,278
+    local height = (flow=="entryCalendar" or (flow=="entryList" and entryDraft.fromWeek)) and 530 or 495
+    box(x,top-10-height,w,height,ink)
+    if flow=="payment" then drawPayment(x,top,w)
+    elseif flow=="date" then drawStartDate(x,top,w)
+    elseif flow=="finishDate" then drawFinishDate(x,top,w)
+    elseif flow=="finishRate" then drawFinishRate(x,top,w)
+    elseif flow=="ongoing" then drawOngoing(x,top,w)
+    elseif flow=="rate" then drawRates(x,top,w)
+    elseif flow=="earnings" then drawEarnings(x,top,w)
+    elseif flow=="costSign" then drawCostSign(x,top,w)
+    elseif flow=="entryCalendar" or flow=="entryDate" or flow=="costDate" then drawEntryCalendar(x,top,w)
+    elseif flow=="entryDay" then
+        label(os.date("%d.%m.%Y",entryDraft.selected),x+12,top-48,20,white,true)
+        dayActions(x,top-126,w)
+    elseif flow=="entryForm" then drawEntryForm(x,top,w)
+    elseif flow=="entryNote" then drawEntryNote(x,top,w)
+    elseif flow=="entryList" or flow=="entryDelete" then drawEntryList(x,top,w)
+    else drawFinish(x,top,w) end
+end
+
+-- PDF 1.4. The same custom encoding is used for all three standard fonts.
+local pdfPolish = "ąćęłńóśźżĄĆĘŁŃÓŚŹŻ"
+local pdfGlyphs = "/aogonek /cacute /eogonek /lslash /nacute /oacute /sacute /zacute /zdotaccent /Aogonek /Cacute /Eogonek /Lslash /Nacute /Oacute /Sacute /Zacute /Zdotaccent"
+local pdfCodes = {}
+local codeIndex = 160
+for letter in pdfPolish:gmatch(characterPattern) do
+    pdfCodes[letter] = string.char(codeIndex)
+    codeIndex = codeIndex+1
+end
+
+local function pdfText(value)
+    return (tostring(value):gsub(characterPattern,function(ch)
+        if pdfCodes[ch] then return pdfCodes[ch] end
+        if ch=="−" or ch=="–" then return "-" end
+        if ch=="(" or ch==")" or ch=="\\" then return "\\"..ch end
+        return #ch==1 and ch or "?"
+    end))
+end
+
+local function receiptPDF(trip,asOf)
+    local count,earned = tripTotals(trip,asOf)
+    local status = paymentStatus(trip)
+    if not trip.finish then status=count==0 and "Zaplanowana" or "W trasie" end
+    if trip.summary then status=trip.period end
+    local navy,grey = "0.10 0.14 0.22","0.30 0.36 0.45"
+    local azure,plum = "0.04 0.38 0.76","0.43 0.19 0.76"
+    local red,positive = "0.74 0.13 0.16","0.02 0.42 0.28"
+    local commands = {}
+    local function emit(command) commands[#commands+1]=command end
+    local function write(x,y,value,size,fontName,color)
+        emit(string.format("BT %s rg /%s %d Tf %d %d Td (%s) Tj ET",
+            color or navy,fontName or "F1",size,x,y,pdfText(value)))
+    end
+    local function right(y,value,size,color)
+        local width = #pdfText(value)*size*0.6
+        write(math.floor(494-width+0.5),y,value,size,"F3",color)
+    end
+    local function rule(y)
+        emit("0.58 0.64 0.73 RG 1 w [2 4] 0 d 101 "..y.." m 494 "..y.." l S")
+    end
+    local function row(y,name,value,color)
+        write(101,y,name,13,"F1",color)
+        right(y,value,13,color)
+    end
+    emit("0.95 0.96 0.98 rg 0 0 595 842 re f")
+    emit("1 1 1 rg 72 55 451 732 re f")
+    emit(plum.." rg 72 779 451 8 re f")
+    local name=driverName()
+    if name=="" then
+        write(101,699,trip.summary and "Podsumowanie" or "Rozliczenie trasy",26,"F2")
+    else
+        write(101,743,trip.summary and "Podsumowanie:" or "Rozliczenie trasy:",13,"F2",plum)
+        local function nameSize(value)
+            local units=0
+            for ch in value:gmatch(characterPattern) do
+                if ch:match("[ iljtfI]") then units=units+0.4
+                elseif ch:match("[a-z]") and ch~="m" and ch~="w" then units=units+0.62
+                elseif ch:match("[MWmw]") then units=units+1
+                else units=units+0.81 end
+            end
+            return math.min(26,math.floor(390/math.max(1,units)))
+        end
+        if nameSize(name)<16 and profile.first~="" and profile.last~="" then
+            local size=math.min(18,nameSize(profile.first),nameSize(profile.last))
+            write(101,718,profile.first,size,"F2")
+            write(101,696,profile.last,size,"F2")
+        else
+            write(101,699,name,nameSize(name),"F2")
+        end
+    end
+    write(101,672,status,13,"F2",azure)
+    rule(649)
+    row(619,trip.summary and "Od" or "Start",os.date("%d.%m.%Y",trip.start))
+    row(590,trip.summary and "Do" or trip.finish and "Koniec" or "Stan na",os.date("%d.%m.%Y",asOf))
+    row(561,"Dni w trasie",tostring(count))
+    rule(539)
+    local rates=receiptRates(trip)
+    local spacing=math.floor(80/(#rates+1))
+    for index,rate in ipairs(rates) do
+        row(535-index*spacing,rate[1],trip.summary and rate[2] or money(rate[2]),grey)
+    end
+    rule(459)
+    row(427,"Dniówki",money(earned))
+    local names = {"Bonusy","Zaliczki","Inne dodatki","Inne potrącenia"}
+    for i,kind in ipairs(allKinds) do
+        local amount = entryTotal(trip,kind.key)
+        local minus = kind==advanceKind or kind==costMinus
+        local sign = minus and "- " or "+ "
+        local color = minus and red or positive
+        if amount==0 then sign,color="",grey end
+        row(427-33*i,names[i].." ("..#(trip[kind.key] or {})..")",sign..money(amount),color)
+    end
+    rule(268)
+    emit(azure.." rg 88 147 419 97 re f")
+    if not trip.summary and not trip.settled and (trip.received or 0)>0 then
+        local total=netPay(trip,earned)
+        row(222,"Należność",money(total),"1 1 1")
+        row(199,"Otrzymano",money(trip.received),"1 1 1")
+        write(101,165,"POZOSTAŁO",14,"F2","1 1 1")
+        right(165,money(total-trip.received),22,"1 1 1")
+    else
+    write(101,215,trip.summary and "ŁĄCZNIE PO POTRĄCENIACH" or "SUMA DO WYPŁATY",13,"F2","1 1 1")
+    right(169,money(netPay(trip,earned)),26,"1 1 1")
+    end
+    rule(121)
+    write(101,91,os.date("Data eksportu  %d.%m.%Y"),10,"F1",grey)
+    right(91,"1 / 1",10,grey)
+
+    local stream = table.concat(commands,"\n").."\n"
+    local objects = {
+        "<< /Type /Catalog /Pages 2 0 R >>",
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R >> >> /Contents 4 0 R >>",
+        "<< /Length "..#stream.." >>\nstream\n"..stream.."endstream"
+    }
+    for _,name in ipairs({"Helvetica","Helvetica-Bold","Courier-Bold"}) do
+        objects[#objects+1]="<< /Type /Font /Subtype /Type1 /BaseFont /"..name.." /Encoding 8 0 R >>"
+    end
+    objects[8]="<< /Type /Encoding /BaseEncoding /WinAnsiEncoding /Differences [160 "..pdfGlyphs.."] >>"
+    local data = "%PDF-1.4\n%\226\227\207\211\n"
+    local offsets = {"0000000000 65535 f \n"}
+    for index,object in ipairs(objects) do
+        offsets[#offsets+1]=string.format("%010d 00000 n \n",#data)
+        data=data..index.." 0 obj\n"..object.."\nendobj\n"
+    end
+    local size = #objects+1
+    return data.."xref\n0 "..size.."\n"..table.concat(offsets)
+        .."trailer\n<< /Size "..size.." /Root 1 0 R >>\nstartxref\n"..#data.."\n%%EOF\n"
+end
+
+local polishCaps={["ą"]="Ą",["ć"]="Ć",["ę"]="Ę",["ł"]="Ł",["ń"]="Ń",
+    ["ó"]="Ó",["ś"]="Ś",["ź"]="Ź",["ż"]="Ż"}
+
+local function namePrefix(value)
+    local letters={}
+    for ch in (value or ""):gmatch(characterPattern) do
+        if ch:match("%a") or (#ch>1 and ch~="’" and ch~="–" and ch~="‑") then
+            letters[#letters+1]=polishCaps[ch] or ch:upper()
+            if #letters==3 then break end
+        end
+    end
+    return #letters>0 and table.concat(letters) or "X"
+end
+
+local function receiptFilename(trip,asOf)
+    return namePrefix(profile.first).."-"..namePrefix(profile.last)
+        ..os.date("_%d%m%Y",trip.start)..os.date("_%d%m%Y.pdf",asOf)
+end
+
+local function exportReceipt(trip)
+    local asOf = trip.finish or todayNoon()
+    local filename = (trip.summary and "Podsumowanie_" or "")..receiptFilename(trip,asOf)
+    if LOVE_BRIDGE then
+        -- Android (LÖVE): PDF trafia do pliku tymczasowego i do okna "Udostępnij".
+        local ok,err = pcall(function()
+            LOVE_BRIDGE.shareFile(filename,receiptPDF(trip,asOf),"application/pdf",function(r)
+                if r.status=="error" then viewer.alert(tostring(r.message),"Błąd udostępniania PDF") end
+            end)
+        end)
+        if not ok then viewer.alert(tostring(err),"Błąd eksportu PDF") end
+        return
+    end
+    local ok,err = pcall(function()
+        assert(objc and objc.viewer, "Brak dostępu do okna udostępniania iOS.")
+        local data = receiptPDF(trip,asOf)
+        local path = objc.NSFileManager.defaultManager.temporaryDirectory.path .. "/" .. filename
+        local handle = assert(io.open(path,"wb"))
+        local written,writeError = handle:write(data)
+        local closed,closeError = handle:close()
+        if not written or not closed then
+            os.remove(path)
+            error(writeError or closeError or "Nie udało się zapisać PDF.")
+        end
+
+        -- System potrzebuje adresu pliku aż do zakończenia udostępniania.
+        objc.async(function()
+            local shown,reason = pcall(function()
+                local host = objc.viewer
+                local url = assert(objc.NSURL:fileURLWithPath_(path))
+                local cls = objc.UIActivityViewController
+                local allocated,controller = pcall(function() return cls:alloc() end)
+                if not allocated or not controller then controller = cls:alloc_() end
+                local sheet = assert(controller:initWithActivityItems_applicationActivities_({url},nil))
+                local popover = sheet.popoverPresentationController
+                if popover then
+                    popover.sourceView = host.view
+                    popover.sourceRect = host.view.bounds
+                    popover.permittedArrowDirections = 0
+                end
+                host:presentViewController_animated_completion_(sheet,true,nil)
+            end)
+            if not shown then
+                os.remove(path)
+                viewer.alert(tostring(reason),"Błąd udostępniania PDF")
+            end
+        end)
+    end)
+    if not ok then viewer.alert(tostring(err),"Błąd eksportu PDF") end
+end
+
+local function drawSettlement(top,trip)
+    if not trip then
+        label("Brak rozliczeń",18,top-108,17,white,true)
+        return
+    end
+    drawReceipt(18,top-60,354,trip,false)
+    if trip.finish then
+        local _,earned=tripTotals(trip,trip.finish)
+        local total=netPay(trip,earned)
+        local action=trip.settled and "Oznacz jako nierozliczone" or "Oznacz jako rozliczone"
+        centeredButton(18,top-472,232,action,trip.settled and ink or green,function()
+            trip.settled=not trip.settled
+            trip.received=nil
+            persistTrips()
+        end)
+        centeredButton(18,top-523,232,"Częściowo rozliczone",total>0 and {158,86,17} or card,function()
+            if total>0 then openPayment(trip,total)
+            else viewer.alert("Brak dodatniej kwoty do wypłaty.","Rozliczenie") end
+        end)
+        box(258,top-523,114,94,blue,9)
+        style.font("HelveticaNeue-Bold")
+        style.fontSize(17)
+        label("Eksport",315-textSize("Eksport")/2,top-472,17,white,true)
+        label("do PDF",315-textSize("do PDF")/2,top-495,17,white,true)
+        target(258,top-523,114,94,function() exportReceipt(trip) end)
+        top=top-51
+    else
+        centeredButton(18,top-472,354,"Eksport do PDF",blue,function() exportReceipt(trip) end)
+    end
+    local advances = trip.advances or {}
+    if #advances==0 then return end
+    local pages = math.ceil(#advances/2)
+    settlementPage = math.min(settlementPage,pages)
+    box(18,top-606,354,126,card)
+    label("Pobrane zaliczki",32,top-506,16,white,true)
+    if pages>1 then
+        label(settlementPage.." / "..pages,32,top-524,12,muted)
+        if settlementPage>1 then
+            button(254,top-527,44,42,"‹",ink,function() settlementPage=settlementPage-1 end)
+        end
+        if settlementPage<pages then
+            button(312,top-527,44,42,"›",ink,function() settlementPage=settlementPage+1 end)
+        end
+    end
+    for row=1,2 do
+        local entry = advances[(settlementPage-1)*2+row]
+        if not entry then break end
+        local y = top-511-row*33
+        earningsRow(18,y,354,os.date("%d.%m.%Y",entry.date),entry.amount,white,13)
+        if entry.note and entry.note~="" then
+            label(shortenedNote(entry.note,315),34,y-16,12,muted)
+        end
+    end
+end
+
+local function drawHistoryCard(y,trip,today)
+    local finish = trip.finish or today
+    local count,earned = tripTotals(trip,finish)
+    local dates = os.date("%d.%m.%Y",trip.start).." – "..os.date("%d.%m.%Y",finish)
+    local status = paymentStatus(trip)
+    if not trip.finish then
+        status = count==0 and "Zaplanowana" or "W trasie"
+        if count==0 then dates=os.date("Start %d.%m.%Y",trip.start) end
+    end
+    local picked = removal and removal.selected[trip]
+    box(18,y,354,129,picked and {133,36,61} or ink)
+    if removal then
+        if trip.finish then
+            dot(343,y+99,white,20)
+            dot(343,y+99,picked and {228,49,68} or ink,16)
+            if picked then dot(343,y+99,white,8) end
+        else
+            label("Blokada",289,y+79,12,muted,true)
+        end
+    end
+    label(dates,32,y+99,15,white,true)
+    label("Dni w trasie: "..count,32,y+76,14,muted,true)
+    box(27,y+9,336,59,picked and {181,38,60} or blue,9)
+    local partial=not trip.settled and (trip.received or 0)>0
+    label(partial and "POZOSTAŁO" or "SUMA DO WYPŁATY",39,y+45,11,white,true)
+    label(status,39,y+20,12,white,true)
+    local amount = money(netPay(trip,earned)-(partial and trip.received or 0))
+    local size = 23
+    style.fontSize(size)
+    while size>11 and textSize(amount)>(partial and 164 or 199) do
+        size=size-1
+        style.fontSize(size)
+    end
+    label(amount,351-textSize(amount),y+16,size,white,true)
+    target(18,y,354,129,function()
+        if removal then
+            if not trip.finish or removal.confirm then return end
+            if removal.selected[trip] then
+                removal.selected[trip]=nil
+                removal.count=removal.count-1
+            else
+                removal.selected[trip]=true
+                removal.count=removal.count+1
+            end
+            return
+        end
+        receiptTrip,settlementPage,screen = trip,1,"Rozliczenia"
+    end)
+end
+
+local deleteRed={187,35,57}
+
+local function confirmRemoval()
+    if not removal or not removal.confirm or removal.count==0 then return end
+    for i=#tripHistory,1,-1 do
+        local trip=tripHistory[i]
+        if trip.finish and removal.selected[trip] then table.remove(tripHistory,i) end
+    end
+    receiptTrip,removal,historyScroll.drag=nil,nil,nil
+    settlementPage=1
+    persistTrips()
+end
+
+local function drawRemovalPrompt(top)
+    hits={}
+    style.fill(0,0,0,155)
+    rect(0,0,390,designHeight)
+    local y=top-400
+    box(18,y,354,187,ink)
+    label("Usunąć wybrane trasy?",34,y+148,19,white,true)
+    label("Liczba tras: "..removal.count,34,y+117,14,white,true)
+    label("Usuniesz też powiązane rozliczenia.",34,y+94,13,muted)
+    label("Tej operacji nie można cofnąć.",34,y+74,13,orange,true)
+    centeredButton(32,y+15,158,"Wróć",card,function() removal.confirm=false end)
+    centeredButton(200,y+15,158,"Usuń",deleteRed,confirmRemoval)
+end
+
+local function drawHistory(top)
+    local activeCount = activeTrip and 1 or 0
+    local total = #tripHistory+activeCount
+    local scroll = historyScroll
+    local safeBottom=viewer.safeArea and tonumber(viewer.safeArea.bottom) or 0
+    local footer=math.max(38,(safeBottom-bottom)/uiScale+10)
+    local visible = math.min(total,4,math.max(1,math.floor((top-65-footer-53)/scroll.step)))
+    scroll.limit = total-visible
+    scroll.offset = math.min(scroll.offset,scroll.limit)
+    scroll.high = top-65
+    scroll.low = scroll.high-visible*scroll.step
+    if total==0 then
+        label("Brak tras",18,top-100,16,white,true)
+        return
+    end
+    local today = todayNoon()
+    for row=1,visible do
+        local index = scroll.offset+row
+        local trip = index==1 and activeTrip or tripHistory[total-index+1]
+        drawHistoryCard(scroll.high-row*scroll.step+10,trip,today)
+    end
+    if scroll.limit>0 then
+        local track = scroll.high-scroll.low
+        local thumb = math.max(18,track*visible/total)
+        local shift = (track-thumb)*scroll.offset/scroll.limit
+        box(378,scroll.high-thumb-shift,3,thumb,muted,1)
+    end
+    if removal then
+        centeredButton(18,footer,144,"Wróć",card,function() removal=nil end)
+        centeredButton(172,footer,200,"Usuń ("..removal.count..")",
+            removal.count>0 and deleteRed or card,function()
+                if removal.count>0 then removal.confirm=true scroll.drag=nil end
+            end)
+    elseif #tripHistory>0 then
+        centeredButton(18,footer,354,"Usuń trasę z historii",deleteRed,function()
+            removal={selected={},count=0}
+        end)
+    end
+end
+
+local function readProfileField()
+    if profileField then
+        profileDraft[profileField]=(keyboard.text or ""):gsub("%s+"," ")
+    end
+end
+
+local function leaveProfile()
+    if profileField then keyboard.hide() end
+    profileDraft,profileField=nil,nil
+end
+
+local function drawProfile(top)
+    if not profileDraft then profileDraft={first=profile.first,last=profile.last} end
+    readProfileField()
+    if welcome then
+        top=profileField and top or designHeight/2+198
+        box(18,top-362,354,328,ink)
+        label("Profil kierowcy",34,top-70,20,white,true)
+    else
+        box(18,top-362,354,296,ink)
+        if not profileField then
+            centeredButton(18,top-421,354,"Pokaż ekran powitalny",settingsShade,function()
+                leaveProfile()
+                welcome,screen="role","Witaj"
+            end)
+        end
+    end
+    for i,key in ipairs({"first","last"}) do
+        local y=top-151-(i-1)*85
+        local focused=profileField==key
+        label(i==1 and "Imię" or "Nazwisko",34,y+52,13,muted,true)
+        box(32,y,326,44,focused and blue or card,9)
+        local value=profileDraft[key]
+        local hint=i==1 and "Wpisz imię" or "Wpisz nazwisko"
+        label(value=="" and (focused and "|" or hint) or shortenedNote(value,298),44,y+14,13,white)
+        target(32,y,326,44,function()
+            readProfileField()
+            profileField=key
+            keyboard.show()
+            keyboard.text=profileDraft[key]
+        end)
+    end
+    local tooLong=false
+    for _,key in ipairs({"first","last"}) do
+        local _,n=profileDraft[key]:gsub(characterPattern,"")
+        if n>40 then tooLong=true end
+    end
+    local missing=not profileDraft.first:find("%S") or not profileDraft.last:find("%S")
+    local hint=missing and "Podaj imię i nazwisko." or "Dane pojawią się na pulpicie i w PDF."
+    label(tooLong and "Maksymalnie 40 znaków w każdym polu." or hint,34,top-265,12,tooLong and orange or muted)
+    centeredButton(32,top-340,108,welcome and "Wróć" or "Anuluj",card,function()
+        leaveProfile()
+        if welcome then welcome="role" else screen="Pulpit" end
+    end)
+    centeredButton(150,top-340,208,welcome and "Rozpocznij" or "Zapisz profil",(missing or tooLong) and card or blue,function()
+        readProfileField()
+        for _,key in ipairs({"first","last"}) do
+            local _,n=profileDraft[key]:gsub(characterPattern,"")
+            if n>40 or not profileDraft[key]:find("%S") then return end
+            profileDraft[key]=profileDraft[key]:match("^%s*(.-)%s*$")
+        end
+        profileDraft.role="driver"
+        profileDraft.welcomeDone=true
+        profile=profileDraft
+        storage.project["driver-profile"]=profile
+        storage.project:flush()
+        welcome=nil
+        leaveProfile()
+        screen="Pulpit"
+    end)
+end
+
+local function drawWelcome(top)
+    if welcome=="driver" then drawProfile(top) return end
+    local y=designHeight/2-136
+    box(18,y,354,272,ink)
+    local function center(title,dy,size,c)
+        style.font("HelveticaNeue-Bold")
+        style.fontSize(size)
+        label(title,195-textSize(title)/2,y+dy,size,c,true)
+    end
+    center("Witaj w aplikacji KIRO",218,23,white)
+    if welcome=="employer" then
+        center("Pracodawca",158,18,white)
+        center("W przygotowaniu",124,15,muted)
+        centeredButton(36,y+32,318,"Wróć",blue,function() welcome="role" end)
+    else
+        center("Jesteś kierowcą czy pracodawcą?",171,15,muted)
+        centeredButton(36,y+96,318,"Kierowca",blue,function() welcome="driver" end)
+        centeredButton(36,y+39,318,"Pracodawca",settingsShade,function() welcome="employer" end)
+    end
+end
+
+local report
+local periods={"Od – do","Miesięczne","Kwartalne","Roczne"}
+
+local function periodBounds(mode,date)
+    local t=os.date("*t",date)
+    local span=({1,1,3,12})[mode]
+    local m=1+math.floor((t.month-1)/span)*span
+    local title=months[m].." "..t.year
+    if mode==3 then title=({"I","II","III","IV"})[1+(m-1)/3].." kwartał "..t.year
+    elseif mode==4 then title=tostring(t.year) end
+    return noon(t.year,m,1),noon(t.year,m+span,0),title
+end
+
+local function aggregate(first,last,today)
+    local result={start=first,finish=last,summary=true,days=0,earned=0,trips=0,paid=0,unpaid=0}
+    for _,kind in ipairs(allKinds) do result[kind.key]={} end
+    local function include(trip)
+        local a,b=math.max(first,trip.start),math.min(last,trip.finish or today,today)
+        if a>b then return end
+        local n,pay=tripTotals(trip,b)
+        local t=os.date("*t",a)
+        local prev,prior=tripTotals(trip,noon(t.year,t.month,t.day-1))
+        local net=pay-prior
+        result.days=result.days+n-prev
+        result.earned=result.earned+net
+        result.trips=result.trips+1
+        for _,kind in ipairs(allKinds) do
+            local entries=result[kind.key]
+            for _,entry in ipairs(trip[kind.key] or {}) do
+                if entry.date>=a and entry.date<=b then
+                    entries[#entries+1]=entry
+                    local negative=kind==advanceKind or kind==costMinus
+                    net=net+(negative and -entry.amount or entry.amount)
+                end
+            end
+        end
+        -- Starsze trasy przechowywały jeden bonus bez daty.
+        if a==trip.start and (trip.bonus or 0)~=0 then
+            table.insert(result.bonuses,{date=a,amount=trip.bonus})
+            net=net+trip.bonus
+        end
+        local paid=trip.settled and net or 0
+        if not trip.settled and (trip.received or 0)>0 then
+            -- Rozdział rat według udziału należności w okresie, z zaokrągleniem narastająco.
+            local _,earned=tripTotals(trip,trip.finish)
+            local total=netPay(trip,earned)
+            local before=prior
+            if a>trip.start then before=before+(trip.bonus or 0) end
+            for _,kind in ipairs(allKinds) do
+                for _,entry in ipairs(trip[kind.key] or {}) do
+                    if entry.date>=trip.start and entry.date<a then
+                        before=before+((kind==advanceKind or kind==costMinus) and -entry.amount or entry.amount)
+                    end
+                end
+            end
+            local function share(sum)
+                return math.floor(trip.received*(sum/total)+0.5)
+            end
+            if total>0 then paid=share(before+net)-share(before) end
+        end
+        result.paid=result.paid+paid
+        result.unpaid=result.unpaid+net-paid
+    end
+    for _,trip in ipairs(tripHistory) do include(trip) end
+    if activeTrip then include(activeTrip) end
+    return result
+end
+
+local function drawSummary(top)
+    local today=todayNoon()
+    if not report then
+        local first=periodBounds(2,today)
+        report={mode=2,anchor=today,first=first,last=today}
+    end
+    local r=report
+    if r.picker then
+        local p=r.picker
+        box(18,top-482,354,414,ink)
+        drawMonth(18,top-62,354,p,p.field=="first" and "Data od" or "Data do",function(date)
+            r[p.field]=date
+            r.picker=nil
+        end)
+        centeredButton(28,top-467,334,"Anuluj",card,function() r.picker=nil end)
+        return
+    end
+    for i,title in ipairs(periods) do
+        local mode=i
+        centeredButton(18+((i-1)%2)*181,top-108-math.floor((i-1)/2)*49,173,title,
+            r.mode==i and blue or ink,function() r.mode=mode end)
+    end
+    local first,last,title=periodBounds(r.mode,r.anchor)
+    if r.mode==1 then
+        first,last,title=r.first,r.last,"Zakres własny"
+        for i,field in ipairs({"first","last"}) do
+            local key=field
+            local date=r[key]
+            centeredButton(18+(i-1)*181,top-213,173,(i==1 and "Od  " or "Do  ")..os.date("%d.%m.%Y",date),card,function()
+                local t=os.date("*t",date)
+                r.picker={year=t.year,month=t.month,selected=date,field=key}
+            end)
+        end
+    else
+        box(18,top-213,354,43,ink)
+        style.font("HelveticaNeue-Bold")
+        style.fontSize(16)
+        label(title,195-textSize(title)/2,top-201,16,white,true)
+        for _,dir in ipairs({-1,1}) do
+            local step=dir
+            centeredButton(dir<0 and 18 or 325,top-213,47,dir<0 and "‹" or "›",card,function()
+                local t=os.date("*t",first)
+                r.anchor=noon(t.year,t.month+step*({1,1,3,12})[r.mode],1)
+            end)
+        end
+    end
+    if first>last then
+        label("Data końcowa jest wcześniejsza niż początek.",22,top-258,14,white,true)
+        return
+    end
+    if first~=r.a or last~=r.b or today~=r.today then
+        r.data=aggregate(first,last,today)
+        r.a,r.b,r.today=first,last,today
+    end
+    local data=r.data
+    data.period=title
+    drawReceipt(18,top-225,354,data,false)
+    centeredButton(18,top-642,354,"Eksportuj PDF",blue,function() exportReceipt(data) end)
+end
+
+-- Kalendarz systemowy zapisuje wydarzenie dopiero po potwierdzeniu przez użytkownika.
+local calendarSession
+local function calendarReminder(item)
+    local function failed(reason)
+        calendarSession=nil
+        viewer.alert("Notatka jest zapisana. Nie udało się otworzyć Kalendarza. "..tostring(reason),"Przypomnienie")
+    end
+    if LOVE_BRIDGE then
+        -- Android (LÖVE): ekran nowego wydarzenia w aplikacji Kalendarz.
+        local t=os.date("*t",item.date)
+        local start=os.time{year=t.year,month=t.month,day=t.day,hour=9,min=0,sec=0}
+        if item.date==todayNoon() then start=math.max(start,(math.floor(os.time()/900)+1)*900) end
+        calendarSession={}
+        LOVE_BRIDGE.calendar({
+            title="KIRO · "..(item.title and item.title~="" and item.title or item.body:match("^[^\n]+") or ""),
+            notes=item.body,start=start,finish=start+900
+        },function(saved,reason)
+            calendarSession=nil
+            if saved then
+                item.calendar=true
+                saveMemos()
+            elseif reason then
+                failed(reason)
+            end
+        end)
+        return
+    end
+    if not objc or not objc.async then failed("Brak obsługi iOS.") return end
+    objc.async(function()
+        local ok,reason=pcall(function()
+            for _,name in ipairs({"EventKit","EventKitUI"}) do
+                local bundle=objc.NSBundle:bundleWithPath_("/System/Library/Frameworks/"..name..".framework")
+                if bundle then pcall(function() bundle:load_() end) end
+            end
+            local store=objc.EKEventStore()
+            local editor=objc.EKEventEditViewController()
+            local event=objc.EKEvent:eventWithEventStore_(store)
+            local t=os.date("*t",item.date)
+            local start=os.time{year=t.year,month=t.month,day=t.day,hour=9,min=0,sec=0}
+            if item.date==todayNoon() then start=math.max(start,(math.floor(os.time()/900)+1)*900) end
+            event.title="KIRO · "..(item.title and item.title~="" and item.title or item.body:match("^[^\n]+") or "")
+            event.notes=item.body
+            event.startDate=objc.NSDate:dateWithTimeIntervalSince1970_(start)
+            event.endDate=objc.NSDate:dateWithTimeIntervalSince1970_(start+900)
+            event:addAlarm_(objc.EKAlarm:alarmWithRelativeOffset_(0))
+            local Delegate=objc.delegate("EKEventEditViewDelegate")
+            function Delegate:eventEditViewController_didCompleteWithAction_(objController,intAction)
+                objc.async(function()
+                    objController:dismissViewControllerAnimated_completion_(true,nil)
+                    calendarSession=nil
+                    if intAction==1 then
+                        item.calendar=true
+                        saveMemos()
+                    end
+                end)
+            end
+            calendarSession={delegate=Delegate(),store=store,editor=editor}
+            editor.eventStore=store
+            editor.event=event
+            editor.editViewDelegate=calendarSession.delegate
+            objc.viewer:presentViewController_animated_completion_(editor,true,nil)
+        end)
+        if not ok then failed(reason) end
+    end)
+end
+
+local function memoPicker(mode,date)
+    local t=os.date("*t",date)
+    local marked={}
+    for _,item in ipairs(memos) do marked[item.date]=true end
+    memo.picker={year=t.year,month=t.month,selected=date,mode=mode,memoDates=marked}
+    memo.scroll.drag=nil
+end
+
+local function memoLines(body,width)
+    style.font("HelveticaNeue")
+    style.fontSize(14)
+    local lines={}
+    for para in (body.."\n"):gmatch("(.-)\n") do
+        local line=""
+        for ch in para:gmatch(characterPattern) do
+            if textSize(line..ch)>width then lines[#lines+1]=line line="" end
+            line=line..ch
+        end
+        lines[#lines+1]=line
+    end
+    return lines
+end
+
+local function drawMemoPage(top)
+    local m=memo
+    local y=top-165
+    local footer=math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
+    if m.picker then
+        local p=m.picker
+        box(18,y-415,354,415,ink)
+        drawMonth(18,y,354,p,p.mode=="filter" and "Wybierz dzień" or "Data notatki",function(date)
+            if p.mode=="filter" then m.filter=date
+            else m.draft=memoDraft(date) end
+            m.picker=nil
+            m.scroll.offset=0
+        end)
+        centeredButton(28,y-397,334,"Wróć",card,function() m.picker=nil end)
+        return
+    end
+    if m.draft then
+        hits={}
+        local d=m.draft
+        local function finishInput()
+            d[m.typing]=keyboard.text or d[m.typing]
+            if m.typing=="title" then d.title=d.title:gsub("%s+"," ") end
+            keyboard.hide()
+            m.typing=nil
+        end
+        if m.typing then
+            local key=m.typing
+            d[key]=keyboard.text or d[key]
+            box(18,y-198,354,198,ink)
+            label(key=="title" and "Tytuł notatki" or "Treść notatki",32,y-34,16,white,true)
+            centeredButton(238,y-48,122,"Gotowe",blue,finishInput)
+            box(30,y-184,330,124,card,9)
+            local lines=memoLines(d[key],300)
+            local first=math.max(1,#lines-5)
+            for j=first,#lines do
+                label(lines[j]..(j==#lines and "|" or ""),42,y-85-(j-first)*18,14,key=="title" and memoColor(d) or white)
+            end
+            return
+        end
+        local function typeIn(key)
+            m.typing=key
+            keyboard.show()
+            keyboard.text=d[key]
+        end
+        box(18,y-452,354,452,ink)
+        label(os.date("%d.%m.%Y",d.date),32,y-33,16,white,true)
+        label(m.original and "Edycja notatki" or "Nowa notatka",230,y-33,13,muted,true)
+        box(30,y-96,330,44,card,9)
+        label(d.title=="" and "Tytuł notatki" or shortenedNote(d.title,300),42,y-81,13,d.title=="" and muted or memoColor(d))
+        target(30,y-96,330,44,function() typeIn("title") end)
+        label("Kolor tytułu",32,y-124,13,muted,true)
+        for i,c in ipairs({"red","yellow","white"}) do
+            local key=c
+            local x=30+(i-1)*113
+            box(x,y-176,104,42,d.color==key and blue or card,9)
+            box(x+5,y-171,94,32,memoColor({color=key}),6)
+            if d.color==key then label("✓",x+44,y-165,16,ink,true) end
+            target(x,y-176,104,42,function() d.color=key end)
+        end
+        box(30,y-293,330,103,card,9)
+        local lines=memoLines(d.body,300)
+        if d.body=="" then lines={"Wpisz notatkę…"} end
+        for i=1,math.min(4,#lines) do
+            label(lines[i]..(i==4 and #lines>4 and "…" or ""),42,y-216-(i-1)*19,14,white)
+        end
+        target(30,y-293,330,103,function() typeIn("body") end)
+        if m.original and m.original.calendar then
+            label("Zmiany dotyczą tylko notatki w KIRO.",32,y-338,13,muted)
+        else
+            centeredButton(30,y-351,330,m.remind and "Przypomnienie w Kalendarzu  ✓" or "Dodaj przypomnienie",m.remind and green or card,function() m.remind=not m.remind end)
+            if m.remind then label("Godzinę ustawisz po zapisie w Kalendarzu.",32,y-376,13,muted) end
+        end
+        local function closeForm()
+            m.draft,m.original,m.remind=nil,nil,nil
+            if m.fromDashboard then screen,memo="Pulpit",nil end
+        end
+        centeredButton(30,y-436,134,"Anuluj",card,closeForm)
+        centeredButton(172,y-436,188,"Zapisz",(d.body..d.title):find("%S") and blue or card,function()
+            d.body=d.body:match("^%s*(.-)%s*$")
+            d.title=d.title:match("^%s*(.-)%s*$")
+            if d.body=="" and d.title=="" then return end
+            local item=m.original or d
+            if m.original then
+                item.title,item.body,item.color=d.title,d.body,d.color
+            else
+                table.insert(memos,1,d)
+                m.filter=nil
+            end
+            saveMemos()
+            local remind=m.remind
+            m.scroll.offset=0
+            closeForm()
+            if remind then calendarReminder(item) end
+        end)
+        return
+    end
+    local scroll=m.scroll
+    if m.item then
+        local item=m.item
+        if m.confirm then
+            hits={}
+            box(18,y-233,354,233,ink)
+            label("Usunąć tę notatkę?",34,y-38,19,white,true)
+            label(os.date("%d.%m.%Y",item.date),34,y-68,14,muted,true)
+            label(shortenedNote(item.title and item.title~="" and item.title or item.body,310),34,y-99,13,white)
+            label(item.calendar and "Wydarzenie w Kalendarzu pozostanie." or "Tej operacji nie można cofnąć.",34,y-143,13,orange)
+            centeredButton(32,y-212,158,"Anuluj",card,function() m.confirm=nil end)
+            centeredButton(200,y-212,158,"Usuń",deleteRed,function()
+                for i,entry in ipairs(memos) do
+                    if entry==item then
+                        table.remove(memos,i)
+                        saveMemos()
+                        break
+                    end
+                end
+                m.confirm,m.item=nil,nil
+                scroll.offset=m.saved
+            end)
+            return
+        end
+        local lines=memoLines(item.body,316)
+        box(18,footer+110,354,y-footer-110,ink)
+        label(os.date("%d.%m.%Y",item.date),34,y-34,16,white,true)
+        label(item.done and "Załatwione" or "Do zrobienia",244,y-33,13,item.done and credit or lime,true)
+        local hasTitle=item.title and item.title~=""
+        if hasTitle then label(shortenedNote(item.title,315),34,y-62,13,memoColor(item)) end
+        scroll.high,scroll.low,scroll.step=y-(hasTitle and 74 or 50),footer+232,22
+        centeredButton(30,footer+174,330,"Edytuj notatkę",blue,function()
+            m.original=item
+            m.draft=memoDraft(item.date,item)
+        end)
+        local visible=math.floor((scroll.high-scroll.low)/22)
+        scroll.limit=math.max(0,#lines-visible)
+        for i=1,math.min(visible,#lines-scroll.offset) do
+            label(lines[scroll.offset+i],34,scroll.high-i*22,14,white)
+        end
+        if item.calendar then
+            label("Dodano do Kalendarza iPada",34,footer+134,13,credit,true)
+        else
+            centeredButton(30,footer+121,330,"Dodaj przypomnienie",card,function() calendarReminder(item) end)
+        end
+        centeredButton(18,footer+55,173,item.done and "Przywróć" or "Załatwione",item.done and blue or green,function()
+            item.done=not item.done
+            saveMemos()
+            m.item=nil
+            scroll.offset=m.saved
+        end)
+        centeredButton(199,footer+55,173,"Usuń notatkę",deleteRed,function()
+            m.confirm=true
+            scroll.drag=nil
+        end)
+        centeredButton(18,footer,354,"Wróć",ink,function() m.item=nil scroll.offset=m.saved end)
+        return
+    end
+    centeredButton(18,y-43,173,"Wszystkie",not m.filter and blue or ink,function() m.filter=nil scroll.offset=0 end)
+    centeredButton(199,y-43,173,m.filter and os.date("%d.%m.%Y",m.filter) or "Kalendarz",m.filter and blue or ink,function()
+        memoPicker("filter",m.filter or todayNoon())
+    end)
+    local list={}
+    for _,item in ipairs(memos) do
+        if not m.filter or item.date==m.filter then list[#list+1]=item end
+    end
+    scroll.high,scroll.step=y-56,108
+    local visible=math.min(#list,math.floor((scroll.high-footer-52)/scroll.step))
+    scroll.limit=#list-visible
+    scroll.offset=math.min(scroll.offset,scroll.limit)
+    scroll.low=scroll.high-visible*scroll.step
+    if #list==0 then
+        box(18,y-156,354,100,ink)
+        label(m.filter and "Brak notatek w tym dniu" or "Brak notatek",34,y-100,17,white,true)
+        label("Dotknij „Dodaj”, aby wybrać datę.",34,y-130,14,muted)
+    end
+    for i=1,visible do
+        local item=list[scroll.offset+i]
+        local by=scroll.high-i*108+9
+        box(18,by,354,99,item.done and {28,66,62} or ink)
+        label(os.date("%d.%m.%Y",item.date),32,by+68,14,white,true)
+        if item.calendar then label("Kalendarz",138,by+69,11,credit) end
+        label(item.done and "Załatwione" or "Do zrobienia",249,by+69,12,item.done and credit or lime,true)
+        local lines=memoLines(item.body,314)
+        if item.title and item.title~="" then
+            label(shortenedNote(item.title,310),32,by+43,13,memoColor(item))
+            label(shortenedNote(item.body,310),32,by+20,13,item.done and muted or white)
+        else
+        for k=1,math.min(2,#lines) do
+            label(lines[k]..(k==2 and #lines>2 and "…" or ""),32,by+42-(k-1)*21,14,item.done and muted or white)
+        end
+        end
+        target(18,by,354,99,function() m.item=item m.saved=scroll.offset scroll.offset=0 end)
+    end
+    if scroll.limit>0 then
+        local track=scroll.high-scroll.low
+        local thumb=math.max(15,track*visible/#list)
+        box(378,scroll.high-thumb-(track-thumb)*scroll.offset/scroll.limit,3,thumb,muted,1)
+    end
+    centeredButton(18,footer,354,"Dodaj",blue,function() memoPicker("new",m.filter or todayNoon()) end)
+end
+
+-- Wspólny podgląd i podpis. Przed zapisem zdjęcia pozostają w pamięci.
+local actions={
+    ["Wyślij CMR"]={kind="CMR",tag="CMR",title="Wyślij CMR",scan=true},
+    ["Wyślij zdjęcia z załadunku"]={kind="loading",tag="ZAŁADUNEK",title="Załadunek"},
+    ["Wyślij zdjęcia z rozładunku"]={kind="unloading",tag="ROZŁADUNEK",title="Rozładunek"}
+}
+local drawAction,drawDocuments,resetDocs
+do
+local batches,capture={},nil
+
+local function photoAdded(batch,img)
+    assert(img and img.width and img.height,"Brak obrazu z aparatu.")
+    batch.images[#batch.images+1]=img
+    batch.saved=nil
+    batch.page=#batch.images
+    batch.error=nil
+end
+
+local function caption(action,stamp)
+    return action.tag.."\n"..driverName().."\n"..os.date("%d.%m.%Y · %H:%M",stamp)
+end
+
+local function shareImages(batch,signature)
+    local items={}
+    for _,img in ipairs(batch.images) do items[#items+1]=img end
+    if #items==0 then return end
+    items[#items+1]=signature
+    local ok,err=pcall(function() viewer.share(items) end)
+    if not ok then batch.error="Nie udało się udostępnić zdjęć." print(err) end
+end
+
+-- Stałe identyfikatory katalogów i plików są niezależne od języka interfejsu.
+local docNames={CMR="CMR",loading="Załadunek",unloading="Rozładunek"}
+local function docFolder(kind,create)
+    assert(docNames[kind])
+    local key=asset.documents
+    for _,part in ipairs({"KIERO",kind}) do
+        key=key..part
+        if create and not file.exists(key) then
+            file.mkdir(key)
+            assert(file.exists(key),"Nie można utworzyć katalogu "..part)
+        end
+    end
+    return key
+end
+
+local function docKey(doc,name)
+    assert(name:match("^[%w_%-]+%.%a+$") and name:sub(1,#doc.kind+1)==doc.kind.."_")
+    return docFolder(doc.kind,false)..name
+end
+
+local function storeDocs()
+    storage.project["kiero-documents"]=documents
+    storage.project:flush()
+end
+
+local function archiveBatch(batch,action,signature)
+    if #batch.images==0 then return end
+    local now=os.time()
+    local doc={kind=action.kind,date=now,files={},signature=signature}
+    if activeTrip and activeTrip.start<=todayNoon() then doc.tripStart=activeTrip.start end
+    local created={}
+    local ok,err=pcall(function()
+        local folder=docFolder(doc.kind,true)
+        local prefix=doc.kind..os.date("_%Y%m%d_%H%M%S",now)
+        local seq=1
+        while true do
+            local stem=prefix..string.format("_%03d_",seq)
+            if not file.exists(folder..(stem.."001.jpg")) and not file.exists(folder..(stem.."001.png")) then
+                prefix=stem
+                break
+            end
+            seq=seq+1
+        end
+        for i,img in ipairs(batch.images) do
+            local name=prefix..string.format("%03d",i)
+            local saved=false
+            for _,ext in ipairs({".jpg",".png"}) do
+                local key=folder..(name..ext)
+                assert(not file.exists(key),"Plik już istnieje")
+                created[#created+1]=key
+                local written=pcall(function()
+                    image.save(key,img)
+                    assert(file.exists(key) and image.read(key))
+                end)
+                if written then
+                    doc.files[i]=name..ext
+                    saved=true
+                    break
+                elseif file.exists(key) then file.remove(key) end
+            end
+            assert(saved,"Nie zapisano strony "..i)
+        end
+        table.insert(documents,1,doc)
+        storeDocs()
+    end)
+    if not ok then
+        if documents[1]==doc then table.remove(documents,1) end
+        for _,key in ipairs(created) do pcall(function() if file.exists(key) then file.remove(key) end end) end
+        batch.error="Błąd zapisu. Zdjęcia pozostały w podglądzie."
+        print(err)
+        return
+    end
+    return doc
+end
+
+resetDocs=function()
+    docs={scroll={offset=0,limit=0,step=62},selected={},count=0}
+end
+
+local function deleteDocs()
+    local failed=false
+    for i=#documents,1,-1 do
+        local doc=documents[i]
+        if docs.selected[doc] then
+            local left={}
+            for _,name in ipairs(doc.files) do
+                local ok=pcall(function()
+                    local key=docKey(doc,name)
+                    if file.exists(key) then file.remove(key) end
+                    assert(not file.exists(key))
+                end)
+                if not ok then left[#left+1]=name failed=true end
+            end
+            if #left==0 then table.remove(documents,i) else doc.files=left end
+        end
+    end
+    storeDocs()
+    resetDocs()
+    if failed then viewer.alert("Pozostałe pliki nadal są na liście.","Niepełne usunięcie") end
+end
+
+local function readPage(doc,index)
+    local ok,img=pcall(function() return image.read(docKey(doc,doc.files[index])) end)
+    if ok then return img end
+end
+
+drawDocuments=function(top)
+    if not docs then resetDocs() end
+    local d=docs
+    local footer=math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
+    if d.confirm then
+        hits={}
+        local y=top-386
+        box(18,y,354,199,ink)
+        label("Usunąć dokumenty?",34,y+157,19,white,true)
+        label("Wybrano: "..d.count,34,y+123,14,white,true)
+        label("Wszystkie zdjęcia z tych wpisów znikną.",34,y+97,13,muted)
+        label("Rozliczenia pozostaną bez zmian.",34,y+76,13,orange)
+        centeredButton(32,y+15,158,"Wróć",card,function() d.confirm=nil end)
+        centeredButton(200,y+15,158,"Usuń",deleteRed,deleteDocs)
+        return
+    end
+    if d.doc then
+        local doc=d.doc
+        local n=#doc.files
+        local y=top-70
+        if d.loaded~=d.page then d.img=readPage(doc,d.page) d.loaded=d.page end
+        local low=footer+162
+        if d.zoom then low=footer+52 else
+            label(docNames[doc.kind],18,y-19,17,white,true)
+            label(os.date("%d.%m.%Y · %H:%M",doc.date),211,y-19,14,white)
+            y=y-34
+        end
+        local h=y-low
+        box(18,low,354,h,ink)
+        if d.img then
+            local img=d.img
+            local scale=math.min(342/img.width,(h-12)/img.height)
+            style.spriteMode(CENTER)
+            sprite(img,195,low+h/2,img.width*scale,img.height*scale)
+            target(18,low,354,h,function() d.zoom=not d.zoom end)
+        else label("Brak pliku zdjęcia",34,low+h/2,14,orange,true) end
+        if d.zoom then
+            centeredButton(18,footer,354,"Wróć",ink,function() d.zoom=false end)
+            return
+        end
+        centeredButton(18,footer+109,72,"‹",card,function() d.page=math.max(1,d.page-1) end)
+        centeredButton(300,footer+109,72,"›",card,function() d.page=math.min(n,d.page+1) end)
+        label("Zdjęcie "..d.page.." / "..n,143,footer+122,14,white,true)
+        centeredButton(18,footer+54,354,"Wyślij ponownie",blue,function()
+            local batch={images={}}
+            for i=1,n do
+                local img=i==d.page and d.img or readPage(doc,i)
+                if not img then viewer.alert("Brak zdjęcia nr "..i,"Nie można wysłać kompletu") return end
+                batch.images[i]=img
+            end
+            shareImages(batch,doc.signature)
+            if batch.error then viewer.alert(batch.error,"Dokumenty") end
+        end)
+        centeredButton(18,footer,173,"Wróć",ink,function() d.doc,d.img,d.loaded=nil,nil,nil end)
+        centeredButton(199,footer,173,"Usuń",deleteRed,function() d.selected={[doc]=true} d.count=1 d.confirm=true end)
+        return
+    end
+    drawTrip(top)
+    local s=d.scroll
+    s.high=top-167
+    local visible=math.min(#documents,math.floor((s.high-footer-54)/s.step))
+    s.low=s.high-visible*s.step
+    s.limit=#documents-visible
+    s.offset=math.min(s.offset,s.limit)
+    if #documents==0 then
+        label("Brak zapisanych dokumentów",22,s.high-36,16,white,true)
+        return
+    end
+    for row=1,visible do
+        local doc=documents[row+s.offset]
+        local y=s.high-row*s.step+7
+        local picked=d.selected[doc]
+        box(18,y,354,55,picked and deleteRed or ink,10)
+        dot(36,y+28,doc.kind=="CMR" and blue or doc.kind=="loading" and yellow or credit,9)
+        label(docNames[doc.kind],51,y+30,14,white,true)
+        label(os.date("%d.%m.%Y · %H:%M",doc.date),51,y+9,13,muted)
+        label("Zdjęcia: "..#doc.files,238,y+20,13,white,true)
+        if d.selecting then
+            dot(348,y+27,white,18)
+            dot(348,y+27,picked and deleteRed or ink,14)
+            if picked then dot(348,y+27,white,8) end
+        else label("›",343,y+15,22,white,true) end
+        target(18,y,354,55,function()
+            if d.selecting then
+                if d.selected[doc] then d.selected[doc]=nil d.count=d.count-1
+                else d.selected[doc]=true d.count=d.count+1 end
+            else d.doc,d.page,d.loaded=doc,1,nil end
+        end)
+    end
+    if s.limit>0 then
+        local h=s.high-s.low
+        local bar=math.max(16,h*visible/#documents)
+        box(378,s.high-bar-(h-bar)*s.offset/s.limit,3,bar,white,1)
+    end
+    if d.selecting then
+        centeredButton(18,footer,150,"Wróć",ink,function() d.selecting=nil d.count=0 d.selected={} end)
+        centeredButton(178,footer,194,"Usuń ("..d.count..")",d.count>0 and deleteRed or card,function()
+            if d.count>0 then d.confirm=true end
+        end)
+    else
+        centeredButton(18,footer,354,"Zaznacz",blue,function() d.selecting=true end)
+    end
+end
+
+
+local function openCapture(batch,scan)
+    if capture then return end
+    batch.error=nil
+    if LOVE_BRIDGE then
+        -- Android (LÖVE): aparat systemowy albo skaner dokumentów Google (wiele stron).
+        capture={}
+        LOVE_BRIDGE.capture(scan and "scan" or "camera",function(images,err,cancelled)
+            capture=nil
+            if images then
+                for _,img in ipairs(images) do photoAdded(batch,img) end
+            elseif not cancelled then
+                batch.error=scan and "Skaner niedostępny. Użyj aparatu lub galerii." or "Sprawdź dostęp do aparatu lub wybierz galerię."
+                print(tostring(err))
+            end
+        end)
+        return
+    end
+    if not objc or not objc.async then
+        batch.error="Aparat niedostępny. Wybierz zdjęcie z galerii."
+        return
+    end
+    local session={}
+    capture=session
+    local function fail(reason)
+        capture=nil
+        batch.error=scan and "Skaner niedostępny. Użyj aparatu lub galerii." or "Sprawdź dostęp do aparatu lub wybierz galerię."
+        print(tostring(reason))
+    end
+    local function finish(readImages)
+        if session.done then return end
+        session.done=true
+        objc.async(function()
+            local ok,err=pcall(function()
+                if readImages then readImages() end
+            end)
+            session.controller:dismissViewControllerAnimated_completion_(true,nil)
+            capture=nil
+            if not ok then fail(err) end
+        end)
+    end
+    objc.async(function()
+        local ok,err=pcall(function()
+            local controller,delegateType
+            if scan then
+                local bundle=objc.NSBundle:bundleWithPath_("/System/Library/Frameworks/VisionKit.framework")
+                if bundle then pcall(function() bundle:load_() end) end
+                local scanner=assert(objc.VNDocumentCameraViewController)
+                local known,supported=pcall(function() return scanner.isSupported end)
+                if known and (supported==false or supported==0) then error("VisionKit unavailable") end
+                controller=scanner()
+                delegateType=objc.delegate("VNDocumentCameraViewControllerDelegate")
+                function delegateType:documentCameraViewController_didFinishWithScan_(objController,objScan)
+                    finish(function()
+                        for i=0,objScan.pageCount-1 do photoAdded(batch,objScan:imageOfPageAtIndex_(i)) end
+                    end)
+                end
+                function delegateType:documentCameraViewControllerDidCancel_(objController) finish() end
+                function delegateType:documentCameraViewController_didFailWithError_(objController,objError)
+                    finish(function() error(tostring(objError)) end)
+                end
+            else
+                local picker=objc.UIImagePickerController
+                assert(picker:isSourceTypeAvailable_(1),"Camera unavailable")
+                controller=picker()
+                controller.sourceType=1
+                controller.modalPresentationStyle=0
+                delegateType=objc.delegate("UIImagePickerControllerDelegate")
+                function delegateType:imagePickerControllerDidCancel_(objPicker) finish() end
+                function delegateType:imagePickerController_didFinishPickingMediaWithInfo_(objPicker,objInfo)
+                    finish(function()
+                        local img
+                        if type(objInfo)=="table" then img=objInfo.UIImagePickerControllerOriginalImage end
+                        if not img then img=objInfo:objectForKey_("UIImagePickerControllerOriginalImage") end
+                        photoAdded(batch,img)
+                    end)
+                end
+            end
+            session.delegate=delegateType()
+            session.controller=controller
+            controller.delegate=session.delegate
+            objc.viewer:presentViewController_animated_completion_(controller,true,nil)
+        end)
+        if not ok then fail(err) end
+    end)
+end
+
+drawAction=function(top,action)
+    local batch=batches[action.tag]
+    if not batch then
+        batch={images={},page=1}
+        batches[action.tag]=batch
+    end
+    local y=top-70
+    local now=os.time()
+    local signature=caption(action,now)
+    box(18,y-99,354,99,ink)
+    label("PODPIS",32,y-25,11,muted,true)
+    label(action.tag,32,y-53,17,white,true)
+    label(os.date("%d.%m.%Y · %H:%M",now),215,y-51,13,muted)
+    label(shortenedNote(driverName(),315),32,y-80,13,white)
+    if action.scan then
+        centeredButton(18,y-154,354,"Skanuj CMR",blue,function() openCapture(batch,true) end)
+    end
+    local base=y-(action.scan and 207 or 154)
+    centeredButton(18,base,173,"Zrób zdjęcie",action.scan and card or blue,function() openCapture(batch,false) end)
+    centeredButton(199,base,173,"Z galerii",card,function()
+        if LOVE_BRIDGE then
+            -- Android (LÖVE): systemowy wybór zdjęć, można zaznaczyć kilka naraz.
+            if capture then return end
+            batch.error=nil
+            capture={}
+            LOVE_BRIDGE.capture("gallery",function(images,err,cancelled)
+                capture=nil
+                if images then
+                    for _,img in ipairs(images) do photoAdded(batch,img) end
+                elseif not cancelled then
+                    batch.error="Nie udało się otworzyć zdjęcia."
+                    print(tostring(err))
+                end
+            end)
+            return
+        end
+        local ok,err=pcall(function()
+            local img=pick.photo()
+            if img then photoAdded(batch,img) end
+        end)
+        if not ok then batch.error="Nie udało się otworzyć zdjęcia." print(err) end
+    end)
+    local footer=math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
+    local count=#batch.images
+    local low=footer+143
+    local height=base-low-12
+    box(18,low,354,height,ink)
+    if count>0 then
+        local img=batch.images[batch.page]
+        local scale=math.min(332/img.width,(height-20)/img.height)
+        style.spriteMode(CENTER)
+        sprite(img,195,low+height/2,img.width*scale,img.height*scale)
+        local first=math.max(1,math.min(batch.page-2,count-4))
+        for i=first,math.min(first+4,count) do
+            local index=i
+            local x=64+(i-first)*53
+            local thumb=batch.images[i]
+            local k=40/math.max(thumb.width,thumb.height)
+            box(x,footer+89,49,46,i==batch.page and blue or card,7)
+            sprite(thumb,x+24,footer+112,thumb.width*k,thumb.height*k)
+            target(x,footer+89,49,46,function() batch.page=index end)
+        end
+        centeredButton(18,footer+90,42,"‹",ink,function() batch.page=math.max(1,batch.page-1) end)
+        centeredButton(330,footer+90,42,"›",ink,function() batch.page=math.min(count,batch.page+1) end)
+    else
+        label("Podgląd zdjęć",34,low+height/2+4,16,white,true)
+        label("Możesz dodać kilka zdjęć.",34,low+height/2-21,13,muted)
+    end
+    if batch.error or batch.saved then label(batch.error or batch.saved,19,footer+59,12,white,true)
+    elseif count>0 then label("Zdjęcie "..batch.page.." z "..count,18,footer+58,13,white,true) end
+    local function save(send)
+        local doc=archiveBatch(batch,action,signature)
+        if not doc then return end
+        batch.error=nil
+        if send then shareImages(batch,signature) end
+        batch.images,batch.page={},1
+        batch.saved="Zapisano w Dokumentach."
+        if batch.error then batch.error="Zapisano. Ponów wysyłkę w Dokumentach." end
+    end
+    centeredButton(18,footer,92,"Usuń",count>0 and deleteRed or card,function()
+        if count==0 then return end
+        table.remove(batch.images,batch.page)
+        batch.page=math.max(1,math.min(batch.page,#batch.images))
+        batch.error=nil
+    end)
+    centeredButton(118,footer,105,"Zapisz",count>0 and blue or card,function() save(false) end)
+    centeredButton(231,footer,141,"Wyślij ("..count..")",count>0 and green or card,function() save(true) end)
+end
+
+end -- Aparat i archiwum
+
+local function drawMenu(top)
+    hits = {}
+    target(0,0,390,designHeight,function() menu=false end)
+    style.fill(0,0,0,105)
+    rect(0,0,390,top-56)
+    local y = top-68
+    local groups = {
+        {title="TRASA I ROZLICZENIA",shade=ink,items={"Pulpit",activeTrip and "Koniec trasy" or "Start trasy","Historia tras","Podsumowanie"}},
+        {title="NOTATKI",shade={35,45,68},items={memoScreen}},
+        {title="DZIAŁANIA",shade=documentShade,items={"Wyślij CMR","Wyślij zdjęcia z załadunku","Wyślij zdjęcia z rozładunku"}},
+        {title="DOKUMENTY I PLIKI",shade=contactShade,items={"Dokumenty"}},
+        {title="USTAWIENIA",shade=settingsShade,items={"Profil"}}
+    }
+    local space=math.max(0,y-((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale-10)
+    local stride=math.min(46,math.floor((space-5*39)/10))
+    for _,group in ipairs(groups) do
+        box(18,y-27,246,27,group.shade,8)
+        label(group.title,29,y-20,10,muted,true)
+        y = y-31
+        for _,item in ipairs(group.items) do
+            button(18,y-stride+4,246,stride-4,item,screen==item and blue or group.shade,function()
+                if screen=="Profil" and item~="Profil" then leaveProfile() end
+                if item=="Start trasy" or item=="Koniec trasy" then
+                    openTripFlow()
+                else
+                    if item=="Dokumenty" then resetDocs() else docs=nil end
+                    if item==memoScreen then memo={scroll={limit=0,offset=0,step=108}} end
+                    if item=="Podsumowanie" then report=nil end
+                    if item=="Historia tras" then historyScroll.offset,historyScroll.drag=0,nil end
+                    settlementPage=1
+                    menu,screen=false,item
+                end
+            end)
+            y = y-stride
+        end
+        y = y-8
+    end
+end
+
+function draw()
+    background(120,53,212)
+    uiScale = math.min(WIDTH/390,HEIGHT/780)
+    designHeight = math.min(844,HEIGHT/uiScale)
+    left, bottom = (WIDTH-390*uiScale)/2,(HEIGHT-designHeight*uiScale)/2
+    hits = {}
+    matrix.push()
+    style.push()
+    matrix.translate(left,bottom,0)
+    matrix.scale(uiScale,uiScale,1)
+    style.shapeMode(CORNER)
+    style.textAlign(LEFT | BOTTOM)
+    style.noStroke()
+    for i=0,79 do
+        local t=i/79
+        style.fill(117+46*t,54+5*t,211+8*t)
+        rect(0,i*designHeight/80,390,designHeight/80+0.5)
+    end
+    local safeArea = viewer.safeArea
+    local insetTop = safeArea and tonumber(safeArea.top) or 0
+    local safeTop = (insetTop - bottom) / uiScale
+    local top = designHeight - math.max(60,safeTop+12)
+    if welcome then
+        drawWelcome(top)
+        style.pop()
+        matrix.pop()
+        return
+    end
+    box(18,top-46,46,44,ink)
+    for i=0,2 do dot(33+i*8,top-24,white,4) end
+    local titleWidth
+    if screen=="Pulpit" and entryIcons.logo then
+        local logoHeight=24
+        titleWidth=logoHeight*239/69
+        style.spriteMode(CENTER)
+        sprite(entryIcons.logo,77+titleWidth/2,top-24,titleWidth,logoHeight)
+    else
+        titleWidth=label(actions[screen] and actions[screen].title or screen,77,top-34,24,white,true)
+    end
+    if screen=="Profil" then
+        drawProfile(top)
+    elseif screen=="Pulpit" then
+        local name=driverName()
+        if name~="" then
+            name=shortenedNote(name,372-77-titleWidth-14)
+            label(name,372-textSize(name),top-30,13,white)
+        end
+        drawDashboard(top)
+    elseif screen=="Rozliczenia" then
+        drawSettlement(top,receiptTrip)
+        button(281,top-46,91,44,"‹ Wróć",ink,function()
+            screen,receiptTrip="Historia tras",nil
+        end)
+    elseif screen==memoScreen then
+        drawTrip(top)
+        drawMemoPage(top)
+    elseif screen=="Podsumowanie" then
+        drawSummary(top)
+    elseif screen=="Historia tras" then
+        drawHistory(top)
+    elseif actions[screen] then
+        drawAction(top,actions[screen])
+    elseif screen=="Dokumenty" then
+        drawDocuments(top)
+    end
+
+    if menu then drawMenu(top) end
+    target(18,top-46,46,44,function()
+        if docs and docs.confirm then return end
+        if profileField then readProfileField() keyboard.hide() profileField=nil end
+        if screen==memoScreen and memo.confirm then return end
+        if screen==memoScreen and memo.typing then
+            memo.draft[memo.typing]=keyboard.text or memo.draft[memo.typing]
+            keyboard.hide()
+            memo.typing=nil
+            return
+        end
+        if screen==memoScreen and memo.draft then return end
+        removal=nil
+        menu=not menu
+    end)
+    if removal and removal.confirm then drawRemovalPrompt(top) end
+    if flow then drawTripFlow(top) end
+
+    style.pop()
+    matrix.pop()
+end
+
+function touched(touch)
+    if not uiScale then return end
+    local x,y=(touch.x-left)/uiScale,(touch.y-bottom)/uiScale
+    local inMemos=screen==memoScreen and not memo.draft and not memo.picker and not memo.confirm
+    local inDocs=screen=="Dokumenty" and docs and not docs.confirm and not docs.doc
+    local scroll = inDocs and docs.scroll or inMemos and memo.scroll or (screen=="Historia tras" and historyScroll or noteScroll)
+    if (inDocs or inMemos or screen=="Pulpit" or screen=="Historia tras") and not menu and not flow and not (removal and removal.confirm) and scroll.limit>0 then
+        if touch.state==BEGAN and x>=18 and x<=372 and y>=scroll.low and y<=scroll.high then
+            scroll.drag = {id=touch.id,y=y,offset=scroll.offset}
+        elseif scroll.drag and scroll.drag.id==touch.id then
+            local drag = scroll.drag
+            local distance = y-drag.y
+            if math.abs(distance)>7 then drag.moved=true end
+            local delta = math.floor(distance/(scroll.step or 25)+0.5)
+            scroll.offset = math.max(0,math.min(scroll.limit,drag.offset+delta))
+            if touch.state==ENDED or touch.state==CANCELLED then scroll.drag=nil end
+            if drag.moved then return end
+        end
+    end
+    if touch.state~=ENDED then return end
+    for i=#hits,1,-1 do
+        local button=hits[i]
+        if x>=button.x and x<=button.x+button.w and y>=button.y and y<=button.y+button.h then
+            button.action()
+            return
+        end
+    end
+end
+

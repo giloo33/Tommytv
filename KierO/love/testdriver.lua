@@ -1,0 +1,33 @@
+-- testdriver.lua | 2026-12-14
+-- KierO by Tomasz Ortyl
+-- LOVE PORT | tylko testy na komputerze: KIERO_SCRIPT="tap x y; wait n; shot plik.png; type tekst; quit"
+-- (wspolrzedne x y w punktach projektu 390 x 844, licz od lewego dolnego rogu jak w Codea)
+local T = {}
+local steps, i, waitFrames = {}, 1, 0
+for cmd in (os.getenv("KIERO_SCRIPT") or ""):gmatch("[^;]+") do steps[#steps + 1] = cmd:match("^%s*(.-)%s*$") end
+local function toScreen(x, y)
+    local W, H = CODEA.PW, CODEA.PH
+    local s = math.min(W / 390, H / 780)
+    local dh = math.min(844, H / s)
+    local left, bottom = (W - 390 * s) / 2, (H - dh * s) / 2
+    return left + x * s, H - (bottom + y * s)
+end
+function T.step()
+    if waitFrames > 0 then waitFrames = waitFrames - 1 return end
+    local cmd = steps[i]
+    if not cmd then return end
+    i = i + 1
+    local op, rest = cmd:match("^(%S+)%s*(.*)$")
+    if op == "tap" then
+        local x, y = rest:match("([%d%.%-]+)%s+([%d%.%-]+)")
+        local sx, sy = toScreen(tonumber(x), tonumber(y))
+        love.touchpressed("t", sx, sy) love.touchreleased("t", sx, sy)
+        waitFrames = 3
+    elseif op == "wait" then waitFrames = tonumber(rest) or 10
+    elseif op == "shot" then love.graphics.captureScreenshot(rest) waitFrames = 3
+    elseif op == "type" then love.textinput(rest)
+    elseif op == "key" then love.keypressed(rest)
+    elseif op == "quit" then love.event.quit()
+    end
+end
+return T

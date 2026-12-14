@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 15: bez wymuszonego edge-to-edge (na 16+ wciecia ustawia GameActivity) -->
+<resources>
+    <style name="KierOTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/kiero_bottom</item>
+        <item name="android:statusBarColor">@color/kiero_top</item>
+        <item name="android:navigationBarColor">@color/kiero_bottom</item>
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+    </style>
+</resources>
