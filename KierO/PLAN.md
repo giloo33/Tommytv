@@ -91,3 +91,12 @@
 
 - **Przegląd u kierowcy**: napis pod rejestracją na Pulpicie (KONIECZNY PRZEGLĄD ZA X DNI / BRAK PRZEGLĄDU) jest klikalny –
   te same opcje Edytuj / Ignoruj / Przypominaj co u pracodawcy.
+
+## C. Zebrane pomysły (16.12.2026) – czekają na „wprowadź zmiany”
+- **Tryb pracodawcy (część B)** na razie bez zakupu w Google Play – wszystko odblokowane;
+  `employer_version` podłączymy później.
+- **Nagłówek w oknie dnia** (dotknięcie dnia w kalendarzu na Pulpicie), nad przyciskami bonus/zaliczka/inne/notatka:
+  - dzień zakończonej trasy: „Trasa zakończona” / „01.01.2026 – 05.01.2026” / „Dni w trasie: 20”
+  - dzień trwającej trasy: „Trasa trwa” / „03.12.2026 –” / „Dni w trasie: 13”
+  - dzień bez trasy: „Dzień wolny”
+  - kliknięcie nagłówka trasy otwiera rozliczenie tej trasy (jak w Historii tras).
