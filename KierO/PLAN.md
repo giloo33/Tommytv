@@ -133,6 +133,13 @@
   Przy kierowcy przycisk „Dodaj kartę” – opcjonalny; bez wyboru kierowca nie ma karty.
   Na ekranie kart pomarańczowa ramka (jak w Dokumentach): „Nazwij kartę po swojemu, np. „DKV – Jan” albo „Orlen 3”.
   Nie wpisuj numeru karty ani PIN-u – telefon może się zgubić, a te dane mogłyby trafić w niepowołane ręce.”
+- Karta jest tylko u jednego kierowcy naraz. Wybór karty, którą ma inny kierowca → okno
+  „KARTA PRZYPISANA DO INNEGO KIEROWCY” (+ imię i nazwisko tego kierowcy).
+- Kierowca może mieć kilka kart.
+- **Pulpit kierowcy u pracodawcy**: pod paskiem AUTO (rejestracja) taki sam cienki pasek KARTY:
+  1 karta → jej nazwa; więcej → „Liczba kart: ×N”. Kliknięcie → wybór/dodanie kart. Potem dni w trasie, zarobki itd.
+- **Ważność karty**: pracodawca ustawia datę ważności (opcjonalnie), przypomnienie jak w Dokumentach u kierowcy
+  (30 dni przed końcem: Edytuj datę ważności / Usuń / Ignoruj, wpis w kalendarzu).
 - Kierowca w firmie = auto + karta paliwowa (opcjonalnie) + trasy.
 - Bez zmian: panel kierowcy, bonus / zaliczka / notatka, koszty „Zwrot dla kierowcy” (firma oddaje, dopłacasz)
   i „Potrącenie” (odejmujesz od pensji) – bez „innego” kosztu u pracodawcy. Historia, notatki, przegląd – do sprawdzenia.
