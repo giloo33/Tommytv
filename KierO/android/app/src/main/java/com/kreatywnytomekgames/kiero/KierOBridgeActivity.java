@@ -53,6 +53,8 @@ public class KierOBridgeActivity extends Activity {
     private File outDir;
     private File cameraFile;
     private boolean done = false;
+    // CMR: zdjecia jak ze skanera (czarno-biale, biale tlo); zapamietane przy odtworzeniu
+    private boolean print = false;
 
     private String authority() {
         return getPackageName() + ".files";
@@ -66,6 +68,7 @@ public class KierOBridgeActivity extends Activity {
             id = state.getString("id");
             String d = state.getString("dir");
             String c = state.getString("camera");
+            print = state.getBoolean("print", false);
             outDir = d != null ? new File(d) : null;
             cameraFile = c != null ? new File(c) : null;
             return;
@@ -89,6 +92,7 @@ public class KierOBridgeActivity extends Activity {
         out.putString("id", id);
         if (outDir != null) out.putString("dir", outDir.getAbsolutePath());
         if (cameraFile != null) out.putString("camera", cameraFile.getAbsolutePath());
+        out.putBoolean("print", print);
     }
 
     // ------------------------------------------------------------------
@@ -121,8 +125,9 @@ public class KierOBridgeActivity extends Activity {
         switch (cmd) {
             case "capture": {
                 String mode = first(req, "mode", "camera");
+                print = mode.equals("scan") || mode.equals("galleryscan");
                 if (mode.equals("scan")) startScan();
-                else if (mode.equals("gallery")) startGallery();
+                else if (mode.equals("gallery") || mode.equals("galleryscan")) startGallery();
                 else startCamera();
                 break;
             }
@@ -386,6 +391,11 @@ public class KierOBridgeActivity extends Activity {
             default: break;
         }
         Bitmap result = m.isIdentity() ? bmp : Bitmap.createBitmap(bmp, 0, 0, bmp.getWidth(), bmp.getHeight(), m, true);
+        if (print) {
+            Bitmap printed = toPrint(result);
+            if (result != bmp) result.recycle();
+            result = printed;
+        }
         File tmp = new File(out.getPath() + ".tmp");
         try (OutputStream os = new FileOutputStream(tmp)) {
             if (!result.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, os)) throw new Exception("blad zapisu JPEG");
@@ -393,6 +403,68 @@ public class KierOBridgeActivity extends Activity {
         if (result != bmp) result.recycle();
         bmp.recycle();
         if (!tmp.renameTo(out)) throw new Exception("blad zapisu pliku");
+    }
+
+    // Wyglad wydruku: tlo papieru (jasnosc w blokach 8x8, rozmyta) wyrownane do bieli,
+    // tekst przyciemniony do czerni. Dziala tez na kolorowych kopiach CMR i z cieniem.
+    private static Bitmap toPrint(Bitmap src) {
+        int w = src.getWidth(), h = src.getHeight();
+        int[] px = new int[w * h];
+        src.getPixels(px, 0, w, 0, 0, w, h);
+        final int S = 8;
+        int sw = (w + S - 1) / S, sh = (h + S - 1) / S;
+        int[] bg = new int[sw * sh];
+        for (int y = 0; y < h; y++) {
+            int row = y * w, brow = (y / S) * sw;
+            for (int x = 0; x < w; x++) {
+                int c = px[row + x];
+                int l = (((c >> 16) & 255) * 299 + ((c >> 8) & 255) * 587 + (c & 255) * 114) / 1000;
+                px[row + x] = l;
+                int b = brow + x / S;
+                if (l > bg[b]) bg[b] = l;
+            }
+        }
+        // rozmycie mapy tla (2 przebiegi, promien 2): usuwa tekst i wyrownuje cienie
+        int[] tmp = new int[sw * sh];
+        for (int pass = 0; pass < 2; pass++) {
+            for (int y = 0; y < sh; y++) for (int x = 0; x < sw; x++) {
+                int sum = 0, n = 0;
+                for (int dy = -2; dy <= 2; dy++) {
+                    int yy = y + dy;
+                    if (yy < 0 || yy >= sh) continue;
+                    for (int dx = -2; dx <= 2; dx++) {
+                        int xx = x + dx;
+                        if (xx < 0 || xx >= sw) continue;
+                        sum += bg[yy * sw + xx];
+                        n++;
+                    }
+                }
+                tmp[y * sw + x] = sum / n;
+            }
+            int[] t = bg; bg = tmp; tmp = t;
+        }
+        final int LOW = 115, HIGH = 215;
+        for (int y = 0; y < h; y++) {
+            float fy = Math.max(0f, Math.min(sh - 1f, (y + 0.5f) / S - 0.5f));
+            int y0 = (int) fy, y1 = Math.min(sh - 1, y0 + 1);
+            float ty = fy - y0;
+            int row = y * w;
+            for (int x = 0; x < w; x++) {
+                float fx = Math.max(0f, Math.min(sw - 1f, (x + 0.5f) / S - 0.5f));
+                int x0 = (int) fx, x1 = Math.min(sw - 1, x0 + 1);
+                float tx = fx - x0;
+                float top = bg[y0 * sw + x0] * (1 - tx) + bg[y0 * sw + x1] * tx;
+                float bot = bg[y1 * sw + x0] * (1 - tx) + bg[y1 * sw + x1] * tx;
+                float b = Math.max(40f, top * (1 - ty) + bot * ty);
+                int v = (int) (px[row + x] * 255f / b);
+                v = (v - LOW) * 255 / (HIGH - LOW);
+                if (v < 0) v = 0; else if (v > 255) v = 255;
+                px[row + x] = 0xFF000000 | (v << 16) | (v << 8) | v;
+            }
+        }
+        Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        out.setPixels(px, 0, w, 0, 0, w, h);
+        return out;
     }
 
     private static String enc(String s) {

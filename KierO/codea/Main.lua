@@ -2770,7 +2770,7 @@ local function receiptPDF(trip,asOf)
     end
     local size = #objects+1
     return data.."xref\n0 "..size.."\n"..table.concat(offsets)
-        .."trailer\n<< /Size "..size.." /Root 1 0 R >>\nstartxref\n"..#data.."\n%%EOF\n"
+        .."trailer\n<< /Size "..size.." /Root 1 0 R >>\nstartxref\n"..#data.."\n%EOF\n"
 end
 
 local polishCaps={["ą"]="Ą",["ć"]="Ć",["ę"]="Ę",["ł"]="Ł",["ń"]="Ń",
@@ -3740,10 +3740,111 @@ end
 
 -- Wspólny podgląd i podpis. Przed zapisem zdjęcia pozostają w pamięci.
 local actions={
-    ["Wyślij CMR"]={kind="CMR",tag="CMR",title="Wyślij CMR",scan=true},
-    ["Wyślij zdjęcia z załadunku"]={kind="loading",tag="ZAŁADUNEK",title="Załadunek"},
-    ["Wyślij zdjęcia z rozładunku"]={kind="unloading",tag="ROZŁADUNEK",title="Rozładunek"}
+    CMR={kind="CMR",tag="CMR",title="Skan CMR",scan=true,prefix="CMR"},
+    loading={kind="loading",tag="ZAŁADUNEK",title="Fotka Załadunek",prefix="LOAD"},
+    unloading={kind="unloading",tag="ROZŁADUNEK",title="Fotka Rozładunek",prefix="UNLOAD"}
 }
+K.sendOrder={"CMR","loading","unloading"}
+
+-- Nazwy plików bez znaków spoza ASCII: LOAD_T_ORT_111126_1430 (takie same w każdym języku).
+K.translit={
+    ["ą"]="a",["ć"]="c",["ę"]="e",["ł"]="l",["ń"]="n",["ó"]="o",["ś"]="s",["ź"]="z",["ż"]="z",
+    ["ä"]="a",["ö"]="o",["ü"]="u",["ß"]="ss",["ç"]="c",["ğ"]="g",["ı"]="i",["ş"]="s",["ș"]="s",["ţ"]="t",["ț"]="t",
+    ["ă"]="a",["â"]="a",["î"]="i",["á"]="a",["à"]="a",["ã"]="a",["é"]="e",["è"]="e",["ê"]="e",["ë"]="e",
+    ["í"]="i",["ì"]="i",["ï"]="i",["ñ"]="n",["ò"]="o",["ô"]="o",["õ"]="o",["ú"]="u",["ù"]="u",["û"]="u",["ý"]="y",["ÿ"]="y",
+    ["č"]="c",["ď"]="d",["ě"]="e",["ň"]="n",["ř"]="r",["š"]="s",["ť"]="t",["ů"]="u",["ž"]="z",["đ"]="d",
+    ["ā"]="a",["ē"]="e",["ģ"]="g",["ī"]="i",["ķ"]="k",["ļ"]="l",["ņ"]="n",["ū"]="u",["ė"]="e",["į"]="i",["ų"]="u",["ő"]="o",["ű"]="u",
+    ["а"]="a",["б"]="b",["в"]="v",["г"]="g",["ґ"]="g",["д"]="d",["е"]="e",["ё"]="e",["є"]="ye",["ж"]="zh",["з"]="z",
+    ["и"]="i",["і"]="i",["ї"]="yi",["й"]="y",["к"]="k",["л"]="l",["м"]="m",["н"]="n",["о"]="o",["п"]="p",["р"]="r",
+    ["с"]="s",["т"]="t",["у"]="u",["ф"]="f",["х"]="kh",["ц"]="ts",["ч"]="ch",["ш"]="sh",["щ"]="shch",["ъ"]="",
+    ["ы"]="y",["ь"]="",["э"]="e",["ю"]="yu",["я"]="ya",["ђ"]="dj",["ј"]="j",["љ"]="lj",["њ"]="nj",["ћ"]="c",["џ"]="dz",
+}
+function K.ascii(text)
+    local out={}
+    for ch in tostring(text or ""):gmatch(characterPattern) do
+        local cp=K.utfCode(ch)
+        if cp>=65 and cp<=90 then cp=cp+32
+        elseif cp>=0xC0 and cp<=0xDE and cp~=0xD7 then cp=cp+32
+        elseif (cp>=0x100 and cp<=0x137) or (cp>=0x14A and cp<=0x177) or (cp>=0x218 and cp<=0x21B) then
+            if cp%2==0 then cp=cp+1 end
+        elseif (cp>=0x139 and cp<=0x148) or (cp>=0x179 and cp<=0x17E) then
+            if cp%2==1 then cp=cp+1 end
+        elseif cp==0x130 then cp=105
+        elseif cp>=0x410 and cp<=0x42F then cp=cp+32
+        elseif cp>=0x400 and cp<=0x40F then cp=cp+80
+        elseif cp==0x490 then cp=0x491 end
+        local low=K.utfChar(cp)
+        local t=K.translit[low]
+        if t then out[#out+1]=t
+        elseif low:match("^%w$") then out[#out+1]=low end
+    end
+    return table.concat(out):upper()
+end
+function K.docBase(action,stamp)
+    local first,last=K.ascii(profile.first),K.ascii(profile.last)
+    local who=""
+    if first~="" and last~="" then who=first:sub(1,1).."_"..last:sub(1,3).."_"
+    elseif last~="" then who=last:sub(1,3).."_"
+    elseif first~="" then who=first:sub(1,1).."_" end
+    local base=action.prefix.."_"..who..os.date("%d%m%y_%H%M",stamp)
+    local used={}
+    for _,doc in ipairs(documents) do if doc.name then used[doc.name]=true end end
+    local name,n=base,1
+    while used[name] do n=n+1 name=base.."_"..n end
+    return name
+end
+
+-- PDF z obrazów JPEG (CMR): każda strona osobno na A4, bez zmiany jakości.
+function K.jpegInfo(bytes)
+    local i=3
+    while i+9<=#bytes do
+        if bytes:byte(i)~=255 then return nil end
+        local m=bytes:byte(i+1)
+        if m==216 or (m>=208 and m<=215) or m==1 then i=i+2
+        else
+            local len=bytes:byte(i+2)*256+bytes:byte(i+3)
+            if m>=192 and m<=207 and m~=196 and m~=200 and m~=204 then
+                return bytes:byte(i+7)*256+bytes:byte(i+8),bytes:byte(i+5)*256+bytes:byte(i+6),bytes:byte(i+9)
+            end
+            i=i+2+len
+        end
+    end
+end
+function K.imagesPDF(images)
+    local parts,offsets,size={},{},0
+    local function add(text) parts[#parts+1]=text size=size+#text end
+    local function obj(num,body)
+        offsets[num]=size
+        add(num.." 0 obj\n") add(body) add("\nendobj\n")
+    end
+    add("%PDF-1.4\n%\226\227\207\211\n")
+    local kids={}
+    for i=1,#images do kids[i]=(3+(i-1)*3).." 0 R" end
+    obj(1,"<< /Type /Catalog /Pages 2 0 R >>")
+    obj(2,"<< /Type /Pages /Kids ["..table.concat(kids," ").."] /Count "..#images.." >>")
+    for i,img in ipairs(images) do
+        local bytes=img._bytes
+        if not bytes or img._ext~="jpg" then return nil end
+        local w,h,c=K.jpegInfo(bytes)
+        if not w then return nil end
+        local pw,ph=595,842
+        if w>h then pw,ph=842,595 end
+        local scale=math.min((pw-36)/w,(ph-36)/h)
+        local dw,dh=w*scale,h*scale
+        local p=3+(i-1)*3
+        local content=string.format("q %.2f 0 0 %.2f %.2f %.2f cm /Im%d Do Q",dw,dh,(pw-dw)/2,(ph-dh)/2,i)
+        obj(p,string.format("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %d %d] /Resources << /XObject << /Im%d %d 0 R >> >> /Contents %d 0 R >>",pw,ph,i,p+2,p+1))
+        obj(p+1,"<< /Length "..#content.." >>\nstream\n"..content.."\nendstream")
+        obj(p+2,string.format("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /%s /BitsPerComponent 8 /Filter /DCTDecode /Length %d >>\nstream\n",
+            w,h,c==1 and "DeviceGray" or c==4 and "DeviceCMYK" or "DeviceRGB",#bytes)..bytes.."\nendstream")
+    end
+    local count=2+3*#images
+    local xref=size
+    add("xref\n0 "..(count+1).."\n0000000000 65535 f \n")
+    for k=1,count do add(string.format("%010d 00000 n \n",offsets[k])) end
+    add("trailer\n<< /Size "..(count+1).." /Root 1 0 R >>\nstartxref\n"..xref.."\n%EOF\n")
+    return table.concat(parts)
+end
 local drawAction,drawDocuments,resetDocs,actionPending
 do
 local batches,capture={},nil
@@ -3760,12 +3861,21 @@ local function caption(action,stamp)
     return T(action.tag).."\n"..driverName().."\n"..os.date("%d.%m.%Y · %H:%M",stamp)
 end
 
-local function shareImages(batch,signature)
+local function shareImages(batch,signature,kind,name)
     local items={}
     for _,img in ipairs(batch.images) do items[#items+1]=img end
     if #items==0 then return end
-    items[#items+1]=signature
-    local ok,err=pcall(function() viewer.share(items) end)
+    local ok,err=pcall(function()
+        if kind=="CMR" and LOVE_BRIDGE then
+            local pdf=K.imagesPDF(items)
+            if pdf then
+                LOVE_BRIDGE.shareFile((name or "CMR")..".pdf",pdf,"application/pdf")
+                return
+            end
+        end
+        items[#items+1]=signature
+        if LOVE_BRIDGE then LOVE_BRIDGE.share(items,nil,name) else viewer.share(items) end
+    end)
     if not ok then batch.error="Nie udało się udostępnić zdjęć." print(err) end
 end
 
@@ -3797,7 +3907,7 @@ end
 local function archiveBatch(batch,action,signature)
     if #batch.images==0 then return end
     local now=os.time()
-    local doc={kind=action.kind,date=now,files={},signature=signature}
+    local doc={kind=action.kind,date=now,files={},signature=signature,name=K.docBase(action,now)}
     if activeTrip and activeTrip.start<=todayNoon() then doc.tripStart=activeTrip.start end
     local created={}
     local ok,err=pcall(function()
@@ -3925,7 +4035,7 @@ drawDocuments=function(top)
                 if not img then viewer.alert(TF("Brak zdjęcia nr %d",i),"Nie można wysłać kompletu") return end
                 batch.images[i]=img
             end
-            shareImages(batch,doc.signature)
+            shareImages(batch,doc.signature,doc.kind,doc.name)
             if batch.error then viewer.alert(batch.error,"Dokumenty") end
         end)
         centeredButton(18,footer,173,"Wróć",ink,function() d.doc,d.img,d.loaded=nil,nil,nil end)
@@ -3980,13 +4090,14 @@ drawDocuments=function(top)
 end
 
 
-local function openCapture(batch,scan)
+local function openCapture(batch,scan,mode)
     if capture then return end
     batch.error=nil
     if LOVE_BRIDGE then
-        -- Android (LÖVE): aparat systemowy albo skaner dokumentów Google (wiele stron).
+        -- Android (LÖVE): aparat, skaner dokumentów Google (wiele stron) albo galeria;
+        -- skan i „galeria · Skan” wracają jako czarno-biały wydruk.
         capture={}
-        LOVE_BRIDGE.capture(scan and "scan" or "camera",function(images,err,cancelled)
+        LOVE_BRIDGE.capture(mode or (scan and "scan" or "camera"),function(images,err,cancelled)
             capture=nil
             if images then
                 for _,img in ipairs(images) do photoAdded(batch,img) end
@@ -4066,47 +4177,41 @@ local function openCapture(batch,scan)
     end)
 end
 
+local function addFromGallery(batch,mode)
+    if LOVE_BRIDGE then
+        -- Android (LÖVE): systemowy wybór zdjęć, można zaznaczyć kilka naraz.
+        openCapture(batch,false,mode)
+        return
+    end
+    local ok,err=pcall(function()
+        local img=pick.photo()
+        if img then photoAdded(batch,img) end
+    end)
+    if not ok then batch.error="Nie udało się otworzyć zdjęcia." print(err) end
+end
+
 drawAction=function(top,action)
     local batch=batches[action.tag]
     if not batch then
         batch={images={},page=1}
         batches[action.tag]=batch
     end
-    local y=top-70
+    local y=top-60
     local now=os.time()
     local signature=caption(action,now)
-    box(18,y-99,354,99,ink)
-    label("PODPIS",32,y-25,11,muted,true)
-    label(action.tag,32,y-53,17,white,true)
-    label(os.date("%d.%m.%Y · %H:%M",now),215,y-51,13,muted)
-    label(shortenedNote(driverName(),315),32,y-80,13,white)
-    if action.scan then
-        centeredButton(18,y-154,354,"Skanuj CMR",blue,function() openCapture(batch,true) end)
-    end
-    local base=y-(action.scan and 207 or 154)
-    centeredButton(18,base,173,"Zrób zdjęcie",action.scan and card or blue,function() openCapture(batch,false) end)
+    box(18,y-90,354,90,ink)
+    label(action.title,32,y-30,18,white,true)
+    label(os.date("%d.%m.%Y · %H:%M",now),215,y-29,13,muted)
+    label(shortenedNote(driverName(),180),32,y-56,13,white)
+    label(action.scan and "PDF" or T("Zdjęcia z podpisem"),32,y-78,11,muted,true)
+    style.font("HelveticaNeue-Bold")
+    style.fontSize(11)
+    local fileName=K.docBase(action,now)
+    label(fileName,358-textSize(fileName),y-78,11,muted,true)
+    local base=y-145
+    centeredButton(18,base,173,"Zrób zdjęcie",blue,function() openCapture(batch,action.scan) end)
     centeredButton(199,base,173,"Z galerii",card,function()
-        if LOVE_BRIDGE then
-            -- Android (LÖVE): systemowy wybór zdjęć, można zaznaczyć kilka naraz.
-            if capture then return end
-            batch.error=nil
-            capture={}
-            LOVE_BRIDGE.capture("gallery",function(images,err,cancelled)
-                capture=nil
-                if images then
-                    for _,img in ipairs(images) do photoAdded(batch,img) end
-                elseif not cancelled then
-                    batch.error="Nie udało się otworzyć zdjęcia."
-                    print(tostring(err))
-                end
-            end)
-            return
-        end
-        local ok,err=pcall(function()
-            local img=pick.photo()
-            if img then photoAdded(batch,img) end
-        end)
-        if not ok then batch.error="Nie udało się otworzyć zdjęcia." print(err) end
+        if action.scan then batch.galleryAsk=true else addFromGallery(batch,"gallery") end
     end)
     local footer=math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
     local count=#batch.images
@@ -4118,6 +4223,14 @@ drawAction=function(top,action)
         local scale=math.min(332/img.width,(height-20)/img.height)
         style.spriteMode(CENTER)
         sprite(img,195,low+height/2,img.width*scale,img.height*scale)
+        -- Usuń bieżące zdjęcie (prawy górny róg podglądu).
+        box(326,low+height-44,40,38,deleteRed,9)
+        label("×",339,low+height-38,22,white,true)
+        target(326,low+height-44,40,38,function()
+            table.remove(batch.images,batch.page)
+            batch.page=math.max(1,math.min(batch.page,#batch.images))
+            batch.error=nil
+        end)
         local first=math.max(1,math.min(batch.page-2,count-4))
         for i=first,math.min(first+4,count) do
             local index=i
@@ -4131,33 +4244,56 @@ drawAction=function(top,action)
         centeredButton(18,footer+90,42,"‹",ink,function() batch.page=math.max(1,batch.page-1) end)
         centeredButton(330,footer+90,42,"›",ink,function() batch.page=math.min(count,batch.page+1) end)
     else
-        label("Podgląd zdjęć",34,low+height/2+4,16,white,true)
-        label("Możesz dodać kilka zdjęć.",34,low+height/2-21,13,muted)
+        label(action.scan and "Podgląd skanu" or "Podgląd zdjęć",34,low+height/2+4,16,white,true)
+        label(action.scan and "Kilka stron zapiszesz jako jeden PDF." or "Możesz dodać kilka zdjęć.",34,low+height/2-21,13,muted)
     end
     if batch.error or batch.saved then label(batch.error or batch.saved,19,footer+59,12,white,true)
-    elseif count>0 then label(TF("Zdjęcie %d z %d",batch.page,count),18,footer+58,13,white,true) end
+    elseif count>0 then label(TF(action.scan and "Strona %d z %d" or "Zdjęcie %d z %d",batch.page,count),18,footer+58,13,white,true) end
     local function save(send)
         local doc=archiveBatch(batch,action,signature)
         if not doc then return end
         batch.error=nil
-        if send then shareImages(batch,signature) end
+        if send then shareImages(batch,signature,action.kind,doc.name) end
         batch.images,batch.page={},1
         batch.saved="Zapisano w Dokumentach."
         if batch.error then batch.error="Zapisano. Ponów wysyłkę w Dokumentach." end
     end
-    centeredButton(18,footer,92,"Usuń",count>0 and deleteRed or card,function()
-        if count==0 then return end
-        table.remove(batch.images,batch.page)
-        batch.page=math.max(1,math.min(batch.page,#batch.images))
-        batch.error=nil
+    centeredButton(18,footer,100,"Anuluj",card,function()
+        if count==0 then K.sendKind=nil batch.saved,batch.error=nil,nil return end
+        K.askLeave(function()
+            save(false)
+            return #batch.images==0
+        end,function() batch.images,batch.page,batch.error={},1,nil end,function()
+            K.sendKind=nil
+            batch.saved=nil
+        end)
     end)
-    centeredButton(118,footer,105,"Zapisz",count>0 and blue or card,function() save(false) end)
-    centeredButton(231,footer,141,TF("Wyślij (%d)",count),count>0 and green or card,function() save(true) end)
+    centeredButton(126,footer,105,"Zapisz",count>0 and blue or card,function() if count>0 then save(false) end end)
+    centeredButton(239,footer,133,TF("Wyślij (%d)",count),count>0 and green or card,function() if count>0 then save(true) end end)
+    -- CMR z galerii: oryginał czy skan (czarno-biały wydruk).
+    if batch.galleryAsk then
+        hits={}
+        style.fill(0,0,0,140)
+        rect(0,0,390,designHeight)
+        local py=top-330
+        box(18,py,354,230,ink)
+        label("CMR z galerii",34,py+190,19,white,true)
+        label("Jak dodać zdjęcia?",34,py+162,14,muted)
+        centeredButton(34,py+100,322,"Skan (czarno-biały, jak ze skanera)",blue,function()
+            batch.galleryAsk=nil
+            addFromGallery(batch,"galleryscan")
+        end)
+        centeredButton(34,py+50,322,"Oryginał (bez zmian)",card,function()
+            batch.galleryAsk=nil
+            addFromGallery(batch,"gallery")
+        end)
+        centeredButton(34,py+4,322,"Anuluj",card,function() batch.galleryAsk=nil end)
+    end
 end
 
 -- Niezapisane zdjęcia na ekranie wysyłki: funkcje zapisu i odrzucenia.
 actionPending=function(name)
-    local action=actions[name]
+    local action=name=="Wyślij dokumenty" and K.sendKind and actions[K.sendKind]
     local batch=action and batches[action.tag]
     if not batch or #batch.images==0 then return end
     local function save()
@@ -4172,9 +4308,26 @@ end
 
 end -- Aparat i archiwum
 
+-- „Wyślij dokumenty”: wybór rodzaju, potem zdjęcia / skan.
+function K.drawSend(top)
+    if K.sendKind then drawAction(top,actions[K.sendKind]) return end
+    local colors={CMR=blue,loading=yellow,unloading=credit}
+    local notes={CMR="Skaner, jeden plik PDF",loading="Zdjęcia z podpisem",unloading="Zdjęcia z podpisem"}
+    for i,kind in ipairs(K.sendOrder) do
+        local a=actions[kind]
+        local y=top-56-i*84
+        box(18,y,354,76,ink)
+        dot(44,y+38,colors[kind],16)
+        label(a.title,66,y+42,19,white,true)
+        label(notes[kind],66,y+17,13,muted)
+        label("›",346,y+24,26,white,true)
+        target(18,y,354,76,function() K.sendKind=kind end)
+    end
+end
+
 function K.screenTitle()
     if screen=="Auta" and K.carView then return K.carView end
-    return actions[screen] and actions[screen].title or screen
+    return screen
 end
 
 -- Powrót na Pulpit; przy niezapisanych zmianach pytanie Odrzuć / Zapisz / Wróć.
@@ -4210,8 +4363,7 @@ local function drawMenu(top)
         {title="TRASA I ROZLICZENIA",shade=ink,items={"Pulpit",activeTrip and "Koniec trasy" or "Start trasy","Historia tras","Podsumowanie"}},
         {title="NOTATKI",shade={35,45,68},items={memoScreen}},
         {title="AUTA",shade={35,45,68},items={"Auta"}},
-        {title="DZIAŁANIA",shade=documentShade,items={"Wyślij CMR","Wyślij zdjęcia z załadunku","Wyślij zdjęcia z rozładunku"}},
-        {title="DOKUMENTY I PLIKI",shade=contactShade,items={"Dokumenty"}},
+        {title="DZIAŁANIA",shade=documentShade,items={"Wyślij dokumenty","Dokumenty"}},
         {title="USTAWIENIA",shade=settingsShade,items={"Profil"}}
     }
     local space=math.max(0,y-((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale-10)
@@ -4224,6 +4376,19 @@ local function drawMenu(top)
         y = y-31
         for _,item in ipairs(group.items) do
             button(18,y-stride+4,246,stride-4,item,screen==item and blue or group.shade,function()
+                local save,discard=actionPending(screen)
+                if save and item~=screen then
+                    menu=false
+                    K.askLeave(save,discard,function()
+                        K.sendKind=nil
+                        if item=="Start trasy" or item=="Koniec trasy" then openTripFlow() return end
+                        if item=="Dokumenty" then resetDocs() end
+                        if item==memoScreen then memo={scroll={limit=0,offset=0,step=108}} end
+                        screen=item
+                    end)
+                    return
+                end
+                if item=="Wyślij dokumenty" then K.sendKind=nil end
                 if screen=="Profil" and item~="Profil" then leaveProfile() end
                 if item=="Start trasy" or item=="Koniec trasy" then
                     menu=false
@@ -4316,8 +4481,8 @@ function draw()
         drawSummary(top)
     elseif screen=="Historia tras" then
         drawHistory(top)
-    elseif actions[screen] then
-        drawAction(top,actions[screen])
+    elseif screen=="Wyślij dokumenty" then
+        K.drawSend(top)
     elseif screen=="Dokumenty" then
         drawDocuments(top)
     elseif screen=="Lista kontrolna" then

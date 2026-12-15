@@ -153,12 +153,22 @@ local function writeShareFile(name, bytes)
 end
 
 -- items: obrazy (z image.read / aparatu) i teksty (podpis)
-function B.share(items, callback)
+-- base: nazwa plikow (np. LOAD_T_ORT_111126_1430), kolejne zdjecia z koncowka _2, _3
+function B.share(items, callback, base)
     local files, texts = {}, {}
     shareSeq = shareSeq + 1
+    local images = 0
+    for _, item in ipairs(items) do
+        if type(item) == "table" and item._bytes then images = images + 1 end
+    end
     for i, item in ipairs(items) do
         if type(item) == "table" and item._bytes then
-            local name = string.format("KIERO_%s_%02d.%s", os.date("%Y%m%d_%H%M%S"), i, item._ext)
+            local name
+            if base then
+                name = base .. ((images > 1 and i > 1) and ("_" .. i) or "") .. "." .. item._ext
+            else
+                name = string.format("KIERO_%s_%02d.%s", os.date("%Y%m%d_%H%M%S"), i, item._ext)
+            end
             files[#files + 1] = writeShareFile(name, item._bytes)
         elseif type(item) == "string" then
             texts[#texts + 1] = item
