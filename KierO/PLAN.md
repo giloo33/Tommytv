@@ -144,3 +144,7 @@
 - Kierowca w firmie = auto + karta paliwowa (opcjonalnie) + trasy.
 - Bez zmian: panel kierowcy, bonus / zaliczka / notatka, koszty „Zwrot dla kierowcy” (firma oddaje, dopłacasz)
   i „Potrącenie” (odejmujesz od pensji) – bez „innego” kosztu u pracodawcy. Historia, notatki, przegląd – do sprawdzenia.
+
+## H. Poprawki techniczne (16.12.2026) – czekają na „wprowadź”
+- **Raporty (pracodawca)**: usunąć szary napis „Sortuj” – od razu przyciski Nazwisko / Zarobki / Bonusy / Zaliczki / Dni w trasie.
+- **Pulpit – panel szybkich zdjęć**: kropkowaną linię i uchwyt ze strzałką obniżyć o ok. 15 pikseli.
