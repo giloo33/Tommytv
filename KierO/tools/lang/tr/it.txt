@@ -585,3 +585,9 @@
 585|+ Carta
 586|Nome del documento
 587|Data di scadenza
+588|Modifica la checklist in Menu → Profilo
+589|Giorni guidati:
+590|SCANSIONA CMR
+591|FOTO CARICO
+592|FOTO SCARICO
+593|✓ Salvato

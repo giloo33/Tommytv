@@ -684,8 +684,10 @@ local function drawDailyNotes(top)
         local row = rows[scroll.offset+i]
         local y = top-574-(i-1)*25
         if row.editable then
-            if row.item then dot(37,y+7,blue,8) end
-            label(row.value,row.item and 50 or 30,y,13,row.item and memoColor(row.item) or white)
+            if row.item then
+                if entryIcons.memo then drawEntryIcon("memo",30,y-2,18,white) else dot(37,y+7,blue,8) end
+            end
+            label(row.value,row.item and 54 or 30,y,13,row.item and memoColor(row.item) or white)
             target(18,y-7,354,25,function() beginNote(date,row.item) end)
         else
             if row.marker then drawEntryIcon(row.marker,30,y-2,18,row.color) end
@@ -777,6 +779,8 @@ local function dashboardMonth(top,date,today,bonuses,advances,others,marked)
 end
 
 local function drawDashboard(top)
+  K.dashTop=top
+  local function topPart(top)
     top=top-K.drawCarBar(top)
     drawTrip(top)
     local y = top-237
@@ -800,7 +804,10 @@ local function drawDashboard(top)
     counter("BONUS","★",y+53,#(trip.bonuses or {}),lime)
     counter("KOSZTY","±",y+31,#(trip.extrasPlus or {})+#(trip.extrasMinus or {})+#(trip.costsOwn or {}),credit)
     counter("ZALICZKI","−",y+9,#(trip.advances or {}),white)
-
+    return top
+  end
+  top=topPart(top)
+  local function calendarPart()
     local short={"pn.","wt.","śr.","czw.","pt.","sob.","nd."}
     local first=firstWeekday()
     local heading=T(activeTrip and activeTrip.routeWeek and "Tydzień trasy" or "Kalendarz").." "
@@ -909,6 +916,30 @@ local function drawDashboard(top)
     end
 
     drawDailyNotes(top)
+  end
+  -- Panel szybkich zdjęć: przesunięcie palcem w górę chowa kalendarz (tylko kierowca).
+  if K.isEmployer() then calendarPart() return end
+  local split=top-249
+  top=top-20
+  K.quickSplit=split
+  local anim=K.quickAnim()
+  if anim<=0 then
+      calendarPart()
+  else
+      local mark=#hits
+      local shift=split+60
+      if anim<1 then
+          matrix.push() matrix.translate(0,anim*shift,0) calendarPart() matrix.pop()
+          matrix.push() matrix.translate(0,-(1-anim)*shift,0) K.drawQuick(split) matrix.pop()
+          for i=#hits,mark+1,-1 do hits[i]=nil end
+          K.paintBg(split)
+          if K.headerTop and entryIcons.logo then K.drawHeader(K.headerTop) K.drawHeaderName(K.headerTop,K.headerTitleW) end
+          topPart(K.dashTop)
+      else
+          K.drawQuick(split)
+      end
+  end
+  K.drawDivider(split)
 end
 
 local function monthShift(calendar,delta)
@@ -2047,9 +2078,33 @@ function K.drawBeforeTrip(x,top,w,launch)
     end
 end
 
+-- Pomarańczowa ramka informacyjna (jak sobota i niedziela): ciemny, pogrubiony, wyśrodkowany tekst.
+function K.noticeBox(x,yTop,w,text)
+    style.font("HelveticaNeue-Bold")
+    style.fontSize(12)
+    local lines,line={},""
+    for word in T(text):gmatch("%S+") do
+        local try=line=="" and word or line.." "..word
+        if textSize(try)<=w-28 then line=try else
+            if line~="" then lines[#lines+1]=line end
+            line=word
+        end
+    end
+    if line~="" then lines[#lines+1]=line end
+    local h=#lines*16+16
+    box(x,yTop-h,w,h,orange,10)
+    for i,l in ipairs(lines) do
+        style.font("HelveticaNeue-Bold")
+        style.fontSize(12)
+        label(l,x+(w-textSize(l))/2,yTop-8-i*16+2,12,ink,true)
+    end
+    return h
+end
 function K.drawChecklist(x,top,w)
     local d=tripDraft
     label("Lista kontrolna",x+16,top-44,20,white,true)
+    local nh=K.noticeBox(x+10,top-56,w-20,"Listę kontrolną edytujesz w Menu → Profil")
+    local top=top-nh-10
     label("Sprawdź:",x+16,top-72,14,lime,true)
     local items=K.checkItems(true)
     local visible=K.listScroll(d.scroll,#items,40,top-84,K.flowBottom+70)
@@ -2862,13 +2917,21 @@ function K.drawCarsScreen(top)
 end
 function K.drawCarView(top,car,footer)
     -- Notatka (dowolny tekst, bez kategorii).
-    local lines=K.wrapText(car.note,322,14,3)
-    local noteH=math.max(1,#lines)*19+40
-    box(18,top-56-noteH,354,noteH,ink)
+    -- Notatka (węższa) i obok „Przejechane dni:” – suma dni w trasie tym autem.
+    local lines=K.wrapText(car.note,222,14,3)
+    local noteH=math.max(2,#lines)*19+40
+    box(18,top-56-noteH,250,noteH,ink)
     label("Notatka",32,top-80,12,muted,true)
     if #lines==0 then label("Dodaj notatkę",32,top-102,14,muted) end
     for i,line in ipairs(lines) do label(line,32,top-83-i*19,14,white) end
-    target(18,top-56-noteH,354,noteH,function()
+    local driven=0
+    for _,seg in ipairs(K.carSegments(car.reg)) do driven=driven+seg.days end
+    box(276,top-56-noteH,96,noteH,ink)
+    fitLabel("Przejechane dni:",284,top-80,11,muted,true,82)
+    local num=tostring(driven)
+    style.font("HelveticaNeue-Bold") style.fontSize(30)
+    label(num,324-textSize(num)/2,top-56-noteH/2-22,30,lime,true)
+    target(18,top-56-noteH,250,noteH,function()
         K.ask("Notatka do auta",car.note or "",function(text)
             car.note=text
             K.saveCars()
@@ -3081,10 +3144,7 @@ function K.drawIdDocs(top)
     K.flowX,K.flowW=18,354
     if K.drawInput(18,top-50,354) then return end
     local footer=math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
-    local info=K.wrapText(T("Nie wpisuj tu numerów dokumentów, PESEL ani innych danych, które mogą Cię zidentyfikować. Wpisz tylko datę ważności – KierO przypomni Ci, zanim dokument straci ważność."),326,12,5)
-    local infoH=#info*16+18
-    box(18,top-56-infoH,354,infoH,{58,46,24})
-    for i,line in ipairs(info) do label(line,32,top-56-i*16-2,12,{255,226,150}) end
+    local infoH=K.noticeBox(18,top-56,354,"Nie wpisuj tu numerów dokumentów, PESEL ani innych danych, które mogą Cię zidentyfikować. Wpisz tylko datę ważności – KierO przypomni Ci, zanim dokument straci ważność.")
     local list=K.idData().list
     K.idScroll=K.idScroll or {offset=0}
     local high=top-64-infoH
@@ -5091,15 +5151,24 @@ drawAction=function(top,action)
         batch.images,batch.page={},1
         batch.saved="Zapisano w Dokumentach."
         if batch.error then batch.error="Zapisano. Ponów wysyłkę w Dokumentach." end
+        if K.fromQuick and not batch.error then
+            batch.saved=nil
+            if not send then K.toast={text="✓ Zapisano"} end
+            K.backToQuick()
+        end
     end
     centeredButton(18,footer,100,"Anuluj",card,function()
-        if count==0 then K.sendKind=nil batch.saved,batch.error=nil,nil return end
+        if count==0 then
+            batch.saved,batch.error=nil,nil
+            if K.fromQuick then K.backToQuick() else K.sendKind=nil end
+            return
+        end
         K.askLeave(function()
             save(false)
             return #batch.images==0
         end,function() batch.images,batch.page,batch.error={},1,nil end,function()
-            K.sendKind=nil
             batch.saved=nil
+            if K.fromQuick then K.backToQuick() else K.sendKind=nil end
         end)
     end)
     centeredButton(126,footer,105,"Zapisz",count>0 and blue or card,function() if count>0 then save(false) end end)
@@ -5161,6 +5230,95 @@ function K.drawSend(top)
     end
 end
 
+-- Nagłówek Pulpitu: menu, logo i nazwisko (rysowany też ponownie przy animacji panelu).
+function K.drawHeader(top)
+    box(18,top-46,46,44,ink)
+    for i=0,2 do dot(33+i*8,top-24,white,4) end
+    local logoHeight=24
+    local titleWidth=logoHeight*239/69
+    style.spriteMode(CENTER)
+    sprite(entryIcons.logo,77+titleWidth/2,top-24,titleWidth,logoHeight)
+    return titleWidth
+end
+function K.drawHeaderName(top,titleWidth)
+    -- Nazwisko WIELKIMI literami, 16 pt; mniejsze tylko gdy nie mieści się obok logo.
+    local name=K.upperText(screen=="Kierowcy" and K.empData().company or driverName())
+    if name=="" then return end
+    local available=372-77-titleWidth-14-((K.isEmployer() and screen=="Pulpit") and 54 or 0)
+    local size=16
+    style.font("HelveticaNeue")
+    style.fontSize(size)
+    while size>11 and textSize(name)>available do
+        size=size-0.5
+        style.fontSize(size)
+    end
+    name=shortenedNote(name,available,size)
+    label(name,372-((K.isEmployer() and screen=="Pulpit") and 54 or 0)-textSize(name),top-31+(16-size)/2,size,white)
+end
+
+-- Pulpit: panel szybkich zdjęć pod kalendarzem.
+function K.quickAnim()
+    local goal=K.quickPanel and 1 or 0
+    local t=K.quickT or 0
+    if t~=goal then
+        t=goal>t and math.min(goal,t+0.12) or math.max(goal,t-0.12)
+        K.quickT=t
+    end
+    return t
+end
+function K.setQuick(open)
+    K.quickPanel=open and true or false
+end
+function K.paintBg(fromY)
+    local step=designHeight/80
+    for i=0,79 do
+        local y0,y1=i*step,(i+1)*step+0.5
+        if y1>fromY then
+            local t=i/79
+            style.fill(117+46*t,54+5*t,211+8*t)
+            local y=math.max(y0,fromY)
+            rect(0,y,390,y1-y)
+        end
+    end
+end
+function K.drawDivider(split)
+    style.fill(table.unpack(ink))
+    for x=18,366,12 do rect(x,split-1,6,3) end
+    local open=K.quickPanel
+    box(165,split-11,60,22,ink,11)
+    -- strzałka: w górę (otwórz panel) albo w dół (wróć do kalendarza)
+    local cy=split-1
+    local d=open and -1 or 1
+    K.strokeLine(185,cy-4*d,195,cy+4*d,2.6,white)
+    K.strokeLine(195,cy+4*d,205,cy-4*d,2.6,white)
+    target(150,split-22,90,42,function() K.setQuick(not K.quickPanel) end)
+end
+function K.drawQuick(split)
+    local footer=math.max(20,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
+    local tiles={{"CMR","SKAN CMR","Skaner, jeden plik PDF",blue,white},
+        {"loading","FOTKA ZAŁADUNEK","Zdjęcia z podpisem",yellow,ink},
+        {"unloading","FOTKA ROZŁADUNEK","Zdjęcia z podpisem",credit,ink}}
+    local gap=12
+    local h=math.min(120,(split-24-footer-2*gap)/3)
+    for i,tile in ipairs(tiles) do
+        local kind,title,sub,bg,fg=table.unpack(tile)
+        local y=split-24-i*h-(i-1)*gap
+        box(18,y,354,h,bg,14)
+        fitLabel(title,36,y+h/2+2,22,fg,true,300)
+        label(sub,36,y+h/2-22,13,fg)
+        label("›",344,y+h/2-14,28,fg,true)
+        target(18,y,354,h,function()
+            K.sendKind,K.fromQuick=kind,true
+            screen="Wyślij CMR i fotki"
+        end)
+    end
+end
+function K.backToQuick()
+    K.sendKind,K.fromQuick=nil,nil
+    screen="Pulpit"
+    K.quickPanel,K.quickT=true,1
+end
+
 function K.screenTitle()
     if screen=="Auta" and K.carView then return K.carView end
     return screen
@@ -5172,7 +5330,7 @@ function K.goHome()
         leaveProfile()
         if memo and memo.typing then keyboard.hide() end
         K.closeInput()
-        K.carView,K.settleBack=nil,nil
+        K.carView,K.settleBack,K.fromQuick,K.sendKind=nil,nil,nil,nil
         menu,removal,picker=false,nil,nil
         docs,memo=nil,nil
         screen="Pulpit"
@@ -5866,7 +6024,7 @@ local function drawMenu(top)
                     end)
                     return
                 end
-                if item=="Wyślij CMR i fotki" then K.sendKind=nil end
+                if item=="Wyślij CMR i fotki" then K.sendKind,K.fromQuick=nil,nil end
                 if screen=="Profil" and item~="Profil" then leaveProfile() end
                 if item=="Start trasy" or item=="Koniec trasy" then
                     menu=false
@@ -5919,15 +6077,12 @@ function draw()
         matrix.pop()
         return
     end
-    box(18,top-46,46,44,ink)
-    for i=0,2 do dot(33+i*8,top-24,white,4) end
     local titleWidth
     if (screen=="Pulpit" or screen=="Kierowcy") and entryIcons.logo then
-        local logoHeight=24
-        titleWidth=logoHeight*239/69
-        style.spriteMode(CENTER)
-        sprite(entryIcons.logo,77+titleWidth/2,top-24,titleWidth,logoHeight)
+        titleWidth=K.drawHeader(top)
     else
+        box(18,top-46,46,44,ink)
+        for i=0,2 do dot(33+i*8,top-24,white,4) end
         local homeSpace=(screen=="Rozliczenia") and 100 or 54
         if K.isEmployer() and screen=="Pulpit" then homeSpace=54 end
         titleWidth=fitLabel(K.screenTitle(),77,top-34,24,white,true,372-77-homeSpace)
@@ -5937,20 +6092,8 @@ function draw()
     elseif screen=="Raporty" then
         K.drawReports(top)
     elseif screen=="Pulpit" or screen=="Kierowcy" then
-        -- Nazwisko WIELKIMI literami, 16 pt; mniejsze tylko gdy nie mieści się obok logo.
-        local name=K.upperText(screen=="Kierowcy" and K.empData().company or driverName())
-        if name~="" then
-            local available=372-77-titleWidth-14-((K.isEmployer() and screen=="Pulpit") and 54 or 0)
-            local size=16
-            style.font("HelveticaNeue")
-            style.fontSize(size)
-            while size>11 and textSize(name)>available do
-                size=size-0.5
-                style.fontSize(size)
-            end
-            name=shortenedNote(name,available,size)
-            label(name,372-((K.isEmployer() and screen=="Pulpit") and 54 or 0)-textSize(name),top-31+(16-size)/2,size,white)
-        end
+        if screen=="Pulpit" and not K.isEmployer() then K.headerTop,K.headerTitleW=top,titleWidth end
+        K.drawHeaderName(top,titleWidth)
         if screen=="Kierowcy" then K.drawDrivers(top) else drawDashboard(top) end
     elseif screen=="Rozliczenia" then
         drawSettlement(top,receiptTrip)
@@ -6045,6 +6188,23 @@ function touched(touch)
     local inDocs=screen=="CMR i fotki" and docs and not docs.confirm and not docs.doc
     local scroll = K.dragScroll or inDocs and docs.scroll or inMemos and memo.scroll or (screen=="Historia tras" and historyScroll or noteScroll)
     local free=(inDocs or inMemos or screen=="Pulpit" or screen=="Historia tras") and not menu and not flow and not (removal and removal.confirm)
+    -- Pulpit: przesunięcie palcem w górę/dół pod kafelkami przełącza kalendarz i szybkie zdjęcia.
+    if screen=="Pulpit" and free and not K.isEmployer() and K.quickSplit and not picker and not K.leavePrompt then
+        local sw=K.swipe
+        if touch.state==BEGAN and y<K.quickSplit+10 and not (noteScroll.limit>0 and y>=noteScroll.low and y<=noteScroll.high and not K.quickPanel) then
+            K.swipe={id=touch.id,x=x,y=y}
+        elseif sw and sw.id==touch.id then
+            local dy,dx=y-sw.y,x-sw.x
+            if math.abs(dy)>24 and math.abs(dy)>math.abs(dx) then sw.moved=true end
+            if touch.state==ENDED or touch.state==CANCELLED then
+                K.swipe=nil
+                if sw.moved then
+                    if dy>50 then K.setQuick(true) elseif dy<-50 then K.setQuick(false) end
+                    return
+                end
+            elseif sw.moved then return end
+        end
+    end
     if (K.dragScroll or free) and scroll.limit>0 then
         if touch.state==BEGAN and x>=18 and x<=372 and y>=scroll.low and y<=scroll.high and not scroll.drag then
             scroll.drag = {id=touch.id,y=y,offset=scroll.offset}

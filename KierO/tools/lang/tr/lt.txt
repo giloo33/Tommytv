@@ -585,3 +585,9 @@
 585|+ Kortelė
 586|Dokumento pavadinimas
 587|Galiojimo data
+588|Sąrašą redaguokite: Meniu → Profilis
+589|Nuvažiuota dienų:
+590|CMR SKENAVIMAS
+591|PAKROVIMO FOTO
+592|IŠKROVIMO FOTO
+593|✓ Išsaugota

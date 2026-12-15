@@ -585,3 +585,9 @@
 585|+ Karte
 586|Name des Dokuments
 587|Ablaufdatum
+588|Checkliste bearbeitest du unter Menü → Profil
+589|Gefahrene Tage:
+590|CMR SCANNEN
+591|FOTO BELADUNG
+592|FOTO ENTLADUNG
+593|✓ Gespeichert

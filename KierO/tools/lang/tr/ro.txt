@@ -585,3 +585,9 @@
 585|+ Card
 586|Numele documentului
 587|Data expirării
+588|Editezi lista în Meniu → Profil
+589|Zile parcurse:
+590|SCANARE CMR
+591|POZĂ ÎNCĂRCARE
+592|POZĂ DESCĂRCARE
+593|✓ Salvat

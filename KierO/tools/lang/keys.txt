@@ -585,3 +585,9 @@
 585|+ Karta
 586|Nazwa dokumentu
 587|Data ważności
+588|Listę kontrolną edytujesz w Menu → Profil
+589|Przejechane dni:
+590|SKAN CMR
+591|FOTKA ZAŁADUNEK
+592|FOTKA ROZŁADUNEK
+593|✓ Zapisano

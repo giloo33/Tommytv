@@ -585,3 +585,9 @@
 585|+ Kart
 586|Belge adı
 587|Son geçerlilik tarihi
+588|Kontrol listesini Menü → Profil'den düzenle
+589|Sürülen günler:
+590|CMR TARA
+591|YÜKLEME FOTOĞRAFI
+592|BOŞALTMA FOTOĞRAFI
+593|✓ Kaydedildi

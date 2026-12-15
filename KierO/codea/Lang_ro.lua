@@ -590,4 +590,10 @@ TR.ro = {
     ["+ Karta"] = "+ Card",
     ["Nazwa dokumentu"] = "Numele documentului",
     ["Data ważności"] = "Data expirării",
+    ["Listę kontrolną edytujesz w Menu → Profil"] = "Editezi lista în Meniu → Profil",
+    ["Przejechane dni:"] = "Zile parcurse:",
+    ["SKAN CMR"] = "SCANARE CMR",
+    ["FOTKA ZAŁADUNEK"] = "POZĂ ÎNCĂRCARE",
+    ["FOTKA ROZŁADUNEK"] = "POZĂ DESCĂRCARE",
+    ["✓ Zapisano"] = "✓ Salvat",
 }

@@ -590,4 +590,10 @@ TR.fr = {
     ["+ Karta"] = "+ Carte",
     ["Nazwa dokumentu"] = "Nom du document",
     ["Data ważności"] = "Date d'expiration",
+    ["Listę kontrolną edytujesz w Menu → Profil"] = "Modifiez la checklist dans Menu → Profil",
+    ["Przejechane dni:"] = "Jours roulés :",
+    ["SKAN CMR"] = "SCAN CMR",
+    ["FOTKA ZAŁADUNEK"] = "PHOTO CHARGEMENT",
+    ["FOTKA ROZŁADUNEK"] = "PHOTO DÉCHARGEMENT",
+    ["✓ Zapisano"] = "✓ Enregistré",
 }

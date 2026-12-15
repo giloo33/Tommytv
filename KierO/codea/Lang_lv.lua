@@ -590,4 +590,10 @@ TR.lv = {
     ["+ Karta"] = "+ Karte",
     ["Nazwa dokumentu"] = "Dokumenta nosaukums",
     ["Data ważności"] = "Derīguma datums",
+    ["Listę kontrolną edytujesz w Menu → Profil"] = "Sarakstu rediģē: Izvēlne → Profils",
+    ["Przejechane dni:"] = "Nobrauktās dienas:",
+    ["SKAN CMR"] = "CMR SKENĒŠANA",
+    ["FOTKA ZAŁADUNEK"] = "IEKRAUŠANAS FOTO",
+    ["FOTKA ROZŁADUNEK"] = "IZKRAUŠANAS FOTO",
+    ["✓ Zapisano"] = "✓ Saglabāts",
 }

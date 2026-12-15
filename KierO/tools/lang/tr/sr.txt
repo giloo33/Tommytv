@@ -585,3 +585,9 @@
 585|+ Kartica
 586|Naziv dokumenta
 587|Datum važenja
+588|Listu menjaš u Meni → Profil
+589|Pređeni dani:
+590|SKENIRAJ CMR
+591|SLIKA UTOVARA
+592|SLIKA ISTOVARA
+593|✓ Sačuvano

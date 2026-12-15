@@ -590,4 +590,10 @@ TR.en = {
     ["+ Karta"] = "+ Card",
     ["Nazwa dokumentu"] = "Document name",
     ["Data ważności"] = "Expiry date",
+    ["Listę kontrolną edytujesz w Menu → Profil"] = "Edit the checklist in Menu → Profile",
+    ["Przejechane dni:"] = "Days driven:",
+    ["SKAN CMR"] = "CMR SCAN",
+    ["FOTKA ZAŁADUNEK"] = "LOADING PHOTO",
+    ["FOTKA ROZŁADUNEK"] = "UNLOADING PHOTO",
+    ["✓ Zapisano"] = "✓ Saved",
 }

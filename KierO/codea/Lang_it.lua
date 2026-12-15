@@ -590,4 +590,10 @@ TR.it = {
     ["+ Karta"] = "+ Carta",
     ["Nazwa dokumentu"] = "Nome del documento",
     ["Data ważności"] = "Data di scadenza",
+    ["Listę kontrolną edytujesz w Menu → Profil"] = "Modifica la checklist in Menu → Profilo",
+    ["Przejechane dni:"] = "Giorni guidati:",
+    ["SKAN CMR"] = "SCANSIONA CMR",
+    ["FOTKA ZAŁADUNEK"] = "FOTO CARICO",
+    ["FOTKA ROZŁADUNEK"] = "FOTO SCARICO",
+    ["✓ Zapisano"] = "✓ Salvato",
 }

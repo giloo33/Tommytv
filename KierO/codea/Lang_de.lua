@@ -590,4 +590,10 @@ TR.de = {
     ["+ Karta"] = "+ Karte",
     ["Nazwa dokumentu"] = "Name des Dokuments",
     ["Data ważności"] = "Ablaufdatum",
+    ["Listę kontrolną edytujesz w Menu → Profil"] = "Checkliste bearbeitest du unter Menü → Profil",
+    ["Przejechane dni:"] = "Gefahrene Tage:",
+    ["SKAN CMR"] = "CMR SCANNEN",
+    ["FOTKA ZAŁADUNEK"] = "FOTO BELADUNG",
+    ["FOTKA ROZŁADUNEK"] = "FOTO ENTLADUNG",
+    ["✓ Zapisano"] = "✓ Gespeichert",
 }

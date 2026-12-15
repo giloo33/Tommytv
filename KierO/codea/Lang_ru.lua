@@ -590,4 +590,10 @@ TR.ru = {
     ["+ Karta"] = "+ Карта",
     ["Nazwa dokumentu"] = "Название документа",
     ["Data ważności"] = "Срок действия",
+    ["Listę kontrolną edytujesz w Menu → Profil"] = "Список редактируется в Меню → Профиль",
+    ["Przejechane dni:"] = "Дней в пути:",
+    ["SKAN CMR"] = "СКАН CMR",
+    ["FOTKA ZAŁADUNEK"] = "ФОТО ЗАГРУЗКИ",
+    ["FOTKA ROZŁADUNEK"] = "ФОТО РАЗГРУЗКИ",
+    ["✓ Zapisano"] = "✓ Сохранено",
 }

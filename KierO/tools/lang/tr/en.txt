@@ -585,3 +585,9 @@
 585|+ Card
 586|Document name
 587|Expiry date
+588|Edit the checklist in Menu → Profile
+589|Days driven:
+590|CMR SCAN
+591|LOADING PHOTO
+592|UNLOADING PHOTO
+593|✓ Saved

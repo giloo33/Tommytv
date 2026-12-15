@@ -116,3 +116,9 @@
 - „✓ Dokument wysłano” po powrocie z udostępniania; „Wysłano dd.mm, gg:mm” w spisie.
 - CMR i fotki: bez Start trasy, filtr CMR / Załadunek / Rozładunek.
 - Menu: „Wyślij CMR i fotki”, „CMR i fotki”; AUTA → Dokumenty (dokumenty kierowcy, tylko nazwy i daty ważności, przypomnienie 30 dni).
+
+## F. Wersja 10 (zrobione)
+- Dokumenty i lista kontrolna: pomarańczowa ramka informacji (jak sobota/niedziela), ciemny, pogrubiony, wyśrodkowany tekst.
+- Auto: węższa notatka + kafelek „Przejechane dni:” (suma dni tras tym autem).
+- Pasek pod kalendarzem: notatka z ikoną notatki (PNG), nie niebieska kropka.
+- Pulpit: przesunięcie palcem w górę chowa kalendarz i pokazuje 3 duże kafle: SKAN CMR, FOTKA ZAŁADUNEK, FOTKA ROZŁADUNEK; w dół (lub uchwyt) wraca kalendarz. Start aplikacji zawsze z kalendarzem; po zapisie/wysyłce powrót do kafli.

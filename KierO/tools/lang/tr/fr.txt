@@ -585,3 +585,9 @@
 585|+ Carte
 586|Nom du document
 587|Date d'expiration
+588|Modifiez la checklist dans Menu → Profil
+589|Jours roulés :
+590|SCAN CMR
+591|PHOTO CHARGEMENT
+592|PHOTO DÉCHARGEMENT
+593|✓ Enregistré

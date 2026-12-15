@@ -585,3 +585,9 @@
 585|+ Tarjeta
 586|Nombre del documento
 587|Fecha de caducidad
+588|Edita la lista en Menú → Perfil
+589|Días conducidos:
+590|ESCANEAR CMR
+591|FOTO CARGA
+592|FOTO DESCARGA
+593|✓ Guardado

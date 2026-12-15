@@ -590,4 +590,10 @@ TR.sr = {
     ["+ Karta"] = "+ Kartica",
     ["Nazwa dokumentu"] = "Naziv dokumenta",
     ["Data ważności"] = "Datum važenja",
+    ["Listę kontrolną edytujesz w Menu → Profil"] = "Listu menjaš u Meni → Profil",
+    ["Przejechane dni:"] = "Pređeni dani:",
+    ["SKAN CMR"] = "SKENIRAJ CMR",
+    ["FOTKA ZAŁADUNEK"] = "SLIKA UTOVARA",
+    ["FOTKA ROZŁADUNEK"] = "SLIKA ISTOVARA",
+    ["✓ Zapisano"] = "✓ Sačuvano",
 }

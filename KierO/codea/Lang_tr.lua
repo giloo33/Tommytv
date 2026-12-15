@@ -590,4 +590,10 @@ TR.tr = {
     ["+ Karta"] = "+ Kart",
     ["Nazwa dokumentu"] = "Belge adı",
     ["Data ważności"] = "Son geçerlilik tarihi",
+    ["Listę kontrolną edytujesz w Menu → Profil"] = "Kontrol listesini Menü → Profil'den düzenle",
+    ["Przejechane dni:"] = "Sürülen günler:",
+    ["SKAN CMR"] = "CMR TARA",
+    ["FOTKA ZAŁADUNEK"] = "YÜKLEME FOTOĞRAFI",
+    ["FOTKA ROZŁADUNEK"] = "BOŞALTMA FOTOĞRAFI",
+    ["✓ Zapisano"] = "✓ Kaydedildi",
 }

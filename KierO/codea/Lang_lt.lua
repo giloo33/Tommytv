@@ -590,4 +590,10 @@ TR.lt = {
     ["+ Karta"] = "+ Kortelė",
     ["Nazwa dokumentu"] = "Dokumento pavadinimas",
     ["Data ważności"] = "Galiojimo data",
+    ["Listę kontrolną edytujesz w Menu → Profil"] = "Sąrašą redaguokite: Meniu → Profilis",
+    ["Przejechane dni:"] = "Nuvažiuota dienų:",
+    ["SKAN CMR"] = "CMR SKENAVIMAS",
+    ["FOTKA ZAŁADUNEK"] = "PAKROVIMO FOTO",
+    ["FOTKA ROZŁADUNEK"] = "IŠKROVIMO FOTO",
+    ["✓ Zapisano"] = "✓ Išsaugota",
 }

@@ -585,3 +585,9 @@
 585|+ Cartão
 586|Nome do documento
 587|Data de validade
+588|Edite a lista em Menu → Perfil
+589|Dias conduzidos:
+590|DIGITALIZAR CMR
+591|FOTO CARGA
+592|FOTO DESCARGA
+593|✓ Guardado

@@ -590,4 +590,10 @@ TR.es = {
     ["+ Karta"] = "+ Tarjeta",
     ["Nazwa dokumentu"] = "Nombre del documento",
     ["Data ważności"] = "Fecha de caducidad",
+    ["Listę kontrolną edytujesz w Menu → Profil"] = "Edita la lista en Menú → Perfil",
+    ["Przejechane dni:"] = "Días conducidos:",
+    ["SKAN CMR"] = "ESCANEAR CMR",
+    ["FOTKA ZAŁADUNEK"] = "FOTO CARGA",
+    ["FOTKA ROZŁADUNEK"] = "FOTO DESCARGA",
+    ["✓ Zapisano"] = "✓ Guardado",
 }

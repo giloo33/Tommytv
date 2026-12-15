@@ -585,3 +585,9 @@
 585|+ Karte
 586|Dokumenta nosaukums
 587|Derīguma datums
+588|Sarakstu rediģē: Izvēlne → Profils
+589|Nobrauktās dienas:
+590|CMR SKENĒŠANA
+591|IEKRAUŠANAS FOTO
+592|IZKRAUŠANAS FOTO
+593|✓ Saglabāts

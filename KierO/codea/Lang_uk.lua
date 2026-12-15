@@ -590,4 +590,10 @@ TR.uk = {
     ["+ Karta"] = "+ Картка",
     ["Nazwa dokumentu"] = "Назва документа",
     ["Data ważności"] = "Термін дії",
+    ["Listę kontrolną edytujesz w Menu → Profil"] = "Список редагуєш у Меню → Профіль",
+    ["Przejechane dni:"] = "Днів у дорозі:",
+    ["SKAN CMR"] = "СКАН CMR",
+    ["FOTKA ZAŁADUNEK"] = "ФОТО ЗАВАНТАЖЕННЯ",
+    ["FOTKA ROZŁADUNEK"] = "ФОТО РОЗВАНТАЖЕННЯ",
+    ["✓ Zapisano"] = "✓ Збережено",
 }

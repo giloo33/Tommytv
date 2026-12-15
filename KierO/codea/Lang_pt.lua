@@ -590,4 +590,10 @@ TR.pt = {
     ["+ Karta"] = "+ Cartão",
     ["Nazwa dokumentu"] = "Nome do documento",
     ["Data ważności"] = "Data de validade",
+    ["Listę kontrolną edytujesz w Menu → Profil"] = "Edite a lista em Menu → Perfil",
+    ["Przejechane dni:"] = "Dias conduzidos:",
+    ["SKAN CMR"] = "DIGITALIZAR CMR",
+    ["FOTKA ZAŁADUNEK"] = "FOTO CARGA",
+    ["FOTKA ROZŁADUNEK"] = "FOTO DESCARGA",
+    ["✓ Zapisano"] = "✓ Guardado",
 }
