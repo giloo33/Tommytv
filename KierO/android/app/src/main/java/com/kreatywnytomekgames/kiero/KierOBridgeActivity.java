@@ -44,7 +44,7 @@ import java.util.Map;
 
 public class KierOBridgeActivity extends Activity {
     private static final String TAG = "KierOBridge";
-    private static final int REQ_CAMERA = 1, REQ_GALLERY = 2, REQ_SCAN = 3, REQ_CALENDAR = 4, REQ_SHARE = 5;
+    private static final int REQ_CAMERA = 1, REQ_GALLERY = 2, REQ_SCAN = 3, REQ_CALENDAR = 4, REQ_SHARE = 5, REQ_OPEN = 6;
     // najdluzszy bok zapisanego zdjecia (czytelny CMR, rozsadny rozmiar i tekstura w LOVE)
     private static final int MAX_SIDE = 2048;
     private static final int JPEG_QUALITY = 88;
@@ -137,6 +137,14 @@ public class KierOBridgeActivity extends Activity {
             case "calendar":
                 startCalendar(req);
                 break;
+            case "openfile": {
+                // kopia zapasowa KierO: systemowy wybor pliku
+                Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                pick.addCategory(Intent.CATEGORY_OPENABLE);
+                pick.setType("*/*");
+                startActivityForResult(pick, REQ_OPEN);
+                break;
+            }
             default:
                 finishWith("error", "nieznane polecenie " + cmd, null);
         }
@@ -322,6 +330,40 @@ public class KierOBridgeActivity extends Activity {
             case REQ_SHARE:
                 finishWith("ok", null, null);
                 break;
+            case REQ_OPEN: {
+                if (resultCode != RESULT_OK || data == null || data.getData() == null) {
+                    finishWith("cancel", null, null);
+                    break;
+                }
+                final Uri src = data.getData();
+                new Thread(() -> {
+                    String name = id + "_open.dat";
+                    String err = null;
+                    try (InputStream in = getContentResolver().openInputStream(src);
+                         OutputStream os = new FileOutputStream(new File(outDir, name))) {
+                        byte[] buf = new byte[65536];
+                        long total = 0;
+                        int n;
+                        while ((n = in.read(buf)) > 0) {
+                            total += n;
+                            if (total > 32L * 1024 * 1024) throw new Exception("plik za duzy");
+                            os.write(buf, 0, n);
+                        }
+                    } catch (Throwable t) {
+                        Log.e(TAG, "open", t);
+                        err = t.toString();
+                    }
+                    final String e = err;
+                    runOnUiThread(() -> {
+                        if (e == null) {
+                            List<String> l = new ArrayList<>();
+                            l.add(name);
+                            finishWith("ok", null, l);
+                        } else finishWith("error", e, null);
+                    });
+                }).start();
+                break;
+            }
             case REQ_CALENDAR:
                 // Aplikacje Kalendarza nie zwracaja wiarygodnie RESULT_OK: powrot = gotowe.
                 finishWith("ok", null, null);

@@ -1514,7 +1514,9 @@ end
 
 local payment
 local function paymentStatus(trip)
-    if trip.settled then return "Rozliczone" end
+    if trip.settled then
+        return trip.paidDate and TF("Wypłacono %s",os.date("%d.%m.%Y",trip.paidDate)) or "Rozliczone"
+    end
     if (trip.received or 0)>0 then return "Częściowo rozliczone" end
     return "Nierozliczone"
 end
@@ -1550,6 +1552,7 @@ local function drawPayment(x,top,w)
         if sum>p.total then p.error="Kwota przekracza należność." return end
         receiptTrip.received=sum
         receiptTrip.settled=sum==p.total
+        receiptTrip.paidDate=receiptTrip.settled and todayNoon() or nil
         persistTrips()
         back()
     end)
@@ -1895,15 +1898,69 @@ function K.drawTripNotes(x,top,w)
 end
 
 -- Edytor listy kontrolnej (Profil → Lista kontrolna).
--- Kopia zapasowa: pełna wersja w etapie 5, na razie tylko informacja.
+-- Kopia zapasowa: wszystkie dane aplikacji (bez zdjęć dokumentów) w jednym pliku JSON.
 K.openBackup=function()
+    K.backup={}
     menu,screen=false,"Kopia zapasowa"
 end
-K.drawBackup=function(top)
-    hits={}
-    box(18,top-150,354,90,card)
-    label("Kopia zapasowa",34,top-88,17,white,true)
-    label("Będzie dostępna w następnej wersji.",34,top-118,14,muted)
+function K.backupData()
+    local data={}
+    for _,key in ipairs(storage.project:keys()) do data[key]=storage.project[key] end
+    return json.encode({app="KierO",version=1,created=os.time(),data=data})
+end
+function K.restoreBackup(data)
+    for _,key in ipairs(storage.project:keys()) do storage.project[key]=nil end
+    for key,value in pairs(data) do storage.project[key]=value end
+    storage.project:flush()
+    K.carsCache,K.checkData,K.backup=nil,nil,nil
+    setup()
+    screen="Pulpit"
+end
+function K.drawBackup(top)
+    local b=K.backup or {}
+    K.backup=b
+    hits=hits or {}
+    box(18,top-236,354,176,ink)
+    label("Zapisz kopię",34,top-88,17,white,true)
+    local lines={"Trasy, rozliczenia, notatki, auta i ustawienia","w jednym pliku. Zapisz go np. na Dysku Google","albo wyślij sobie e-mailem.","Zdjęcia dokumentów nie wchodzą do kopii."}
+    for i,l in ipairs(lines) do label(l,34,top-88-i*21,13,i==4 and orange or muted) end
+    centeredButton(34,top-228,322,"Utwórz kopię",blue,function()
+        K.shareData("KierO_"..T("kopia").."_"..os.date("%d%m%y_%H%M")..".json",K.backupData,"application/json")
+    end)
+    box(18,top-400,354,148,ink)
+    label("Przywróć z kopii",34,top-284,17,white,true)
+    label("Obecne dane w telefonie zostaną zastąpione",34,top-309,13,muted)
+    label("danymi z pliku kopii.",34,top-330,13,muted)
+    if b.error then label(b.error,34,top-351,13,orange,true) end
+    centeredButton(34,top-392,322,"Wybierz plik kopii",card,function()
+        b.error=nil
+        if not LOVE_BRIDGE or not LOVE_BRIDGE.openFile then b.error=T("Niedostępne na tym urządzeniu.") return end
+        LOVE_BRIDGE.openFile(function(bytes,err,cancelled)
+            if cancelled then return end
+            local ok,backup=pcall(json.decode,bytes or "")
+            if not ok or type(backup)~="table" or backup.app~="KierO" or type(backup.data)~="table" then
+                b.error=T("To nie jest plik kopii KierO.")
+                return
+            end
+            b.pending=backup
+        end)
+    end)
+    if b.pending then
+        hits={}
+        style.fill(0,0,0,155)
+        rect(0,0,390,designHeight)
+        local data=b.pending.data
+        local trips=data["driver-trips"] or {}
+        local count=#(trips.history or {})+(trips.active and 1 or 0)
+        local y=top-420
+        box(18,y,354,200,ink)
+        label("Przywrócić kopię?",34,y+160,19,white,true)
+        label(TF("Kopia z %s",os.date("%d.%m.%Y · %H:%M",b.pending.created or 0)),34,y+128,14,white,true)
+        label(TP(count,"%d trasa","%d trasy","%d tras"),34,y+104,14,muted)
+        label("Obecne dane zostaną zastąpione.",34,y+78,13,orange,true)
+        centeredButton(32,y+15,158,"Wróć",card,function() b.pending=nil end)
+        centeredButton(200,y+15,158,"Przywróć",{187,35,57},function() K.restoreBackup(data) end)
+    end
 end
 
 K.openChecklistEditor=function()
@@ -2792,22 +2849,21 @@ local function receiptFilename(trip,asOf)
         ..os.date("_%d%m%Y",trip.start)..os.date("_%d%m%Y.pdf",asOf)
 end
 
-local function exportReceipt(trip)
-    local asOf = trip.finish or todayNoon()
-    local filename = (trip.summary and T("Podsumowanie").."_" or "")..receiptFilename(trip,asOf)
+-- Plik (PDF, CSV, kopia zapasowa) do okna „Udostępnij”; make() tworzy zawartość.
+function K.shareData(filename,make,mime)
     if LOVE_BRIDGE then
-        -- Android (LÖVE): PDF trafia do pliku tymczasowego i do okna "Udostępnij".
+        -- Android (LÖVE): plik tymczasowy i okno "Udostępnij".
         local ok,err = pcall(function()
-            LOVE_BRIDGE.shareFile(filename,receiptPDF(trip,asOf),"application/pdf",function(r)
-                if r.status=="error" then viewer.alert(tostring(r.message),"Błąd udostępniania PDF") end
+            LOVE_BRIDGE.shareFile(filename,make(),mime,function(r)
+                if r.status=="error" then viewer.alert(tostring(r.message),"Błąd udostępniania") end
             end)
         end)
-        if not ok then viewer.alert(tostring(err),"Błąd eksportu PDF") end
+        if not ok then viewer.alert(tostring(err),"Błąd eksportu") end
         return
     end
     local ok,err = pcall(function()
         assert(objc and objc.viewer, "Brak dostępu do okna udostępniania iOS.")
-        local data = receiptPDF(trip,asOf)
+        local data = make()
         local path = objc.NSFileManager.defaultManager.temporaryDirectory.path .. "/" .. filename
         local handle = assert(io.open(path,"wb"))
         local written,writeError = handle:write(data)
@@ -2836,11 +2892,17 @@ local function exportReceipt(trip)
             end)
             if not shown then
                 os.remove(path)
-                viewer.alert(tostring(reason),"Błąd udostępniania PDF")
+                viewer.alert(tostring(reason),"Błąd udostępniania")
             end
         end)
     end)
-    if not ok then viewer.alert(tostring(err),"Błąd eksportu PDF") end
+    if not ok then viewer.alert(tostring(err),"Błąd eksportu") end
+end
+
+local function exportReceipt(trip)
+    local asOf = trip.finish or todayNoon()
+    local filename = (trip.summary and T("Podsumowanie").."_" or "")..receiptFilename(trip,asOf)
+    K.shareData(filename,function() return receiptPDF(trip,asOf) end,"application/pdf")
 end
 
 local function drawSettlement(top,trip)
@@ -2852,11 +2914,16 @@ local function drawSettlement(top,trip)
     if trip.finish then
         local _,earned=tripTotals(trip,trip.finish)
         local total=netPay(trip,earned)
-        local action=trip.settled and "Oznacz jako nierozliczone" or "Oznacz jako rozliczone"
+        local action=trip.settled and "Oznacz jako niewypłacone" or "Wypłacono…"
         centeredButton(18,top-472,232,action,trip.settled and ink or green,function()
-            trip.settled=not trip.settled
-            trip.received=nil
-            persistTrips()
+            if trip.settled then
+                trip.settled,trip.received,trip.paidDate=false,nil,nil
+                persistTrips()
+                return
+            end
+            local t=os.date("*t")
+            K.paid={trip=trip,cal={year=t.year,month=t.month,selected=todayNoon()}}
+            flow="paidDate"
         end)
         centeredButton(18,top-523,232,"Częściowo rozliczone",total>0 and {158,86,17} or card,function()
             if total>0 then openPayment(trip,total)
@@ -3295,7 +3362,7 @@ local function periodBounds(mode,date)
 end
 
 local function aggregate(first,last,today)
-    local result={start=first,finish=last,summary=true,days=0,earned=0,trips=0,paid=0,unpaid=0}
+    local result={start=first,finish=last,summary=true,days=0,earned=0,trips=0,paid=0,unpaid=0,rows={}}
     for _,kind in ipairs(allKinds) do result[kind.key]={} end
     local function include(trip)
         local a,b=math.max(first,trip.start),math.min(last,trip.finish or today,today)
@@ -3304,6 +3371,7 @@ local function aggregate(first,last,today)
         local t=os.date("*t",a)
         local prev,prior=tripTotals(trip,noon(t.year,t.month,t.day-1))
         local net=pay-prior
+        local sums={}
         result.days=result.days+n-prev
         result.earned=result.earned+net
         result.trips=result.trips+1
@@ -3312,6 +3380,7 @@ local function aggregate(first,last,today)
             for _,entry in ipairs(trip[kind.key] or {}) do
                 if entry.date>=a and entry.date<=b then
                     entries[#entries+1]=entry
+                    sums[kind.key]=(sums[kind.key] or 0)+entry.amount
                     local negative=kind==advanceKind or kind==costMinus
                     net=net+(negative and -entry.amount or entry.amount)
                 end
@@ -3320,6 +3389,7 @@ local function aggregate(first,last,today)
         -- Starsze trasy przechowywały jeden bonus bez daty.
         if a==trip.start and (trip.bonus or 0)~=0 then
             table.insert(result.bonuses,{date=a,amount=trip.bonus})
+            sums.bonuses=(sums.bonuses or 0)+trip.bonus
             net=net+trip.bonus
         end
         local paid=trip.settled and net or 0
@@ -3343,6 +3413,7 @@ local function aggregate(first,last,today)
         end
         result.paid=result.paid+paid
         result.unpaid=result.unpaid+net-paid
+        result.rows[#result.rows+1]={trip=trip,a=a,b=b,days=n-prev,earned=pay-prior,sums=sums,net=net,paid=paid}
     end
     for _,trip in ipairs(tripHistory) do include(trip) end
     if activeTrip then include(activeTrip) end
@@ -3406,8 +3477,60 @@ local function drawSummary(top)
     local data=r.data
     data.period=title
     drawReceipt(18,top-225,354,data,false)
-    centeredButton(18,top-642,354,"Eksportuj PDF",blue,function() exportReceipt(data) end)
+    centeredButton(18,top-642,232,"Eksportuj PDF",blue,function() exportReceipt(data) end)
+    centeredButton(258,top-642,114,"CSV / Excel",green,function() K.exportCSV(data) end)
 end
+
+-- CSV dla Excela: po jednej trasie w wierszu, kwoty bez symbolu waluty.
+function K.exportCSV(data)
+    local english=LANG=="en"
+    local sep=english and "," or ";"
+    local function amount(cents)
+        local text=string.format("%.2f",(cents or 0)/100)
+        if not english then text=(text:gsub("%.",",")) end
+        return text
+    end
+    local function cell(value)
+        value=tostring(value or "")
+        if value:find('[";,\n]') then value='"'..value:gsub('"','""')..'"' end
+        return value
+    end
+    local header={"Start","Koniec","Dni w trasie","Rejestracja","Stawka dzienna","Dniówki","Bonusy","Zaliczki","Inne dodatki","Inne potrącenia","Do wypłaty","Status"}
+    local lines={}
+    local row={}
+    for i,h in ipairs(header) do row[i]=cell(T(h)) end
+    lines[1]=table.concat(row,sep)
+    for _,r in ipairs(data.rows or {}) do
+        local s=r.sums
+        local status=r.trip.finish and T(paymentStatus(r.trip)) or T("W trasie")
+        lines[#lines+1]=table.concat({
+            os.date("%d.%m.%Y",r.a),os.date("%d.%m.%Y",r.b),tostring(r.days),cell(K.tripRegs(r.trip)),
+            amount(r.trip.rate),amount(r.earned),amount(s.bonuses),amount(s.advances),amount(s.extrasPlus),
+            amount(s.extrasMinus),amount(r.net),cell(status)},sep)
+    end
+    lines[#lines+1]=table.concat({cell(T("Razem")),"",tostring(data.days),"","",amount(data.earned),
+        amount(entryTotal(data,"bonuses")),amount(entryTotal(data,"advances")),amount(entryTotal(data,"extrasPlus")),
+        amount(entryTotal(data,"extrasMinus")),amount(data.paid+data.unpaid),""},sep)
+    local name=T("Podsumowanie").."_"..receiptFilename(data,data.finish):gsub("%.pdf$",".csv")
+    K.shareData(name,function() return "\239\187\191"..table.concat(lines,"\r\n").."\r\n" end,"text/csv")
+end
+
+-- „Wypłacono…”: dzień wypłaty trasy.
+function K.drawPaidDate(x,top,w)
+    local p=K.paid
+    drawMonth(x,top,w,p.cal,"Kiedy wypłacono?",function(date) p.cal.selected=date end)
+    local date=p.cal.selected
+    label(date and TF("Wypłacono %s",os.date("%d.%m.%Y",date)) or T("Wybierz dzień"),x+14,top-372,14,lime,true)
+    local half=(w-30)/2
+    centeredButton(x+10,K.flowBottom+12,half,"Anuluj",card,function() flow,K.paid=nil,nil end)
+    centeredButton(x+20+half,K.flowBottom+12,half,"Zapisz",date and green or card,function()
+        if not date then return end
+        p.trip.settled,p.trip.received,p.trip.paidDate=true,nil,date
+        persistTrips()
+        flow,K.paid=nil,nil
+    end)
+end
+K.wideFlows.paidDate=function(x,top,w) K.drawPaidDate(x,top,w) end
 
 -- Kalendarz systemowy zapisuje wydarzenie dopiero po potwierdzeniu przez użytkownika.
 local calendarSession

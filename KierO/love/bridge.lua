@@ -141,6 +141,36 @@ function B.capture(mode, callback)
 end
 
 ------------------------------------------------------------------------
+-- OTWORZ PLIK (kopia zapasowa): callback(bytes, err, cancelled)
+------------------------------------------------------------------------
+function B.openFile(callback)
+    if not B.android then
+        local test = os.getenv("KIERO_TEST_BACKUP")
+        local f = test and io.open(test, "rb")
+        if f then
+            local bytes = f:read("*a")
+            f:close()
+            callback(bytes)
+        else
+            callback(nil, "unavailable")
+        end
+        return
+    end
+    request("openfile", {}, function(r)
+        if r.status == "ok" and r.files[1] then
+            local p = DIR .. "/" .. r.files[1]
+            local bytes = lfs.read(p)
+            lfs.remove(p)
+            if bytes then callback(bytes) else callback(nil, "read") end
+        elseif r.status == "cancel" then
+            callback(nil, nil, true)
+        else
+            callback(nil, r.message or "error")
+        end
+    end)
+end
+
+------------------------------------------------------------------------
 -- UDOSTEPNIANIE
 ------------------------------------------------------------------------
 local shareSeq = 0

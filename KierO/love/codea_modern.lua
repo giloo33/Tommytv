@@ -10,6 +10,7 @@ local lg = love.graphics
 local lfs = love.filesystem
 local floor, max, min, abs = math.floor, math.max, math.min, math.abs
 local json = require("json")
+_G.json = _G.json or json -- jak w Codea: globalne json.encode / json.decode
 
 CODEA = {}
 local C = CODEA
