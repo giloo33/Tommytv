@@ -471,3 +471,56 @@
 471|Questo veicolo è già nell'elenco.
 472|Eliminare il veicolo %s?
 473|Il veicolo sparirà dall'elenco. I conteggi dei viaggi mantengono la targa.
+474|Giorno libero
+475|Viaggio in corso
+476|Viaggio concluso
+477|NESSUN GUADAGNO
+478|Attivi
+479|Attivo
+480|Nessun autista
+481|Nessun autista.
+482|DA PAGARE
+483|Giorni
+484|Aggiungi il primo autista con il pulsante qui sotto.
+485|AUTISTI
+486|Autista disattivato – solo visualizzazione.
+487|L'autista sparisce dall'elenco. I suoi viaggi restano nei report.
+488|Autisti
+489|Autisti nel report
+490|Autisti: %d di %d
+491|Trimestre
+492|Mese
+493|Nome dell'azienda
+494|Una nuova targa viene aggiunta all'elenco veicoli.
+495|Nuovo autista
+496|Gestisci i conti dei tuoi autisti.
+497|Assegna autista
+498|TOTALE
+499|Anno
+500|Cerca
+501|Cerca: cognome, targa, nota
+502|Modalità: Autista
+503|Modalità: Datore
+504|Rimossi
+505|Rimosso
+506|Rimuovere l'autista %s?
+507|Rimuovi autista
+508|A casa
+509|In viaggio: %d di %d
+510|Visibili
+511|Tutti
+512|Azzera
+513|Disattivati
+514|Disattivato
+515|Disattiva
+516|Anticipo pagato
+517|Anticipi pagati
+518|Inserisci il nome dell'azienda
+519|Guadagni
+520|Seleziona gli autisti per il report.
+521|nessuno
+522|rimosso
+523|disattivato
+524|+ Aggiungi autista
+525|Report
+526|AZIENDA

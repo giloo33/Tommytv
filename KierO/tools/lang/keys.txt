@@ -471,3 +471,56 @@
 471|Takie auto już jest na liście.
 472|Usunąć auto %s?
 473|Auto zniknie z listy. Rozliczenia tras zachowają rejestrację.
+474|Dzień wolny
+475|Trasa trwa
+476|Trasa zakończona
+477|NIE ZARABIASZ
+478|Aktywni
+479|Aktywny
+480|Brak kierowcy
+481|Brak kierowców.
+482|DO WYPŁATY
+483|Dni
+484|Dodaj pierwszego kierowcę przyciskiem poniżej.
+485|KIEROWCY
+486|Kierowca jest wygaszony – tylko podgląd.
+487|Kierowca zniknie z listy. Jego trasy zostaną w raportach.
+488|Kierowcy
+489|Kierowcy w raporcie
+490|Kierowcy: %d z %d
+491|Kwartał
+492|Miesiąc
+493|Nazwa firmy
+494|Nowa rejestracja trafi do listy aut.
+495|Nowy kierowca
+496|Prowadzisz rozliczenia swoich kierowców.
+497|Przypisz kierowcę
+498|RAZEM
+499|Rok
+500|Szukaj
+501|Szukaj: nazwisko, rejestracja, notatka
+502|Tryb: Kierowca
+503|Tryb: Pracodawca
+504|Usunięci
+505|Usunięty
+506|Usunąć kierowcę %s?
+507|Usuń kierowcę
+508|W domu
+509|W trasie: %d z %d
+510|Widoczni
+511|Wszyscy
+512|Wyczyść
+513|Wygaszeni
+514|Wygaszony
+515|Wygaś
+516|Wypłacona zaliczka
+517|Wypłacone zaliczki
+518|Wpisz nazwę firmy
+519|Zarobki
+520|Zaznacz kierowców do raportu.
+521|brak
+522|usunięty
+523|wygaszony
+524|+ Dodaj kierowcę
+525|Raporty
+526|FIRMA

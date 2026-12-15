@@ -471,3 +471,56 @@
 471|Bu araç zaten listede.
 472|%s aracı silinsin mi?
 473|Araç listeden kalkar. Sefer hesaplarında plaka kalır.
+474|Boş gün
+475|Sefer devam ediyor
+476|Sefer bitti
+477|KAZANÇ YOK
+478|Aktif
+479|Aktif
+480|Şoför yok
+481|Şoför yok.
+482|ÖDENECEK
+483|Gün
+484|İlk şoförü aşağıdaki düğmeyle ekleyin.
+485|ŞOFÖRLER
+486|Şoför devre dışı – yalnızca görüntüleme.
+487|Şoför listeden kalkar. Seferleri raporlarda kalır.
+488|Şoförler
+489|Rapordaki şoförler
+490|Şoförler: %d / %d
+491|Çeyrek
+492|Ay
+493|Firma adı
+494|Yeni plaka araç listesine eklenir.
+495|Yeni şoför
+496|Şoförlerinizin hesaplarını tutarsınız.
+497|Şoför ata
+498|TOPLAM
+499|Yıl
+500|Ara
+501|Ara: soyad, plaka, not
+502|Mod: Şoför
+503|Mod: İşveren
+504|Silinenler
+505|Silindi
+506|%s şoförü silinsin mi?
+507|Şoförü sil
+508|Evde
+509|Seferde: %d / %d
+510|Görünenler
+511|Tümü
+512|Temizle
+513|Devre dışı
+514|Devre dışı
+515|Devre dışı bırak
+516|Ödenen avans
+517|Ödenen avanslar
+518|Firma adını girin
+519|Kazanç
+520|Rapor için şoför seçin.
+521|yok
+522|silindi
+523|devre dışı
+524|+ Şoför ekle
+525|Raporlar
+526|FİRMA

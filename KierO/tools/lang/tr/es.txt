@@ -471,3 +471,56 @@
 471|Este vehículo ya está en la lista.
 472|¿Eliminar el vehículo %s?
 473|El vehículo desaparecerá de la lista. Las liquidaciones conservan la matrícula.
+474|Día libre
+475|Ruta en curso
+476|Ruta terminada
+477|SIN GANANCIAS
+478|Activos
+479|Activo
+480|Sin conductor
+481|No hay conductores.
+482|A PAGAR
+483|Días
+484|Añade tu primer conductor con el botón de abajo.
+485|CONDUCTORES
+486|Conductor desactivado: solo lectura.
+487|El conductor desaparece de la lista. Sus rutas quedan en los informes.
+488|Conductores
+489|Conductores del informe
+490|Conductores: %d de %d
+491|Trimestre
+492|Mes
+493|Nombre de la empresa
+494|Una matrícula nueva se añade a la lista de vehículos.
+495|Nuevo conductor
+496|Llevas las cuentas de tus conductores.
+497|Asignar conductor
+498|TOTAL
+499|Año
+500|Buscar
+501|Buscar: apellido, matrícula, nota
+502|Modo: Conductor
+503|Modo: Empresa
+504|Eliminados
+505|Eliminado
+506|¿Eliminar al conductor %s?
+507|Eliminar conductor
+508|En casa
+509|En ruta: %d de %d
+510|Visibles
+511|Todos
+512|Borrar
+513|Desactivados
+514|Desactivado
+515|Desactivar
+516|Anticipo pagado
+517|Anticipos pagados
+518|Escribe el nombre de la empresa
+519|Ganancias
+520|Selecciona conductores para el informe.
+521|ninguno
+522|eliminado
+523|desactivado
+524|+ Añadir conductor
+525|Informes
+526|EMPRESA

@@ -471,3 +471,56 @@
 471|Šis transportas jau yra sąraše.
 472|Ištrinti transportą %s?
 473|Transportas dings iš sąrašo. Reisų atsiskaitymuose numeris liks.
+474|Laisva diena
+475|Reisas vyksta
+476|Reisas baigtas
+477|NEUŽDIRBI
+478|Aktyvūs
+479|Aktyvus
+480|Nėra vairuotojo
+481|Vairuotojų nėra.
+482|MOKĖTI
+483|Dienos
+484|Pridėkite pirmą vairuotoją mygtuku apačioje.
+485|VAIRUOTOJAI
+486|Vairuotojas išjungtas – tik peržiūra.
+487|Vairuotojas dings iš sąrašo. Jo reisai liks ataskaitose.
+488|Vairuotojai
+489|Vairuotojai ataskaitoje
+490|Vairuotojai: %d iš %d
+491|Ketvirtis
+492|Mėnuo
+493|Įmonės pavadinimas
+494|Naujas numeris pateks į automobilių sąrašą.
+495|Naujas vairuotojas
+496|Vedate savo vairuotojų atsiskaitymus.
+497|Priskirti vairuotoją
+498|IŠ VISO
+499|Metai
+500|Ieškoti
+501|Ieškoti: pavardė, numeris, pastaba
+502|Režimas: Vairuotojas
+503|Režimas: Darbdavys
+504|Pašalinti
+505|Pašalintas
+506|Pašalinti vairuotoją %s?
+507|Pašalinti vairuotoją
+508|Namuose
+509|Reise: %d iš %d
+510|Matomi
+511|Visi
+512|Išvalyti
+513|Išjungti
+514|Išjungtas
+515|Išjungti
+516|Išmokėtas avansas
+517|Išmokėti avansai
+518|Įveskite įmonės pavadinimą
+519|Uždarbis
+520|Pažymėkite vairuotojus ataskaitai.
+521|nėra
+522|pašalintas
+523|išjungtas
+524|+ Pridėti vairuotoją
+525|Ataskaitos
+526|ĮMONĖ

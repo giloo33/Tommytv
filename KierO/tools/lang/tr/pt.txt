@@ -471,3 +471,56 @@
 471|Este veículo já está na lista.
 472|Eliminar o veículo %s?
 473|O veículo sai da lista. Os acertos das viagens mantêm a matrícula.
+474|Dia de folga
+475|Viagem em curso
+476|Viagem terminada
+477|SEM GANHOS
+478|Ativos
+479|Ativo
+480|Sem motorista
+481|Sem motoristas.
+482|A PAGAR
+483|Dias
+484|Adicione o primeiro motorista com o botão abaixo.
+485|MOTORISTAS
+486|Motorista desativado – apenas visualização.
+487|O motorista sai da lista. As viagens ficam nos relatórios.
+488|Motoristas
+489|Motoristas no relatório
+490|Motoristas: %d de %d
+491|Trimestre
+492|Mês
+493|Nome da empresa
+494|Uma matrícula nova entra na lista de veículos.
+495|Novo motorista
+496|Faz as contas dos seus motoristas.
+497|Atribuir motorista
+498|TOTAL
+499|Ano
+500|Pesquisar
+501|Pesquisar: apelido, matrícula, nota
+502|Modo: Motorista
+503|Modo: Empregador
+504|Removidos
+505|Removido
+506|Remover o motorista %s?
+507|Remover motorista
+508|Em casa
+509|Em viagem: %d de %d
+510|Visíveis
+511|Todos
+512|Limpar
+513|Desativados
+514|Desativado
+515|Desativar
+516|Adiantamento pago
+517|Adiantamentos pagos
+518|Escreva o nome da empresa
+519|Ganhos
+520|Selecione motoristas para o relatório.
+521|nenhum
+522|removido
+523|desativado
+524|+ Adicionar motorista
+525|Relatórios
+526|EMPRESA

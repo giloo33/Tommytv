@@ -471,3 +471,56 @@
 471|Ce véhicule est déjà dans la liste.
 472|Supprimer le véhicule %s ?
 473|Le véhicule disparaît de la liste. Les décomptes gardent l'immatriculation.
+474|Jour de repos
+475|Trajet en cours
+476|Trajet terminé
+477|AUCUN GAIN
+478|Actifs
+479|Actif
+480|Aucun chauffeur
+481|Aucun chauffeur.
+482|À PAYER
+483|Jours
+484|Ajoutez votre premier chauffeur avec le bouton ci-dessous.
+485|CHAUFFEURS
+486|Chauffeur désactivé – consultation uniquement.
+487|Le chauffeur disparaît de la liste. Ses tournées restent dans les rapports.
+488|Chauffeurs
+489|Chauffeurs du rapport
+490|Chauffeurs : %d sur %d
+491|Trimestre
+492|Mois
+493|Nom de l'entreprise
+494|Une nouvelle immatriculation s'ajoute à la liste des véhicules.
+495|Nouveau chauffeur
+496|Vous tenez les comptes de vos chauffeurs.
+497|Attribuer un chauffeur
+498|TOTAL
+499|Année
+500|Rechercher
+501|Rechercher : nom, immatriculation, note
+502|Mode : Chauffeur
+503|Mode : Employeur
+504|Supprimés
+505|Supprimé
+506|Supprimer le chauffeur %s ?
+507|Supprimer le chauffeur
+508|À la maison
+509|En route : %d sur %d
+510|Visibles
+511|Tous
+512|Effacer
+513|Désactivés
+514|Désactivé
+515|Désactiver
+516|Avance versée
+517|Avances versées
+518|Saisissez le nom de l'entreprise
+519|Gains
+520|Sélectionnez les chauffeurs du rapport.
+521|aucun
+522|supprimé
+523|désactivé
+524|+ Ajouter un chauffeur
+525|Rapports
+526|ENTREPRISE

@@ -471,3 +471,56 @@
 471|Ovo vozilo je već na listi.
 472|Obrisati vozilo %s?
 473|Vozilo nestaje sa liste. Obračuni tura zadržavaju registraciju.
+474|Slobodan dan
+475|Tura traje
+476|Tura završena
+477|NE ZARAĐUJEŠ
+478|Aktivni
+479|Aktivan
+480|Nema vozača
+481|Nema vozača.
+482|ZA ISPLATU
+483|Dani
+484|Dodaj prvog vozača dugmetom ispod.
+485|VOZAČI
+486|Vozač je deaktiviran – samo pregled.
+487|Vozač nestaje sa liste. Njegove ture ostaju u izveštajima.
+488|Vozači
+489|Vozači u izveštaju
+490|Vozači: %d od %d
+491|Kvartal
+492|Mesec
+493|Naziv firme
+494|Nova registracija ulazi u listu vozila.
+495|Novi vozač
+496|Vodiš obračune svojih vozača.
+497|Dodeli vozača
+498|UKUPNO
+499|Godina
+500|Pretraga
+501|Pretraga: prezime, registracija, beleška
+502|Režim: Vozač
+503|Režim: Poslodavac
+504|Uklonjeni
+505|Uklonjen
+506|Ukloniti vozača %s?
+507|Ukloni vozača
+508|Kod kuće
+509|Na turi: %d od %d
+510|Vidljivi
+511|Svi
+512|Očisti
+513|Deaktivirani
+514|Deaktiviran
+515|Deaktiviraj
+516|Isplaćen avans
+517|Isplaćeni avansi
+518|Unesi naziv firme
+519|Zarada
+520|Označi vozače za izveštaj.
+521|nema
+522|uklonjen
+523|deaktiviran
+524|+ Dodaj vozača
+525|Izveštaji
+526|FIRMA

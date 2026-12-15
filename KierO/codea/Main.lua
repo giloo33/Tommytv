@@ -63,15 +63,17 @@ local settingsShade={73,91,122}
 local profile,profileDraft,profileField={first="",last=""},nil,nil
 -- Język i waluta (Lang.lua): {lang="pl",currency="PLN"}; picker = otwarta lista wyboru.
 local settings,picker
+-- K: nowe funkcje i stany (Lua pozwala na 200 zmiennych lokalnych w jednym pliku).
+local K={}
 local function driverName()
-    return (profile.first.." "..profile.last):match("^%s*(.-)%s*$")
+    -- Tryb pracodawcy: imię i nazwisko oglądanego kierowcy.
+    if profile.role=="employer" then return K.driver and K.driverLabel(K.driver) or "" end
+    return ((profile.first or "").." "..(profile.last or "")):match("^%s*(.-)%s*$")
 end
 local uiScale, left, bottom, designHeight
 
 local documents,docs
 local memos,memo
--- K: nowe funkcje i stany (Lua pozwala na 200 zmiennych lokalnych w jednym pliku).
-local K={}
 function setup()
     documents,docs={},nil
     memos,memo={},nil
@@ -132,7 +134,21 @@ function setup()
     setCurrency(settings and settings.currency or defaultCurrency())
     welcome=nil
     K.checkData,K.showBefore=nil,not activeTrip
-    if profile.welcomeDone~=true or not profile.first:find("%S") or not profile.last:find("%S") then
+    K.carsCache,K.empCache,K.driver,K.drvDraft,K.rep=nil,nil,nil,nil,nil
+    profile.first,profile.last=profile.first or "",profile.last or ""
+    K.installWords()
+    local missing=profile.welcomeDone~=true
+    if profile.role=="employer" then
+        missing=missing or not K.empData().company:find("%S")
+        if not missing then
+            K.loadDriver(nil)
+            K.showBefore=false
+            screen="Kierowcy"
+        end
+    else
+        missing=missing or not profile.first:find("%S") or not profile.last:find("%S")
+    end
+    if missing then
         welcome=settings and "role" or "lang"
         screen="Witaj"
     end
@@ -401,9 +417,10 @@ function K.mergePending()
 end
 
 local function persistTrips()
+    if profile.role=="employer" and not K.driver then return end
     K.mergePending()
     local state = {active=activeTrip,history=tripHistory,pending=K.pending}
-    storage.project["driver-trips"] = state
+    storage.project[K.tripsKey()] = state
     storage.project:flush()
 end
 
@@ -459,6 +476,7 @@ local function button(x,y,w,h,title,background,action,foreground)
 end
 
 local function openTripFlow()
+    if K.readOnly() then viewer.alert(T("Kierowca jest wygaszony – tylko podgląd.")) return end
     flowError = nil
     if activeTrip then
         local today = os.date("*t")
@@ -475,7 +493,8 @@ local function drawTrip(top)
     label("DNI W TRASIE",32,y+59,12,muted,true)
     if not activeTrip then
         label("Brak aktywnej trasy",32,y+24,17,white,true)
-        button(232,y+21,126,41,"Start trasy",blue,openTripFlow)
+        if K.readOnly() then box(232,y+21,126,41,{0.35,0.37,0.42,1}) fitLabel("Wygaszony",244,y+31,15,white,true,102) else
+        button(232,y+21,126,41,"Start trasy",blue,openTripFlow) end
         return
     end
     local today = todayNoon()
@@ -617,7 +636,8 @@ local function drawDailyNotes(top)
 end
 
 local function saveMemos()
-    storage.project["kiro-memos"]=memos
+    if profile.role=="employer" and not K.driver then return end
+    storage.project[K.memosKey()]=memos
     storage.project:flush()
 end
 
@@ -695,7 +715,7 @@ local function drawDashboard(top)
     top=top-K.drawCarBar(top)
     drawTrip(top)
     local y = top-237
-    local payout = "—"
+    local payout = "NIE ZARABIASZ"
     if activeTrip then
         local _,earned = tripTotals(activeTrip,todayNoon())
         payout = money(netPay(activeTrip,earned))
@@ -1012,7 +1032,16 @@ local function drawRates(x,top,w)
         local hint=T("Ostatnio").." "..money(lastTrip.rate)
         style.font("HelveticaNeue-Bold")
         style.fontSize(12)
-        label(hint,x+w-12-textSize(hint),top-61,12,muted,true)
+        local hw=textSize(hint)
+        label(hint,x+w-12-hw,top-61,12,K.isEmployer() and lime or muted,true)
+        -- Pracodawca: kliknięcie podpowiedzi wstawia ostatnią stawkę.
+        if K.isEmployer() then
+            target(x+w-20-hw,top-70,hw+16,26,function()
+                local r=lastTrip.rate
+                tripDraft.rate=tostring(math.floor(r/100))..(r%100~=0 and string.format(",%02d",r%100) or "")
+                tripDraft.field,flowError=nil,nil
+            end)
+        end
     end
     button(x+10,top-112,w-20,41,(tripDraft.rate=="" and (tripDraft.field=="rate" and "" or "Wpisz stawkę dzienną") or moneyInput(tripDraft.rate)),
         tripDraft.field=="rate" and blue or card,function() tripDraft.field="rate" end)
@@ -1322,7 +1351,7 @@ local function drawEntryCalendar(x,top,w)
         drawEntryIcon(item[1],bx+2,top-363,18,white)
         label(item[2],bx+23,top-361,12,white,true)
     end
-    entryButtons(x,top-420,w,true)
+    if not K.readOnly() then entryButtons(x,top-420,w,true) end
     if historicalDraft() then
         centeredButton(x+10,top-522,78,"Wróć",card,function() flow,entryDraft="finishRate",nil end)
         centeredButton(x+96,top-522,w-106,"Podsumowanie",blue,function() flow="finish" end)
@@ -1397,6 +1426,10 @@ local function drawEntryNote(x,top,w)
 end
 
 local function dayActions(x,y,w)
+    if K.readOnly() then
+        centeredButton(x+10,y,w-20,"Wróć",card,backToEntries)
+        return
+    end
     entryButtons(x,y,w,false)
     y=y-102
     if not historicalDraft() then
@@ -1476,6 +1509,7 @@ local function drawEntryList(x,top,w)
             flow=#indexes>1 and "entryList" or "entryDay"
         end,ink)
     else
+        if K.readOnly() then dayActions(x,top-316,w) return end
         button(x+10,top-316,w-20,43,entryDraft.kind.remove,orange,function() flow="entryDelete" end,ink)
         dayActions(x,top-372,w)
     end
@@ -1531,7 +1565,7 @@ local function drawEarnings(x,top,w)
 
     -- Dodawanie z tego okna: wybór dnia w kalendarzu, potem powrót tutaj.
     local third=(w-36)/3
-    for i,item in ipairs({{"Bonus",bonusKind,yellow,black},{"Zaliczka",advanceKind,routeRed,white},{"Inne",nil,green,white}}) do
+    for i,item in ipairs(K.readOnly() and {} or {{"Bonus",bonusKind,yellow,black},{"Zaliczka",advanceKind,routeRed,white},{"Inne",nil,green,white}}) do
         button(x+10+(i-1)*(third+8),top-414,third,44,item[1],item[3],function()
             openEntryCalendar("earnings")
             entryDraft.returnAfter="earnings"
@@ -1687,7 +1721,7 @@ local function drawFinish(x,top,w)
     button(x+10,top-478,72,46,"Anuluj",card,cancelFinish)
     button(x+87,top-478,58,46,"Wróć",card,function() flow=tripDraft.origin and "entryCalendar" or "finishRate" end)
     button(x+150,top-478,w-160,46,tripDraft.origin and "Zapisz trasę" or "Zakończ trasę",orange,function()
-        if tripDraft.origin or tripDraft.notesAsked then closeTrip() else flow="tripNotesAsk" end
+        if tripDraft.origin or tripDraft.notesAsked or K.isEmployer() then closeTrip() else flow="tripNotesAsk" end
     end,ink)
 end
 
@@ -1814,6 +1848,7 @@ function K.beginStart()
     tripDraft={year=today.year,month=today.month,selected=todayNoon(),rate="",firstRate="",full=true,
         ticks={},scroll={offset=0}}
     flowError=nil
+    if K.isEmployer() then K.afterChecklist() return end
     if #K.beforeMemos()>0 then flow="beforeTrip" else flow="checklist" end
 end
 
@@ -1966,7 +2001,7 @@ function K.restoreBackup(data)
     for _,key in ipairs(storage.project:keys()) do storage.project[key]=nil end
     for key,value in pairs(data) do storage.project[key]=value end
     storage.project:flush()
-    K.carsCache,K.checkData,K.backup=nil,nil,nil
+    K.carsCache,K.checkData,K.backup,K.empCache=nil,nil,nil,nil
     setup()
     screen="Pulpit"
 end
@@ -2115,7 +2150,7 @@ function K.carName(reg)
 end
 function K.carData()
     if not K.carsCache then
-        local data=storage.project["kiero-cars"]
+        local data=storage.project[K.carsKey()]
         if type(data)~="table" then data={} end
         data.list=data.list or {}
         K.carsCache=data
@@ -2123,7 +2158,7 @@ function K.carData()
     return K.carsCache
 end
 function K.saveCars()
-    storage.project["kiero-cars"]=K.carData()
+    storage.project[K.carsKey()]=K.carData()
     storage.project:flush()
 end
 function K.findCar(reg)
@@ -2147,6 +2182,10 @@ function K.tripCar(trip)
     return cars and #cars>0 and cars[#cars].reg or nil
 end
 function K.currentCarName()
+    if K.isEmployer() then
+        local reg=K.tripCar(activeTrip) or (K.driver and K.driver.reg)
+        return reg~="" and reg or nil
+    end
     return K.tripCar(activeTrip) or (not activeTrip and K.carData().last) or nil
 end
 function K.tripRegs(trip)
@@ -2174,7 +2213,7 @@ function K.carSegments(reg)
     local car=K.findCar(reg)
     for _,old in ipairs(car and car.aliases or {}) do keys[K.carKey(old)]=true end
     local out={}
-    local function scan(trip,active)
+    local function scan(trip,active,driver)
         local cars=trip.cars or {}
         local finish=trip.finish or math.max(todayNoon(),trip.start)
         local total=tripTotals(trip,finish)
@@ -2189,9 +2228,23 @@ function K.carSegments(reg)
                 end
                 local days=math.max(0,math.floor((to-from)/86400+0.5)+1)
                 out[#out+1]={trip=trip,from=from,to=to,days=days,total=total,
-                    active=active and not cars[i+1],partial=days<total}
+                    active=active and not cars[i+1],partial=days<total,driver=driver}
             end
         end
+    end
+    if K.isEmployer() then
+        -- Auta firmy: trasy wszystkich kierowców.
+        for _,d in ipairs(K.sortedDrivers(true)) do
+            local st=storage.project[K.tripsKey(d)]
+            if K.driver==d then st={active=activeTrip,history=tripHistory} end
+            if type(st)=="table" then
+                if st.active then scan(st.active,true,d) end
+                local h=st.history or {}
+                for i=#h,1,-1 do scan(h[i],false,d) end
+            end
+        end
+        table.sort(out,function(a,b) return a.from>b.from end)
+        return out
     end
     if activeTrip then scan(activeTrip,true) end
     for i=#tripHistory,1,-1 do scan(tripHistory[i],false) end
@@ -2334,7 +2387,7 @@ function K.carStep()
     local d=tripDraft
     local data=K.carData()
     if d.carText==nil then
-        d.carText=data.last or ""
+        d.carText=(K.isEmployer() and K.driver and K.driver.reg) or data.last or ""
         local car=K.findCar(d.carText)
         d.carNote=car and car.note or ""
     end
@@ -2573,8 +2626,8 @@ function K.drawCarBar(top)
     style.font("HelveticaNeue-Bold")
     style.fontSize(13)
     local change=T(reg and "Zmień" or "Dodaj").."  ›"
-    label(change,358-textSize(change),row+1,13,muted,true)
-    target(18,y+(state and 22 or 0),354,h-(state and 22 or 0),K.openCarPick)
+    if not K.readOnly() then label(change,358-textSize(change),row+1,13,muted,true) end
+    if not K.readOnly() then target(18,y+(state and 22 or 0),354,h-(state and 22 or 0),K.openCarPick) end
     if state then
         label(shortenedNote(K.warningText(state,days),326,12,true),32,y+8,12,{255,104,104},true)
         target(18,y,354,24,function() K.openCarWarn(car) end)
@@ -2654,6 +2707,18 @@ function K.drawCarView(top,car,footer)
     end)
     centeredButton(26+half,y-43,half,"Usuń auto",{187,35,57},function() K.carDelete=car end)
     y=y-51
+    if K.isEmployer() then
+        -- Auto firmy: przypisany kierowca.
+        local who={}
+        for _,d in ipairs(K.sortedDrivers(false)) do
+            if K.carKey(d.reg)==K.carKey(car.reg) then who[#who+1]=K.driverLabel(d) end
+        end
+        box(18,y-44,354,44,ink)
+        label(T("Kierowca")..": "..(#who>0 and shortenedNote(table.concat(who,", "),240,14,true) or T("brak")),32,y-28,14,white,true)
+        label("›",352,y-30,22,white,true)
+        target(18,y-44,354,44,function() K.carDriverFor,K.carDrvScroll,flow=car,nil,"carDriver" end)
+        y=y-52
+    end
     -- Przegląd.
     local state,days=K.carWarning(car)
     local h=state and 62 or 44
@@ -2680,11 +2745,22 @@ function K.drawCarView(top,car,footer)
         label(range,32,ry+30,15,white,true)
         local info=s.partial and TF("%d z %d dni (część trasy)",s.days,s.total) or TP(s.days,"%d dzień","%d dni","%d dni")
         if s.active then info="● "..T("w trasie").." · "..info end
+        if s.driver then info=K.driverLabel(s.driver).." · "..info end
         label(info,32,ry+11,12,s.active and white or muted,true)
         label("›",352,ry+20,22,white,true)
         target(18,ry+4,354,52,function()
+            local trip,reg=s.trip,car.reg
+            if s.driver and s.driver~=K.driver then
+                -- Rozliczenie innego kierowcy: najpierw jego dane.
+                K.openDriver(s.driver)
+                trip=nil
+                if activeTrip and activeTrip.start==s.trip.start then trip=activeTrip end
+                for _,t in ipairs(tripHistory) do if t.start==s.trip.start then trip=t end end
+                if not trip then return end
+                K.carView=reg
+            end
             K.settleBack="Auta"
-            receiptTrip,settlementPage,screen=s.trip,1,"Rozliczenia"
+            receiptTrip,settlementPage,screen=trip,1,"Rozliczenia"
         end)
     end
     centeredButton(18,footer,354,"Wróć",card,function() K.carView=nil end)
@@ -2716,6 +2792,38 @@ K.wideFlows={
     tripNotes=function(x,top,w) K.drawTripNotes(x,top,w) end,
 }
 
+-- Nagłówek okna dnia (z kalendarza na Pulpicie): trasa zakończona / trwa / dzień wolny.
+-- Zwraca wysokość; kliknięcie nagłówka trasy otwiera jej rozliczenie.
+function K.dayTrip(date)
+    for _,trip in ipairs(tripHistory) do
+        if date>=trip.start and date<=trip.finish then return trip,false end
+    end
+    if activeTrip and date>=activeTrip.start then return activeTrip,true end
+end
+function K.dayHeaderHeight(date)
+    return K.dayTrip(date) and 88 or 52
+end
+function K.drawDayHeader(x,top,w,date)
+    local trip,ongoing=K.dayTrip(date)
+    if not trip then
+        box(x+10,top-34,w-20,34,card,9)
+        label("Dzień wolny",x+22,top-24,15,muted,true)
+        return
+    end
+    box(x+10,top-70,w-20,70,card,9)
+    label(ongoing and "Trasa trwa" or "Trasa zakończona",x+22,top-25,15,ongoing and lime or white,true)
+    local range=os.date("%d.%m.%Y",trip.start).." – "..(ongoing and "" or os.date("%d.%m.%Y",trip.finish))
+    label(range,x+22,top-45,13,white,true)
+    local count=tripTotals(trip,ongoing and math.max(todayNoon(),trip.start) or trip.finish)
+    label(TF("Dni w trasie: %d",count),x+22,top-63,13,muted,true)
+    label("›",x+w-30,top-46,22,white,true)
+    target(x+10,top-70,w-20,70,function()
+        flow,entryDraft,flowError=nil,nil,nil
+        K.settleBack="Pulpit"
+        receiptTrip,settlementPage,screen=trip,1,"Rozliczenia"
+    end)
+end
+
 local function drawTripFlow(top)
     hits = {}
     style.fill(0,0,0,120)
@@ -2731,7 +2839,16 @@ local function drawTripFlow(top)
         K.flowBottom=footer
     end
     K.flowX,K.flowW=x,w
-    box(x,top-10-height,w,height,ink)
+    local dayView=entryDraft and entryDraft.fromWeek and (flow=="entryDay" or flow=="entryList" or flow=="entryDelete")
+    if dayView then
+        local hh=K.dayHeaderHeight(entryDraft.selected)
+        height=height+hh
+        box(x,top-10-height,w,height,ink)
+        K.drawDayHeader(x,top-18,w,entryDraft.selected)
+        top=top-hh
+    else
+        box(x,top-10-height,w,height,ink)
+    end
     if K.wideFlows[flow] then K.wideFlows[flow](x,top-10,w)
     elseif flow=="payment" then drawPayment(x,top,w)
     elseif flow=="date" then drawStartDate(x,top,w)
@@ -3380,13 +3497,18 @@ local function drawProfile(top)
                     leaveProfile()
                     welcome,screen="role","Witaj"
                 end},
+                {"Tryb: Pracodawca",function()
+                    leaveProfile()
+                    if K.empData().company:find("%S") then K.switchRole("employer")
+                    else welcome,screen="employer","Witaj" end
+                end},
             }
             for i,b in ipairs(buttons) do
                 centeredButton(18+((i-1)%2)*182,top-472-math.floor((i-1)/2)*51,172,b[1],settingsShade,b[2])
             end
             -- Android (LÖVE): okres próbny i zakup pełnej wersji.
             if LOVE_LICENSE and not LOVE_LICENSE.owned() then
-                centeredButton(18,top-574,354,LOVE_LICENSE.label(),blue,function()
+                centeredButton(18,top-625,354,LOVE_LICENSE.label(),blue,function()
                     leaveProfile()
                     LOVE_LICENSE.open()
                 end)
@@ -3455,9 +3577,7 @@ local function drawWelcome(top)
     end
     center("Witaj w aplikacji KierO",218,23,white)
     if welcome=="employer" then
-        center("Pracodawca",158,18,white)
-        center("W przygotowaniu",124,15,muted)
-        centeredButton(36,y+32,318,"Wróć",blue,function() welcome="role" end)
+        K.drawEmployerWelcome(top)
     else
         center("Jesteś kierowcą czy pracodawcą?",171,15,muted)
         centeredButton(36,y+96,318,"Kierowca",blue,function() welcome="driver" end)
@@ -4581,6 +4701,7 @@ function K.goHome()
         menu,removal,picker=false,nil,nil
         docs,memo=nil,nil
         screen="Pulpit"
+        if K.isEmployer() then K.leaveDriver() end
     end
     if screen=="Profil" and K.profileChanged() then
         K.askLeave(K.saveProfile,leaveProfile,proceed)
@@ -4593,6 +4714,632 @@ function K.goHome()
         proceed()
     end
 end
+
+-- ===================== TRYB PRACODAWCY =====================
+-- Pracodawca prowadzi dane każdego kierowcy osobno (bez połączenia z telefonami kierowców).
+-- Dane kierowcy: emp-<id>-trips / emp-<id>-memos; auta firmy: kiero-fleet; firma i lista: kiero-employer.
+function K.isEmployer() return profile.role=="employer" end
+function K.empData()
+    if not K.empCache then
+        local d=storage.project["kiero-employer"]
+        if type(d)~="table" then d={} end
+        d.drivers=d.drivers or {}
+        d.nextId=d.nextId or 1
+        d.company=d.company or ""
+        K.empCache=d
+    end
+    return K.empCache
+end
+function K.saveEmp()
+    storage.project["kiero-employer"]=K.empData()
+    storage.project:flush()
+end
+function K.tripsKey(d)
+    d=d or K.driver
+    if K.isEmployer() and d then return "emp-"..d.id.."-trips" end
+    return "driver-trips"
+end
+function K.memosKey(d)
+    d=d or K.driver
+    if K.isEmployer() and d then return "emp-"..d.id.."-memos" end
+    return "kiro-memos"
+end
+function K.carsKey() return K.isEmployer() and "kiero-fleet" or "kiero-cars" end
+function K.driverLabel(d)
+    local name=((d.first or "").." "..(d.last or "")):match("^%s*(.-)%s*$")
+    return name~="" and name or "?"
+end
+function K.readOnly() return K.isEmployer() and K.driver and K.driver.state~="active" or false end
+function K.loadDriver(d)
+    K.driver=d
+    local state=d and storage.project[K.tripsKey(d)] or {}
+    if type(state)~="table" then state={} end
+    activeTrip,tripHistory,K.pending=state.active,state.history or {},state.pending
+    memos=d and storage.project[K.memosKey(d)] or {}
+    receiptTrip,flow,tripDraft,entryDraft,report,memo=nil,nil,nil,nil,nil,nil
+    monthView=activeTrip and activeTrip.monthView or false
+    weekOffset,selected=0,(tonumber(os.date("%w"))+6)%7+1
+    noteScroll.offset,noteScroll.drag=0,nil
+    historyScroll.offset,historyScroll.drag=0,nil
+end
+function K.openDriver(d)
+    K.loadDriver(d)
+    menu,K.carView,K.settleBack=false,nil,nil
+    screen="Pulpit"
+end
+function K.leaveDriver()
+    K.loadDriver(nil)
+    menu,K.carView,K.settleBack=false,nil,nil
+    screen="Kierowcy"
+end
+-- Stan kierowcy bez wczytywania: w trasie?, do wypłaty.
+function K.driverState(d)
+    local st=storage.project[K.tripsKey(d)]
+    if type(st)~="table" then st={} end
+    local today,due=todayNoon(),0
+    for _,t in ipairs(st.history or {}) do
+        if not t.settled then
+            local _,e=tripTotals(t,t.finish)
+            due=due+netPay(t,e)-(t.received or 0)
+        end
+    end
+    local a=st.active
+    if a and a.start<=today then
+        local _,e=tripTotals(a,today)
+        due=due+netPay(a,e)
+    end
+    return a~=nil and a.start<=today,due,st
+end
+function K.sortedDrivers(includeDeleted)
+    local list={}
+    for _,d in ipairs(K.empData().drivers) do
+        if includeDeleted or d.state~="deleted" then list[#list+1]=d end
+    end
+    local order={active=1,expired=2,deleted=3}
+    table.sort(list,function(a,b)
+        if a.state~=b.state then return order[a.state]<order[b.state] end
+        local la,lb=K.upperText((a.last or "").." "..(a.first or "")),K.upperText((b.last or "").." "..(b.first or ""))
+        return la<lb
+    end)
+    return list
+end
+
+-- Słownictwo pracodawcy: zaliczkę wypłaca, a nie bierze.
+K.words={["Pobrane zaliczki"]="Wypłacone zaliczki",["Wzięta zaliczka"]="Wypłacona zaliczka"}
+function K.installWords()
+    if K.rawT then return end
+    K.rawT=T
+    T=function(s)
+        if K.isEmployer() and K.words[s] then s=K.words[s] end
+        return K.rawT(s)
+    end
+end
+
+-- Pulpit „Kierowcy”.
+function K.drawDrivers(top)
+    K.flowX,K.flowW=18,354
+    local footer=math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
+    local list=K.sortedDrivers(false)
+    local inTrip,activeCount,dueAll,info=0,0,0,{}
+    for _,d in ipairs(list) do
+        local on,due=K.driverState(d)
+        info[d]={on=on,due=due}
+        if d.state=="active" then
+            activeCount=activeCount+1
+            if on then inTrip=inTrip+1 end
+        end
+        dueAll=dueAll+due
+    end
+    local y=top-56
+    box(18,y-62,354,62,ink)
+    label("KIEROWCY",32,y-24,11,muted,true)
+    label(TF("W trasie: %d z %d",inTrip,activeCount),32,y-48,17,white,true)
+    style.font("HelveticaNeue-Bold")
+    style.fontSize(11)
+    local t=T("DO WYPŁATY")
+    label(t,358-textSize(t),y-24,11,muted,true)
+    local v=money(dueAll)
+    style.fontSize(17)
+    label(v,358-textSize(v),y-48,17,lime,true)
+    y=y-70
+    -- Przeglądy aut firmy: 10 dni przed terminem i po terminie.
+    local shown=0
+    for _,car in ipairs(K.carData().list) do
+        local state,days=K.carWarning(car)
+        if state and shown<3 then
+            shown=shown+1
+            local who={}
+            for _,d in ipairs(list) do
+                if K.carKey(d.reg)==K.carKey(car.reg) then who[#who+1]=K.driverLabel(d) end
+            end
+            box(18,y-40,354,40,{60,24,40})
+            label(car.reg,30,y-26,14,white,true)
+            style.font("HelveticaNeue-Bold")
+            style.fontSize(14)
+            local rx=40+textSize(car.reg)
+            label(shortenedNote(K.warningText(state,days)..(#who>0 and " · "..table.concat(who,", ") or ""),358-rx,11,true),rx,y-25,11,{255,120,120},true)
+            local c=car
+            target(18,y-40,354,40,function() K.openCarWarn(c) end)
+            y=y-46
+        end
+    end
+    if #list==0 then
+        label("Brak kierowców.",18,y-30,17,white,true)
+        label("Dodaj pierwszego kierowcę przyciskiem poniżej.",18,y-54,13,muted)
+    end
+    K.drvScroll=K.drvScroll or {offset=0}
+    local high=y-4
+    local visible=K.listScroll(K.drvScroll,#list,72,high,footer+56)
+    for i=1,math.min(visible,#list-K.drvScroll.offset) do
+        local d=list[K.drvScroll.offset+i]
+        local ry=high-i*72
+        local off=d.state~="active"
+        box(18,ry+4,354,66,off and {48,52,62} or ink)
+        label(shortenedNote(K.driverLabel(d),190,16,true),32,ry+42,16,off and muted or white,true)
+        local sub={}
+        if (d.reg or "")~="" then sub[#sub+1]=d.reg end
+        if (d.note or "")~="" then sub[#sub+1]=d.note end
+        label(shortenedNote(table.concat(sub," · "),190,12),32,ry+18,12,muted)
+        local st=off and T("Wygaszony") or (info[d].on and "● "..T("W trasie") or T("W domu"))
+        style.font("HelveticaNeue-Bold")
+        style.fontSize(12)
+        label(st,316-textSize(st),ry+44,12,(not off and info[d].on) and lime or muted,true)
+        local v=money(info[d].due)
+        style.fontSize(14)
+        label(v,316-textSize(v),ry+18,14,off and muted or white,true)
+        target(18,ry+4,300,66,function() K.openDriver(d) end)
+        -- Edycja kierowcy: przycisk z kropkami po prawej.
+        box(326,ry+14,38,46,card,9)
+        for k=0,2 do dot(345,ry+27+k*10,white,3) end
+        target(322,ry+4,50,66,function() K.editDriver(d) end)
+    end
+    centeredButton(18,footer,354,"+ Dodaj kierowcę",blue,function() K.editDriver(nil) end)
+end
+
+-- Karta kierowcy: Imię, Nazwisko, Rejestracja, Notatka; Wygaś/Przywróć, Usuń.
+function K.editDriver(d)
+    K.drvDraft={driver=d,first=d and d.first or "",last=d and d.last or "",reg=d and d.reg or "",note=d and d.note or ""}
+    flow="drvEdit"
+end
+function K.saveDriver()
+    local e=K.drvDraft
+    if not (e.first:find("%S") or e.last:find("%S")) then return end
+    local data=K.empData()
+    local d=e.driver
+    if not d then
+        d={id=data.nextId,state="active",created=os.time()}
+        data.nextId=data.nextId+1
+        data.drivers[#data.drivers+1]=d
+    end
+    d.first,d.last,d.note=e.first,e.last,e.note
+    d.reg=K.carName(e.reg)
+    if d.reg~="" then
+        local car=K.addCar(d.reg)
+        d.reg=car.reg
+        K.saveCars()
+    end
+    K.saveEmp()
+    flow,K.drvDraft=nil,nil
+end
+function K.drawDriverEdit(x,top,w)
+    local e=K.drvDraft
+    if K.drawInput(x,top,w) then return end
+    label(e.driver and "Kierowca" or "Nowy kierowca",x+16,top-40,20,white,true)
+    local fields={{"first","Imię"},{"last","Nazwisko"},{"reg","Rejestracja"},{"note","Notatka"}}
+    for i,f in ipairs(fields) do
+        local y=top-60-(i-1)*68
+        label(f[2],x+16,y-16,12,muted,true)
+        box(x+10,y-62,w-20,42,card,9)
+        local value=e[f[1]]
+        if value=="" then label(i==4 and "Np. Chłodnia, Kraj" or "Dotknij, aby wpisać",x+24,y-48,14,muted)
+        else label(shortenedNote(value,w-48,15,true),x+24,y-48,15,white,true) end
+        local key,title=f[1],f[2]
+        target(x+10,y-62,w-20,42,function()
+            K.ask(title,e[key],function(text) e[key]=key=="reg" and K.carName(text) or text end)
+        end)
+    end
+    local y=top-60-4*68-8
+    if (e.reg or "")~="" and not K.findCar(e.reg) then
+        label("Nowa rejestracja trafi do listy aut.",x+16,y-14,12,lime,true)
+    end
+    local d=e.driver
+    local half=(w-30)/2
+    if d and not e.confirm then
+        local expired=d.state=="expired"
+        centeredButton(x+10,K.flowBottom+64,half,expired and "Przywróć" or "Wygaś",settingsShade,function()
+            d.state=expired and "active" or "expired"
+            K.saveEmp()
+            flow,K.drvDraft=nil,nil
+        end)
+        centeredButton(x+20+half,K.flowBottom+64,half,"Usuń kierowcę",{187,35,57},function() e.confirm=true end)
+    end
+    local ok=e.first:find("%S") or e.last:find("%S")
+    centeredButton(x+10,K.flowBottom+12,half,"Anuluj",card,function() flow,K.drvDraft=nil,nil end)
+    centeredButton(x+20+half,K.flowBottom+12,half,"Zapisz",ok and blue or card,K.saveDriver)
+    if e.confirm then
+        hits={}
+        local by=K.flowBottom+130
+        box(x+10,by,w-20,170,{40,48,66})
+        label(TF("Usunąć kierowcę %s?",K.driverLabel(d)),x+24,by+136,16,white,true)
+        local lines=K.wrapText(T("Kierowca zniknie z listy. Jego trasy zostaną w raportach."),w-48,13,3)
+        for i,line in ipairs(lines) do label(line,x+24,by+110-(i-1)*18,13,muted) end
+        centeredButton(x+22,by+12,110,"Anuluj",card,function() e.confirm=nil end)
+        centeredButton(x+140,by+12,w-162,"Usuń kierowcę",{187,35,57},function()
+            d.state="deleted"
+            K.saveEmp()
+            flow,K.drvDraft=nil,nil
+        end)
+    end
+end
+K.wideFlows.drvEdit=function(x,top,w) K.drawDriverEdit(x,top,w) end
+
+-- Wybór kierowcy dla auta firmy (ekran auta).
+function K.drawCarDriver(x,top,w)
+    local car=K.carDriverFor
+    label(car.reg,x+16,top-40,20,white,true)
+    label("Przypisz kierowcę",x+16,top-66,13,muted,true)
+    local list=K.sortedDrivers(false)
+    K.carDrvScroll=K.carDrvScroll or {offset=0}
+    local high=top-80
+    local rows={{none=true}}
+    for _,d in ipairs(list) do rows[#rows+1]={d=d} end
+    local visible=K.listScroll(K.carDrvScroll,#rows,46,high,K.flowBottom+64)
+    for i=1,math.min(visible,#rows-K.carDrvScroll.offset) do
+        local r=rows[K.carDrvScroll.offset+i]
+        local y=high-i*46
+        local picked=r.d and K.carKey(r.d.reg)==K.carKey(car.reg)
+        box(x+10,y+3,w-20,42,picked and blue or card,9)
+        label(r.none and T("Brak kierowcy") or K.driverLabel(r.d),x+24,y+17,15,white,true)
+        target(x+10,y+3,w-20,42,function()
+            for _,d in ipairs(list) do
+                if K.carKey(d.reg)==K.carKey(car.reg) then d.reg="" end
+            end
+            if r.d then r.d.reg=car.reg end
+            K.saveEmp()
+            flow,K.carDriverFor=nil,nil
+        end)
+    end
+    centeredButton(x+10,K.flowBottom+12,w-20,"Wróć",card,function() flow,K.carDriverFor=nil,nil end)
+end
+K.wideFlows.carDriver=function(x,top,w) K.drawCarDriver(x,top,w) end
+
+-- Profil pracodawcy: firma, Language, waluta, kopia, tryb.
+function K.drawEmployerProfile(top)
+    K.flowX,K.flowW=18,354
+    if K.drawInput(18,top-50,354) then return end
+    local data=K.empData()
+    box(18,top-150,354,94,ink)
+    label("Nazwa firmy",34,top-82,13,muted,true)
+    box(32,top-138,326,44,card,9)
+    label(data.company~="" and shortenedNote(data.company,300,15,true) or T("Wpisz nazwę firmy"),44,top-124,15,data.company~="" and white or muted,true)
+    target(32,top-138,326,44,function()
+        K.ask("Nazwa firmy",data.company,function(text)
+            if text:find("%S") then data.company=text K.saveEmp() end
+        end)
+    end)
+    local c=currentCurrency()
+    K.languageButton(18,top-209,354,function() picker="lang" end)
+    local buttons={
+        {T("Waluta").." · "..(c.symbol==c.code and c.code or c.code.." "..c.symbol),function() picker="currency" end},
+        {"Kopia zapasowa",function() K.openBackup() end},
+        {"Tryb: Kierowca",function() K.switchRole("driver") end},
+        {"Ekran powitalny",function() welcome,screen="role","Witaj" end},
+    }
+    for i,b in ipairs(buttons) do
+        centeredButton(18+((i-1)%2)*182,top-260-math.floor((i-1)/2)*51,172,b[1],settingsShade,b[2])
+    end
+end
+-- Przełączenie trybu (Profil): dane obu trybów zostają.
+function K.switchRole(role)
+    profile.role=role
+    profile.welcomeDone=true
+    storage.project["driver-profile"]=profile
+    storage.project:flush()
+    setup()
+end
+
+-- Ekran powitalny pracodawcy: nazwa firmy.
+function K.drawEmployerWelcome(top)
+    K.flowX,K.flowW=18,354
+    if K.drawInput(18,top-50,354) then return end
+    local data=K.empData()
+    local y=designHeight/2+120
+    box(18,y-230,354,230,ink)
+    label("Pracodawca",34,y-40,20,white,true)
+    label("Nazwa firmy",34,y-74,13,muted,true)
+    box(32,y-128,326,44,card,9)
+    label(data.company~="" and shortenedNote(data.company,300,15,true) or T("Wpisz nazwę firmy"),44,y-114,15,data.company~="" and white or muted,true)
+    target(32,y-128,326,44,function()
+        K.ask("Nazwa firmy",data.company,function(text) data.company=text end)
+    end)
+    label("Prowadzisz rozliczenia swoich kierowców.",34,y-152,12,muted)
+    local ok=data.company:find("%S")
+    centeredButton(32,y-214,108,"Wróć",card,function() welcome="role" end)
+    centeredButton(150,y-214,208,"Rozpocznij",ok and blue or card,function()
+        if not ok then return end
+        K.saveEmp()
+        K.switchRole("employer")
+    end)
+end
+
+-- ===== Raporty pracodawcy =====
+function K.repState()
+    if not K.rep then
+        local data=K.empData()
+        local saved=data.report or {}
+        local today=todayNoon()
+        K.rep={mode=saved.mode or 2,anchor=today,first=today-30*86400,last=today,
+            sort=saved.sort or "name",desc=saved.desc or false,sel={},query=""}
+        if saved.sel then
+            for _,id in ipairs(saved.sel) do K.rep.sel[id]=true end
+        else
+            for _,d in ipairs(data.drivers) do if d.state=="active" then K.rep.sel[d.id]=true end end
+        end
+    end
+    return K.rep
+end
+function K.saveRep()
+    local r=K.rep
+    local sel={}
+    for id,on in pairs(r.sel) do if on then sel[#sel+1]=id end end
+    K.empData().report={mode=r.mode,sort=r.sort,desc=r.desc,sel=sel}
+    K.saveEmp()
+    r.cache=nil
+end
+-- Podsumowanie jednego kierowcy (bez zmiany wczytanego kierowcy).
+function K.aggregateFor(d,first,last,today)
+    local a,h,p=activeTrip,tripHistory,K.pending
+    local st=storage.project[K.tripsKey(d)]
+    if type(st)~="table" then st={} end
+    activeTrip,tripHistory=st.active,st.history or {}
+    local ok,res=pcall(aggregate,first,last,today)
+    activeTrip,tripHistory,K.pending=a,h,p
+    if not ok then error(res) end
+    return res
+end
+function K.repRows(first,last)
+    local r=K.repState()
+    local key=first..":"..last..":"..r.sort..tostring(r.desc)
+    if r.cache and r.cacheKey==key then return r.cache end
+    local rows,total={},{days=0,trips=0,earned=0,bonuses=0,advances=0,plus=0,minus=0,net=0}
+    for _,d in ipairs(K.sortedDrivers(true)) do
+        if r.sel[d.id] then
+            local data=K.aggregateFor(d,first,last,todayNoon())
+            local row={d=d,days=data.days,trips=data.trips,earned=data.earned,
+                bonuses=entryTotal(data,"bonuses"),advances=entryTotal(data,"advances"),
+                plus=entryTotal(data,"extrasPlus"),minus=entryTotal(data,"extrasMinus"),net=data.paid+data.unpaid}
+            rows[#rows+1]=row
+            for k in pairs(total) do total[k]=total[k]+row[k] end
+        end
+    end
+    local field={name=nil,net="net",bonuses="bonuses",advances="advances",days="days"}
+    table.sort(rows,function(a,b)
+        local fa=field[r.sort]
+        if fa and a[fa]~=b[fa] then
+            if r.desc then return a[fa]<b[fa] end
+            return a[fa]>b[fa]
+        end
+        local la,lb=K.upperText((a.d.last or "").." "..(a.d.first or "")),K.upperText((b.d.last or "").." "..(b.d.first or ""))
+        if r.sort=="name" and r.desc then return la>lb end
+        return la<lb
+    end)
+    r.cache,r.cacheKey,r.total=rows,key,total
+    return rows
+end
+function K.drawReports(top)
+    K.flowX,K.flowW=18,354
+    local footer=math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
+    local r=K.repState()
+    local today=todayNoon()
+    if r.picker then
+        local p=r.picker
+        box(18,top-482,354,414,ink)
+        drawMonth(18,top-62,354,p,p.field=="first" and "Data od" or "Data do",function(date)
+            r[p.field]=date
+            r.picker,r.cache=nil,nil
+        end)
+        centeredButton(28,top-467,334,"Anuluj",card,function() r.picker=nil end)
+        return
+    end
+    -- Kierowcy w raporcie.
+    local count,all=0,0
+    for _,d in ipairs(K.empData().drivers) do
+        all=all+1
+        if r.sel[d.id] then count=count+1 end
+    end
+    centeredButton(18,top-100,354,TF("Kierowcy: %d z %d",count,all).."  ▾",ink,function()
+        r.pickScroll={offset=0}
+        flow="repPick"
+    end)
+    -- Okres.
+    local names={"Od – do","Miesiąc","Kwartał","Rok"}
+    local qw=(354-24)/4
+    for i,title in ipairs(names) do
+        local mode=i
+        centeredButton(18+(i-1)*(qw+8),top-150,qw,title,r.mode==i and blue or ink,function()
+            r.mode=mode
+            K.saveRep()
+        end)
+    end
+    local first,last,title=periodBounds(r.mode,r.anchor)
+    if r.mode==1 then
+        first,last=r.first,r.last
+        for i,field in ipairs({"first","last"}) do
+            local key=field
+            local date=r[key]
+            centeredButton(18+(i-1)*181,top-200,173,(i==1 and T("Od") or T("Do")).."  "..os.date("%d.%m.%Y",date),card,function()
+                local t=os.date("*t",date)
+                r.picker={year=t.year,month=t.month,selected=date,field=key}
+            end)
+        end
+    else
+        box(18,top-200,354,43,ink)
+        style.font("HelveticaNeue-Bold")
+        style.fontSize(16)
+        label(title,195-textSize(title)/2,top-188,16,white,true)
+        for _,dir in ipairs({-1,1}) do
+            local step=dir
+            centeredButton(dir<0 and 18 or 325,top-200,47,dir<0 and "‹" or "›",card,function()
+                local t=os.date("*t",first)
+                r.anchor=noon(t.year,t.month+step*({1,1,3,12})[r.mode],1)
+                r.cache=nil
+            end)
+        end
+    end
+    if first>last then
+        label("Data końcowa jest wcześniejsza niż początek.",22,top-240,14,white,true)
+        return
+    end
+    local rows=K.repRows(first,last)
+    local tot=r.total
+    -- Suma.
+    local y=top-208
+    box(18,y-96,354,96,ink)
+    label("RAZEM",32,y-22,11,muted,true)
+    style.font("HelveticaNeue-Bold")
+    style.fontSize(20)
+    local v=money(tot.net)
+    label(v,358-textSize(v),y-30,20,lime,true)
+    label(TP(tot.trips,"%d trasa","%d trasy","%d tras").." · "..TP(tot.days,"%d dzień","%d dni","%d dni"),32,y-44,13,white,true)
+    label(T("Dniówki")..": "..money(tot.earned),32,y-64,12,muted,true)
+    label(T("Bonusy")..": "..money(tot.bonuses),200,y-64,12,yellow,true)
+    label(T("Wypłacone zaliczki")..": "..money(tot.advances),32,y-84,12,orange,true)
+    label(T("Inne")..": "..money(tot.plus-tot.minus),250,y-84,12,credit,true)
+    y=y-104
+    -- Sortowanie.
+    label("Sortuj:",18,y-16,12,muted,true)
+    local sorts={{"name","Nazwisko"},{"net","Zarobki"},{"bonuses","Bonusy"},{"advances","Zaliczki"},{"days","Dni"}}
+    local sw=(354-32)/5
+    for i,sdef in ipairs(sorts) do
+        local bx=18+(i-1)*(sw+8)
+        local on=r.sort==sdef[1]
+        if on then box(bx-2,y-58,sw+4,38,blue,9) end
+        local arrow=on and (r.desc and " ▲" or " ▼") or ""
+        if on and sdef[1]=="name" then arrow=r.desc and " ▼" or " ▲" end
+        centeredButton(bx,y-56,sw,T(sdef[2])..arrow,card,function()
+            if r.sort==sdef[1] then r.desc=not r.desc else r.sort,r.desc=sdef[1],false end
+            K.saveRep()
+        end)
+    end
+    y=y-64
+    -- Tabela kierowców.
+    if #rows==0 then label("Zaznacz kierowców do raportu.",18,y-24,14,muted,true) end
+    r.scroll=r.scroll or {offset=0}
+    local high=y
+    local visible=K.listScroll(r.scroll,#rows,58,high,footer+56)
+    for i=1,math.min(visible,#rows-r.scroll.offset) do
+        local row=rows[r.scroll.offset+i]
+        local ry=high-i*58
+        local d=row.d
+        box(18,ry+4,354,52,d.state=="active" and card or {48,52,62})
+        local name=K.driverLabel(d)
+        if d.state=="deleted" then name=name.." ("..T("usunięty")..")"
+        elseif d.state=="expired" then name=name.." ("..T("wygaszony")..")" end
+        label(shortenedNote(name,200,14,true),30,ry+32,14,white,true)
+        style.font("HelveticaNeue-Bold")
+        style.fontSize(15)
+        local nv=money(row.net)
+        label(nv,360-textSize(nv),ry+31,15,lime,true)
+        local line=TP(row.days,"%d dzień","%d dni","%d dni").." · "..T("Bonusy")..": "..moneyShort(row.bonuses).." · "..T("Zaliczki")..": "..moneyShort(row.advances)
+        label(shortenedNote(line,330,11,true),30,ry+12,11,muted,true)
+        target(18,ry+4,354,52,function()
+            -- Raport tego kierowcy za ten sam okres.
+            K.openDriver(d)
+            report={mode=r.mode,anchor=r.anchor,first=r.first,last=r.last}
+            screen="Podsumowanie"
+        end)
+    end
+    centeredButton(18,footer,354,"CSV / Excel",green,function() K.exportReportCSV(rows,tot,first,last,title) end)
+end
+function K.exportReportCSV(rows,tot,first,last,title)
+    local english=LANG=="en"
+    local sep=english and "," or ";"
+    local function amount(cents)
+        local text=string.format("%.2f",(cents or 0)/100)
+        if not english then text=(text:gsub("%.",",")) end
+        return text
+    end
+    local function cell(value)
+        value=tostring(value or "")
+        if value:find('[";,\n]') then value='"'..value:gsub('"','""')..'"' end
+        return value
+    end
+    local lines={cell(K.empData().company)..sep..cell(os.date("%d.%m.%Y",first).." – "..os.date("%d.%m.%Y",last))}
+    local header={"Kierowca","Rejestracja","Notatka","Status","Trasy","Dni w trasie","Dniówki","Bonusy","Wypłacone zaliczki","Inne dodatki","Inne potrącenia","Do wypłaty"}
+    local row={}
+    for i,h in ipairs(header) do row[i]=cell(T(h)) end
+    lines[#lines+1]=table.concat(row,sep)
+    local status={active="Aktywny",expired="Wygaszony",deleted="Usunięty"}
+    for _,r in ipairs(rows) do
+        local d=r.d
+        lines[#lines+1]=table.concat({cell(K.driverLabel(d)),cell(d.reg),cell(d.note),cell(T(status[d.state])),
+            tostring(r.trips),tostring(r.days),amount(r.earned),amount(r.bonuses),amount(r.advances),
+            amount(r.plus),amount(r.minus),amount(r.net)},sep)
+    end
+    lines[#lines+1]=table.concat({cell(T("Razem")),"","","",tostring(tot.trips),tostring(tot.days),amount(tot.earned),
+        amount(tot.bonuses),amount(tot.advances),amount(tot.plus),amount(tot.minus),amount(tot.net)},sep)
+    local name="KierO_raport_"..os.date("%d%m%y",first).."_"..os.date("%d%m%y",last)..".csv"
+    K.shareData(name,function() return "\239\187\191"..table.concat(lines,"\r\n").."\r\n" end,"text/csv")
+end
+-- Wybór kierowców do raportu: wyszukiwarka, skróty, grupy.
+function K.drawRepPick(x,top,w)
+    local r=K.repState()
+    if K.drawInput(x,top,w) then return end
+    label("Kierowcy w raporcie",x+16,top-40,19,white,true)
+    box(x+10,top-94,w-20,40,card,9)
+    label(r.query~="" and r.query or T("Szukaj: nazwisko, rejestracja, notatka"),x+24,top-80,14,r.query~="" and white or muted,r.query~="")
+    target(x+10,top-94,w-20,40,function()
+        K.ask("Szukaj",r.query,function(text) r.query=text r.pickScroll={offset=0} end)
+    end)
+    local q=K.upperText(r.query or "")
+    local function matches(d)
+        if q=="" then return true end
+        local hay=K.upperText(K.driverLabel(d).." "..(d.reg or "").." "..(d.note or ""))
+        return hay:find(q,1,true)~=nil
+    end
+    local all=K.sortedDrivers(true)
+    local rows={}
+    local titles={active="Aktywni",expired="Wygaszeni",deleted="Usunięci"}
+    local last
+    for _,d in ipairs(all) do
+        if matches(d) then
+            if d.state~=last then rows[#rows+1]={title=titles[d.state]} last=d.state end
+            rows[#rows+1]={d=d}
+        end
+    end
+    local bw=(w-44)/4
+    local shortcuts={
+        {"Wszyscy",function() for _,d in ipairs(all) do r.sel[d.id]=true end end},
+        {"Aktywni",function() r.sel={} for _,d in ipairs(all) do if d.state=="active" then r.sel[d.id]=true end end end},
+        {"Wyczyść",function() r.sel={} end},
+        {"Widoczni",function() for _,row in ipairs(rows) do if row.d then r.sel[row.d.id]=true end end end},
+    }
+    for i,sc in ipairs(shortcuts) do
+        centeredButton(x+10+(i-1)*(bw+8),top-146,bw,sc[1],settingsShade,function() sc[2]() K.saveRep() end)
+    end
+    local high=top-152
+    local visible=K.listScroll(r.pickScroll,#rows,44,high,K.flowBottom+64)
+    for i=1,math.min(visible,#rows-r.pickScroll.offset) do
+        local row=rows[r.pickScroll.offset+i]
+        local y=high-i*44
+        if row.title then
+            label(row.title,x+16,y+14,12,muted,true)
+        else
+            local d=row.d
+            box(x+10,y+3,w-20,40,card,9)
+            K.checkCircle(x+32,y+23,r.sel[d.id])
+            local sub=(d.reg or "")..((d.note or "")~="" and " · "..d.note or "")
+            label(shortenedNote(K.driverLabel(d),150,14,true),x+50,y+16,14,d.state=="active" and white or muted,true)
+            label(shortenedNote(sub,w-230,11),x+w-24-math.min(w-230,textSize(sub)),y+17,11,muted)
+            target(x+10,y+3,w-20,40,function()
+                r.sel[d.id]=not r.sel[d.id] or nil
+                K.saveRep()
+            end)
+        end
+    end
+    centeredButton(x+10,K.flowBottom+12,w-20,"Gotowe",blue,function() flow=nil end)
+end
+K.wideFlows.repPick=function(x,top,w) K.drawRepPick(x,top,w) end
 
 local function drawMenu(top)
     hits = {}
@@ -4607,6 +5354,16 @@ local function drawMenu(top)
         {title="DZIAŁANIA",shade=documentShade,items={"Wyślij dokumenty","Dokumenty"}},
         {title="USTAWIENIA",shade=settingsShade,items={"Profil"}}
     }
+    if K.isEmployer() then
+        groups={{title="FIRMA",shade=documentShade,items={"Kierowcy","Raporty","Auta"}}}
+        if K.driver then
+            local items={"Pulpit","Historia tras","Podsumowanie"}
+            if not K.readOnly() then table.insert(items,2,activeTrip and "Koniec trasy" or "Start trasy") end
+            table.insert(groups,1,{title=K.upperText(K.driverLabel(K.driver)),shade=ink,items=items})
+            table.insert(groups,2,{title="NOTATKI",shade={35,45,68},items={memoScreen}})
+        end
+        groups[#groups+1]={title="USTAWIENIA",shade=settingsShade,items={"Profil"}}
+    end
     local space=math.max(0,y-((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale-10)
     local itemCount=0
     for _,group in ipairs(groups) do itemCount=itemCount+#group.items end
@@ -4639,6 +5396,8 @@ local function drawMenu(top)
                     if item==memoScreen then memo={scroll={limit=0,offset=0,step=108}} end
                     if item=="Podsumowanie" then report=nil end
                     if item=="Auta" then K.carView,K.carsScroll=nil,nil end
+                    if item=="Kierowcy" then K.leaveDriver() return end
+                    if item=="Raporty" and K.rep then K.rep.cache=nil end
                     if item=="Historia tras" then historyScroll.offset,historyScroll.drag=0,nil end
                     settlementPage=1
                     menu,screen=false,item
@@ -4682,22 +5441,25 @@ function draw()
     box(18,top-46,46,44,ink)
     for i=0,2 do dot(33+i*8,top-24,white,4) end
     local titleWidth
-    if screen=="Pulpit" and entryIcons.logo then
+    if (screen=="Pulpit" or screen=="Kierowcy") and entryIcons.logo then
         local logoHeight=24
         titleWidth=logoHeight*239/69
         style.spriteMode(CENTER)
         sprite(entryIcons.logo,77+titleWidth/2,top-24,titleWidth,logoHeight)
     else
         local homeSpace=(screen=="Rozliczenia") and 100 or 54
+        if K.isEmployer() and screen=="Pulpit" then homeSpace=54 end
         titleWidth=fitLabel(K.screenTitle(),77,top-34,24,white,true,372-77-homeSpace)
     end
     if screen=="Profil" then
-        drawProfile(top)
-    elseif screen=="Pulpit" then
+        if K.isEmployer() then K.drawEmployerProfile(top) else drawProfile(top) end
+    elseif screen=="Raporty" then
+        K.drawReports(top)
+    elseif screen=="Pulpit" or screen=="Kierowcy" then
         -- Nazwisko WIELKIMI literami, 16 pt; mniejsze tylko gdy nie mieści się obok logo.
-        local name=K.upperText(driverName())
+        local name=K.upperText(screen=="Kierowcy" and K.empData().company or driverName())
         if name~="" then
-            local available=372-77-titleWidth-14
+            local available=372-77-titleWidth-14-((K.isEmployer() and screen=="Pulpit") and 54 or 0)
             local size=16
             style.font("HelveticaNeue")
             style.fontSize(size)
@@ -4706,9 +5468,9 @@ function draw()
                 style.fontSize(size)
             end
             name=shortenedNote(name,available,size)
-            label(name,372-textSize(name),top-31+(16-size)/2,size,white)
+            label(name,372-((K.isEmployer() and screen=="Pulpit") and 54 or 0)-textSize(name),top-31+(16-size)/2,size,white)
         end
-        drawDashboard(top)
+        if screen=="Kierowcy" then K.drawDrivers(top) else drawDashboard(top) end
     elseif screen=="Rozliczenia" then
         drawSettlement(top,receiptTrip)
         button(281,top-46,91,44,"‹ Wróć",ink,function()
@@ -4734,7 +5496,7 @@ function draw()
         K.drawBackup(top)
     end
     -- Przy uruchomieniu między trasami: notatki „Przed wyjazdem”.
-    if K.showBefore and screen=="Pulpit" and not flow and not activeTrip then
+    if K.showBefore and screen=="Pulpit" and not flow and not activeTrip and not K.isEmployer() then
         if #K.beforeMemos()==0 then K.showBefore=false else
             hits={}
             style.fill(0,0,0,120)
@@ -4762,7 +5524,8 @@ function draw()
         menu=not menu
     end)
     -- Domek: powrót na Pulpit z każdego ekranu poza Pulpitem i Rozliczeniami.
-    if screen~="Pulpit" and screen~="Rozliczenia" then
+    local homeScreen=K.isEmployer() and "Kierowcy" or "Pulpit"
+    if screen~=homeScreen and screen~="Rozliczenia" then
         box(326,top-46,46,44,ink)
         K.homeIcon(349,top-24,white)
         local blocked=(docs and docs.confirm) or (screen==memoScreen and memo and memo.confirm)

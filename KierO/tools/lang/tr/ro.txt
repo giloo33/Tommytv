@@ -471,3 +471,56 @@
 471|Acest vehicul este deja în listă.
 472|Ștergi vehiculul %s?
 473|Vehiculul dispare din listă. Decontările curselor păstrează numărul.
+474|Zi liberă
+475|Cursă în desfășurare
+476|Cursă încheiată
+477|NU CÂȘTIGI
+478|Activi
+479|Activ
+480|Fără șofer
+481|Niciun șofer.
+482|DE PLATĂ
+483|Zile
+484|Adaugă primul șofer cu butonul de mai jos.
+485|ȘOFERI
+486|Șofer dezactivat – doar vizualizare.
+487|Șoferul dispare din listă. Cursele lui rămân în rapoarte.
+488|Șoferi
+489|Șoferi în raport
+490|Șoferi: %d din %d
+491|Trimestru
+492|Lună
+493|Numele firmei
+494|Un număr nou intră în lista de vehicule.
+495|Șofer nou
+496|Ții evidența plăților șoferilor tăi.
+497|Atribuie șofer
+498|TOTAL
+499|An
+500|Caută
+501|Caută: nume, număr, notă
+502|Mod: Șofer
+503|Mod: Angajator
+504|Șterși
+505|Șters
+506|Ștergi șoferul %s?
+507|Șterge șoferul
+508|Acasă
+509|În cursă: %d din %d
+510|Vizibili
+511|Toți
+512|Golește
+513|Dezactivați
+514|Dezactivat
+515|Dezactivează
+516|Avans plătit
+517|Avansuri plătite
+518|Introdu numele firmei
+519|Câștiguri
+520|Selectează șoferii pentru raport.
+521|niciunul
+522|șters
+523|dezactivat
+524|+ Adaugă șofer
+525|Rapoarte
+526|FIRMĂ

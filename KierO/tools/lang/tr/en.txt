@@ -471,3 +471,56 @@
 471|This vehicle is already on the list.
 472|Delete vehicle %s?
 473|The vehicle will be removed from the list. Trip settlements keep the registration.
+474|Day off
+475|Trip in progress
+476|Trip finished
+477|NOT EARNING
+478|Active
+479|Active
+480|No driver
+481|No drivers.
+482|TO PAY
+483|Days
+484|Add your first driver with the button below.
+485|DRIVERS
+486|This driver is deactivated – view only.
+487|The driver disappears from the list. Their trips stay in reports.
+488|Drivers
+489|Drivers in report
+490|Drivers: %d of %d
+491|Quarter
+492|Month
+493|Company name
+494|A new plate is added to the vehicle list.
+495|New driver
+496|You keep the accounts of your drivers.
+497|Assign driver
+498|TOTAL
+499|Year
+500|Search
+501|Search: name, plate, note
+502|Mode: Driver
+503|Mode: Employer
+504|Removed
+505|Removed
+506|Remove driver %s?
+507|Remove driver
+508|At home
+509|On the road: %d of %d
+510|Visible
+511|All
+512|Clear
+513|Deactivated
+514|Deactivated
+515|Deactivate
+516|Advance paid
+517|Advances paid
+518|Enter company name
+519|Earnings
+520|Select drivers for the report.
+521|none
+522|removed
+523|deactivated
+524|+ Add driver
+525|Reports
+526|COMPANY

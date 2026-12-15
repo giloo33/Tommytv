@@ -471,3 +471,56 @@
 471|Dieses Fahrzeug ist bereits in der Liste.
 472|Fahrzeug %s löschen?
 473|Das Fahrzeug verschwindet aus der Liste. Tourabrechnungen behalten das Kennzeichen.
+474|Freier Tag
+475|Tour läuft
+476|Tour beendet
+477|KEIN VERDIENST
+478|Aktiv
+479|Aktiv
+480|Kein Fahrer
+481|Keine Fahrer.
+482|AUSZUZAHLEN
+483|Tage
+484|Füge den ersten Fahrer mit der Taste unten hinzu.
+485|FAHRER
+486|Fahrer ist deaktiviert – nur Ansicht.
+487|Der Fahrer verschwindet aus der Liste. Seine Touren bleiben in den Berichten.
+488|Fahrer
+489|Fahrer im Bericht
+490|Fahrer: %d von %d
+491|Quartal
+492|Monat
+493|Firmenname
+494|Ein neues Kennzeichen kommt in die Fahrzeugliste.
+495|Neuer Fahrer
+496|Du führst die Abrechnungen deiner Fahrer.
+497|Fahrer zuweisen
+498|GESAMT
+499|Jahr
+500|Suchen
+501|Suche: Name, Kennzeichen, Notiz
+502|Modus: Fahrer
+503|Modus: Arbeitgeber
+504|Gelöscht
+505|Gelöscht
+506|Fahrer %s löschen?
+507|Fahrer löschen
+508|Zu Hause
+509|Unterwegs: %d von %d
+510|Sichtbare
+511|Alle
+512|Leeren
+513|Deaktiviert
+514|Deaktiviert
+515|Deaktivieren
+516|Vorschuss ausgezahlt
+517|Ausgezahlte Vorschüsse
+518|Firmenname eingeben
+519|Verdienst
+520|Wähle Fahrer für den Bericht.
+521|keine
+522|gelöscht
+523|deaktiviert
+524|+ Fahrer hinzufügen
+525|Berichte
+526|FIRMA

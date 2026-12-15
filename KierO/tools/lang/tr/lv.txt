@@ -471,3 +471,56 @@
 471|Šis auto jau ir sarakstā.
 472|Dzēst auto %s?
 473|Auto pazudīs no saraksta. Reisu norēķinos numurs paliks.
+474|Brīvdiena
+475|Reiss notiek
+476|Reiss pabeigts
+477|NEPELNI
+478|Aktīvie
+479|Aktīvs
+480|Nav vadītāja
+481|Nav vadītāju.
+482|IZMAKSĀT
+483|Dienas
+484|Pievienojiet pirmo vadītāju ar pogu zemāk.
+485|VADĪTĀJI
+486|Vadītājs deaktivizēts – tikai skatīšana.
+487|Vadītājs pazudīs no saraksta. Viņa reisi paliks atskaitēs.
+488|Vadītāji
+489|Vadītāji atskaitē
+490|Vadītāji: %d no %d
+491|Ceturksnis
+492|Mēnesis
+493|Uzņēmuma nosaukums
+494|Jauns numurs tiks pievienots auto sarakstam.
+495|Jauns vadītājs
+496|Jūs kārtojat savu vadītāju norēķinus.
+497|Piešķirt vadītāju
+498|KOPĀ
+499|Gads
+500|Meklēt
+501|Meklēt: uzvārds, numurs, piezīme
+502|Režīms: Vadītājs
+503|Režīms: Darba devējs
+504|Dzēstie
+505|Dzēsts
+506|Dzēst vadītāju %s?
+507|Dzēst vadītāju
+508|Mājās
+509|Reisā: %d no %d
+510|Redzamie
+511|Visi
+512|Notīrīt
+513|Deaktivizētie
+514|Deaktivizēts
+515|Deaktivizēt
+516|Izmaksātais avanss
+517|Izmaksātie avansi
+518|Ievadiet uzņēmuma nosaukumu
+519|Ienākumi
+520|Atzīmējiet vadītājus atskaitei.
+521|nav
+522|dzēsts
+523|deaktivizēts
+524|+ Pievienot vadītāju
+525|Atskaites
+526|UZŅĒMUMS
