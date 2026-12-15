@@ -129,6 +129,7 @@ function setup()
     setLanguage(settings and settings.lang or "pl")
     setCurrency(settings and settings.currency or defaultCurrency())
     welcome=nil
+    K.checkData,K.showBefore=nil,not activeTrip
     if profile.welcomeDone~=true or not profile.first:find("%S") or not profile.last:find("%S") then
         welcome=settings and "role" or "lang"
         screen="Witaj"
@@ -427,10 +428,7 @@ local function openTripFlow()
         tripDraft = {year=today.year,month=today.month,selected=todayNoon()}
         flow = "finishDate"
     else
-        local today = os.date("*t")
-        tripDraft = {year=today.year,month=today.month,selected=todayNoon(),
-            rate="",firstRate="",full=true}
-        flow = "date"
+        K.beginStart()
     end
 end
 
@@ -918,6 +916,9 @@ local function activateTrip(ongoing)
     if startConflict(trip.start) then return end
     activeTrip=trip
     persistTrips()
+    -- Lista „Przed wyjazdem” znika po starcie trasy (notatki zostają).
+    storage.project["kiero-before-trip"]={}
+    storage.project:flush()
     flow,tripDraft,flowError,menu,screen = nil,nil,nil,false,"Pulpit"
 end
 
@@ -1103,7 +1104,8 @@ local function drawFinishRate(x,top,w)
 end
 
 local function closeTrip()
-    if flow~="finish" or not tripDraft or not tripDraft.preview then return end
+    local closing={finish=true,tripNotesAsk=true,tripNotes=true}
+    if not closing[flow] or not tripDraft or not tripDraft.preview then return end
     if finishProblem(tripDraft.selected) then flow="finishDate" return end
     settlementPage = 1
     tripHistory[#tripHistory+1] = tripDraft.preview
@@ -1602,8 +1604,375 @@ local function drawFinish(x,top,w)
     label("Potwierdź zakończenie trasy.",x+14,top-411,14,white,true)
     button(x+10,top-478,72,46,"Anuluj",card,cancelFinish)
     button(x+87,top-478,58,46,"Wróć",card,function() flow=tripDraft.origin and "entryCalendar" or "finishRate" end)
-    button(x+150,top-478,w-160,46,tripDraft.origin and "Zapisz trasę" or "Zakończ trasę",orange,closeTrip,ink)
+    button(x+150,top-478,w-160,46,tripDraft.origin and "Zapisz trasę" or "Zakończ trasę",orange,function()
+        if tripDraft.origin or tripDraft.notesAsked then closeTrip() else flow="tripNotesAsk" end
+    end,ink)
 end
+
+-- ===== Lista kontrolna, „Przed wyjazdem”, notatki na następną trasę =====
+-- Domyślne pozycje listy kontrolnej (klucze tłumaczeń); id są stałe.
+K.checkDefaults={
+    {id="d1",name="Prawo jazdy"},
+    {id="d2",name="Dowód osobisty"},
+    {id="d3",name="Paszport (wjazd do UK)"},
+    {id="d4",name="Karta kierowcy (tachograf)"},
+    {id="d5",name="Karta EKUZ"},
+    {id="d6",name="Dowód rejestracyjny (ciągnik i naczepa)"},
+    {id="d7",name="Ubezpieczenie OC / Zielona Karta"},
+    {id="d8",name="Licencja transportowa (wypis)"},
+    {id="d9",name="Świadectwo kwalifikacji (kod 95)"},
+    {id="d10",name="Zaświadczenie A1 / delegowanie"},
+    {id="d11",name="Karty paliwowe"},
+    {id="d12",name="Karty płatnicze i gotówka"},
+    {id="d13",name="Telefon i ładowarka"},
+    {id="d14",name="Leki"},
+    {id="d15",name="Okulary (jeśli wpisane w prawo jazdy)"},
+}
+
+-- Zapis: {order={id...}, hidden={id=true}, custom={id=nazwa}}
+function K.checklist()
+    if not K.checkData then
+        local data=storage.project["kiero-checklist"] or {}
+        data.order=data.order or {}
+        data.hidden=data.hidden or {}
+        data.custom=data.custom or {}
+        local known={}
+        for _,id in ipairs(data.order) do known[id]=true end
+        for _,item in ipairs(K.checkDefaults) do
+            if not known[item.id] then data.order[#data.order+1]=item.id end
+        end
+        K.checkData=data
+    end
+    return K.checkData
+end
+
+function K.saveChecklist()
+    storage.project["kiero-checklist"]=K.checkData
+    storage.project:flush()
+end
+
+function K.checkName(id)
+    local data=K.checklist()
+    if data.custom[id] then return data.custom[id],true end
+    for _,item in ipairs(K.checkDefaults) do
+        if item.id==id then return T(item.name),false end
+    end
+end
+
+-- Pozycje w kolejności; visibleOnly pomija ukryte domyślne.
+function K.checkItems(visibleOnly)
+    local data=K.checklist()
+    local list={}
+    for _,id in ipairs(data.order) do
+        local name,custom=K.checkName(id)
+        if name and not (visibleOnly and data.hidden[id]) then
+            list[#list+1]={id=id,name=name,custom=custom,hidden=data.hidden[id]}
+        end
+    end
+    return list
+end
+
+-- Notatki mają stały identyfikator (lista „Przed wyjazdem” przetrwa restart).
+function K.memoId(item)
+    if not item.id then
+        K.idSeq=(K.idSeq or 0)+1
+        item.id=os.time().."-"..K.idSeq
+    end
+    return item.id
+end
+
+function K.beforeIds()
+    return storage.project["kiero-before-trip"] or {}
+end
+
+function K.beforeMemos()
+    local byId={}
+    for _,item in ipairs(memos) do if item.id then byId[item.id]=item end end
+    local list={}
+    for _,id in ipairs(K.beforeIds()) do
+        if byId[id] then list[#list+1]=byId[id] end
+    end
+    return list
+end
+
+function K.setBefore(ids)
+    storage.project["kiero-before-trip"]=ids
+    storage.project:flush()
+end
+
+-- Kółko do zaznaczania (lista kontrolna, notatki).
+function K.checkCircle(x,y,on)
+    dot(x,y,on and green or white,22)
+    dot(x,y,on and green or ink,18)
+    if on then
+        K.strokeLine(x-5,y,x-1.5,y-4,2.4,white)
+        K.strokeLine(x-1.5,y-4,x+6,y+5,2.4,white)
+    end
+end
+
+-- Przewijanie list w oknach (przeciąganie palcem obsługuje touched()).
+function K.listScroll(state,count,rowHeight,high,low)
+    state.step=rowHeight
+    local visible=math.max(1,math.floor((high-low)/rowHeight))
+    state.limit=math.max(0,count-visible)
+    state.offset=math.min(state.offset or 0,state.limit)
+    state.high,state.low=high,low
+    K.dragScroll=state
+    if state.limit>0 then
+        local track=high-low
+        local thumb=math.max(16,track*visible/count)
+        box(K.flowX+K.flowW-8,high-thumb-(track-thumb)*state.offset/state.limit,3,thumb,muted,1)
+    end
+    return visible
+end
+
+-- Start trasy: „Przed wyjazdem” (jeśli są notatki) → lista kontrolna → auto → data i stawka.
+function K.beginStart()
+    local today=os.date("*t")
+    tripDraft={year=today.year,month=today.month,selected=todayNoon(),rate="",firstRate="",full=true,
+        ticks={},scroll={offset=0}}
+    flowError=nil
+    if #K.beforeMemos()>0 then flow="beforeTrip" else flow="checklist" end
+end
+
+function K.afterChecklist()
+    if K.carStep then K.carStep() else flow="date" end
+end
+
+-- Lista notatek z kółkami (Przed wyjazdem i wybór przy końcu trasy).
+function K.memoRows(x,top,w,list,high,low,state,isOn,toggle)
+    local visible=K.listScroll(state,#list,44,high,low)
+    for i=1,math.min(visible,#list-state.offset) do
+        local item=list[state.offset+i]
+        local y=high-i*44
+        box(x+10,y+3,w-20,40,card,9)
+        K.checkCircle(x+32,y+23,isOn(item))
+        drawEntryIcon(K.memoCategory(item).icon,x+50,y+16,14,white)
+        local title=item.title and item.title~="" and item.title or item.body
+        label(shortenedNote(title,w-110),x+72,y+15,14,white,true)
+        target(x+10,y+3,w-20,40,function() toggle(item) end)
+    end
+end
+
+function K.drawBeforeTrip(x,top,w,launch)
+    local d=tripDraft or {}
+    label("Przed wyjazdem",x+16,top-44,20,white,true)
+    label("Notatki zapisane po ostatniej trasie:",x+16,top-72,13,muted)
+    local list=K.beforeMemos()
+    K.beforeScroll=K.beforeScroll or {offset=0}
+    K.memoRows(x,top,w,list,top-84,K.flowBottom+70,K.beforeScroll,
+        function(item) return item.done end,
+        function(item) item.done=not item.done saveMemos() end)
+    if launch then
+        centeredButton(x+10,K.flowBottom+12,w-20,"OK",blue,function() K.showBefore=false end)
+    else
+        centeredButton(x+10,K.flowBottom+12,100,"Anuluj",card,function() flow,tripDraft=nil,nil end)
+        centeredButton(x+120,K.flowBottom+12,w-130,"Dalej",blue,function() flow="checklist" end)
+    end
+end
+
+function K.drawChecklist(x,top,w)
+    local d=tripDraft
+    label("Lista kontrolna",x+16,top-44,20,white,true)
+    label("Sprawdź:",x+16,top-72,14,lime,true)
+    local items=K.checkItems(true)
+    local visible=K.listScroll(d.scroll,#items,40,top-84,K.flowBottom+70)
+    for i=1,math.min(visible,#items-d.scroll.offset) do
+        local item=items[d.scroll.offset+i]
+        local y=top-84-i*40
+        K.checkCircle(x+30,y+20,d.ticks[item.id])
+        label(shortenedNote(item.name,w-80,14,true),x+50,y+12,14,white,true)
+        target(x+10,y,w-20,40,function() d.ticks[item.id]=not d.ticks[item.id] or nil end)
+    end
+    if #items==0 then label("Lista jest pusta – edytujesz ją w Profilu.",x+16,top-110,13,muted) end
+    local missing={}
+    for _,item in ipairs(items) do if not d.ticks[item.id] then missing[#missing+1]=item.name end end
+    centeredButton(x+10,K.flowBottom+12,100,"Wróć",card,function()
+        if #K.beforeMemos()>0 then flow="beforeTrip" else flow,tripDraft=nil,nil end
+    end)
+    centeredButton(x+120,K.flowBottom+12,w-130,"Dalej",blue,function()
+        if #missing>0 then d.missing=missing flow="checkWarn" else K.afterChecklist() end
+    end)
+end
+
+function K.drawCheckWarn(x,top,w)
+    local d=tripDraft
+    label("Lista kontrolna",x+16,top-44,20,white,true)
+    label(TP(#d.missing,"Nie zaznaczono %d pozycji:","Nie zaznaczono %d pozycji:","Nie zaznaczono %d pozycji:"),x+16,top-80,15,orange,true)
+    local y=top-110
+    for i,name in ipairs(d.missing) do
+        if y<K.flowBottom+80 then label("…",x+16,y,14,white,true) break end
+        label("• "..shortenedNote(name,w-50,14),x+16,y,14,white)
+        y=y-24
+    end
+    centeredButton(x+10,K.flowBottom+12,(w-30)/2,"Wróć",card,function() flow="checklist" end)
+    centeredButton(x+20+(w-30)/2,K.flowBottom+12,(w-30)/2,"Dalej",blue,K.afterChecklist)
+end
+
+-- Koniec trasy: „Coś na następną trasę?” → wybór notatek → zamknięcie trasy.
+function K.drawTripNotesAsk(x,top,w)
+    label("Coś na następną trasę?",x+16,top-44,20,white,true)
+    local lines={"Wybierz notatki, które KierO pokaże Ci","przed kolejnym wyjazdem, np. „weź CMR-ki","i długopisy”, „kup żarówki”."}
+    for i,l in ipairs(lines) do label(l,x+16,top-80-(i-1)*21,14,muted) end
+    centeredButton(x+10,top-200,w-20,"Wybierz notatki",blue,function()
+        tripDraft.noteIds,tripDraft.noteScroll={},{offset=0}
+        for _,id in ipairs(K.beforeIds()) do tripDraft.noteIds[id]=true end
+        flow="tripNotes"
+    end)
+    centeredButton(x+10,top-252,w-20,"Nie, zakończ trasę",card,function()
+        tripDraft.notesAsked=true
+        closeTrip()
+    end)
+    centeredButton(x+10,K.flowBottom+12,w-20,"Wróć",card,function() flow="finish" end)
+end
+
+function K.drawTripNotes(x,top,w)
+    local d=tripDraft
+    label("Na następną trasę",x+16,top-44,20,white,true)
+    for i,cat in ipairs(K.memoCategories) do
+        local key=cat.color
+        K.categoryButton(x+10+(i-1)*((w-20)/3+0),top-100,(w-20)/3-8,36,cat,d.category==key,function()
+            d.category=d.category~=key and key or nil
+            d.noteScroll.offset=0
+        end)
+    end
+    centeredButton(x+10,top-152,w-20,"+ Nowa notatka",green,function()
+        local draftFlow=tripDraft
+        flow=nil
+        memo={scroll={limit=0,offset=0,step=108},original=nil,draft=memoDraft(todayNoon())}
+        memo.onSaved=function(item) draftFlow.noteIds[K.memoId(item)]=true end
+        memo.onClose=function() screen=K.returnScreen or "Pulpit" memo=nil flow="tripNotes" end
+        K.returnScreen=screen
+        screen=memoScreen
+    end)
+    local list={}
+    for _,item in ipairs(memos) do
+        if not item.done and (not d.category or (item.color or "white")==d.category) then list[#list+1]=item end
+    end
+    if #list==0 then label("Brak niezałatwionych notatek.",x+16,top-190,14,muted) end
+    K.memoRows(x,top,w,list,top-160,K.flowBottom+70,d.noteScroll,
+        function(item) return item.id and d.noteIds[item.id] end,
+        function(item)
+            local id=K.memoId(item)
+            d.noteIds[id]=not d.noteIds[id] or nil
+        end)
+    centeredButton(x+10,K.flowBottom+12,90,"Wróć",card,function() flow="tripNotesAsk" end)
+    centeredButton(x+110,K.flowBottom+12,w-120,"Zapisz i zakończ trasę",orange,function()
+        local ids={}
+        for _,item in ipairs(memos) do
+            if item.id and d.noteIds[item.id] then ids[#ids+1]=item.id end
+        end
+        saveMemos()
+        K.setBefore(ids)
+        d.notesAsked=true
+        closeTrip()
+    end)
+end
+
+-- Edytor listy kontrolnej (Profil → Lista kontrolna).
+-- Kopia zapasowa: pełna wersja w etapie 5, na razie tylko informacja.
+K.openBackup=function()
+    menu,screen=false,"Kopia zapasowa"
+end
+K.drawBackup=function(top)
+    hits={}
+    box(18,top-150,354,90,card)
+    label("Kopia zapasowa",34,top-88,17,white,true)
+    label("Będzie dostępna w następnej wersji.",34,top-118,14,muted)
+end
+
+K.openChecklistEditor=function()
+    K.editor={scroll={offset=0}}
+    menu,screen=false,"Lista kontrolna"
+end
+
+function K.drawChecklistEditor(top)
+    local e=K.editor or {scroll={offset=0}}
+    K.editor=e
+    local data=K.checklist()
+    local footer=math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
+    if e.typing then
+        hits={}
+        e.text=keyboard.text or e.text
+        box(18,top-200,354,140,ink)
+        label(e.typing=="new" and "Nowa pozycja" or "Zmień nazwę",32,top-94,16,white,true)
+        box(30,top-150,330,40,card,9)
+        label(shortenedNote((e.text or "").."|",310,14),42,top-138,14,white)
+        local function close() keyboard.hide() e.typing=nil end
+        centeredButton(30,top-198+0,150,"Anuluj",card,close)
+        centeredButton(190,top-198+0,170,"Gotowe",blue,function()
+            local name=(e.text or ""):gsub("%s+"," "):match("^%s*(.-)%s*$")
+            if name~="" then
+                if e.typing=="new" then
+                    K.idSeq=(K.idSeq or 0)+1
+                    local id="c"..os.time()..K.idSeq
+                    data.custom[id]=name
+                    data.order[#data.order+1]=id
+                else
+                    data.custom[e.typing]=name
+                end
+                K.saveChecklist()
+            end
+            close()
+        end)
+        return
+    end
+    label("Kolejność ▲▼, domyślne można ukryć.",18,top-84,13,muted)
+    local items=K.checkItems(false)
+    K.flowX,K.flowW=18,354
+    local visible=K.listScroll(e.scroll,#items,46,top-96,footer+56)
+    for i=1,math.min(visible,#items-e.scroll.offset) do
+        local index=e.scroll.offset+i
+        local item=items[index]
+        local y=top-96-i*46
+        box(18,y+3,354,42,item.hidden and {33,40,55} or ink,9)
+        label(shortenedNote(item.name,186,13,true),30,y+16,13,item.hidden and muted or white,true)
+        local function move(delta)
+            local order=data.order
+            local a,b
+            for k,id in ipairs(order) do
+                if id==item.id then a=k end
+            end
+            local target=items[index+delta]
+            if not target then return end
+            for k,id in ipairs(order) do if id==target.id then b=k end end
+            order[a],order[b]=order[b],order[a]
+            K.saveChecklist()
+        end
+        button(222,y+7,34,34,"▲",card,function() move(-1) end)
+        button(260,y+7,34,34,"▼",card,function() move(1) end)
+        if item.custom then
+            button(298,y+7,34,34,"✎",card,function()
+                e.typing,e.text=item.id,data.custom[item.id]
+                keyboard.show()
+                keyboard.text=e.text
+            end)
+            button(336,y+7,30,34,"×",deleteRed,function()
+                data.custom[item.id]=nil
+                for k,id in ipairs(data.order) do if id==item.id then table.remove(data.order,k) break end end
+                K.saveChecklist()
+            end)
+        else
+            button(298,y+7,68,34,item.hidden and "Pokaż" or "Ukryj",item.hidden and blue or settingsShade,function()
+                data.hidden[item.id]=not data.hidden[item.id] or nil
+                K.saveChecklist()
+            end)
+        end
+    end
+    centeredButton(18,footer,354,"+ Dodaj",blue,function()
+        e.typing,e.text="new",""
+        keyboard.show()
+        keyboard.text=""
+    end)
+end
+
+K.wideFlows={
+    beforeTrip=function(x,top,w) K.drawBeforeTrip(x,top,w,false) end,
+    checklist=function(x,top,w) K.drawChecklist(x,top,w) end,
+    checkWarn=function(x,top,w) K.drawCheckWarn(x,top,w) end,
+    tripNotesAsk=function(x,top,w) K.drawTripNotesAsk(x,top,w) end,
+    tripNotes=function(x,top,w) K.drawTripNotes(x,top,w) end,
+}
 
 local function drawTripFlow(top)
     hits = {}
@@ -1611,8 +1980,17 @@ local function drawTripFlow(top)
     rect(0,0,390,designHeight)
     local x,w = 94,278
     local height = (flow=="entryCalendar" or (flow=="entryList" and entryDraft.fromWeek)) and 530 or 495
+    if K.wideFlows[flow] then
+        -- Szerokie okna z listami (lista kontrolna, notatki, auta).
+        local footer=math.max(28,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+4)
+        x,w=18,354
+        height=top-10-footer
+        K.flowBottom=footer
+    end
+    K.flowX,K.flowW=x,w
     box(x,top-10-height,w,height,ink)
-    if flow=="payment" then drawPayment(x,top,w)
+    if K.wideFlows[flow] then K.wideFlows[flow](x,top-10,w)
+    elseif flow=="payment" then drawPayment(x,top,w)
     elseif flow=="date" then drawStartDate(x,top,w)
     elseif flow=="finishDate" then drawFinishDate(x,top,w)
     elseif flow=="finishRate" then drawFinishRate(x,top,w)
@@ -3267,6 +3645,7 @@ local function drawMenu(top)
             button(18,y-stride+4,246,stride-4,item,screen==item and blue or group.shade,function()
                 if screen=="Profil" and item~="Profil" then leaveProfile() end
                 if item=="Start trasy" or item=="Koniec trasy" then
+                    menu=false
                     openTripFlow()
                 else
                     if item=="Dokumenty" then resetDocs() else docs=nil end
@@ -3289,6 +3668,7 @@ function draw()
     designHeight = math.min(844,HEIGHT/uiScale)
     left, bottom = (WIDTH-390*uiScale)/2,(HEIGHT-designHeight*uiScale)/2
     hits = {}
+    K.dragScroll=nil
     matrix.push()
     style.push()
     matrix.translate(left,bottom,0)
@@ -3357,6 +3737,22 @@ function draw()
         drawAction(top,actions[screen])
     elseif screen=="Dokumenty" then
         drawDocuments(top)
+    elseif screen=="Lista kontrolna" then
+        K.drawChecklistEditor(top)
+    elseif screen=="Kopia zapasowa" then
+        K.drawBackup(top)
+    end
+    -- Przy uruchomieniu między trasami: notatki „Przed wyjazdem”.
+    if K.showBefore and screen=="Pulpit" and not flow and not activeTrip then
+        if #K.beforeMemos()==0 then K.showBefore=false else
+            hits={}
+            style.fill(0,0,0,120)
+            rect(0,0,390,designHeight)
+            local footer=math.max(28,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+4)
+            K.flowBottom,K.flowX,K.flowW=footer,18,354
+            box(18,footer,354,top-10-footer,ink)
+            K.drawBeforeTrip(18,top-10,354,true)
+        end
     end
 
     if menu then drawMenu(top) end
@@ -3395,9 +3791,10 @@ function touched(touch)
     local x,y=(touch.x-left)/uiScale,(touch.y-bottom)/uiScale
     local inMemos=screen==memoScreen and not memo.draft and not memo.picker and not memo.confirm
     local inDocs=screen=="Dokumenty" and docs and not docs.confirm and not docs.doc
-    local scroll = inDocs and docs.scroll or inMemos and memo.scroll or (screen=="Historia tras" and historyScroll or noteScroll)
-    if (inDocs or inMemos or screen=="Pulpit" or screen=="Historia tras") and not menu and not flow and not (removal and removal.confirm) and scroll.limit>0 then
-        if touch.state==BEGAN and x>=18 and x<=372 and y>=scroll.low and y<=scroll.high then
+    local scroll = K.dragScroll or inDocs and docs.scroll or inMemos and memo.scroll or (screen=="Historia tras" and historyScroll or noteScroll)
+    local free=(inDocs or inMemos or screen=="Pulpit" or screen=="Historia tras") and not menu and not flow and not (removal and removal.confirm)
+    if (K.dragScroll or free) and scroll.limit>0 then
+        if touch.state==BEGAN and x>=18 and x<=372 and y>=scroll.low and y<=scroll.high and not scroll.drag then
             scroll.drag = {id=touch.id,y=y,offset=scroll.offset}
         elseif scroll.drag and scroll.drag.id==touch.id then
             local drag = scroll.drag
