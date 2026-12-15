@@ -1,0 +1,335 @@
+1|Ponedeljak
+2|Utorak
+3|Sreda
+4|Četvrtak
+5|Petak
+6|Subota
+7|Nedelja
+8|Januar
+9|Februar
+10|Mart
+11|April
+12|Maj
+13|Jun
+14|Jul
+15|Avgust
+16|Septembar
+17|Oktobar
+18|Novembar
+19|Decembar
+20|Po
+21|Ut
+22|Sr
+23|Če
+24|Pe
+25|Su
+26|Ne
+27|Bonusi ★
+28|Bonusi ovog dana
+29|★ Dan sa sačuvanim bonusom
+30|Dodaj bonus
+31|Sačuvaj bonus
+32|Obriši bonus
+33|Obrisati ovaj bonus?
+34|Za šta je ovaj bonus?:
+35|Akontacije −
+36|Akontacije ovog dana
+37|− Dan sa sačuvanom akontacijom
+38|Uzeta akontacija
+39|Sačuvaj akontaciju
+40|Obriši akontaciju
+41|Obrisati ovu akontaciju?
+42|Beleška uz akontaciju
+43|Dodaj na platu
+44|Sačuvaj iznos
+45|Opis troška
+46|Dodatni troškovi (+)
+47|Obriši unos
+48|Obrisati ovaj unos?
+49|Oduzmi od plate
+50|Dodatni troškovi (−)
+51|Početna
+52|Pregled
+53|(%d puna nedelja)
+54|(%d pune nedelje)
+55|(%d punih nedelja)
+56|DANI NA TURI
+57|Nema aktivne ture
+58|Početak ture
+59|Početak
+60|Danas
+61|Bonus
+62|Akontacija
+63|Ostalo (+)
+64|Ostalo (−)
+65|ZARAĐENO
+66|BONUS
+67|OSTALO
+68|AKONTACIJE
+69|pon.
+70|uto.
+71|sre.
+72|čet.
+73|pet.
+74|sub.
+75|ned.
+76|Nedelja ture
+77|Kalendar
+78|Dan početka ture
+79|Početak · %d.%m.%Y
+80|Izaberi dan
+81|Otkaži
+82|Ovih dana si već bio na turi.
+83|Potvrdi datum
+84|Unesi dnevnicu veću od nule.
+85|Prvi dan: od 0 do pune dnevnice.
+86|Da li tura još traje?
+87|Dnevnica
+88|Prvi dan
+89|Da, još traje
+90|Ne, izaberi kraj ture
+91|Sledeća tura već postoji.
+92|Nazad
+93|Unesi dnevnicu
+94|Prvi dan: puna dnevnica?
+95|Da
+96|Ne
+97|Iznos za prvi dan
+98|Isplaniraj turu
+99|Dalje
+100|Tura još nije počela.
+101|Izaberi dan od datuma početka.
+102|Izaberi danas ili raniji dan.
+103|Kasniji unos u obračunu · %d.%m.%Y
+104|Kraj ture
+105|Poslednji dan · %d.%m.%Y
+106|Broj dana: %d
+107|Završi turu
+108|Poslednja dnevnica
+109|Kraj · %d.%m.%Y
+110|Puna dnevnica
+111|Ovo je jedina dnevnica ove ture.
+112|Poslednji dan: puna dnevnica?
+113|Iznos za poslednji dan
+114|Rezime
+115|Unesi iznos od 0 do %s
+116|Istorija tura
+117|Beleška ovog dana
+118|Obriši belešku
+119|Obrisati ovu belešku?
+120|Dodatni troškovi
+121|Kako promeniti iznos za isplatu?
+122|Dodaj
+123|Oduzmi
+124|Bonusi i akontacije
+125|Bonusi, akontacije i ostalo
+126|Bonusi
+127|Ostalo
+128|Akontacije
+129|Zatvori
+130|Izaberi dan unutar ture.
+131|Unesi iznos veći od nule.
+132|Unesi iznos
+133|Dodaj belešku
+134|Sačuvaj belešku
+135|Beleška
+136|Dodirni za izmenu
+137|Bez opisa
+138|Događaj u Kalendaru ostaje.
+139|Potvrdi brisanje
+140|Zarađeno
+141|POSLE AKONTACIJA
+142|Od dnevnica
+143|+ Bonusi
+144|= Ukupno
+145|− Akontacije
+146|Ostalo (+/−)
+147|Za isplatu
+148|Broj tura
+149|Obračunato
+150|Neobračunato
+151|Jedina dnevnica
+152|Prva dnevnica
+153|Delimično obračunato
+154|Isplata u ratama
+155|Potraživanje
+156|Primljeno
+157|Preostalo
+158|Dodaj ratu
+159|Ispravi zbir
+160|Ukupno primljeno
+161|Iznos nove rate
+162|Sačuvaj
+163|Unesi iznos rate.
+164|Iznos premašuje potraživanje.
+165|Od
+166|Kraj
+167|Do
+168|Status
+169|Planirana
+170|Dani na turi
+171|Dnevnice
+172|+ Ostalo
+173|− Ostalo
+174|Primljeno %s od %s
+175|UKUPNO POSLE ODBITAKA
+176|UKUPNO ZA ISPLATU
+177|Potvrdi kraj ture.
+178|Sačuvaj turu
+179|Na turi
+180|Obračun ture
+181|Rezime:
+182|Obračun ture:
+183|Stanje na dan
+184|Ostali dodaci
+185|Ostali odbici
+186|PREOSTALO
+187|Datum izvoza  %d.%m.%Y
+188|Greška pri deljenju PDF-a
+189|Greška pri izvozu PDF-a
+190|Nema pristupa deljenju na iOS-u.
+191|PDF nije sačuvan.
+192|Nema obračuna
+193|Označi kao neobračunato
+194|Označi kao obračunato
+195|Nema pozitivnog iznosa za isplatu.
+196|Obračun
+197|Izvoz
+198|u PDF
+199|Izvoz u PDF
+200|Uzete akontacije
+201|Početak %d.%m.%Y
+202|Zaključano
+203|Dani na turi: %d
+204|Obračuni
+205|Obrisati izabrane ture?
+206|Broj tura: %d
+207|Obrisaćeš i povezane obračune.
+208|Ova radnja se ne može poništiti.
+209|Obriši
+210|Nema tura
+211|Obriši (%d)
+212|Obriši ture iz istorije
+213|Jezik
+214|Valuta
+215|Profil vozača
+216|Prikaži ekran dobrodošlice
+217|Ime
+218|Prezime
+219|Unesi ime
+220|Unesi prezime
+221|Unesi ime i prezime.
+222|Podaci će se videti na početnoj i u PDF-u.
+223|Najviše 40 znakova u svakom polju.
+224|Počni
+225|Sačuvaj profil
+226|Dobro došli u KierO
+227|Poslodavac
+228|U pripremi
+229|Da li si vozač ili poslodavac?
+230|Vozač
+231|Od – do
+232|Mesečno
+233|Kvartalno
+234|Godišnje
+235|%s kvartal %d
+236|Datum od
+237|Datum do
+238|Sopstveni period
+239|Krajnji datum je pre početka.
+240|Izvezi PDF
+241|Beleška je sačuvana. Kalendar nije otvoren.
+242|Podsetnik
+243|Nije podržano na iOS-u.
+244|Datum beleške
+245|Naslov beleške
+246|Tekst beleške
+247|Gotovo
+248|Izmena beleške
+249|Nova beleška
+250|Boja naslova
+251|Upiši belešku…
+252|Izmene važe samo za belešku u KierO.
+253|Podsetnik u Kalendaru  ✓
+254|Dodaj podsetnik
+255|Vreme ćeš podesiti posle čuvanja u Kalendaru.
+256|Završeno
+257|Za uraditi
+258|Izmeni belešku
+259|Dodato u Kalendar na iPadu
+260|Vrati
+261|Sve
+262|Nema beleški ovog dana
+263|Nema beleški
+264|Dodirni „Dodaj” da izabereš datum.
+265|Pošalji CMR
+266|Pošalji slike utovara
+267|UTOVAR
+268|Utovar
+269|Pošalji slike istovara
+270|ISTOVAR
+271|Istovar
+272|Slike nisu podeljene.
+273|Greška pri čuvanju. Slike su ostale u pregledu.
+274|Ostale datoteke su još na listi.
+275|Nepotpuno brisanje
+276|Obrisati dokumente?
+277|Izabrano: %d
+278|Sve slike iz ovih unosa biće obrisane.
+279|Obračuni ostaju nepromenjeni.
+280|Nema datoteke slike
+281|Slika %d / %d
+282|Pošalji ponovo
+283|Nema slike br. %d
+284|Nije moguće poslati ceo komplet
+285|Dokumenti
+286|Nema sačuvanih dokumenata
+287|Slike: %d
+288|Označi
+289|Skener nije dostupan. Koristi kameru ili galeriju.
+290|Proveri pristup kameri ili izaberi galeriju.
+291|Kamera nije dostupna. Izaberi sliku iz galerije.
+292|POTPIS
+293|Skeniraj CMR
+294|Fotografiši
+295|Iz galerije
+296|Slika nije otvorena.
+297|Pregled slika
+298|Možeš dodati više slika.
+299|Slika %d od %d
+300|Sačuvano u Dokumentima.
+301|Sačuvano. Ponovi slanje iz Dokumenata.
+302|Pošalji (%d)
+303|TURA I OBRAČUNI
+304|BELEŠKE
+305|RADNJE
+306|DOKUMENTI I DATOTEKE
+307|PODEŠAVANJA
+308|Profil
+309|‹ Nazad
+310|Izaberi kraj pre %d.%m.%Y
+311|Kupi punu verziju
+312|Puna verzija · proba: %d dan
+313|Puna verzija · proba: %d dana
+314|Probni period je istekao
+315|Probna verzija · još %d dan
+316|Probna verzija · još %d dana
+317|Probna verzija · još %d dana
+318|Kupovina radi u Android aplikaciji.
+319|Povezivanje sa Google Play…
+320|Plaćanje čeka potvrdu.
+321|Kupovina otkazana.
+322|Nije uspelo. Proveri internet i pokušaj ponovo.
+323|Google Play nije dostupan. Pokušaj kasnije.
+324|Na ovom Google nalogu nema kupovine.
+325|KierO puna verzija
+326|Tvoje ture, obračuni, beleške i dokumenti su bezbedno sačuvani.
+327|Kupi punu verziju da bi nastavio da koristiš KierO.
+328|Imaš još %d dan pune verzije besplatno.
+329|Imaš još %d dana pune verzije besplatno.
+330|Jednokratna kupovina – bez pretplate, zauvek.
+331|Unesi kod
+332|Neispravan kod.
+333|Vrati kupovinu
+334|Imam pristupni kod
+335|Ne sada

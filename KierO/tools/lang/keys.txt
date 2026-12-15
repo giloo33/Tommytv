@@ -1,0 +1,335 @@
+1|Poniedziałek
+2|Wtorek
+3|Środa
+4|Czwartek
+5|Piątek
+6|Sobota
+7|Niedziela
+8|Styczeń
+9|Luty
+10|Marzec
+11|Kwiecień
+12|Maj
+13|Czerwiec
+14|Lipiec
+15|Sierpień
+16|Wrzesień
+17|Październik
+18|Listopad
+19|Grudzień
+20|Pn
+21|Wt
+22|Śr
+23|Cz
+24|Pt
+25|So
+26|Nd
+27|Bonusy ★
+28|Bonusy w tym dniu
+29|★ Dzień z zapisanym bonusem
+30|Dodaj bonus
+31|Zapisz bonus
+32|Usuń bonus
+33|Usunąć ten bonus?
+34|Za co ten bonus?:
+35|Zaliczki −
+36|Zaliczki w tym dniu
+37|− Dzień z zapisaną zaliczką
+38|Wzięta zaliczka
+39|Zapisz zaliczkę
+40|Usuń zaliczkę
+41|Usunąć tę zaliczkę?
+42|Notatka do zaliczki
+43|Dodaj do wypłaty
+44|Zapisz kwotę
+45|Opis kosztu
+46|Dodatkowe koszty (+)
+47|Usuń wpis
+48|Usunąć ten wpis?
+49|Odejmij od wypłaty
+50|Dodatkowe koszty (−)
+51|Pulpit
+52|Przegląd
+53|(%d pełny tydzień)
+54|(%d pełne tygodnie)
+55|(%d pełnych tygodni)
+56|DNI W TRASIE
+57|Brak aktywnej trasy
+58|Start trasy
+59|Start
+60|Dzisiaj
+61|Bonus
+62|Zaliczka
+63|Inne (+)
+64|Inne (−)
+65|ZAROBIONE
+66|BONUS
+67|INNE
+68|ZALICZKI
+69|pn.
+70|wt.
+71|śr.
+72|czw.
+73|pt.
+74|sob.
+75|nd.
+76|Tydzień trasy
+77|Kalendarz
+78|Dzień startu trasy
+79|Start · %d.%m.%Y
+80|Wybierz dzień
+81|Anuluj
+82|W tych dniach byłeś już w trasie.
+83|Potwierdź datę
+84|Wpisz stawkę większą od zera.
+85|Pierwsza dniówka: od 0 do pełnej stawki.
+86|Czy trasa trwa nadal?
+87|Stawka dzienna
+88|Pierwszy dzień
+89|Tak, trwa nadal
+90|Nie, wybierz koniec trasy
+91|Kolejna trasa już istnieje.
+92|Wróć
+93|Wpisz stawkę dzienną
+94|Pierwszy dzień: pełna stawka?
+95|Tak
+96|Nie
+97|Kwota pierwszej dniówki
+98|Zaplanuj trasę
+99|Dalej
+100|Trasa jeszcze się nie rozpoczęła.
+101|Wybierz dzień od daty startu.
+102|Wybierz dziś lub wcześniejszy dzień.
+103|Późniejszy wpis w rozliczeniu · %d.%m.%Y
+104|Koniec trasy
+105|Ostatni dzień · %d.%m.%Y
+106|Liczba dni: %d
+107|Zakończ trasę
+108|Ostatnia dniówka
+109|Koniec · %d.%m.%Y
+110|Pełna stawka
+111|To jedyna dniówka tej trasy.
+112|Ostatni dzień: pełna stawka?
+113|Kwota ostatniej dniówki
+114|Podsumowanie
+115|Wpisz kwotę od 0 do %s
+116|Historia tras
+117|Notatka w tym dniu
+118|Usuń notatkę
+119|Usunąć tę notatkę?
+120|Dodatkowe koszty
+121|Jak zmienić kwotę do wypłaty?
+122|Dodaj
+123|Odejmij
+124|Bonusy i zaliczki
+125|Bonusy, zaliczki i inne
+126|Bonusy
+127|Inne
+128|Zaliczki
+129|Zamknij
+130|Wybierz dzień w zakresie trasy.
+131|Wpisz kwotę większą od zera.
+132|Wpisz kwotę
+133|Dodaj notatkę
+134|Zapisz notatkę
+135|Notatka
+136|Dotknij, aby edytować
+137|Brak opisu
+138|Wydarzenie w Kalendarzu pozostanie.
+139|Potwierdź usunięcie
+140|Zarobione
+141|PO ZALICZKACH
+142|Z dniówek
+143|+ Bonusy
+144|= Razem
+145|− Zaliczki
+146|Inne (+/−)
+147|Do wypłaty
+148|Liczba tras
+149|Rozliczone
+150|Nierozliczone
+151|Jedyna dniówka
+152|Pierwsza dniówka
+153|Częściowo rozliczone
+154|Rozliczenie w ratach
+155|Należność
+156|Otrzymano
+157|Pozostało
+158|Dodaj ratę
+159|Popraw sumę
+160|Łącznie otrzymano
+161|Kwota nowej raty
+162|Zapisz
+163|Wpisz kwotę raty.
+164|Kwota przekracza należność.
+165|Od
+166|Koniec
+167|Do
+168|Status
+169|Zaplanowana
+170|Dni w trasie
+171|Dniówki
+172|+ Inne
+173|− Inne
+174|Otrzymano %s z %s
+175|ŁĄCZNIE PO POTRĄCENIACH
+176|SUMA DO WYPŁATY
+177|Potwierdź zakończenie trasy.
+178|Zapisz trasę
+179|W trasie
+180|Rozliczenie trasy
+181|Podsumowanie:
+182|Rozliczenie trasy:
+183|Stan na
+184|Inne dodatki
+185|Inne potrącenia
+186|POZOSTAŁO
+187|Data eksportu  %d.%m.%Y
+188|Błąd udostępniania PDF
+189|Błąd eksportu PDF
+190|Brak dostępu do okna udostępniania iOS.
+191|Nie udało się zapisać PDF.
+192|Brak rozliczeń
+193|Oznacz jako nierozliczone
+194|Oznacz jako rozliczone
+195|Brak dodatniej kwoty do wypłaty.
+196|Rozliczenie
+197|Eksport
+198|do PDF
+199|Eksport do PDF
+200|Pobrane zaliczki
+201|Start %d.%m.%Y
+202|Blokada
+203|Dni w trasie: %d
+204|Rozliczenia
+205|Usunąć wybrane trasy?
+206|Liczba tras: %d
+207|Usuniesz też powiązane rozliczenia.
+208|Tej operacji nie można cofnąć.
+209|Usuń
+210|Brak tras
+211|Usuń (%d)
+212|Usuń trasę z historii
+213|Język
+214|Waluta
+215|Profil kierowcy
+216|Pokaż ekran powitalny
+217|Imię
+218|Nazwisko
+219|Wpisz imię
+220|Wpisz nazwisko
+221|Podaj imię i nazwisko.
+222|Dane pojawią się na pulpicie i w PDF.
+223|Maksymalnie 40 znaków w każdym polu.
+224|Rozpocznij
+225|Zapisz profil
+226|Witaj w aplikacji KierO
+227|Pracodawca
+228|W przygotowaniu
+229|Jesteś kierowcą czy pracodawcą?
+230|Kierowca
+231|Od – do
+232|Miesięczne
+233|Kwartalne
+234|Roczne
+235|%s kwartał %d
+236|Data od
+237|Data do
+238|Zakres własny
+239|Data końcowa jest wcześniejsza niż początek.
+240|Eksportuj PDF
+241|Notatka jest zapisana. Nie udało się otworzyć Kalendarza.
+242|Przypomnienie
+243|Brak obsługi iOS.
+244|Data notatki
+245|Tytuł notatki
+246|Treść notatki
+247|Gotowe
+248|Edycja notatki
+249|Nowa notatka
+250|Kolor tytułu
+251|Wpisz notatkę…
+252|Zmiany dotyczą tylko notatki w KierO.
+253|Przypomnienie w Kalendarzu  ✓
+254|Dodaj przypomnienie
+255|Godzinę ustawisz po zapisie w Kalendarzu.
+256|Załatwione
+257|Do zrobienia
+258|Edytuj notatkę
+259|Dodano do Kalendarza iPada
+260|Przywróć
+261|Wszystkie
+262|Brak notatek w tym dniu
+263|Brak notatek
+264|Dotknij „Dodaj”, aby wybrać datę.
+265|Wyślij CMR
+266|Wyślij zdjęcia z załadunku
+267|ZAŁADUNEK
+268|Załadunek
+269|Wyślij zdjęcia z rozładunku
+270|ROZŁADUNEK
+271|Rozładunek
+272|Nie udało się udostępnić zdjęć.
+273|Błąd zapisu. Zdjęcia pozostały w podglądzie.
+274|Pozostałe pliki nadal są na liście.
+275|Niepełne usunięcie
+276|Usunąć dokumenty?
+277|Wybrano: %d
+278|Wszystkie zdjęcia z tych wpisów znikną.
+279|Rozliczenia pozostaną bez zmian.
+280|Brak pliku zdjęcia
+281|Zdjęcie %d / %d
+282|Wyślij ponownie
+283|Brak zdjęcia nr %d
+284|Nie można wysłać kompletu
+285|Dokumenty
+286|Brak zapisanych dokumentów
+287|Zdjęcia: %d
+288|Zaznacz
+289|Skaner niedostępny. Użyj aparatu lub galerii.
+290|Sprawdź dostęp do aparatu lub wybierz galerię.
+291|Aparat niedostępny. Wybierz zdjęcie z galerii.
+292|PODPIS
+293|Skanuj CMR
+294|Zrób zdjęcie
+295|Z galerii
+296|Nie udało się otworzyć zdjęcia.
+297|Podgląd zdjęć
+298|Możesz dodać kilka zdjęć.
+299|Zdjęcie %d z %d
+300|Zapisano w Dokumentach.
+301|Zapisano. Ponów wysyłkę w Dokumentach.
+302|Wyślij (%d)
+303|TRASA I ROZLICZENIA
+304|NOTATKI
+305|DZIAŁANIA
+306|DOKUMENTY I PLIKI
+307|USTAWIENIA
+308|Profil
+309|‹ Wróć
+310|Wybierz koniec przed %d.%m.%Y
+311|Kup pełną wersję
+312|Pełna wersja · próba: %d dzień
+313|Pełna wersja · próba: %d dni
+314|Okres próbny minął
+315|Wersja próbna · został %d dzień
+316|Wersja próbna · zostały %d dni
+317|Wersja próbna · zostało %d dni
+318|Zakup działa w aplikacji na Androidzie.
+319|Łączenie z Google Play…
+320|Płatność oczekuje na potwierdzenie.
+321|Zakup anulowany.
+322|Nie udało się. Sprawdź internet i spróbuj ponownie.
+323|Google Play jest niedostępne. Spróbuj później.
+324|Nie znaleziono zakupu na tym koncie Google.
+325|Pełna wersja KierO
+326|Twoje trasy, rozliczenia, notatki i dokumenty są bezpiecznie zapisane.
+327|Kup pełną wersję, aby dalej korzystać z KierO.
+328|Masz jeszcze %d dzień pełnej wersji za darmo.
+329|Masz jeszcze %d dni pełnej wersji za darmo.
+330|Jednorazowy zakup – bez abonamentu, na zawsze.
+331|Wpisz kod
+332|Nieprawidłowy kod.
+333|Przywróć zakup
+334|Mam kod dostępu
+335|Nie teraz

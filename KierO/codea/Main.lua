@@ -70,11 +70,13 @@ local uiScale, left, bottom, designHeight
 
 local documents,docs
 local memos,memo
+-- K: nowe funkcje i stany (Lua pozwala na 200 zmiennych lokalnych w jednym pliku).
+local K={}
 function setup()
     documents,docs={},nil
     memos,memo={},nil
     viewer.mode = FULLSCREEN
-    for marker,name in pairs({["★"]="bonus",["−"]="zaliczka",["±"]="inne",memo="notatki",logo="logo"}) do
+    for marker,name in pairs({["★"]="bonus",["−"]="zaliczka",["±"]="inne",white="biala",memo="notatki",logo="logo"}) do
         local ok,icon = pcall(function()
             return image.read(asset[name])
         end)
@@ -145,6 +147,79 @@ local function dot(x,y,c,size)
     style.shapeMode(CORNER)
 end
 
+-- Linia (kreska trasy, ikony): grubość w punktach projektu.
+function K.strokeLine(x1,y1,x2,y2,width,c)
+    style.stroke(table.unpack(c))
+    style.strokeWidth(width)
+    line(x1,y1,x2,y2)
+    style.noStroke()
+end
+
+-- Okrąg bez wypełnienia (globus).
+function K.ring(x,y,w,h,width,c)
+    style.shapeMode(CENTER)
+    style.fill(0,0,0,0)
+    style.stroke(table.unpack(c))
+    style.strokeWidth(width)
+    ellipse(x,y,w,h)
+    style.noStroke()
+    style.shapeMode(CORNER)
+end
+
+-- Ikona domku (powrót na Pulpit), środek w (x,y).
+function K.homeIcon(x,y,c)
+    K.strokeLine(x-10,y+1,x,y+10,2.4,c)
+    K.strokeLine(x,y+10,x+10,y+1,2.4,c)
+    style.fill(table.unpack(c))
+    rect(x-7,y-10,14,2.4)
+    rect(x-7,y-10,2.4,11)
+    rect(x+4.6,y-10,2.4,11)
+    rect(x-2,y-10,4,6,1)
+    dot(x,y+10,c,2.4)
+end
+
+-- Ikona globusa (język), środek w (x,y), średnica d.
+function K.globeIcon(x,y,d,c)
+    K.ring(x,y,d,d,1.6,c)
+    K.ring(x,y,d*0.45,d,1.4,c)
+    K.strokeLine(x-d/2,y,x+d/2,y,1.4,c)
+    K.strokeLine(x-d*0.42,y+d*0.25,x+d*0.42,y+d*0.25,1.2,c)
+    K.strokeLine(x-d*0.42,y-d*0.25,x+d*0.42,y-d*0.25,1.2,c)
+end
+
+-- UTF-8: kod znaku i znak z kodu (nazwiska w różnych alfabetach).
+function K.utfCode(ch)
+    local b1,b2,b3=ch:byte(1,3)
+    if b1<128 then return b1 end
+    if b1<224 then return (b1-192)*64+(b2-128) end
+    return (b1-224)*4096+(b2-128)*64+(b3-128)
+end
+function K.utfChar(cp)
+    if cp<128 then return string.char(cp) end
+    if cp<2048 then return string.char(192+math.floor(cp/64),128+cp%64) end
+    return string.char(224+math.floor(cp/4096),128+math.floor(cp/64)%64,128+cp%64)
+end
+
+-- WIELKIE litery także dla polskich, bałtyckich, tureckich i cyrylicy.
+function K.upperText(value)
+    local out={}
+    for ch in (value or ""):gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+        local cp=K.utfCode(ch)
+        if cp>=97 and cp<=122 then cp=cp-32
+        elseif cp>=0xE0 and cp<=0xFE and cp~=0xF7 then cp=cp-32
+        elseif (cp>=0x100 and cp<=0x137) or (cp>=0x14A and cp<=0x177) then
+            if cp%2==1 then cp=cp-1 end
+        elseif (cp>=0x139 and cp<=0x148) or (cp>=0x179 and cp<=0x17E) then
+            if cp%2==0 then cp=cp-1 end
+        elseif cp==0x131 then cp=73
+        elseif cp>=0x430 and cp<=0x44F then cp=cp-32
+        elseif cp>=0x450 and cp<=0x45F then cp=cp-80
+        elseif cp==0x491 then cp=0x490 end
+        out[#out+1]=K.utfChar(cp)
+    end
+    return table.concat(out)
+end
+
 local function label(value,x,y,size,c,bold)
     value = tostring(value)
     style.font(bold and "HelveticaNeue-Bold" or "HelveticaNeue")
@@ -210,6 +285,18 @@ local memoScreen="Przegląd"
 local function memoColor(item)
     return item.color=="red" and {255,94,94} or item.color=="yellow" and yellow or white
 end
+-- Kategorie notatek: kolor (zapisany w notatce) → nazwa i ikona kropki.
+K.memoCategories={
+    {color="red",name="Auto",icon="−"},
+    {color="yellow",name="Notka",icon="★"},
+    {color="white",name="Inne",icon="white"},
+}
+function K.memoCategory(item)
+    for _,cat in ipairs(K.memoCategories) do
+        if cat.color==(item.color or "white") then return cat end
+    end
+    return K.memoCategories[3]
+end
 local function memoDraft(date,item)
     return {date=date,title=item and item.title or "",color=item and item.color or "white",body=item and item.body or ""}
 end
@@ -232,6 +319,19 @@ local function tripColors(trip,date,endDate)
     if trip.finish==date then return routeEnd,routeWhite end
     if trip.start==date then return routeRed,routeWhite end
     return routeBlue,routeRed
+end
+
+-- Miejsce dnia w zakończonej trasie: "start", "mid", "end", "single" albo nil.
+K.routeLine={91,183,201}
+function K.finishedTripRole(date)
+    for _,trip in ipairs(tripHistory) do
+        if trip.finish and date>=trip.start and date<=trip.finish then
+            if trip.start==trip.finish then return "single" end
+            if date==trip.start then return "start" end
+            if date==trip.finish then return "end" end
+            return "mid"
+        end
+    end
 end
 
 local function calendarRouteColors(date,today,showHistory)
@@ -425,9 +525,9 @@ end
 -- Match a leading byte and its continuation bytes as one character.
 local characterPattern = "[%z\1-\127\194-\244][\128-\191]*"
 
-local function shortenedNote(value,maxWidth)
-    style.font("HelveticaNeue")
-    style.fontSize(13)
+local function shortenedNote(value,maxWidth,size,bold)
+    style.font(bold and "HelveticaNeue-Bold" or "HelveticaNeue")
+    style.fontSize(size or 13)
     local summary = (value or ""):gsub("%s+"," ")
     if textSize(summary)<=maxWidth then return summary end
     while summary~="" and textSize(summary.."…")>maxWidth do
@@ -522,12 +622,35 @@ local function dashboardMonth(top,date,today,bonuses,advances,others,marked)
         box(x,y,w,h,bg,6)
         label(day,x+5,y+(h-14)/2,12,fg,true)
         local cy=y+h/2
-        if bonuses[current] then drawEntryIcon("★",x+33,cy+1,12,fg) end
-        if advances[current] then drawEntryIcon("−",x+33,cy-13,12,fg) end
-        if others[current] then drawEntryIcon("±",x+21,cy-13,12,fg) end
-        if marked[current] then
-            dot(x+27,cy+7,white,11)
-            dot(x+27,cy+7,{36,101,197},9)
+        -- Kreska zakończonej trasy: start ●─, środek ─, koniec ─┤, jeden dzień ●┤.
+        local role=K.finishedTripRole(current)
+        if role then
+            local x1=x+(day>=10 and 23 or 19)
+            local x2=x+w-6
+            if role=="start" or role=="single" then
+                dot(x1+5,cy,K.routeLine,10)
+                x1=x1+8
+            end
+            if role=="end" or role=="single" then
+                box(x2-3,cy-7,3,14,K.routeLine,1.5)
+                x2=x2-3
+            end
+            box(x1,cy-1.5,x2-x1,3,K.routeLine,1.5)
+        end
+        -- Kropki wpisów w jednym rzędzie w prawym górnym rogu.
+        local marks={}
+        if marked[current] then marks[#marks+1]="memo" end
+        if bonuses[current] then marks[#marks+1]="★" end
+        if others[current] then marks[#marks+1]="±" end
+        if advances[current] then marks[#marks+1]="−" end
+        for i,mark in ipairs(marks) do
+            local mx,my=x+w-6-(i-1)*8,y+h-6
+            if mark=="memo" then
+                dot(mx,my,white,8)
+                dot(mx,my,{36,101,197},6.5)
+            else
+                drawEntryIcon(mark,mx-4,my-4,8,fg)
+            end
         end
         target(x-2,y-2,51,step,function()
             focusDate(current)
@@ -1050,6 +1173,24 @@ local function centeredButton(x,y,w,title,background,action)
     end
     label(title,x+(w-textSize(title))/2,y+13+(14-size)/2,size,white,true)
     target(x,y,w,43,action)
+end
+
+-- Przycisk kategorii notatki: kropka + nazwa; wybrany ma niebieską ramkę.
+function K.categoryButton(x,y,w,h,cat,picked,action)
+    if picked then box(x-3,y-3,w+6,h+6,blue,11) end
+    box(x,y,w,h,card,9)
+    style.font("HelveticaNeue-Bold")
+    local size=13
+    style.fontSize(size)
+    while size>8 and textSize(cat.name)>w-36 do
+        size=size-0.5
+        style.fontSize(size)
+    end
+    local width=textSize(cat.name)
+    local start=x+(w-width-24)/2
+    drawEntryIcon(cat.icon,start,y+h/2-9,18,white)
+    label(cat.name,start+24,y+h/2-7+(13-size)/2,size,white,true)
+    target(x,y,w,h,action)
 end
 
 local function returnFromEntryForm()
@@ -1933,6 +2074,60 @@ local function leaveProfile()
     profileDraft,profileField=nil,nil
 end
 
+-- Pytanie przy niezapisanych zmianach: Odrzuć / Zapisz / Wróć.
+-- save() zwraca false, gdy zapis się nie udał (wtedy zostajemy na ekranie).
+
+function K.askLeave(save,discard,proceed)
+    K.leavePrompt={save=save,discard=discard,proceed=proceed}
+end
+
+function K.drawLeavePrompt(top)
+    hits={}
+    style.fill(0,0,0,155)
+    rect(0,0,390,designHeight)
+    local p=K.leavePrompt
+    local y=top-400
+    box(18,y,354,172,ink)
+    label("Niezapisane zmiany",34,y+133,19,white,true)
+    label("Co zrobić ze zmianami?",34,y+103,14,muted)
+    centeredButton(32,y+15,102,"Odrzuć",deleteRed,function()
+        K.leavePrompt=nil
+        if p.discard then p.discard() end
+        p.proceed()
+    end)
+    centeredButton(144,y+15,102,"Zapisz",blue,function()
+        K.leavePrompt=nil
+        if p.save()~=false then p.proceed() end
+    end)
+    centeredButton(256,y+15,102,"Wróć",card,function() K.leavePrompt=nil end)
+end
+
+function K.profileChanged()
+    if not profileDraft or welcome then return false end
+    readProfileField()
+    return profileDraft.first~=profile.first or profileDraft.last~=profile.last
+end
+
+function K.saveProfile()
+    readProfileField()
+    for _,key in ipairs({"first","last"}) do
+        local _,n=profileDraft[key]:gsub(characterPattern,"")
+        if n>40 or not profileDraft[key]:find("%S") then return false end
+        profileDraft[key]=profileDraft[key]:match("^%s*(.-)%s*$")
+    end
+    local saved={}
+    for key,value in pairs(profile) do saved[key]=value end
+    saved.first,saved.last=profileDraft.first,profileDraft.last
+    saved.role=saved.role or "driver"
+    saved.welcomeDone=true
+    profile=saved
+    storage.project["driver-profile"]=profile
+    storage.project:flush()
+    welcome=nil
+    leaveProfile()
+    return true
+end
+
 local function saveSettings(lang,currencyCode)
     settings={lang=lang,currency=currencyCode}
     setLanguage(lang)
@@ -1988,9 +2183,28 @@ local function currencyChoices(done)
     return items
 end
 
+-- Przycisk języka: globus + „Language · <nazwa w swoim języku>”, czytelny w każdym języku.
+-- Napis „Language” celowo bez tłumaczenia.
+function K.languageButton(x,y,w,action,shade)
+    box(x,y,w,43,shade or settingsShade,9)
+    local value="Language · "..languageName()
+    local size=14
+    style.font("HelveticaNeue-Bold")
+    style.fontSize(size)
+    while size>8 and textSize(value)>w-48 do
+        size=size-0.5
+        style.fontSize(size)
+    end
+    local width=textSize(value)
+    local start=x+(w-width-26)/2
+    K.globeIcon(start+9,y+21.5,17,white)
+    label(value,start+26,y+13+(14-size)/2,size,white,true)
+    target(x,y,w,43,action)
+end
+
 local function drawPicker(top)
     if picker=="lang" then
-        drawChoices("Język",languageChoices(function() picker=nil end,function() picker=nil end),2,top)
+        drawChoices("Language",languageChoices(function() picker=nil end,function() picker=nil end),2,top)
     elseif picker=="currency" then
         drawChoices("Waluta",currencyChoices(function() picker=nil end),3,top)
     end
@@ -2007,21 +2221,35 @@ local function drawProfile(top)
         box(18,top-362,354,296,ink)
         if not profileField then
             local c=currentCurrency()
-            centeredButton(18,top-421,172,T("Język").." · "..languageName(),settingsShade,function()
+            -- Język zawsze w tym samym miejscu i zawsze z angielskim słowem „Language”.
+            K.languageButton(18,top-421,354,function()
                 leaveProfile()
                 picker="lang"
             end)
-            centeredButton(200,top-421,172,T("Waluta").." · "..(c.symbol==c.code and c.code or c.code.." "..c.symbol),settingsShade,function()
-                leaveProfile()
-                picker="currency"
-            end)
-            centeredButton(18,top-472,354,"Pokaż ekran powitalny",settingsShade,function()
-                leaveProfile()
-                welcome,screen="role","Witaj"
-            end)
+            local buttons={
+                {T("Waluta").." · "..(c.symbol==c.code and c.code or c.code.." "..c.symbol),function()
+                    leaveProfile()
+                    picker="currency"
+                end},
+                {"Lista kontrolna",function()
+                    leaveProfile()
+                    K.openChecklistEditor()
+                end},
+                {"Kopia zapasowa",function()
+                    leaveProfile()
+                    K.openBackup()
+                end},
+                {"Ekran powitalny",function()
+                    leaveProfile()
+                    welcome,screen="role","Witaj"
+                end},
+            }
+            for i,b in ipairs(buttons) do
+                centeredButton(18+((i-1)%2)*182,top-472-math.floor((i-1)/2)*51,172,b[1],settingsShade,b[2])
+            end
             -- Android (LÖVE): okres próbny i zakup pełnej wersji.
             if LOVE_LICENSE and not LOVE_LICENSE.owned() then
-                centeredButton(18,top-523,354,LOVE_LICENSE.label(),blue,function()
+                centeredButton(18,top-574,354,LOVE_LICENSE.label(),blue,function()
                     leaveProfile()
                     LOVE_LICENSE.open()
                 end)
@@ -2052,24 +2280,18 @@ local function drawProfile(top)
     local hint=missing and "Podaj imię i nazwisko." or "Dane pojawią się na pulpicie i w PDF."
     label(tooLong and "Maksymalnie 40 znaków w każdym polu." or hint,34,top-265,12,tooLong and orange or muted)
     centeredButton(32,top-340,108,welcome and "Wróć" or "Anuluj",card,function()
-        leaveProfile()
-        if welcome then welcome="role" else screen="Pulpit" end
+        if welcome then
+            leaveProfile()
+            welcome="role"
+        elseif K.profileChanged() then
+            K.askLeave(K.saveProfile,leaveProfile,function() screen="Pulpit" end)
+        else
+            leaveProfile()
+            screen="Pulpit"
+        end
     end)
     centeredButton(150,top-340,208,welcome and "Rozpocznij" or "Zapisz profil",(missing or tooLong) and card or blue,function()
-        readProfileField()
-        for _,key in ipairs({"first","last"}) do
-            local _,n=profileDraft[key]:gsub(characterPattern,"")
-            if n>40 or not profileDraft[key]:find("%S") then return end
-            profileDraft[key]=profileDraft[key]:match("^%s*(.-)%s*$")
-        end
-        profileDraft.role="driver"
-        profileDraft.welcomeDone=true
-        profile=profileDraft
-        storage.project["driver-profile"]=profile
-        storage.project:flush()
-        welcome=nil
-        leaveProfile()
-        screen="Pulpit"
+        if K.saveProfile() then screen="Pulpit" end
     end)
 end
 
@@ -2080,7 +2302,7 @@ local function drawWelcome(top)
             style.spriteMode(CENTER)
             sprite(entryIcons.logo,195,top-30,52*239/69,52)
         end
-        drawChoices("Język · Language",languageChoices(function() welcome="role" end),2,top-70,true)
+        drawChoices("Language",languageChoices(function() welcome="role" end),2,top-70,true)
         return
     end
     local y=designHeight/2-136
@@ -2103,7 +2325,7 @@ local function drawWelcome(top)
         center("Jesteś kierowcą czy pracodawcą?",171,15,muted)
         centeredButton(36,y+96,318,"Kierowca",blue,function() welcome="driver" end)
         centeredButton(36,y+39,318,"Pracodawca",settingsShade,function() welcome="employer" end)
-        centeredButton(108,y-60,174,languageName(),settingsShade,function() welcome="lang" end)
+        K.languageButton(65,y-60,260,function() welcome="lang" end)
     end
 end
 
@@ -2324,6 +2546,56 @@ local function memoLines(body,width)
     return lines
 end
 
+-- Formularz notatki: zamknięcie, wykrycie zmian i zapis (też z pytania Odrzuć / Zapisz / Wróć).
+function K.closeMemoForm()
+    local m=memo
+    if not m then return end
+    if m.typing then keyboard.hide() m.typing=nil end
+    m.draft,m.original,m.remind=nil,nil,nil
+    if m.onClose then
+        local done=m.onClose
+        m.onClose=nil
+        done()
+    elseif m.fromDashboard then screen,memo="Pulpit",nil end
+end
+
+function K.memoChanged()
+    local m=memo
+    if not m or not m.draft then return false end
+    local d=m.draft
+    if m.typing then d[m.typing]=keyboard.text or d[m.typing] end
+    local o=m.original
+    if not o then return (d.body..d.title):find("%S")~=nil end
+    return d.title~=(o.title or "") or d.body~=(o.body or "") or d.color~=(o.color or "white")
+end
+
+function K.saveMemoDraft()
+    local m=memo
+    local d=m.draft
+    if m.typing then
+        d[m.typing]=keyboard.text or d[m.typing]
+        keyboard.hide()
+        m.typing=nil
+    end
+    d.body=d.body:match("^%s*(.-)%s*$")
+    d.title=d.title:gsub("%s+"," "):match("^%s*(.-)%s*$")
+    if d.body=="" and d.title=="" then return false end
+    local item=m.original or d
+    if m.original then
+        item.title,item.body,item.color=d.title,d.body,d.color
+    else
+        table.insert(memos,1,d)
+        m.filter=nil
+    end
+    saveMemos()
+    local remind=m.remind
+    m.scroll.offset=0
+    if m.onSaved then m.onSaved(item) end
+    K.closeMemoForm()
+    if remind then calendarReminder(item) end
+    return true
+end
+
 local function drawMemoPage(top)
     local m=memo
     local y=top-165
@@ -2374,14 +2646,10 @@ local function drawMemoPage(top)
         box(30,y-96,330,44,card,9)
         label(d.title=="" and "Tytuł notatki" or shortenedNote(d.title,300),42,y-81,13,d.title=="" and muted or memoColor(d))
         target(30,y-96,330,44,function() typeIn("title") end)
-        label("Kolor tytułu",32,y-124,13,muted,true)
-        for i,c in ipairs({"red","yellow","white"}) do
-            local key=c
-            local x=30+(i-1)*113
-            box(x,y-176,104,42,d.color==key and blue or card,9)
-            box(x+5,y-171,94,32,memoColor({color=key}),6)
-            if d.color==key then label("✓",x+44,y-165,16,ink,true) end
-            target(x,y-176,104,42,function() d.color=key end)
+        label("Kategoria",32,y-124,13,muted,true)
+        for i,cat in ipairs(K.memoCategories) do
+            local key=cat.color
+            K.categoryButton(30+(i-1)*113,y-176,104,42,cat,d.color==key,function() d.color=key end)
         end
         box(30,y-293,330,103,card,9)
         local lines=memoLines(d.body,300)
@@ -2396,28 +2664,11 @@ local function drawMemoPage(top)
             centeredButton(30,y-351,330,m.remind and "Przypomnienie w Kalendarzu  ✓" or "Dodaj przypomnienie",m.remind and green or card,function() m.remind=not m.remind end)
             if m.remind then label("Godzinę ustawisz po zapisie w Kalendarzu.",32,y-376,13,muted) end
         end
-        local function closeForm()
-            m.draft,m.original,m.remind=nil,nil,nil
-            if m.fromDashboard then screen,memo="Pulpit",nil end
-        end
-        centeredButton(30,y-436,134,"Anuluj",card,closeForm)
-        centeredButton(172,y-436,188,"Zapisz",(d.body..d.title):find("%S") and blue or card,function()
-            d.body=d.body:match("^%s*(.-)%s*$")
-            d.title=d.title:match("^%s*(.-)%s*$")
-            if d.body=="" and d.title=="" then return end
-            local item=m.original or d
-            if m.original then
-                item.title,item.body,item.color=d.title,d.body,d.color
-            else
-                table.insert(memos,1,d)
-                m.filter=nil
-            end
-            saveMemos()
-            local remind=m.remind
-            m.scroll.offset=0
-            closeForm()
-            if remind then calendarReminder(item) end
+        centeredButton(30,y-436,134,"Anuluj",card,function()
+            if K.memoChanged() then K.askLeave(K.saveMemoDraft,K.closeMemoForm,function() end)
+            else K.closeMemoForm() end
         end)
+        centeredButton(172,y-436,188,"Zapisz",(d.body..d.title):find("%S") and blue or card,K.saveMemoDraft)
         return
     end
     local scroll=m.scroll
@@ -2482,26 +2733,38 @@ local function drawMemoPage(top)
     centeredButton(199,y-43,173,m.filter and os.date("%d.%m.%Y",m.filter) or "Kalendarz",m.filter and blue or ink,function()
         memoPicker("filter",m.filter or todayNoon())
     end)
+    -- Sortowanie po kategorii; drugie kliknięcie tej samej kategorii wyłącza filtr.
+    label("Sortuj:",18,y-79,13,white,true)
+    for i,cat in ipairs(K.memoCategories) do
+        local key=cat.color
+        K.categoryButton(86+(i-1)*97,y-92,89,36,cat,m.category==key,function()
+            m.category=m.category~=key and key or nil
+            scroll.offset=0
+        end)
+    end
     local list={}
     for _,item in ipairs(memos) do
-        if not m.filter or item.date==m.filter then list[#list+1]=item end
+        if (not m.filter or item.date==m.filter) and (not m.category or (item.color or "white")==m.category) then
+            list[#list+1]=item
+        end
     end
-    scroll.high,scroll.step=y-56,108
+    scroll.high,scroll.step=y-104,108
     local visible=math.min(#list,math.floor((scroll.high-footer-52)/scroll.step))
     scroll.limit=#list-visible
     scroll.offset=math.min(scroll.offset,scroll.limit)
     scroll.low=scroll.high-visible*scroll.step
     if #list==0 then
-        box(18,y-156,354,100,ink)
-        label(m.filter and "Brak notatek w tym dniu" or "Brak notatek",34,y-100,17,white,true)
-        label("Dotknij „Dodaj”, aby wybrać datę.",34,y-130,14,muted)
+        box(18,y-204,354,100,ink)
+        label(m.filter and "Brak notatek w tym dniu" or "Brak notatek",34,y-148,17,white,true)
+        label("Dotknij „Dodaj”, aby wybrać datę.",34,y-178,14,muted)
     end
     for i=1,visible do
         local item=list[scroll.offset+i]
         local by=scroll.high-i*108+9
         box(18,by,354,99,item.done and {28,66,62} or ink)
-        label(os.date("%d.%m.%Y",item.date),32,by+68,14,white,true)
-        if item.calendar then label("Kalendarz",138,by+69,11,credit) end
+        drawEntryIcon(K.memoCategory(item).icon,30,by+67,16,white)
+        label(os.date("%d.%m.%Y",item.date),52,by+68,14,white,true)
+        if item.calendar then label("Kalendarz",152,by+69,11,credit) end
         label(item.done and "Załatwione" or "Do zrobienia",249,by+69,12,item.done and credit or lime,true)
         local lines=memoLines(item.body,314)
         if item.title and item.title~="" then
@@ -2528,7 +2791,7 @@ local actions={
     ["Wyślij zdjęcia z załadunku"]={kind="loading",tag="ZAŁADUNEK",title="Załadunek"},
     ["Wyślij zdjęcia z rozładunku"]={kind="unloading",tag="ROZŁADUNEK",title="Rozładunek"}
 }
-local drawAction,drawDocuments,resetDocs
+local drawAction,drawDocuments,resetDocs,actionPending
 do
 local batches,capture={},nil
 
@@ -2939,7 +3202,47 @@ drawAction=function(top,action)
     centeredButton(231,footer,141,TF("Wyślij (%d)",count),count>0 and green or card,function() save(true) end)
 end
 
+-- Niezapisane zdjęcia na ekranie wysyłki: funkcje zapisu i odrzucenia.
+actionPending=function(name)
+    local action=actions[name]
+    local batch=action and batches[action.tag]
+    if not batch or #batch.images==0 then return end
+    local function save()
+        local doc=archiveBatch(batch,action,caption(action,os.time()))
+        if not doc then return false end
+        batch.images,batch.page,batch.saved={},1,"Zapisano w Dokumentach."
+        return true
+    end
+    local function discard() batch.images,batch.page,batch.error={},1,nil end
+    return save,discard
+end
+
 end -- Aparat i archiwum
+
+function K.screenTitle()
+    return actions[screen] and actions[screen].title or screen
+end
+
+-- Powrót na Pulpit; przy niezapisanych zmianach pytanie Odrzuć / Zapisz / Wróć.
+function K.goHome()
+    local function proceed()
+        leaveProfile()
+        if memo and memo.typing then keyboard.hide() end
+        menu,removal,picker=false,nil,nil
+        docs,memo=nil,nil
+        screen="Pulpit"
+    end
+    if screen=="Profil" and K.profileChanged() then
+        K.askLeave(K.saveProfile,leaveProfile,proceed)
+    elseif screen==memoScreen and memo and memo.draft and K.memoChanged() then
+        K.askLeave(K.saveMemoDraft,K.closeMemoForm,proceed)
+    elseif actionPending and actionPending(screen) then
+        local save,discard=actionPending(screen)
+        K.askLeave(save,discard,proceed)
+    else
+        proceed()
+    end
+end
 
 local function drawMenu(top)
     hits = {}
@@ -3017,15 +3320,25 @@ function draw()
         style.spriteMode(CENTER)
         sprite(entryIcons.logo,77+titleWidth/2,top-24,titleWidth,logoHeight)
     else
-        titleWidth=label(actions[screen] and actions[screen].title or screen,77,top-34,24,white,true)
+        local homeSpace=(screen=="Rozliczenia") and 100 or 54
+        titleWidth=fitLabel(K.screenTitle(),77,top-34,24,white,true,372-77-homeSpace)
     end
     if screen=="Profil" then
         drawProfile(top)
     elseif screen=="Pulpit" then
-        local name=driverName()
+        -- Nazwisko WIELKIMI literami, 16 pt; mniejsze tylko gdy nie mieści się obok logo.
+        local name=K.upperText(driverName())
         if name~="" then
-            name=shortenedNote(name,372-77-titleWidth-14)
-            label(name,372-textSize(name),top-30,13,white)
+            local available=372-77-titleWidth-14
+            local size=16
+            style.font("HelveticaNeue")
+            style.fontSize(size)
+            while size>11 and textSize(name)>available do
+                size=size-0.5
+                style.fontSize(size)
+            end
+            name=shortenedNote(name,available,size)
+            label(name,372-textSize(name),top-31+(16-size)/2,size,white)
         end
         drawDashboard(top)
     elseif screen=="Rozliczenia" then
@@ -3061,9 +3374,17 @@ function draw()
         removal=nil
         menu=not menu
     end)
+    -- Domek: powrót na Pulpit z każdego ekranu poza Pulpitem i Rozliczeniami.
+    if screen~="Pulpit" and screen~="Rozliczenia" then
+        box(326,top-46,46,44,ink)
+        K.homeIcon(349,top-24,white)
+        local blocked=(docs and docs.confirm) or (screen==memoScreen and memo and memo.confirm)
+        if not blocked then target(326,top-46,46,44,K.goHome) end
+    end
     if removal and removal.confirm then drawRemovalPrompt(top) end
     if flow then drawTripFlow(top) end
     if picker then drawPicker(top) end
+    if K.leavePrompt then K.drawLeavePrompt(top) end
 
     style.pop()
     matrix.pop()

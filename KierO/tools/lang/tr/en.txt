@@ -1,0 +1,335 @@
+1|Monday
+2|Tuesday
+3|Wednesday
+4|Thursday
+5|Friday
+6|Saturday
+7|Sunday
+8|January
+9|February
+10|March
+11|April
+12|May
+13|June
+14|July
+15|August
+16|September
+17|October
+18|November
+19|December
+20|Mo
+21|Tu
+22|We
+23|Th
+24|Fr
+25|Sa
+26|Su
+27|Bonuses ★
+28|Bonuses on this day
+29|★ Day with a saved bonus
+30|Add bonus
+31|Save bonus
+32|Delete bonus
+33|Delete this bonus?
+34|What is this bonus for?:
+35|Advances −
+36|Advances on this day
+37|− Day with a saved advance
+38|Advance taken
+39|Save advance
+40|Delete advance
+41|Delete this advance?
+42|Advance note
+43|Add to pay
+44|Save amount
+45|Cost description
+46|Extra costs (+)
+47|Delete entry
+48|Delete this entry?
+49|Deduct from pay
+50|Extra costs (−)
+51|Dashboard
+52|Overview
+53|(%d full week)
+54|(%d full weeks)
+55|(%d full weeks)
+56|DAYS ON THE ROAD
+57|No active trip
+58|Start trip
+59|Start
+60|Today
+61|Bonus
+62|Advance
+63|Other (+)
+64|Other (−)
+65|EARNED
+66|BONUS
+67|OTHER
+68|ADVANCES
+69|Mon
+70|Tue
+71|Wed
+72|Thu
+73|Fri
+74|Sat
+75|Sun
+76|Trip week
+77|Calendar
+78|Trip start day
+79|Start · %d.%m.%Y
+80|Choose a day
+81|Cancel
+82|You were already on a trip on these days.
+83|Confirm date
+84|Enter a rate greater than zero.
+85|First day pay: from 0 to the full rate.
+86|Is the trip still ongoing?
+87|Daily rate
+88|First day
+89|Yes, still ongoing
+90|No, choose the trip end
+91|The next trip already exists.
+92|Back
+93|Enter the daily rate
+94|First day: full rate?
+95|Yes
+96|No
+97|First day pay amount
+98|Plan a trip
+99|Next
+100|The trip has not started yet.
+101|Choose a day from the start date.
+102|Choose today or an earlier day.
+103|Later entry in the settlement · %d.%m.%Y
+104|End of trip
+105|Last day · %d.%m.%Y
+106|Number of days: %d
+107|Finish trip
+108|Last day pay
+109|End · %d.%m.%Y
+110|Full rate
+111|This is the only paid day of this trip.
+112|Last day: full rate?
+113|Last day pay amount
+114|Summary
+115|Enter an amount from 0 to %s
+116|Trip history
+117|Note on this day
+118|Delete note
+119|Delete this note?
+120|Extra costs
+121|How to change the amount to pay?
+122|Add
+123|Deduct
+124|Bonuses and advances
+125|Bonuses, advances and other
+126|Bonuses
+127|Other
+128|Advances
+129|Close
+130|Choose a day within the trip.
+131|Enter an amount greater than zero.
+132|Enter amount
+133|Add note
+134|Save note
+135|Note
+136|Tap to edit
+137|No description
+138|The Calendar event will remain.
+139|Confirm deletion
+140|Earned
+141|AFTER ADVANCES
+142|From daily pay
+143|+ Bonuses
+144|= Total
+145|− Advances
+146|Other (+/−)
+147|To be paid
+148|Number of trips
+149|Settled
+150|Unsettled
+151|Only day pay
+152|First day pay
+153|Partly settled
+154|Paid in instalments
+155|Amount due
+156|Received
+157|Remaining
+158|Add instalment
+159|Correct total
+160|Total received
+161|New instalment amount
+162|Save
+163|Enter the instalment amount.
+164|The amount exceeds the amount due.
+165|From
+166|End
+167|To
+168|Status
+169|Planned
+170|Days on the road
+171|Daily pay
+172|+ Other
+173|− Other
+174|Received %s of %s
+175|TOTAL AFTER DEDUCTIONS
+176|TOTAL TO BE PAID
+177|Confirm the end of the trip.
+178|Save trip
+179|On the road
+180|Trip settlement
+181|Summary:
+182|Trip settlement:
+183|As of
+184|Other additions
+185|Other deductions
+186|REMAINING
+187|Export date  %d.%m.%Y
+188|PDF sharing error
+189|PDF export error
+190|No access to the iOS share sheet.
+191|Could not save the PDF.
+192|No settlements
+193|Mark as unsettled
+194|Mark as settled
+195|No positive amount to be paid.
+196|Settlement
+197|Export
+198|to PDF
+199|Export to PDF
+200|Advances taken
+201|Start %d.%m.%Y
+202|Locked
+203|Days on the road: %d
+204|Settlements
+205|Delete the selected trips?
+206|Number of trips: %d
+207|Related settlements will be deleted too.
+208|This cannot be undone.
+209|Delete
+210|No trips
+211|Delete (%d)
+212|Delete trips from history
+213|Language
+214|Currency
+215|Driver profile
+216|Show welcome screen
+217|First name
+218|Last name
+219|Enter first name
+220|Enter last name
+221|Enter your first and last name.
+222|Your name will appear on the dashboard and in PDFs.
+223|Maximum 40 characters in each field.
+224|Start
+225|Save profile
+226|Welcome to KierO
+227|Employer
+228|Coming soon
+229|Are you a driver or an employer?
+230|Driver
+231|From – to
+232|Monthly
+233|Quarterly
+234|Yearly
+235|Quarter %s, %d
+236|Date from
+237|Date to
+238|Custom range
+239|The end date is earlier than the start.
+240|Export PDF
+241|The note is saved. Could not open the Calendar.
+242|Reminder
+243|Not supported on iOS.
+244|Note date
+245|Note title
+246|Note text
+247|Done
+248|Edit note
+249|New note
+250|Title colour
+251|Type a note…
+252|Changes apply only to the note in KierO.
+253|Reminder in Calendar  ✓
+254|Add reminder
+255|You will set the time after saving in the Calendar.
+256|Done
+257|To do
+258|Edit note
+259|Added to the iPad Calendar
+260|Restore
+261|All
+262|No notes on this day
+263|No notes
+264|Tap “Add” to choose a date.
+265|Send CMR
+266|Send loading photos
+267|LOADING
+268|Loading
+269|Send unloading photos
+270|UNLOADING
+271|Unloading
+272|Could not share the photos.
+273|Saving failed. The photos are still in the preview.
+274|The remaining files are still on the list.
+275|Incomplete deletion
+276|Delete documents?
+277|Selected: %d
+278|All photos from these entries will be deleted.
+279|Settlements will not change.
+280|Photo file missing
+281|Photo %d / %d
+282|Send again
+283|Photo no. %d is missing
+284|Cannot send the full set
+285|Documents
+286|No saved documents
+287|Photos: %d
+288|Select
+289|Scanner unavailable. Use the camera or gallery.
+290|Check camera access or choose the gallery.
+291|Camera unavailable. Choose a photo from the gallery.
+292|CAPTION
+293|Scan CMR
+294|Take a photo
+295|From gallery
+296|Could not open the photo.
+297|Photo preview
+298|You can add several photos.
+299|Photo %d of %d
+300|Saved in Documents.
+301|Saved. Retry sending from Documents.
+302|Send (%d)
+303|TRIP AND SETTLEMENTS
+304|NOTES
+305|ACTIONS
+306|DOCUMENTS AND FILES
+307|SETTINGS
+308|Profile
+309|‹ Back
+310|Choose an end before %d.%m.%Y
+311|Buy the full version
+312|Full version · trial: %d day
+313|Full version · trial: %d days
+314|The trial has ended
+315|Trial version · %d day left
+316|Trial version · %d days left
+317|Trial version · %d days left
+318|Purchases work in the Android app.
+319|Connecting to Google Play…
+320|Payment is waiting for confirmation.
+321|Purchase cancelled.
+322|Something went wrong. Check your internet and try again.
+323|Google Play is unavailable. Try again later.
+324|No purchase found on this Google account.
+325|KierO full version
+326|Your trips, settlements, notes and documents are safely saved.
+327|Buy the full version to keep using KierO.
+328|You still have %d day of the full version for free.
+329|You still have %d days of the full version for free.
+330|One-time purchase – no subscription, yours forever.
+331|Enter code
+332|Invalid code.
+333|Restore purchase
+334|I have an access code
+335|Not now

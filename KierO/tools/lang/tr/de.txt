@@ -1,0 +1,335 @@
+1|Montag
+2|Dienstag
+3|Mittwoch
+4|Donnerstag
+5|Freitag
+6|Samstag
+7|Sonntag
+8|Januar
+9|Februar
+10|März
+11|April
+12|Mai
+13|Juni
+14|Juli
+15|August
+16|September
+17|Oktober
+18|November
+19|Dezember
+20|Mo
+21|Di
+22|Mi
+23|Do
+24|Fr
+25|Sa
+26|So
+27|Boni ★
+28|Boni an diesem Tag
+29|★ Tag mit gespeichertem Bonus
+30|Bonus hinzufügen
+31|Bonus speichern
+32|Bonus löschen
+33|Diesen Bonus löschen?
+34|Wofür ist dieser Bonus?:
+35|Vorschüsse −
+36|Vorschüsse an diesem Tag
+37|− Tag mit gespeichertem Vorschuss
+38|Vorschuss erhalten
+39|Vorschuss speichern
+40|Vorschuss löschen
+41|Diesen Vorschuss löschen?
+42|Notiz zum Vorschuss
+43|Zum Lohn hinzufügen
+44|Betrag speichern
+45|Kostenbeschreibung
+46|Zusatzkosten (+)
+47|Eintrag löschen
+48|Diesen Eintrag löschen?
+49|Vom Lohn abziehen
+50|Zusatzkosten (−)
+51|Übersicht
+52|Notizen
+53|(%d volle Woche)
+54|(%d volle Wochen)
+55|(%d volle Wochen)
+56|TAGE AUF TOUR
+57|Keine aktive Tour
+58|Tour starten
+59|Start
+60|Heute
+61|Bonus
+62|Vorschuss
+63|Sonstiges (+)
+64|Sonstiges (−)
+65|VERDIENT
+66|BONUS
+67|SONSTIGES
+68|VORSCHÜSSE
+69|Mo.
+70|Di.
+71|Mi.
+72|Do.
+73|Fr.
+74|Sa.
+75|So.
+76|Tourwoche
+77|Kalender
+78|Starttag der Tour
+79|Start · %d.%m.%Y
+80|Tag wählen
+81|Abbrechen
+82|An diesen Tagen warst du bereits auf Tour.
+83|Datum bestätigen
+84|Gib einen Satz größer als null ein.
+85|Erster Tageslohn: von 0 bis zum vollen Satz.
+86|Läuft die Tour noch?
+87|Tagessatz
+88|Erster Tag
+89|Ja, läuft noch
+90|Nein, Tourende wählen
+91|Die nächste Tour existiert bereits.
+92|Zurück
+93|Tagessatz eingeben
+94|Erster Tag: voller Satz?
+95|Ja
+96|Nein
+97|Betrag erster Tageslohn
+98|Tour planen
+99|Weiter
+100|Die Tour hat noch nicht begonnen.
+101|Wähle einen Tag ab dem Startdatum.
+102|Wähle heute oder einen früheren Tag.
+103|Späterer Eintrag in der Abrechnung · %d.%m.%Y
+104|Tourende
+105|Letzter Tag · %d.%m.%Y
+106|Anzahl Tage: %d
+107|Tour beenden
+108|Letzter Tageslohn
+109|Ende · %d.%m.%Y
+110|Voller Satz
+111|Das ist der einzige Tageslohn dieser Tour.
+112|Letzter Tag: voller Satz?
+113|Betrag letzter Tageslohn
+114|Zusammenfassung
+115|Betrag von 0 bis %s eingeben
+116|Tourverlauf
+117|Notiz an diesem Tag
+118|Notiz löschen
+119|Diese Notiz löschen?
+120|Zusatzkosten
+121|Wie den Auszahlungsbetrag ändern?
+122|Hinzufügen
+123|Abziehen
+124|Boni und Vorschüsse
+125|Boni, Vorschüsse und Sonstiges
+126|Boni
+127|Sonstiges
+128|Vorschüsse
+129|Schließen
+130|Wähle einen Tag innerhalb der Tour.
+131|Gib einen Betrag größer als null ein.
+132|Betrag eingeben
+133|Notiz hinzufügen
+134|Notiz speichern
+135|Notiz
+136|Zum Bearbeiten tippen
+137|Keine Beschreibung
+138|Der Kalendertermin bleibt bestehen.
+139|Löschen bestätigen
+140|Verdient
+141|NACH VORSCHÜSSEN
+142|Aus Tageslöhnen
+143|+ Boni
+144|= Summe
+145|− Vorschüsse
+146|Sonstiges (+/−)
+147|Auszuzahlen
+148|Anzahl Touren
+149|Abgerechnet
+150|Nicht abgerechnet
+151|Einziger Tageslohn
+152|Erster Tageslohn
+153|Teilweise abgerechnet
+154|Abrechnung in Raten
+155|Forderung
+156|Erhalten
+157|Offen
+158|Rate hinzufügen
+159|Summe korrigieren
+160|Insgesamt erhalten
+161|Betrag der neuen Rate
+162|Speichern
+163|Gib den Ratenbetrag ein.
+164|Der Betrag übersteigt die Forderung.
+165|Von
+166|Ende
+167|Bis
+168|Status
+169|Geplant
+170|Tage auf Tour
+171|Tageslöhne
+172|+ Sonstiges
+173|− Sonstiges
+174|Erhalten %s von %s
+175|SUMME NACH ABZÜGEN
+176|AUSZAHLUNGSBETRAG
+177|Tourende bestätigen.
+178|Tour speichern
+179|Auf Tour
+180|Tourabrechnung
+181|Zusammenfassung:
+182|Tourabrechnung:
+183|Stand
+184|Sonstige Zuschläge
+185|Sonstige Abzüge
+186|OFFEN
+187|Exportdatum  %d.%m.%Y
+188|Fehler beim Teilen der PDF
+189|Fehler beim PDF-Export
+190|Kein Zugriff auf das iOS-Teilen-Menü.
+191|PDF konnte nicht gespeichert werden.
+192|Keine Abrechnungen
+193|Als nicht abgerechnet markieren
+194|Als abgerechnet markieren
+195|Kein positiver Betrag zur Auszahlung.
+196|Abrechnung
+197|Export
+198|als PDF
+199|Als PDF exportieren
+200|Erhaltene Vorschüsse
+201|Start %d.%m.%Y
+202|Gesperrt
+203|Tage auf Tour: %d
+204|Abrechnungen
+205|Ausgewählte Touren löschen?
+206|Anzahl Touren: %d
+207|Zugehörige Abrechnungen werden auch gelöscht.
+208|Das kann nicht rückgängig gemacht werden.
+209|Löschen
+210|Keine Touren
+211|Löschen (%d)
+212|Touren aus dem Verlauf löschen
+213|Sprache
+214|Währung
+215|Fahrerprofil
+216|Startbildschirm zeigen
+217|Vorname
+218|Nachname
+219|Vorname eingeben
+220|Nachname eingeben
+221|Gib Vor- und Nachnamen ein.
+222|Der Name erscheint in der Übersicht und im PDF.
+223|Maximal 40 Zeichen pro Feld.
+224|Los geht's
+225|Profil speichern
+226|Willkommen bei KierO
+227|Arbeitgeber
+228|In Vorbereitung
+229|Bist du Fahrer oder Arbeitgeber?
+230|Fahrer
+231|Von – bis
+232|Monatlich
+233|Quartal
+234|Jährlich
+235|%s. Quartal %d
+236|Datum von
+237|Datum bis
+238|Eigener Zeitraum
+239|Das Enddatum liegt vor dem Beginn.
+240|PDF exportieren
+241|Die Notiz ist gespeichert. Der Kalender konnte nicht geöffnet werden.
+242|Erinnerung
+243|Unter iOS nicht unterstützt.
+244|Datum der Notiz
+245|Titel der Notiz
+246|Text der Notiz
+247|Fertig
+248|Notiz bearbeiten
+249|Neue Notiz
+250|Titelfarbe
+251|Notiz eingeben…
+252|Änderungen betreffen nur die Notiz in KierO.
+253|Erinnerung im Kalender  ✓
+254|Erinnerung hinzufügen
+255|Die Uhrzeit stellst du nach dem Speichern im Kalender ein.
+256|Erledigt
+257|Zu erledigen
+258|Notiz bearbeiten
+259|Zum iPad-Kalender hinzugefügt
+260|Wiederherstellen
+261|Alle
+262|Keine Notizen an diesem Tag
+263|Keine Notizen
+264|Tippe auf „Hinzufügen“, um ein Datum zu wählen.
+265|CMR senden
+266|Ladefotos senden
+267|BELADUNG
+268|Beladung
+269|Entladefotos senden
+270|ENTLADUNG
+271|Entladung
+272|Fotos konnten nicht geteilt werden.
+273|Speicherfehler. Die Fotos sind noch in der Vorschau.
+274|Die übrigen Dateien sind noch in der Liste.
+275|Unvollständig gelöscht
+276|Dokumente löschen?
+277|Ausgewählt: %d
+278|Alle Fotos dieser Einträge werden gelöscht.
+279|Abrechnungen bleiben unverändert.
+280|Fotodatei fehlt
+281|Foto %d / %d
+282|Erneut senden
+283|Foto Nr. %d fehlt
+284|Vollständiger Satz kann nicht gesendet werden
+285|Dokumente
+286|Keine gespeicherten Dokumente
+287|Fotos: %d
+288|Auswählen
+289|Scanner nicht verfügbar. Kamera oder Galerie nutzen.
+290|Kamerazugriff prüfen oder Galerie wählen.
+291|Kamera nicht verfügbar. Foto aus der Galerie wählen.
+292|BESCHRIFTUNG
+293|CMR scannen
+294|Foto aufnehmen
+295|Aus Galerie
+296|Foto konnte nicht geöffnet werden.
+297|Fotovorschau
+298|Du kannst mehrere Fotos hinzufügen.
+299|Foto %d von %d
+300|In Dokumenten gespeichert.
+301|Gespeichert. Senden in Dokumente wiederholen.
+302|Senden (%d)
+303|TOUR UND ABRECHNUNGEN
+304|NOTIZEN
+305|AKTIONEN
+306|DOKUMENTE UND DATEIEN
+307|EINSTELLUNGEN
+308|Profil
+309|‹ Zurück
+310|Wähle ein Ende vor dem %d.%m.%Y
+311|Vollversion kaufen
+312|Vollversion · Test: %d Tag
+313|Vollversion · Test: %d Tage
+314|Testzeitraum beendet
+315|Testversion · noch %d Tag
+316|Testversion · noch %d Tage
+317|Testversion · noch %d Tage
+318|Der Kauf funktioniert in der Android-App.
+319|Verbindung mit Google Play…
+320|Zahlung wartet auf Bestätigung.
+321|Kauf abgebrochen.
+322|Fehlgeschlagen. Prüfe das Internet und versuche es erneut.
+323|Google Play ist nicht verfügbar. Versuche es später.
+324|Kein Kauf in diesem Google-Konto gefunden.
+325|KierO Vollversion
+326|Deine Touren, Abrechnungen, Notizen und Dokumente sind sicher gespeichert.
+327|Kaufe die Vollversion, um KierO weiter zu nutzen.
+328|Du hast noch %d Tag der Vollversion gratis.
+329|Du hast noch %d Tage der Vollversion gratis.
+330|Einmalkauf – kein Abo, für immer.
+331|Code eingeben
+332|Ungültiger Code.
+333|Kauf wiederherstellen
+334|Ich habe einen Zugangscode
+335|Jetzt nicht

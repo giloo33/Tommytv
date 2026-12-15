@@ -1,0 +1,335 @@
+1|Lundi
+2|Mardi
+3|Mercredi
+4|Jeudi
+5|Vendredi
+6|Samedi
+7|Dimanche
+8|Janvier
+9|Février
+10|Mars
+11|Avril
+12|Mai
+13|Juin
+14|Juillet
+15|Août
+16|Septembre
+17|Octobre
+18|Novembre
+19|Décembre
+20|Lu
+21|Ma
+22|Me
+23|Je
+24|Ve
+25|Sa
+26|Di
+27|Primes ★
+28|Primes ce jour
+29|★ Jour avec une prime enregistrée
+30|Ajouter une prime
+31|Enregistrer la prime
+32|Supprimer la prime
+33|Supprimer cette prime ?
+34|Pour quoi est cette prime ? :
+35|Avances −
+36|Avances ce jour
+37|− Jour avec une avance enregistrée
+38|Avance reçue
+39|Enregistrer l'avance
+40|Supprimer l'avance
+41|Supprimer cette avance ?
+42|Note sur l'avance
+43|Ajouter à la paie
+44|Enregistrer le montant
+45|Description du frais
+46|Frais supplémentaires (+)
+47|Supprimer l'entrée
+48|Supprimer cette entrée ?
+49|Déduire de la paie
+50|Frais supplémentaires (−)
+51|Tableau de bord
+52|Aperçu
+53|(%d semaine complète)
+54|(%d semaines complètes)
+55|(%d semaines complètes)
+56|JOURS EN ROUTE
+57|Aucun trajet actif
+58|Début du trajet
+59|Début
+60|Aujourd'hui
+61|Prime
+62|Avance
+63|Autres (+)
+64|Autres (−)
+65|GAGNÉ
+66|PRIME
+67|AUTRES
+68|AVANCES
+69|lun.
+70|mar.
+71|mer.
+72|jeu.
+73|ven.
+74|sam.
+75|dim.
+76|Semaine du trajet
+77|Calendrier
+78|Jour de départ
+79|Début · %d.%m.%Y
+80|Choisir un jour
+81|Annuler
+82|Vous étiez déjà en route ces jours-là.
+83|Confirmer la date
+84|Saisissez un taux supérieur à zéro.
+85|Premier jour : de 0 au taux complet.
+86|Le trajet est-il toujours en cours ?
+87|Taux journalier
+88|Premier jour
+89|Oui, toujours en cours
+90|Non, choisir la fin du trajet
+91|Le trajet suivant existe déjà.
+92|Retour
+93|Saisir le taux journalier
+94|Premier jour : taux complet ?
+95|Oui
+96|Non
+97|Montant du premier jour
+98|Planifier un trajet
+99|Suivant
+100|Le trajet n'a pas encore commencé.
+101|Choisissez un jour à partir du départ.
+102|Choisissez aujourd'hui ou un jour antérieur.
+103|Entrée ultérieure dans le décompte · %d.%m.%Y
+104|Fin du trajet
+105|Dernier jour · %d.%m.%Y
+106|Nombre de jours : %d
+107|Terminer le trajet
+108|Dernier jour payé
+109|Fin · %d.%m.%Y
+110|Taux complet
+111|C'est le seul jour payé de ce trajet.
+112|Dernier jour : taux complet ?
+113|Montant du dernier jour
+114|Récapitulatif
+115|Saisissez un montant de 0 à %s
+116|Historique des trajets
+117|Note ce jour
+118|Supprimer la note
+119|Supprimer cette note ?
+120|Frais supplémentaires
+121|Comment modifier le montant à payer ?
+122|Ajouter
+123|Déduire
+124|Primes et avances
+125|Primes, avances et autres
+126|Primes
+127|Autres
+128|Avances
+129|Fermer
+130|Choisissez un jour pendant le trajet.
+131|Saisissez un montant supérieur à zéro.
+132|Saisir le montant
+133|Ajouter une note
+134|Enregistrer la note
+135|Note
+136|Touchez pour modifier
+137|Sans description
+138|L'événement du Calendrier restera.
+139|Confirmer la suppression
+140|Gagné
+141|APRÈS AVANCES
+142|Des journées
+143|+ Primes
+144|= Total
+145|− Avances
+146|Autres (+/−)
+147|À payer
+148|Nombre de trajets
+149|Réglé
+150|Non réglé
+151|Seul jour payé
+152|Premier jour payé
+153|Partiellement réglé
+154|Paiement en plusieurs fois
+155|Montant dû
+156|Reçu
+157|Restant
+158|Ajouter un versement
+159|Corriger le total
+160|Total reçu
+161|Montant du nouveau versement
+162|Enregistrer
+163|Saisissez le montant du versement.
+164|Le montant dépasse le montant dû.
+165|Du
+166|Fin
+167|Au
+168|Statut
+169|Planifié
+170|Jours en route
+171|Journées
+172|+ Autres
+173|− Autres
+174|Reçu %s sur %s
+175|TOTAL APRÈS DÉDUCTIONS
+176|TOTAL À PAYER
+177|Confirmez la fin du trajet.
+178|Enregistrer le trajet
+179|En route
+180|Décompte du trajet
+181|Récapitulatif :
+182|Décompte du trajet :
+183|Au
+184|Autres ajouts
+185|Autres déductions
+186|RESTANT
+187|Date d'export  %d.%m.%Y
+188|Erreur de partage du PDF
+189|Erreur d'export du PDF
+190|Pas d'accès au menu de partage iOS.
+191|Impossible d'enregistrer le PDF.
+192|Aucun décompte
+193|Marquer comme non réglé
+194|Marquer comme réglé
+195|Aucun montant positif à payer.
+196|Décompte
+197|Export
+198|en PDF
+199|Exporter en PDF
+200|Avances reçues
+201|Début %d.%m.%Y
+202|Verrouillé
+203|Jours en route : %d
+204|Décomptes
+205|Supprimer les trajets choisis ?
+206|Nombre de trajets : %d
+207|Les décomptes liés seront aussi supprimés.
+208|Cette action est irréversible.
+209|Supprimer
+210|Aucun trajet
+211|Supprimer (%d)
+212|Supprimer des trajets
+213|Langue
+214|Devise
+215|Profil du chauffeur
+216|Afficher l'accueil
+217|Prénom
+218|Nom
+219|Saisir le prénom
+220|Saisir le nom
+221|Saisissez votre prénom et votre nom.
+222|Votre nom apparaîtra sur l'accueil et dans le PDF.
+223|40 caractères maximum par champ.
+224|Commencer
+225|Enregistrer le profil
+226|Bienvenue dans KierO
+227|Employeur
+228|En préparation
+229|Êtes-vous chauffeur ou employeur ?
+230|Chauffeur
+231|Du – au
+232|Mensuel
+233|Trimestriel
+234|Annuel
+235|%s trimestre %d
+236|Date de début
+237|Date de fin
+238|Période libre
+239|La date de fin précède le début.
+240|Exporter en PDF
+241|La note est enregistrée. Impossible d'ouvrir le Calendrier.
+242|Rappel
+243|Non pris en charge sur iOS.
+244|Date de la note
+245|Titre de la note
+246|Texte de la note
+247|Terminé
+248|Modification de la note
+249|Nouvelle note
+250|Couleur du titre
+251|Saisissez une note…
+252|Les modifications ne concernent que la note dans KierO.
+253|Rappel dans le Calendrier  ✓
+254|Ajouter un rappel
+255|Vous réglerez l'heure après l'enregistrement dans le Calendrier.
+256|Fait
+257|À faire
+258|Modifier la note
+259|Ajouté au Calendrier de l'iPad
+260|Restaurer
+261|Toutes
+262|Aucune note ce jour
+263|Aucune note
+264|Touchez « Ajouter » pour choisir une date.
+265|Envoyer le CMR
+266|Envoyer les photos du chargement
+267|CHARGEMENT
+268|Chargement
+269|Envoyer les photos du déchargement
+270|DÉCHARGEMENT
+271|Déchargement
+272|Impossible de partager les photos.
+273|Erreur d'enregistrement. Les photos restent dans l'aperçu.
+274|Les autres fichiers sont toujours dans la liste.
+275|Suppression incomplète
+276|Supprimer les documents ?
+277|Sélectionnés : %d
+278|Toutes les photos de ces entrées seront supprimées.
+279|Les décomptes ne changeront pas.
+280|Fichier photo manquant
+281|Photo %d / %d
+282|Renvoyer
+283|Photo n° %d manquante
+284|Impossible d'envoyer l'ensemble
+285|Documents
+286|Aucun document enregistré
+287|Photos : %d
+288|Sélectionner
+289|Scanner indisponible. Utilisez l'appareil photo ou la galerie.
+290|Vérifiez l'accès à l'appareil photo ou choisissez la galerie.
+291|Appareil photo indisponible. Choisissez une photo dans la galerie.
+292|LÉGENDE
+293|Scanner le CMR
+294|Prendre une photo
+295|Depuis la galerie
+296|Impossible d'ouvrir la photo.
+297|Aperçu des photos
+298|Vous pouvez ajouter plusieurs photos.
+299|Photo %d sur %d
+300|Enregistré dans Documents.
+301|Enregistré. Renvoyez depuis Documents.
+302|Envoyer (%d)
+303|TRAJET ET DÉCOMPTES
+304|NOTES
+305|ACTIONS
+306|DOCUMENTS ET FICHIERS
+307|PARAMÈTRES
+308|Profil
+309|‹ Retour
+310|Choisissez une fin avant le %d.%m.%Y
+311|Acheter la version complète
+312|Version complète · essai : %d jour
+313|Version complète · essai : %d jours
+314|La période d'essai est terminée
+315|Version d'essai · %d jour restant
+316|Version d'essai · %d jours restants
+317|Version d'essai · %d jours restants
+318|L'achat fonctionne dans l'application Android.
+319|Connexion à Google Play…
+320|Le paiement attend une confirmation.
+321|Achat annulé.
+322|Échec. Vérifiez Internet et réessayez.
+323|Google Play est indisponible. Réessayez plus tard.
+324|Aucun achat trouvé sur ce compte Google.
+325|KierO version complète
+326|Vos trajets, décomptes, notes et documents sont enregistrés en toute sécurité.
+327|Achetez la version complète pour continuer à utiliser KierO.
+328|Il vous reste %d jour de version complète gratuite.
+329|Il vous reste %d jours de version complète gratuite.
+330|Achat unique – sans abonnement, pour toujours.
+331|Saisir le code
+332|Code invalide.
+333|Restaurer l'achat
+334|J'ai un code d'accès
+335|Pas maintenant

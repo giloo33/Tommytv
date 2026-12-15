@@ -1,0 +1,335 @@
+1|Lunedì
+2|Martedì
+3|Mercoledì
+4|Giovedì
+5|Venerdì
+6|Sabato
+7|Domenica
+8|Gennaio
+9|Febbraio
+10|Marzo
+11|Aprile
+12|Maggio
+13|Giugno
+14|Luglio
+15|Agosto
+16|Settembre
+17|Ottobre
+18|Novembre
+19|Dicembre
+20|Lu
+21|Ma
+22|Me
+23|Gi
+24|Ve
+25|Sa
+26|Do
+27|Bonus ★
+28|Bonus in questo giorno
+29|★ Giorno con bonus salvato
+30|Aggiungi bonus
+31|Salva bonus
+32|Elimina bonus
+33|Eliminare questo bonus?
+34|Per cosa è questo bonus?:
+35|Anticipi −
+36|Anticipi in questo giorno
+37|− Giorno con anticipo salvato
+38|Anticipo ricevuto
+39|Salva anticipo
+40|Elimina anticipo
+41|Eliminare questo anticipo?
+42|Nota sull'anticipo
+43|Aggiungi alla paga
+44|Salva importo
+45|Descrizione del costo
+46|Costi extra (+)
+47|Elimina voce
+48|Eliminare questa voce?
+49|Togli dalla paga
+50|Costi extra (−)
+51|Bacheca
+52|Panoramica
+53|(%d settimana intera)
+54|(%d settimane intere)
+55|(%d settimane intere)
+56|GIORNI IN VIAGGIO
+57|Nessun viaggio attivo
+58|Inizio viaggio
+59|Inizio
+60|Oggi
+61|Bonus
+62|Anticipo
+63|Altro (+)
+64|Altro (−)
+65|GUADAGNATO
+66|BONUS
+67|ALTRO
+68|ANTICIPI
+69|lun.
+70|mar.
+71|mer.
+72|gio.
+73|ven.
+74|sab.
+75|dom.
+76|Settimana del viaggio
+77|Calendario
+78|Giorno di partenza
+79|Inizio · %d.%m.%Y
+80|Scegli un giorno
+81|Annulla
+82|In questi giorni eri già in viaggio.
+83|Conferma data
+84|Inserisci una tariffa maggiore di zero.
+85|Primo giorno: da 0 alla tariffa piena.
+86|Il viaggio è ancora in corso?
+87|Tariffa giornaliera
+88|Primo giorno
+89|Sì, è in corso
+90|No, scegli la fine
+91|Il viaggio successivo esiste già.
+92|Indietro
+93|Inserisci la tariffa giornaliera
+94|Primo giorno: tariffa piena?
+95|Sì
+96|No
+97|Importo del primo giorno
+98|Pianifica viaggio
+99|Avanti
+100|Il viaggio non è ancora iniziato.
+101|Scegli un giorno dalla data di inizio.
+102|Scegli oggi o un giorno precedente.
+103|Voce successiva nel conteggio · %d.%m.%Y
+104|Fine viaggio
+105|Ultimo giorno · %d.%m.%Y
+106|Numero di giorni: %d
+107|Termina viaggio
+108|Ultimo giorno pagato
+109|Fine · %d.%m.%Y
+110|Tariffa piena
+111|È l'unico giorno pagato di questo viaggio.
+112|Ultimo giorno: tariffa piena?
+113|Importo dell'ultimo giorno
+114|Riepilogo
+115|Inserisci un importo da 0 a %s
+116|Storico viaggi
+117|Nota in questo giorno
+118|Elimina nota
+119|Eliminare questa nota?
+120|Costi extra
+121|Come cambiare l'importo da pagare?
+122|Aggiungi
+123|Togli
+124|Bonus e anticipi
+125|Bonus, anticipi e altro
+126|Bonus
+127|Altro
+128|Anticipi
+129|Chiudi
+130|Scegli un giorno durante il viaggio.
+131|Inserisci un importo maggiore di zero.
+132|Inserisci l'importo
+133|Aggiungi nota
+134|Salva nota
+135|Nota
+136|Tocca per modificare
+137|Nessuna descrizione
+138|L'evento nel Calendario resterà.
+139|Conferma eliminazione
+140|Guadagnato
+141|DOPO GLI ANTICIPI
+142|Dalle giornate
+143|+ Bonus
+144|= Totale
+145|− Anticipi
+146|Altro (+/−)
+147|Da pagare
+148|Numero di viaggi
+149|Saldato
+150|Non saldato
+151|Unico giorno pagato
+152|Primo giorno pagato
+153|Saldato in parte
+154|Pagamento a rate
+155|Importo dovuto
+156|Ricevuto
+157|Restante
+158|Aggiungi rata
+159|Correggi totale
+160|Totale ricevuto
+161|Importo della nuova rata
+162|Salva
+163|Inserisci l'importo della rata.
+164|L'importo supera il dovuto.
+165|Dal
+166|Fine
+167|Al
+168|Stato
+169|Pianificato
+170|Giorni in viaggio
+171|Giornate
+172|+ Altro
+173|− Altro
+174|Ricevuto %s di %s
+175|TOTALE DOPO LE DETRAZIONI
+176|TOTALE DA PAGARE
+177|Conferma la fine del viaggio.
+178|Salva viaggio
+179|In viaggio
+180|Conteggio del viaggio
+181|Riepilogo:
+182|Conteggio del viaggio:
+183|Al giorno
+184|Altre aggiunte
+185|Altre detrazioni
+186|RESTANTE
+187|Data di esportazione  %d.%m.%Y
+188|Errore di condivisione PDF
+189|Errore di esportazione PDF
+190|Nessun accesso alla condivisione iOS.
+191|Impossibile salvare il PDF.
+192|Nessun conteggio
+193|Segna come non saldato
+194|Segna come saldato
+195|Nessun importo positivo da pagare.
+196|Conteggio
+197|Esporta
+198|in PDF
+199|Esporta in PDF
+200|Anticipi ricevuti
+201|Inizio %d.%m.%Y
+202|Bloccato
+203|Giorni in viaggio: %d
+204|Conteggi
+205|Eliminare i viaggi scelti?
+206|Numero di viaggi: %d
+207|Verranno eliminati anche i conteggi collegati.
+208|L'operazione non si può annullare.
+209|Elimina
+210|Nessun viaggio
+211|Elimina (%d)
+212|Elimina viaggi dallo storico
+213|Lingua
+214|Valuta
+215|Profilo autista
+216|Mostra benvenuto
+217|Nome
+218|Cognome
+219|Inserisci il nome
+220|Inserisci il cognome
+221|Inserisci nome e cognome.
+222|Il nome comparirà nella bacheca e nel PDF.
+223|Massimo 40 caratteri per campo.
+224|Inizia
+225|Salva profilo
+226|Benvenuto in KierO
+227|Datore di lavoro
+228|In preparazione
+229|Sei autista o datore di lavoro?
+230|Autista
+231|Dal – al
+232|Mensile
+233|Trimestrale
+234|Annuale
+235|%s trimestre %d
+236|Data inizio
+237|Data fine
+238|Periodo libero
+239|La data finale è prima dell'inizio.
+240|Esporta PDF
+241|La nota è salvata. Impossibile aprire il Calendario.
+242|Promemoria
+243|Non supportato su iOS.
+244|Data della nota
+245|Titolo della nota
+246|Testo della nota
+247|Fatto
+248|Modifica nota
+249|Nuova nota
+250|Colore del titolo
+251|Scrivi una nota…
+252|Le modifiche riguardano solo la nota in KierO.
+253|Promemoria nel Calendario  ✓
+254|Aggiungi promemoria
+255|L'ora la imposti dopo il salvataggio nel Calendario.
+256|Sbrigato
+257|Da fare
+258|Modifica nota
+259|Aggiunto al Calendario dell'iPad
+260|Ripristina
+261|Tutte
+262|Nessuna nota in questo giorno
+263|Nessuna nota
+264|Tocca «Aggiungi» per scegliere la data.
+265|Invia CMR
+266|Invia foto di carico
+267|CARICO
+268|Carico
+269|Invia foto di scarico
+270|SCARICO
+271|Scarico
+272|Impossibile condividere le foto.
+273|Errore di salvataggio. Le foto sono ancora nell'anteprima.
+274|Gli altri file sono ancora nell'elenco.
+275|Eliminazione incompleta
+276|Eliminare i documenti?
+277|Selezionati: %d
+278|Tutte le foto di queste voci verranno eliminate.
+279|I conteggi resteranno invariati.
+280|File della foto mancante
+281|Foto %d / %d
+282|Invia di nuovo
+283|Manca la foto n. %d
+284|Impossibile inviare tutto il set
+285|Documenti
+286|Nessun documento salvato
+287|Foto: %d
+288|Seleziona
+289|Scanner non disponibile. Usa la fotocamera o la galleria.
+290|Controlla l'accesso alla fotocamera o scegli la galleria.
+291|Fotocamera non disponibile. Scegli una foto dalla galleria.
+292|DIDASCALIA
+293|Scansiona CMR
+294|Scatta foto
+295|Dalla galleria
+296|Impossibile aprire la foto.
+297|Anteprima foto
+298|Puoi aggiungere più foto.
+299|Foto %d di %d
+300|Salvato in Documenti.
+301|Salvato. Riprova l'invio da Documenti.
+302|Invia (%d)
+303|VIAGGIO E CONTEGGI
+304|NOTE
+305|AZIONI
+306|DOCUMENTI E FILE
+307|IMPOSTAZIONI
+308|Profilo
+309|‹ Indietro
+310|Scegli una fine prima del %d.%m.%Y
+311|Acquista la versione completa
+312|Versione completa · prova: %d giorno
+313|Versione completa · prova: %d giorni
+314|La prova è terminata
+315|Versione di prova · resta %d giorno
+316|Versione di prova · restano %d giorni
+317|Versione di prova · restano %d giorni
+318|L'acquisto funziona nell'app Android.
+319|Connessione a Google Play…
+320|Il pagamento attende conferma.
+321|Acquisto annullato.
+322|Non riuscito. Controlla internet e riprova.
+323|Google Play non è disponibile. Riprova più tardi.
+324|Nessun acquisto su questo account Google.
+325|KierO versione completa
+326|I tuoi viaggi, conteggi, note e documenti sono salvati in sicurezza.
+327|Acquista la versione completa per continuare a usare KierO.
+328|Hai ancora %d giorno di versione completa gratis.
+329|Hai ancora %d giorni di versione completa gratis.
+330|Acquisto unico – senza abbonamento, per sempre.
+331|Inserisci il codice
+332|Codice non valido.
+333|Ripristina acquisto
+334|Ho un codice di accesso
+335|Non ora

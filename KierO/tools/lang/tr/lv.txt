@@ -1,0 +1,335 @@
+1|Pirmdiena
+2|Otrdiena
+3|Trešdiena
+4|Ceturtdiena
+5|Piektdiena
+6|Sestdiena
+7|Svētdiena
+8|Janvāris
+9|Februāris
+10|Marts
+11|Aprīlis
+12|Maijs
+13|Jūnijs
+14|Jūlijs
+15|Augusts
+16|Septembris
+17|Oktobris
+18|Novembris
+19|Decembris
+20|Pr
+21|Ot
+22|Tr
+23|Ce
+24|Pk
+25|Se
+26|Sv
+27|Prēmijas ★
+28|Prēmijas šajā dienā
+29|★ Diena ar saglabātu prēmiju
+30|Pievienot prēmiju
+31|Saglabāt prēmiju
+32|Dzēst prēmiju
+33|Dzēst šo prēmiju?
+34|Par ko ir šī prēmija?:
+35|Avansi −
+36|Avansi šajā dienā
+37|− Diena ar saglabātu avansu
+38|Saņemts avanss
+39|Saglabāt avansu
+40|Dzēst avansu
+41|Dzēst šo avansu?
+42|Piezīme par avansu
+43|Pieskaitīt algai
+44|Saglabāt summu
+45|Izmaksu apraksts
+46|Papildu izmaksas (+)
+47|Dzēst ierakstu
+48|Dzēst šo ierakstu?
+49|Atskaitīt no algas
+50|Papildu izmaksas (−)
+51|Sākums
+52|Pārskats
+53|(%d pilna nedēļa)
+54|(%d pilnas nedēļas)
+55|(%d pilnas nedēļas)
+56|DIENAS REISĀ
+57|Nav aktīva reisa
+58|Reisa sākums
+59|Sākums
+60|Šodien
+61|Prēmija
+62|Avanss
+63|Citi (+)
+64|Citi (−)
+65|NOPELNĪTS
+66|PRĒMIJA
+67|CITI
+68|AVANSI
+69|pirmd.
+70|otrd.
+71|trešd.
+72|ceturtd.
+73|piektd.
+74|sestd.
+75|svētd.
+76|Reisa nedēļa
+77|Kalendārs
+78|Reisa sākuma diena
+79|Sākums · %d.%m.%Y
+80|Izvēlieties dienu
+81|Atcelt
+82|Šajās dienās jūs jau bijāt reisā.
+83|Apstiprināt datumu
+84|Ievadiet likmi, kas lielāka par nulli.
+85|Pirmā diena: no 0 līdz pilnai likmei.
+86|Vai reiss vēl turpinās?
+87|Dienas likme
+88|Pirmā diena
+89|Jā, turpinās
+90|Nē, izvēlēties beigas
+91|Nākamais reiss jau pastāv.
+92|Atpakaļ
+93|Ievadiet dienas likmi
+94|Pirmā diena: pilna likme?
+95|Jā
+96|Nē
+97|Pirmās dienas summa
+98|Plānot reisu
+99|Tālāk
+100|Reiss vēl nav sācies.
+101|Izvēlieties dienu no sākuma datuma.
+102|Izvēlieties šodienu vai agrāku dienu.
+103|Vēlāks ieraksts norēķinā · %d.%m.%Y
+104|Reisa beigas
+105|Pēdējā diena · %d.%m.%Y
+106|Dienu skaits: %d
+107|Pabeigt reisu
+108|Pēdējā apmaksātā diena
+109|Beigas · %d.%m.%Y
+110|Pilna likme
+111|Šī ir vienīgā apmaksātā reisa diena.
+112|Pēdējā diena: pilna likme?
+113|Pēdējās dienas summa
+114|Kopsavilkums
+115|Ievadiet summu no 0 līdz %s
+116|Reisu vēsture
+117|Piezīme šajā dienā
+118|Dzēst piezīmi
+119|Dzēst šo piezīmi?
+120|Papildu izmaksas
+121|Kā mainīt izmaksājamo summu?
+122|Pievienot
+123|Atskaitīt
+124|Prēmijas un avansi
+125|Prēmijas, avansi un citi
+126|Prēmijas
+127|Citi
+128|Avansi
+129|Aizvērt
+130|Izvēlieties dienu reisa laikā.
+131|Ievadiet summu, kas lielāka par nulli.
+132|Ievadiet summu
+133|Pievienot piezīmi
+134|Saglabāt piezīmi
+135|Piezīme
+136|Pieskarieties, lai rediģētu
+137|Bez apraksta
+138|Kalendāra notikums paliks.
+139|Apstiprināt dzēšanu
+140|Nopelnīts
+141|PĒC AVANSIEM
+142|No dienas naudām
+143|+ Prēmijas
+144|= Kopā
+145|− Avansi
+146|Citi (+/−)
+147|Izmaksājams
+148|Reisu skaits
+149|Norēķināts
+150|Nenorēķināts
+151|Vienīgā apmaksātā diena
+152|Pirmā apmaksātā diena
+153|Daļēji norēķināts
+154|Maksājums pa daļām
+155|Pienākas
+156|Saņemts
+157|Atlikums
+158|Pievienot daļu
+159|Labot summu
+160|Kopā saņemts
+161|Jaunās daļas summa
+162|Saglabāt
+163|Ievadiet daļas summu.
+164|Summa pārsniedz pienākošos summu.
+165|No
+166|Beigas
+167|Līdz
+168|Statuss
+169|Plānots
+170|Dienas reisā
+171|Dienas naudas
+172|+ Citi
+173|− Citi
+174|Saņemts %s no %s
+175|KOPĀ PĒC ATSKAITĪJUMIEM
+176|IZMAKSĀJAMĀ SUMMA
+177|Apstipriniet reisa beigas.
+178|Saglabāt reisu
+179|Reisā
+180|Reisa norēķins
+181|Kopsavilkums:
+182|Reisa norēķins:
+183|Stāvoklis uz
+184|Citi papildinājumi
+185|Citi atskaitījumi
+186|ATLIKUMS
+187|Eksporta datums  %d.%m.%Y
+188|PDF kopīgošanas kļūda
+189|PDF eksporta kļūda
+190|Nav piekļuves iOS kopīgošanai.
+191|Neizdevās saglabāt PDF.
+192|Nav norēķinu
+193|Atzīmēt kā nenorēķinātu
+194|Atzīmēt kā norēķinātu
+195|Nav pozitīvas izmaksājamās summas.
+196|Norēķins
+197|Eksports
+198|uz PDF
+199|Eksportēt uz PDF
+200|Saņemtie avansi
+201|Sākums %d.%m.%Y
+202|Bloķēts
+203|Dienas reisā: %d
+204|Norēķini
+205|Dzēst izvēlētos reisus?
+206|Reisu skaits: %d
+207|Tiks dzēsti arī saistītie norēķini.
+208|Šo darbību nevar atsaukt.
+209|Dzēst
+210|Nav reisu
+211|Dzēst (%d)
+212|Dzēst reisus no vēstures
+213|Valoda
+214|Valūta
+215|Vadītāja profils
+216|Rādīt sveiciena ekrānu
+217|Vārds
+218|Uzvārds
+219|Ievadiet vārdu
+220|Ievadiet uzvārdu
+221|Ievadiet vārdu un uzvārdu.
+222|Dati būs redzami sākumā un PDF.
+223|Ne vairāk kā 40 rakstzīmes katrā laukā.
+224|Sākt
+225|Saglabāt profilu
+226|Laipni lūdzam KierO
+227|Darba devējs
+228|Tiek gatavots
+229|Esat vadītājs vai darba devējs?
+230|Vadītājs
+231|No – līdz
+232|Mēneša
+233|Ceturkšņa
+234|Gada
+235|%s ceturksnis %d
+236|Datums no
+237|Datums līdz
+238|Savs periods
+239|Beigu datums ir pirms sākuma.
+240|Eksportēt PDF
+241|Piezīme saglabāta. Neizdevās atvērt Kalendāru.
+242|Atgādinājums
+243|iOS netiek atbalstīts.
+244|Piezīmes datums
+245|Piezīmes virsraksts
+246|Piezīmes teksts
+247|Gatavs
+248|Piezīmes rediģēšana
+249|Jauna piezīme
+250|Virsraksta krāsa
+251|Ierakstiet piezīmi…
+252|Izmaiņas attiecas tikai uz piezīmi KierO.
+253|Atgādinājums Kalendārā  ✓
+254|Pievienot atgādinājumu
+255|Laiku iestatīsiet pēc saglabāšanas Kalendārā.
+256|Nokārtots
+257|Jāizdara
+258|Rediģēt piezīmi
+259|Pievienots iPad Kalendāram
+260|Atjaunot
+261|Visas
+262|Šajā dienā nav piezīmju
+263|Nav piezīmju
+264|Pieskarieties “Pievienot”, lai izvēlētos datumu.
+265|Sūtīt CMR
+266|Sūtīt iekraušanas foto
+267|IEKRAUŠANA
+268|Iekraušana
+269|Sūtīt izkraušanas foto
+270|IZKRAUŠANA
+271|Izkraušana
+272|Neizdevās kopīgot foto.
+273|Saglabāšanas kļūda. Foto palika priekšskatījumā.
+274|Pārējie faili joprojām ir sarakstā.
+275|Nepilnīga dzēšana
+276|Dzēst dokumentus?
+277|Izvēlēts: %d
+278|Visi šo ierakstu foto tiks dzēsti.
+279|Norēķini nemainīsies.
+280|Trūkst foto faila
+281|Foto %d / %d
+282|Sūtīt vēlreiz
+283|Trūkst foto nr. %d
+284|Nevar nosūtīt pilnu komplektu
+285|Dokumenti
+286|Nav saglabātu dokumentu
+287|Foto: %d
+288|Atzīmēt
+289|Skeneris nav pieejams. Izmantojiet kameru vai galeriju.
+290|Pārbaudiet piekļuvi kamerai vai izvēlieties galeriju.
+291|Kamera nav pieejama. Izvēlieties foto no galerijas.
+292|PARAKSTS
+293|Skenēt CMR
+294|Uzņemt foto
+295|No galerijas
+296|Neizdevās atvērt foto.
+297|Foto priekšskatījums
+298|Varat pievienot vairākus foto.
+299|Foto %d no %d
+300|Saglabāts Dokumentos.
+301|Saglabāts. Atkārtojiet sūtīšanu no Dokumentiem.
+302|Sūtīt (%d)
+303|REISS UN NORĒĶINI
+304|PIEZĪMES
+305|DARBĪBAS
+306|DOKUMENTI UN FAILI
+307|IESTATĪJUMI
+308|Profils
+309|‹ Atpakaļ
+310|Izvēlieties beigas pirms %d.%m.%Y
+311|Pirkt pilno versiju
+312|Pilnā versija · izmēģinājums: %d d.
+313|Pilnā versija · izmēģinājums: %d d.
+314|Izmēģinājuma periods beidzies
+315|Izmēģinājuma versija · atlikušas %d d.
+316|Izmēģinājuma versija · atlikušas %d d.
+317|Izmēģinājuma versija · atlikušas %d d.
+318|Pirkums darbojas Android lietotnē.
+319|Savienojas ar Google Play…
+320|Maksājums gaida apstiprinājumu.
+321|Pirkums atcelts.
+322|Neizdevās. Pārbaudiet internetu un mēģiniet vēlreiz.
+323|Google Play nav pieejams. Mēģiniet vēlāk.
+324|Šajā Google kontā pirkums nav atrasts.
+325|KierO pilnā versija
+326|Jūsu reisi, norēķini, piezīmes un dokumenti ir droši saglabāti.
+327|Iegādājieties pilno versiju, lai turpinātu lietot KierO.
+328|Jums vēl ir %d d. pilnās versijas bez maksas.
+329|Jums vēl ir %d d. pilnās versijas bez maksas.
+330|Vienreizējs pirkums – bez abonementa, uz visiem laikiem.
+331|Ievadiet kodu
+332|Nederīgs kods.
+333|Atjaunot pirkumu
+334|Man ir piekļuves kods
+335|Ne tagad

@@ -1,0 +1,335 @@
+1|Pazartesi
+2|Salı
+3|Çarşamba
+4|Perşembe
+5|Cuma
+6|Cumartesi
+7|Pazar
+8|Ocak
+9|Şubat
+10|Mart
+11|Nisan
+12|Mayıs
+13|Haziran
+14|Temmuz
+15|Ağustos
+16|Eylül
+17|Ekim
+18|Kasım
+19|Aralık
+20|Pt
+21|Sa
+22|Ça
+23|Pe
+24|Cu
+25|Ct
+26|Pz
+27|Primler ★
+28|Bu günün primleri
+29|★ Primi kayıtlı gün
+30|Prim ekle
+31|Primi kaydet
+32|Primi sil
+33|Bu prim silinsin mi?
+34|Bu prim ne için?:
+35|Avanslar −
+36|Bu günün avansları
+37|− Avansı kayıtlı gün
+38|Alınan avans
+39|Avansı kaydet
+40|Avansı sil
+41|Bu avans silinsin mi?
+42|Avans notu
+43|Maaşa ekle
+44|Tutarı kaydet
+45|Masraf açıklaması
+46|Ek masraflar (+)
+47|Kaydı sil
+48|Bu kayıt silinsin mi?
+49|Maaştan düş
+50|Ek masraflar (−)
+51|Ana sayfa
+52|Genel bakış
+53|(%d tam hafta)
+54|(%d tam hafta)
+55|(%d tam hafta)
+56|SEFERDEKİ GÜNLER
+57|Aktif sefer yok
+58|Sefer başlangıcı
+59|Başlangıç
+60|Bugün
+61|Prim
+62|Avans
+63|Diğer (+)
+64|Diğer (−)
+65|KAZANILAN
+66|PRİM
+67|DİĞER
+68|AVANSLAR
+69|Pzt
+70|Sal
+71|Çar
+72|Per
+73|Cum
+74|Cmt
+75|Paz
+76|Sefer haftası
+77|Takvim
+78|Sefer başlangıç günü
+79|Başlangıç · %d.%m.%Y
+80|Gün seçin
+81|İptal
+82|Bu günlerde zaten seferdeydiniz.
+83|Tarihi onayla
+84|Sıfırdan büyük bir ücret girin.
+85|İlk gün ücreti: 0 ile tam ücret arası.
+86|Sefer hâlâ devam ediyor mu?
+87|Günlük ücret
+88|İlk gün
+89|Evet, devam ediyor
+90|Hayır, bitişi seç
+91|Sonraki sefer zaten var.
+92|Geri
+93|Günlük ücreti girin
+94|İlk gün: tam ücret mi?
+95|Evet
+96|Hayır
+97|İlk gün tutarı
+98|Sefer planla
+99|İleri
+100|Sefer henüz başlamadı.
+101|Başlangıç tarihinden itibaren bir gün seçin.
+102|Bugünü veya daha önceki bir günü seçin.
+103|Hesapta daha sonraki kayıt · %d.%m.%Y
+104|Sefer sonu
+105|Son gün · %d.%m.%Y
+106|Gün sayısı: %d
+107|Seferi bitir
+108|Son gün ücreti
+109|Bitiş · %d.%m.%Y
+110|Tam ücret
+111|Bu seferin tek ücretli günü.
+112|Son gün: tam ücret mi?
+113|Son gün tutarı
+114|Özet
+115|0 ile %s arasında bir tutar girin
+116|Sefer geçmişi
+117|Bu günün notu
+118|Notu sil
+119|Bu not silinsin mi?
+120|Ek masraflar
+121|Ödenecek tutar nasıl değiştirilir?
+122|Ekle
+123|Düş
+124|Primler ve avanslar
+125|Primler, avanslar ve diğer
+126|Primler
+127|Diğer
+128|Avanslar
+129|Kapat
+130|Sefer içinde bir gün seçin.
+131|Sıfırdan büyük bir tutar girin.
+132|Tutar girin
+133|Not ekle
+134|Notu kaydet
+135|Not
+136|Düzenlemek için dokunun
+137|Açıklama yok
+138|Takvim etkinliği kalacak.
+139|Silmeyi onayla
+140|Kazanılan
+141|AVANSLARDAN SONRA
+142|Günlük ücretlerden
+143|+ Primler
+144|= Toplam
+145|− Avanslar
+146|Diğer (+/−)
+147|Ödenecek
+148|Sefer sayısı
+149|Ödendi
+150|Ödenmedi
+151|Tek ücretli gün
+152|İlk ücretli gün
+153|Kısmen ödendi
+154|Taksitli ödeme
+155|Alacak
+156|Alınan
+157|Kalan
+158|Taksit ekle
+159|Toplamı düzelt
+160|Toplam alınan
+161|Yeni taksit tutarı
+162|Kaydet
+163|Taksit tutarını girin.
+164|Tutar alacağı aşıyor.
+165|Başlangıç
+166|Bitiş
+167|Bitiş
+168|Durum
+169|Planlandı
+170|Seferdeki günler
+171|Günlük ücretler
+172|+ Diğer
+173|− Diğer
+174|Alınan %s / %s
+175|KESİNTİLERDEN SONRA TOPLAM
+176|ÖDENECEK TOPLAM
+177|Sefer sonunu onaylayın.
+178|Seferi kaydet
+179|Seferde
+180|Sefer hesabı
+181|Özet:
+182|Sefer hesabı:
+183|Tarih itibarıyla
+184|Diğer eklemeler
+185|Diğer kesintiler
+186|KALAN
+187|Dışa aktarma tarihi  %d.%m.%Y
+188|PDF paylaşma hatası
+189|PDF dışa aktarma hatası
+190|iOS paylaşım menüsüne erişim yok.
+191|PDF kaydedilemedi.
+192|Hesap yok
+193|Ödenmedi olarak işaretle
+194|Ödendi olarak işaretle
+195|Ödenecek pozitif tutar yok.
+196|Hesap
+197|Dışa aktar
+198|PDF olarak
+199|PDF olarak dışa aktar
+200|Alınan avanslar
+201|Başlangıç %d.%m.%Y
+202|Kilitli
+203|Seferdeki günler: %d
+204|Hesaplar
+205|Seçilen seferler silinsin mi?
+206|Sefer sayısı: %d
+207|İlgili hesaplar da silinecek.
+208|Bu işlem geri alınamaz.
+209|Sil
+210|Sefer yok
+211|Sil (%d)
+212|Geçmişten sefer sil
+213|Dil
+214|Para birimi
+215|Şoför profili
+216|Karşılama ekranını göster
+217|Ad
+218|Soyad
+219|Adınızı girin
+220|Soyadınızı girin
+221|Adınızı ve soyadınızı girin.
+222|Bilgiler ana sayfada ve PDF'te görünecek.
+223|Her alanda en fazla 40 karakter.
+224|Başla
+225|Profili kaydet
+226|KierO'ya hoş geldiniz
+227|İşveren
+228|Hazırlanıyor
+229|Şoför müsünüz, işveren mi?
+230|Şoför
+231|Başlangıç – bitiş
+232|Aylık
+233|Üç aylık
+234|Yıllık
+235|%s. çeyrek %d
+236|Başlangıç tarihi
+237|Bitiş tarihi
+238|Özel aralık
+239|Bitiş tarihi başlangıçtan önce.
+240|PDF dışa aktar
+241|Not kaydedildi. Takvim açılamadı.
+242|Hatırlatıcı
+243|iOS'ta desteklenmiyor.
+244|Not tarihi
+245|Not başlığı
+246|Not metni
+247|Tamam
+248|Notu düzenleme
+249|Yeni not
+250|Başlık rengi
+251|Bir not yazın…
+252|Değişiklikler yalnızca KierO'daki notu etkiler.
+253|Takvimde hatırlatıcı  ✓
+254|Hatırlatıcı ekle
+255|Saati Takvim'de kaydederken ayarlarsınız.
+256|Halledildi
+257|Yapılacak
+258|Notu düzenle
+259|iPad Takvimine eklendi
+260|Geri yükle
+261|Tümü
+262|Bu gün not yok
+263|Not yok
+264|Tarih seçmek için “Ekle”ye dokunun.
+265|CMR gönder
+266|Yükleme fotoğraflarını gönder
+267|YÜKLEME
+268|Yükleme
+269|Boşaltma fotoğraflarını gönder
+270|BOŞALTMA
+271|Boşaltma
+272|Fotoğraflar paylaşılamadı.
+273|Kaydetme hatası. Fotoğraflar önizlemede kaldı.
+274|Diğer dosyalar hâlâ listede.
+275|Eksik silme
+276|Belgeler silinsin mi?
+277|Seçilen: %d
+278|Bu kayıtların tüm fotoğrafları silinecek.
+279|Hesaplar değişmeyecek.
+280|Fotoğraf dosyası yok
+281|Fotoğraf %d / %d
+282|Yeniden gönder
+283|%d numaralı fotoğraf yok
+284|Setin tamamı gönderilemiyor
+285|Belgeler
+286|Kayıtlı belge yok
+287|Fotoğraflar: %d
+288|Seç
+289|Tarayıcı kullanılamıyor. Kamera veya galeriyi kullanın.
+290|Kamera erişimini kontrol edin veya galeriyi seçin.
+291|Kamera kullanılamıyor. Galeriden fotoğraf seçin.
+292|AÇIKLAMA
+293|CMR tara
+294|Fotoğraf çek
+295|Galeriden
+296|Fotoğraf açılamadı.
+297|Fotoğraf önizleme
+298|Birden fazla fotoğraf ekleyebilirsiniz.
+299|Fotoğraf %d / %d
+300|Belgeler'e kaydedildi.
+301|Kaydedildi. Gönderimi Belgeler'den tekrarlayın.
+302|Gönder (%d)
+303|SEFER VE HESAPLAR
+304|NOTLAR
+305|İŞLEMLER
+306|BELGELER VE DOSYALAR
+307|AYARLAR
+308|Profil
+309|‹ Geri
+310|%d.%m.%Y öncesinde bir bitiş seçin
+311|Tam sürümü satın al
+312|Tam sürüm · deneme: %d gün
+313|Tam sürüm · deneme: %d gün
+314|Deneme süresi bitti
+315|Deneme sürümü · %d gün kaldı
+316|Deneme sürümü · %d gün kaldı
+317|Deneme sürümü · %d gün kaldı
+318|Satın alma Android uygulamasında çalışır.
+319|Google Play'e bağlanılıyor…
+320|Ödeme onay bekliyor.
+321|Satın alma iptal edildi.
+322|Başarısız. İnterneti kontrol edip tekrar deneyin.
+323|Google Play kullanılamıyor. Daha sonra deneyin.
+324|Bu Google hesabında satın alma bulunamadı.
+325|KierO tam sürüm
+326|Seferleriniz, hesaplarınız, notlarınız ve belgeleriniz güvenle kayıtlı.
+327|KierO'yu kullanmaya devam etmek için tam sürümü satın alın.
+328|%d gün daha ücretsiz tam sürüm hakkınız var.
+329|%d gün daha ücretsiz tam sürüm hakkınız var.
+330|Tek seferlik satın alma – abonelik yok, ömür boyu.
+331|Kodu girin
+332|Geçersiz kod.
+333|Satın almayı geri yükle
+334|Erişim kodum var
+335|Şimdi değil

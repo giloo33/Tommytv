@@ -1,0 +1,335 @@
+1|Lunes
+2|Martes
+3|Miércoles
+4|Jueves
+5|Viernes
+6|Sábado
+7|Domingo
+8|Enero
+9|Febrero
+10|Marzo
+11|Abril
+12|Mayo
+13|Junio
+14|Julio
+15|Agosto
+16|Septiembre
+17|Octubre
+18|Noviembre
+19|Diciembre
+20|Lu
+21|Ma
+22|Mi
+23|Ju
+24|Vi
+25|Sá
+26|Do
+27|Bonos ★
+28|Bonos de este día
+29|★ Día con bono guardado
+30|Añadir bono
+31|Guardar bono
+32|Eliminar bono
+33|¿Eliminar este bono?
+34|¿Por qué es este bono?:
+35|Anticipos −
+36|Anticipos de este día
+37|− Día con anticipo guardado
+38|Anticipo recibido
+39|Guardar anticipo
+40|Eliminar anticipo
+41|¿Eliminar este anticipo?
+42|Nota del anticipo
+43|Sumar al sueldo
+44|Guardar importe
+45|Descripción del gasto
+46|Gastos extra (+)
+47|Eliminar registro
+48|¿Eliminar este registro?
+49|Restar del sueldo
+50|Gastos extra (−)
+51|Inicio
+52|Resumen de notas
+53|(%d semana completa)
+54|(%d semanas completas)
+55|(%d semanas completas)
+56|DÍAS EN RUTA
+57|Sin viaje activo
+58|Iniciar viaje
+59|Inicio
+60|Hoy
+61|Bono
+62|Anticipo
+63|Otros (+)
+64|Otros (−)
+65|GANADO
+66|BONO
+67|OTROS
+68|ANTICIPOS
+69|lun.
+70|mar.
+71|mié.
+72|jue.
+73|vie.
+74|sáb.
+75|dom.
+76|Semana del viaje
+77|Calendario
+78|Día de inicio del viaje
+79|Inicio · %d.%m.%Y
+80|Elige un día
+81|Cancelar
+82|Ya estabas en ruta esos días.
+83|Confirmar fecha
+84|Introduce una tarifa mayor que cero.
+85|Primer día: de 0 a la tarifa completa.
+86|¿El viaje sigue en curso?
+87|Tarifa diaria
+88|Primer día
+89|Sí, sigue en curso
+90|No, elegir el final
+91|El siguiente viaje ya existe.
+92|Atrás
+93|Introduce la tarifa diaria
+94|Primer día: ¿tarifa completa?
+95|Sí
+96|No
+97|Importe del primer día
+98|Planificar viaje
+99|Siguiente
+100|El viaje aún no ha empezado.
+101|Elige un día desde la fecha de inicio.
+102|Elige hoy o un día anterior.
+103|Registro posterior en la liquidación · %d.%m.%Y
+104|Fin del viaje
+105|Último día · %d.%m.%Y
+106|Número de días: %d
+107|Terminar viaje
+108|Último día pagado
+109|Fin · %d.%m.%Y
+110|Tarifa completa
+111|Es el único día pagado de este viaje.
+112|Último día: ¿tarifa completa?
+113|Importe del último día
+114|Resumen
+115|Introduce un importe de 0 a %s
+116|Historial de viajes
+117|Nota de este día
+118|Eliminar nota
+119|¿Eliminar esta nota?
+120|Gastos extra
+121|¿Cómo cambiar el importe a pagar?
+122|Añadir
+123|Restar
+124|Bonos y anticipos
+125|Bonos, anticipos y otros
+126|Bonos
+127|Otros
+128|Anticipos
+129|Cerrar
+130|Elige un día dentro del viaje.
+131|Introduce un importe mayor que cero.
+132|Introduce el importe
+133|Añadir nota
+134|Guardar nota
+135|Nota
+136|Toca para editar
+137|Sin descripción
+138|El evento del Calendario se mantendrá.
+139|Confirmar eliminación
+140|Ganado
+141|TRAS ANTICIPOS
+142|De dietas diarias
+143|+ Bonos
+144|= Total
+145|− Anticipos
+146|Otros (+/−)
+147|A pagar
+148|Número de viajes
+149|Liquidado
+150|Sin liquidar
+151|Único día pagado
+152|Primer día pagado
+153|Liquidado en parte
+154|Pago a plazos
+155|Importe debido
+156|Recibido
+157|Pendiente
+158|Añadir plazo
+159|Corregir total
+160|Total recibido
+161|Importe del nuevo plazo
+162|Guardar
+163|Introduce el importe del plazo.
+164|El importe supera lo debido.
+165|Desde
+166|Fin
+167|Hasta
+168|Estado
+169|Planificado
+170|Días en ruta
+171|Días pagados
+172|+ Otros
+173|− Otros
+174|Recibido %s de %s
+175|TOTAL TRAS DEDUCCIONES
+176|TOTAL A PAGAR
+177|Confirma el final del viaje.
+178|Guardar viaje
+179|En ruta
+180|Liquidación del viaje
+181|Resumen:
+182|Liquidación del viaje:
+183|A fecha de
+184|Otros añadidos
+185|Otras deducciones
+186|PENDIENTE
+187|Fecha de exportación  %d.%m.%Y
+188|Error al compartir el PDF
+189|Error al exportar el PDF
+190|Sin acceso al menú compartir de iOS.
+191|No se pudo guardar el PDF.
+192|Sin liquidaciones
+193|Marcar como sin liquidar
+194|Marcar como liquidado
+195|No hay importe positivo a pagar.
+196|Liquidación
+197|Exportar
+198|a PDF
+199|Exportar a PDF
+200|Anticipos recibidos
+201|Inicio %d.%m.%Y
+202|Bloqueado
+203|Días en ruta: %d
+204|Liquidaciones
+205|¿Eliminar los viajes elegidos?
+206|Número de viajes: %d
+207|También se eliminarán sus liquidaciones.
+208|Esta acción no se puede deshacer.
+209|Eliminar
+210|Sin viajes
+211|Eliminar (%d)
+212|Eliminar viajes del historial
+213|Idioma
+214|Moneda
+215|Perfil del conductor
+216|Mostrar bienvenida
+217|Nombre
+218|Apellido
+219|Introduce el nombre
+220|Introduce el apellido
+221|Introduce tu nombre y apellido.
+222|Tu nombre aparecerá en el inicio y en el PDF.
+223|Máximo 40 caracteres por campo.
+224|Empezar
+225|Guardar perfil
+226|Bienvenido a KierO
+227|Empresa
+228|En preparación
+229|¿Eres conductor o empresa?
+230|Conductor
+231|Desde – hasta
+232|Mensual
+233|Trimestral
+234|Anual
+235|%s trimestre %d
+236|Fecha desde
+237|Fecha hasta
+238|Rango propio
+239|La fecha final es anterior al inicio.
+240|Exportar PDF
+241|La nota está guardada. No se pudo abrir el Calendario.
+242|Recordatorio
+243|No disponible en iOS.
+244|Fecha de la nota
+245|Título de la nota
+246|Texto de la nota
+247|Listo
+248|Edición de nota
+249|Nueva nota
+250|Color del título
+251|Escribe una nota…
+252|Los cambios solo afectan a la nota en KierO.
+253|Recordatorio en Calendario  ✓
+254|Añadir recordatorio
+255|La hora la pondrás al guardar en el Calendario.
+256|Hecho
+257|Pendiente
+258|Editar nota
+259|Añadido al Calendario del iPad
+260|Restaurar
+261|Todas
+262|No hay notas este día
+263|No hay notas
+264|Toca «Añadir» para elegir una fecha.
+265|Enviar CMR
+266|Enviar fotos de carga
+267|CARGA
+268|Carga
+269|Enviar fotos de descarga
+270|DESCARGA
+271|Descarga
+272|No se pudieron compartir las fotos.
+273|Error al guardar. Las fotos siguen en la vista previa.
+274|Los demás archivos siguen en la lista.
+275|Eliminación incompleta
+276|¿Eliminar documentos?
+277|Seleccionados: %d
+278|Se eliminarán todas las fotos de estos registros.
+279|Las liquidaciones no cambiarán.
+280|Falta el archivo de la foto
+281|Foto %d / %d
+282|Enviar de nuevo
+283|Falta la foto n.º %d
+284|No se puede enviar el conjunto
+285|Documentos
+286|No hay documentos guardados
+287|Fotos: %d
+288|Seleccionar
+289|Escáner no disponible. Usa la cámara o la galería.
+290|Revisa el acceso a la cámara o elige la galería.
+291|Cámara no disponible. Elige una foto de la galería.
+292|PIE DE FOTO
+293|Escanear CMR
+294|Hacer foto
+295|De la galería
+296|No se pudo abrir la foto.
+297|Vista previa
+298|Puedes añadir varias fotos.
+299|Foto %d de %d
+300|Guardado en Documentos.
+301|Guardado. Reenvía desde Documentos.
+302|Enviar (%d)
+303|VIAJE Y LIQUIDACIONES
+304|NOTAS
+305|ACCIONES
+306|DOCUMENTOS Y ARCHIVOS
+307|AJUSTES
+308|Perfil
+309|‹ Atrás
+310|Elige un final antes del %d.%m.%Y
+311|Comprar la versión completa
+312|Versión completa · prueba: %d día
+313|Versión completa · prueba: %d días
+314|La prueba ha terminado
+315|Versión de prueba · queda %d día
+316|Versión de prueba · quedan %d días
+317|Versión de prueba · quedan %d días
+318|La compra funciona en la app de Android.
+319|Conectando con Google Play…
+320|El pago espera confirmación.
+321|Compra cancelada.
+322|No se pudo. Revisa internet e inténtalo de nuevo.
+323|Google Play no está disponible. Inténtalo más tarde.
+324|No hay compras en esta cuenta de Google.
+325|KierO versión completa
+326|Tus viajes, liquidaciones, notas y documentos están guardados con seguridad.
+327|Compra la versión completa para seguir usando KierO.
+328|Te queda %d día de versión completa gratis.
+329|Te quedan %d días de versión completa gratis.
+330|Compra única – sin suscripción, para siempre.
+331|Introduce el código
+332|Código no válido.
+333|Restaurar compra
+334|Tengo un código de acceso
+335|Ahora no

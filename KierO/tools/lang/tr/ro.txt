@@ -1,0 +1,335 @@
+1|Luni
+2|Marți
+3|Miercuri
+4|Joi
+5|Vineri
+6|Sâmbătă
+7|Duminică
+8|Ianuarie
+9|Februarie
+10|Martie
+11|Aprilie
+12|Mai
+13|Iunie
+14|Iulie
+15|August
+16|Septembrie
+17|Octombrie
+18|Noiembrie
+19|Decembrie
+20|Lu
+21|Ma
+22|Mi
+23|Jo
+24|Vi
+25|Sâ
+26|Du
+27|Bonusuri ★
+28|Bonusuri în această zi
+29|★ Zi cu bonus salvat
+30|Adaugă bonus
+31|Salvează bonusul
+32|Șterge bonusul
+33|Ștergi acest bonus?
+34|Pentru ce este acest bonus?:
+35|Avansuri −
+36|Avansuri în această zi
+37|− Zi cu avans salvat
+38|Avans primit
+39|Salvează avansul
+40|Șterge avansul
+41|Ștergi acest avans?
+42|Notă la avans
+43|Adaugă la salariu
+44|Salvează suma
+45|Descrierea costului
+46|Costuri extra (+)
+47|Șterge intrarea
+48|Ștergi această intrare?
+49|Scade din salariu
+50|Costuri extra (−)
+51|Panou
+52|Prezentare
+53|(%d săptămână întreagă)
+54|(%d săptămâni întregi)
+55|(%d săptămâni întregi)
+56|ZILE PE DRUM
+57|Nicio cursă activă
+58|Începe cursa
+59|Start
+60|Azi
+61|Bonus
+62|Avans
+63|Altele (+)
+64|Altele (−)
+65|CÂȘTIGAT
+66|BONUS
+67|ALTELE
+68|AVANSURI
+69|lun.
+70|mar.
+71|mie.
+72|joi
+73|vin.
+74|sâm.
+75|dum.
+76|Săptămâna cursei
+77|Calendar
+78|Ziua de start a cursei
+79|Start · %d.%m.%Y
+80|Alege o zi
+81|Anulează
+82|În aceste zile erai deja pe drum.
+83|Confirmă data
+84|Introdu o tarifă mai mare decât zero.
+85|Prima zi: de la 0 la tariful întreg.
+86|Cursa este încă în desfășurare?
+87|Tarif zilnic
+88|Prima zi
+89|Da, continuă
+90|Nu, alege sfârșitul
+91|Următoarea cursă există deja.
+92|Înapoi
+93|Introdu tariful zilnic
+94|Prima zi: tarif întreg?
+95|Da
+96|Nu
+97|Suma pentru prima zi
+98|Planifică o cursă
+99|Mai departe
+100|Cursa nu a început încă.
+101|Alege o zi de la data de start.
+102|Alege azi sau o zi anterioară.
+103|Intrare ulterioară în decont · %d.%m.%Y
+104|Sfârșitul cursei
+105|Ultima zi · %d.%m.%Y
+106|Număr de zile: %d
+107|Încheie cursa
+108|Ultima zi plătită
+109|Sfârșit · %d.%m.%Y
+110|Tarif întreg
+111|Aceasta este singura zi plătită a cursei.
+112|Ultima zi: tarif întreg?
+113|Suma pentru ultima zi
+114|Rezumat
+115|Introdu o sumă de la 0 la %s
+116|Istoric curse
+117|Notă în această zi
+118|Șterge nota
+119|Ștergi această notă?
+120|Costuri extra
+121|Cum schimbi suma de plată?
+122|Adaugă
+123|Scade
+124|Bonusuri și avansuri
+125|Bonusuri, avansuri și altele
+126|Bonusuri
+127|Altele
+128|Avansuri
+129|Închide
+130|Alege o zi din perioada cursei.
+131|Introdu o sumă mai mare decât zero.
+132|Introdu suma
+133|Adaugă notă
+134|Salvează nota
+135|Notă
+136|Atinge pentru a edita
+137|Fără descriere
+138|Evenimentul din Calendar rămâne.
+139|Confirmă ștergerea
+140|Câștigat
+141|DUPĂ AVANSURI
+142|Din diurne
+143|+ Bonusuri
+144|= Total
+145|− Avansuri
+146|Altele (+/−)
+147|De plată
+148|Număr de curse
+149|Decontat
+150|Nedecontat
+151|Singura zi plătită
+152|Prima zi plătită
+153|Decontat parțial
+154|Plată în rate
+155|Sumă datorată
+156|Primit
+157|Rămas
+158|Adaugă rată
+159|Corectează totalul
+160|Total primit
+161|Suma noii rate
+162|Salvează
+163|Introdu suma ratei.
+164|Suma depășește suma datorată.
+165|De la
+166|Sfârșit
+167|Până la
+168|Stare
+169|Planificată
+170|Zile pe drum
+171|Diurne
+172|+ Altele
+173|− Altele
+174|Primit %s din %s
+175|TOTAL DUPĂ DEDUCERI
+176|TOTAL DE PLATĂ
+177|Confirmă încheierea cursei.
+178|Salvează cursa
+179|Pe drum
+180|Decontul cursei
+181|Rezumat:
+182|Decontul cursei:
+183|La data de
+184|Alte adaosuri
+185|Alte deduceri
+186|RĂMAS
+187|Data exportului  %d.%m.%Y
+188|Eroare la partajarea PDF
+189|Eroare la exportul PDF
+190|Fără acces la partajarea iOS.
+191|PDF-ul nu a putut fi salvat.
+192|Niciun decont
+193|Marchează ca nedecontat
+194|Marchează ca decontat
+195|Nicio sumă pozitivă de plată.
+196|Decont
+197|Export
+198|în PDF
+199|Export în PDF
+200|Avansuri primite
+201|Start %d.%m.%Y
+202|Blocat
+203|Zile pe drum: %d
+204|Deconturi
+205|Ștergi cursele alese?
+206|Număr de curse: %d
+207|Se vor șterge și deconturile legate.
+208|Operația nu poate fi anulată.
+209|Șterge
+210|Nicio cursă
+211|Șterge (%d)
+212|Șterge curse din istoric
+213|Limbă
+214|Monedă
+215|Profilul șoferului
+216|Arată ecranul de bun venit
+217|Prenume
+218|Nume
+219|Introdu prenumele
+220|Introdu numele
+221|Introdu prenumele și numele.
+222|Numele va apărea pe panou și în PDF.
+223|Maximum 40 de caractere pe câmp.
+224|Începe
+225|Salvează profilul
+226|Bun venit în KierO
+227|Angajator
+228|În pregătire
+229|Ești șofer sau angajator?
+230|Șofer
+231|De la – până la
+232|Lunar
+233|Trimestrial
+234|Anual
+235|Trimestrul %s %d
+236|Data de la
+237|Data până la
+238|Interval propriu
+239|Data de sfârșit este înainte de început.
+240|Export PDF
+241|Nota este salvată. Calendarul nu a putut fi deschis.
+242|Memento
+243|Nu este acceptat pe iOS.
+244|Data notei
+245|Titlul notei
+246|Textul notei
+247|Gata
+248|Editarea notei
+249|Notă nouă
+250|Culoarea titlului
+251|Scrie o notă…
+252|Modificările privesc doar nota din KierO.
+253|Memento în Calendar  ✓
+254|Adaugă memento
+255|Ora o setezi după salvare în Calendar.
+256|Rezolvat
+257|De făcut
+258|Editează nota
+259|Adăugat în Calendarul iPad
+260|Restaurează
+261|Toate
+262|Nicio notă în această zi
+263|Nicio notă
+264|Atinge „Adaugă” pentru a alege data.
+265|Trimite CMR
+266|Trimite poze de la încărcare
+267|ÎNCĂRCARE
+268|Încărcare
+269|Trimite poze de la descărcare
+270|DESCĂRCARE
+271|Descărcare
+272|Pozele nu au putut fi partajate.
+273|Eroare la salvare. Pozele sunt încă în previzualizare.
+274|Celelalte fișiere sunt încă în listă.
+275|Ștergere incompletă
+276|Ștergi documentele?
+277|Selectate: %d
+278|Toate pozele din aceste intrări vor fi șterse.
+279|Deconturile rămân neschimbate.
+280|Lipsește fișierul pozei
+281|Poza %d / %d
+282|Trimite din nou
+283|Lipsește poza nr. %d
+284|Setul complet nu poate fi trimis
+285|Documente
+286|Niciun document salvat
+287|Poze: %d
+288|Selectează
+289|Scanner indisponibil. Folosește camera sau galeria.
+290|Verifică accesul la cameră sau alege galeria.
+291|Camera indisponibilă. Alege o poză din galerie.
+292|SEMNĂTURĂ
+293|Scanează CMR
+294|Fă o poză
+295|Din galerie
+296|Poza nu a putut fi deschisă.
+297|Previzualizare poze
+298|Poți adăuga mai multe poze.
+299|Poza %d din %d
+300|Salvat în Documente.
+301|Salvat. Reia trimiterea din Documente.
+302|Trimite (%d)
+303|CURSĂ ȘI DECONTURI
+304|NOTE
+305|ACȚIUNI
+306|DOCUMENTE ȘI FIȘIERE
+307|SETĂRI
+308|Profil
+309|‹ Înapoi
+310|Alege un sfârșit înainte de %d.%m.%Y
+311|Cumpără versiunea completă
+312|Versiune completă · probă: %d zi
+313|Versiune completă · probă: %d zile
+314|Perioada de probă s-a încheiat
+315|Versiune de probă · a mai rămas %d zi
+316|Versiune de probă · au mai rămas %d zile
+317|Versiune de probă · au mai rămas %d zile
+318|Cumpărarea funcționează în aplicația Android.
+319|Conectare la Google Play…
+320|Plata așteaptă confirmarea.
+321|Cumpărare anulată.
+322|Nu a reușit. Verifică internetul și încearcă din nou.
+323|Google Play nu este disponibil. Încearcă mai târziu.
+324|Nicio cumpărare în acest cont Google.
+325|KierO versiunea completă
+326|Cursele, deconturile, notele și documentele tale sunt salvate în siguranță.
+327|Cumpără versiunea completă pentru a folosi în continuare KierO.
+328|Mai ai %d zi de versiune completă gratuită.
+329|Mai ai %d zile de versiune completă gratuită.
+330|Cumpărare unică – fără abonament, pentru totdeauna.
+331|Introdu codul
+332|Cod invalid.
+333|Restaurează cumpărarea
+334|Am un cod de acces
+335|Nu acum

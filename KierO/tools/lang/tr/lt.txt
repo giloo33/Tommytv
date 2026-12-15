@@ -1,0 +1,335 @@
+1|Pirmadienis
+2|Antradienis
+3|Trečiadienis
+4|Ketvirtadienis
+5|Penktadienis
+6|Šeštadienis
+7|Sekmadienis
+8|Sausis
+9|Vasaris
+10|Kovas
+11|Balandis
+12|Gegužė
+13|Birželis
+14|Liepa
+15|Rugpjūtis
+16|Rugsėjis
+17|Spalis
+18|Lapkritis
+19|Gruodis
+20|Pr
+21|An
+22|Tr
+23|Kt
+24|Pn
+25|Št
+26|Sk
+27|Premijos ★
+28|Premijos šią dieną
+29|★ Diena su įrašyta premija
+30|Pridėti premiją
+31|Išsaugoti premiją
+32|Ištrinti premiją
+33|Ištrinti šią premiją?
+34|Už ką ši premija?:
+35|Avansai −
+36|Avansai šią dieną
+37|− Diena su įrašytu avansu
+38|Gautas avansas
+39|Išsaugoti avansą
+40|Ištrinti avansą
+41|Ištrinti šį avansą?
+42|Pastaba prie avanso
+43|Pridėti prie atlyginimo
+44|Išsaugoti sumą
+45|Išlaidų aprašymas
+46|Papildomos išlaidos (+)
+47|Ištrinti įrašą
+48|Ištrinti šį įrašą?
+49|Atimti iš atlyginimo
+50|Papildomos išlaidos (−)
+51|Pradžia
+52|Apžvalga
+53|(%d pilna savaitė)
+54|(%d pilnos savaitės)
+55|(%d pilnų savaičių)
+56|DIENOS REISE
+57|Nėra aktyvaus reiso
+58|Reiso pradžia
+59|Pradžia
+60|Šiandien
+61|Premija
+62|Avansas
+63|Kita (+)
+64|Kita (−)
+65|UŽDIRBTA
+66|PREMIJA
+67|KITA
+68|AVANSAI
+69|pr.
+70|an.
+71|tr.
+72|kt.
+73|pn.
+74|št.
+75|sk.
+76|Reiso savaitė
+77|Kalendorius
+78|Reiso pradžios diena
+79|Pradžia · %d.%m.%Y
+80|Pasirinkite dieną
+81|Atšaukti
+82|Šiomis dienomis jau buvote reise.
+83|Patvirtinti datą
+84|Įveskite didesnį nei nulis tarifą.
+85|Pirma diena: nuo 0 iki pilno tarifo.
+86|Ar reisas dar tęsiasi?
+87|Dienos tarifas
+88|Pirma diena
+89|Taip, tęsiasi
+90|Ne, pasirinkti pabaigą
+91|Kitas reisas jau yra.
+92|Atgal
+93|Įveskite dienos tarifą
+94|Pirma diena: pilnas tarifas?
+95|Taip
+96|Ne
+97|Pirmos dienos suma
+98|Planuoti reisą
+99|Toliau
+100|Reisas dar neprasidėjo.
+101|Pasirinkite dieną nuo pradžios datos.
+102|Pasirinkite šiandien arba ankstesnę dieną.
+103|Vėlesnis įrašas atsiskaityme · %d.%m.%Y
+104|Reiso pabaiga
+105|Paskutinė diena · %d.%m.%Y
+106|Dienų skaičius: %d
+107|Baigti reisą
+108|Paskutinė apmokama diena
+109|Pabaiga · %d.%m.%Y
+110|Pilnas tarifas
+111|Tai vienintelė apmokama šio reiso diena.
+112|Paskutinė diena: pilnas tarifas?
+113|Paskutinės dienos suma
+114|Suvestinė
+115|Įveskite sumą nuo 0 iki %s
+116|Reisų istorija
+117|Pastaba šią dieną
+118|Ištrinti pastabą
+119|Ištrinti šią pastabą?
+120|Papildomos išlaidos
+121|Kaip pakeisti mokėtiną sumą?
+122|Pridėti
+123|Atimti
+124|Premijos ir avansai
+125|Premijos, avansai ir kita
+126|Premijos
+127|Kita
+128|Avansai
+129|Uždaryti
+130|Pasirinkite dieną reiso laikotarpiu.
+131|Įveskite didesnę nei nulis sumą.
+132|Įveskite sumą
+133|Pridėti pastabą
+134|Išsaugoti pastabą
+135|Pastaba
+136|Palieskite, kad redaguotumėte
+137|Be aprašymo
+138|Kalendoriaus įvykis liks.
+139|Patvirtinti trynimą
+140|Uždirbta
+141|PO AVANSŲ
+142|Iš dienpinigių
+143|+ Premijos
+144|= Iš viso
+145|− Avansai
+146|Kita (+/−)
+147|Mokėtina
+148|Reisų skaičius
+149|Atsiskaityta
+150|Neatsiskaityta
+151|Vienintelė apmokama diena
+152|Pirma apmokama diena
+153|Iš dalies atsiskaityta
+154|Mokėjimas dalimis
+155|Priklauso
+156|Gauta
+157|Liko
+158|Pridėti dalį
+159|Pataisyti sumą
+160|Iš viso gauta
+161|Naujos dalies suma
+162|Išsaugoti
+163|Įveskite dalies sumą.
+164|Suma viršija priklausančią sumą.
+165|Nuo
+166|Pabaiga
+167|Iki
+168|Būsena
+169|Suplanuotas
+170|Dienos reise
+171|Dienpinigiai
+172|+ Kita
+173|− Kita
+174|Gauta %s iš %s
+175|IŠ VISO PO IŠSKAITYMŲ
+176|MOKĖTINA SUMA
+177|Patvirtinkite reiso pabaigą.
+178|Išsaugoti reisą
+179|Reise
+180|Reiso atsiskaitymas
+181|Suvestinė:
+182|Reiso atsiskaitymas:
+183|Būklė
+184|Kiti priedai
+185|Kiti išskaitymai
+186|LIKO
+187|Eksporto data  %d.%m.%Y
+188|PDF bendrinimo klaida
+189|PDF eksporto klaida
+190|Nėra prieigos prie iOS bendrinimo.
+191|Nepavyko išsaugoti PDF.
+192|Nėra atsiskaitymų
+193|Pažymėti kaip neatsiskaitytą
+194|Pažymėti kaip atsiskaitytą
+195|Nėra teigiamos mokėtinos sumos.
+196|Atsiskaitymas
+197|Eksportas
+198|į PDF
+199|Eksportuoti į PDF
+200|Gauti avansai
+201|Pradžia %d.%m.%Y
+202|Užrakinta
+203|Dienos reise: %d
+204|Atsiskaitymai
+205|Ištrinti pasirinktus reisus?
+206|Reisų skaičius: %d
+207|Bus ištrinti ir susiję atsiskaitymai.
+208|Šio veiksmo atšaukti negalima.
+209|Ištrinti
+210|Nėra reisų
+211|Ištrinti (%d)
+212|Ištrinti reisus iš istorijos
+213|Kalba
+214|Valiuta
+215|Vairuotojo profilis
+216|Rodyti pasveikinimą
+217|Vardas
+218|Pavardė
+219|Įveskite vardą
+220|Įveskite pavardę
+221|Įveskite vardą ir pavardę.
+222|Duomenys bus rodomi pradžioje ir PDF.
+223|Ne daugiau kaip 40 simbolių kiekviename lauke.
+224|Pradėti
+225|Išsaugoti profilį
+226|Sveiki atvykę į KierO
+227|Darbdavys
+228|Ruošiama
+229|Esate vairuotojas ar darbdavys?
+230|Vairuotojas
+231|Nuo – iki
+232|Mėnesio
+233|Ketvirčio
+234|Metų
+235|%s ketvirtis %d
+236|Data nuo
+237|Data iki
+238|Savas laikotarpis
+239|Pabaigos data yra ankstesnė už pradžią.
+240|Eksportuoti PDF
+241|Pastaba išsaugota. Nepavyko atidaryti Kalendoriaus.
+242|Priminimas
+243|iOS nepalaikoma.
+244|Pastabos data
+245|Pastabos pavadinimas
+246|Pastabos tekstas
+247|Atlikta
+248|Pastabos redagavimas
+249|Nauja pastaba
+250|Pavadinimo spalva
+251|Įrašykite pastabą…
+252|Pakeitimai taikomi tik pastabai KierO.
+253|Priminimas Kalendoriuje  ✓
+254|Pridėti priminimą
+255|Laiką nustatysite išsaugoję Kalendoriuje.
+256|Sutvarkyta
+257|Padaryti
+258|Redaguoti pastabą
+259|Pridėta į iPad Kalendorių
+260|Atkurti
+261|Visos
+262|Šią dieną pastabų nėra
+263|Pastabų nėra
+264|Palieskite „Pridėti“, kad pasirinktumėte datą.
+265|Siųsti CMR
+266|Siųsti pakrovimo nuotraukas
+267|PAKROVIMAS
+268|Pakrovimas
+269|Siųsti iškrovimo nuotraukas
+270|IŠKROVIMAS
+271|Iškrovimas
+272|Nepavyko bendrinti nuotraukų.
+273|Išsaugojimo klaida. Nuotraukos liko peržiūroje.
+274|Kiti failai vis dar sąraše.
+275|Ištrinta ne viskas
+276|Ištrinti dokumentus?
+277|Pasirinkta: %d
+278|Visos šių įrašų nuotraukos bus ištrintos.
+279|Atsiskaitymai nepasikeis.
+280|Trūksta nuotraukos failo
+281|Nuotrauka %d / %d
+282|Siųsti dar kartą
+283|Trūksta nuotraukos nr. %d
+284|Nepavyksta išsiųsti viso rinkinio
+285|Dokumentai
+286|Nėra išsaugotų dokumentų
+287|Nuotraukos: %d
+288|Pažymėti
+289|Skaitytuvas nepasiekiamas. Naudokite kamerą ar galeriją.
+290|Patikrinkite prieigą prie kameros arba rinkitės galeriją.
+291|Kamera nepasiekiama. Pasirinkite nuotrauką iš galerijos.
+292|PARAŠAS
+293|Skenuoti CMR
+294|Fotografuoti
+295|Iš galerijos
+296|Nepavyko atidaryti nuotraukos.
+297|Nuotraukų peržiūra
+298|Galite pridėti kelias nuotraukas.
+299|Nuotrauka %d iš %d
+300|Išsaugota Dokumentuose.
+301|Išsaugota. Pakartokite siuntimą iš Dokumentų.
+302|Siųsti (%d)
+303|REISAS IR ATSISKAITYMAI
+304|PASTABOS
+305|VEIKSMAI
+306|DOKUMENTAI IR FAILAI
+307|NUSTATYMAI
+308|Profilis
+309|‹ Atgal
+310|Pasirinkite pabaigą iki %d.%m.%Y
+311|Pirkti pilną versiją
+312|Pilna versija · bandymas: %d d.
+313|Pilna versija · bandymas: %d d.
+314|Bandomasis laikotarpis baigėsi
+315|Bandomoji versija · liko %d d.
+316|Bandomoji versija · liko %d d.
+317|Bandomoji versija · liko %d d.
+318|Pirkimas veikia Android programėlėje.
+319|Jungiamasi prie Google Play…
+320|Mokėjimas laukia patvirtinimo.
+321|Pirkimas atšauktas.
+322|Nepavyko. Patikrinkite internetą ir bandykite dar kartą.
+323|Google Play nepasiekiama. Bandykite vėliau.
+324|Šioje Google paskyroje pirkimo nerasta.
+325|KierO pilna versija
+326|Jūsų reisai, atsiskaitymai, pastabos ir dokumentai saugiai išsaugoti.
+327|Įsigykite pilną versiją, kad toliau naudotumėte KierO.
+328|Dar turite %d d. pilnos versijos nemokamai.
+329|Dar turite %d d. pilnos versijos nemokamai.
+330|Vienkartinis pirkimas – be prenumeratos, visam laikui.
+331|Įveskite kodą
+332|Neteisingas kodas.
+333|Atkurti pirkimą
+334|Turiu prieigos kodą
+335|Ne dabar
