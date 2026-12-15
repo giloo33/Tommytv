@@ -70,6 +70,12 @@ def proguard(s):
     return s.rstrip("\n") + "\n\n# KierO: platnosci wolane przez refleksje z GameActivity\n-keep class com.kreatywnytomekgames.kiero.KierOBilling { public static boolean handleUrl(android.app.Activity, java.lang.String); }\n"
 edit("app/proguard-rules.pro", proguard)
 
+# Biblioteka silnika NIE moze byc minifikowana osobno: R8 w module "love"
+# zmienial nazwy i usuwal konstruktor GameActivity (crash "has no zero argument
+# constructor" w wersji z Google Play). Calosc zmniejsza R8 aplikacji z regulami keep.
+edit("love/build.gradle",
+     lambda s: s.replace("        release {\n            minifyEnabled true", "        release {\n            minifyEnabled false"))
+
 GA = "love/src/main/java/org/love2d/android/GameActivity.java"
 def game_activity(s):
     if "kiero://" not in s:
