@@ -1,0 +1,88 @@
+# PLAN.md | 2026-12-15
+# KierO – plan zmian (ustalenia z Tomkiem). NIC NIE WPROWADZAĆ przed hasłem „wprowadź zmiany”.
+
+## A. Tryb kierowcy
+
+1. **Menu** – grupa DZIAŁANIA: „Wyślij dokumenty”, „Dokumenty”. Grupa „DOKUMENTY I PLIKI” znika.
+   Pod NOTATKAMI nowa grupa AUTA z pozycją „Auta” (pkt 15).
+2. **Wyślij dokumenty** – nagłówek „Wyślij dokumenty”, wybór: Skan CMR / Fotka Załadunek / Fotka Rozładunek →
+   Zrób zdjęcie / Z galerii → na dole Anuluj / Zapisz / Wyślij.
+   Zapisz = tylko do Dokumentów; Wyślij = wysyła + zapisuje do Dokumentów.
+3. **CMR** – skaner Google (ramka, wykrywanie kartki, wiele stron „+”), czarno‑biały „druk”,
+   wynik zawsze JEDEN PDF A4. Z galerii: wybór Oryginał / Skan (oba trafiają do PDF).
+   Załadunek/Rozładunek – zwykłe kolorowe zdjęcia z podpisem (imię, nazwisko, data, godzina) jak teraz.
+4. **Nazwy plików** – `CMR_` / `LOAD_` / `UNLOAD_` + `I_NAZ_` + `DDMMRR_GGMM`, np. `LOAD_T_ORT_111126_1430`.
+   Bez polskich znaków, transliteracja (ł→L, cyrylica→łacinka). Nazwisko <3 liter w całości. Bez profilu – bez inicjałów.
+   Kolizja w tej samej minucie → `_2`. Te same nazwy we wszystkich językach.
+5. **Limit zdjęć** – napis „max X zdjęć” po sprawdzeniu limitów WhatsApp/Messenger (sprawdzić w oficjalnej pomocy, nie zgadywać).
+6. **Niezapisane zmiany** (Anuluj lub domek w trakcie formularza/zdjęć) – pytanie Odrzuć / Zapisz / Wróć.
+7. **Kategorie notatek** – 🔴 Auto, 🟡 Notka, ⚪ Inne (kropki: bonus żółta, zaliczka czerwona, biała od Tomka – whitefly.png 48×48).
+   Podpisy na przyciskach. Każda kategoria ma status Do zrobienia / Załatwione, kierowca sam wybiera kolor.
+   Przegląd notatek: „Sortuj:” + 3 kółka, wybrane z niebieską ramką, drugie kliknięcie wyłącza; łączy się z filtrem dnia.
+   Kropka notatki w kalendarzu zostaje niebieska.
+8. **Koniec trasy** – przed zamknięciem okno „Coś na następną trasę?” → lista niezałatwionych notatek (wszystkie kategorie,
+   filtr kolorów u góry) z kółkami + „+ Nowa notatka” → „Zapisz i zakończ trasę”. Wybrane → lista „Przed wyjazdem”.
+9. **Przed wyjazdem** – pokazuje się przy KAŻDYM uruchomieniu aplikacji między trasami oraz po „Start trasy”.
+   Odhaczone → „załatwione”. Lista znika po starcie trasy, notatki zostają w Notatkach.
+10. **Pulpit – nazwisko** – WIELKIMI literami, ok. +20% (13→16), zmniejszane tylko gdy się nie mieści obok logo.
+11. **Domek** – prawy górny róg (lustrzane odbicie „…”) na wszystkich ekranach poza Pulpitem i Rozliczeniami
+    (Rozliczenia zostają z „‹ Wróć”). W formularzu – pyta Odrzuć / Zapisz / Wróć.
+12. **Kalendarz – zakończone trasy** – kolory zostają (start czerwony, środek beżowy, koniec ciemnoczerwony).
+    Dochodzi turkusowa kreska rysowana w kodzie, na wysokości numeru, na prawo: start `●─`, środek `─`, koniec `─┤`, 1 dzień `●┤`.
+    Każda komórka osobno. Trwająca trasa bez kresek. Kropki mniejsze, jeden rząd w prawym górnym rogu.
+13. **Lista kontrolna** – Profil → „Lista kontrolna”. Plansza „Lista kontrolna / Sprawdź:” ZAWSZE przed startem trasy
+    (po „Przed wyjazdem”). Braki → ostrzeżenie z wymienionymi pozycjami, Wróć / Dalej. Zaznaczenia zerują się co trasę.
+    Edycja: strzałki ▲▼, domyślne – bez zmiany nazwy, można ukryć/przywrócić; własne – dodaj/edytuj/usuń.
+    Domyślne (15, tłumaczone): Prawo jazdy · Dowód osobisty · Paszport (wjazd do UK) · Karta kierowcy (tachograf) · Karta EKUZ ·
+    Dowód rejestracyjny (ciągnik i naczepa) · Ubezpieczenie OC / Zielona Karta · Licencja transportowa (wypis) ·
+    Świadectwo kwalifikacji (kod 95) · Zaświadczenie A1 / delegowanie · Karty paliwowe · Karty płatnicze i gotówka ·
+    Telefon i ładowarka · Leki · Okulary (jeśli wpisane w prawo jazdy)
+14. **Język** – przycisk zawsze „🌐 Language · <nazwa w swoim języku>” (globus rysowany), okno wyboru z nagłówkiem „Language”,
+    to samo na ekranie powitalnym, stałe miejsce w Profilu.
+15. **Auta (kierowca)**
+    - Start trasy, kolejność: Przed wyjazdem → Lista kontrolna → **Auto** (rejestracja z podpowiedzią ostatniego/listy, lub nowa)
+      → data i stawka z ramką „Ostatnia trasa: od–do · N dni · Stawka · Auto”.
+    - Rejestracja zapisywana WIELKIMI literami; porównanie bez spacji i myślników.
+    - Menu Auta: lista rejestracji; trwające auto na górze, podświetlone innym kolorem.
+      Ekran auta: nagłówek rejestracja, **notatka auta** (zwykłe pole tekstowe, bez kategorii), „Przegląd do”, spis tras
+      (trwająca na górze „od – teraz”), kliknięcie → rozliczenie trasy.
+    - Pulpit: podłużny przycisk nad „DNI W TRASIE” z rejestracją dużymi literami jak nagłówek. Widoczny też między trasami
+      (ostatnie auto) – wejście i edycja. Kliknięcie → zmiana auta: lista aut + „+ Dodaj auto”.
+    - Dodaj auto → „Przegląd do”: OK / Pomiń + opcja „Dodaj przypomnienie do kalendarza”.
+    - Zmiana auta w trakcie trasy: dzień zmiany domyślnie dziś (można wybrać wcześniejszy dzień trasy), dzień zmiany liczy się do nowego auta.
+      Raport trasy liczy całość normalnie; raport auta – tylko jego część („7 z 15 dni (część trasy)”).
+    - Rozliczenie trasy: pierwszy wiersz „Rejestracja”. Paragon/PDF: pod nazwiskiem rejestracje oddzielone „ · ”.
+    - Przegląd: przy wyborze auta sprawdzenie daty.
+      ≤10 dni → pod rejestracją na Pulpicie „UWAGA! KONIECZNY PRZEGLĄD ZA X DNI”.
+      Przeterminowany → okno przy wyborze auta: Edytuj przegląd / Pomiń; po Pomiń pod rejestracją „UWAGA! BRAK PRZEGLĄDU!”.
+16. **Kopia zapasowa** – eksport wszystkich danych do pliku (udostępnij: Dysk, WhatsApp…) i przywracanie.
+17. **Wypłacono** – przy rozliczeniu trasy przycisk „Wypłacono” z datą (kierowca: pieniądze doszły).
+18. **Eksport CSV/Excel + nowy czytelny raport PDF** – projekt PDF do akceptacji przed wdrożeniem.
+
+## B. Tryb pracodawcy (osobny etap, po A)
+
+- Brak połączenia z telefonami kierowców – pracodawca sam prowadzi rozliczenia.
+- Każdy kierowca = osobny komplet danych; ekrany kierowcy działają na danych wybranego kierowcy.
+- **Pulpit „Kierowcy”**: u góry „W trasie: 4 z 7”, „Do wypłaty łącznie”; karty kierowców (Kierowca / Rejestracja / Notatka,
+  stan w trasie/w domu, do wypłaty); „+ Dodaj kierowcę”.
+- Kliknięcie kierowcy → jego pulpit (jak u kierowcy), nazwisko w prawym górnym rogu, domek → lista kierowców.
+  Menu: Pulpit kierowcy · Start/Koniec trasy · Historia tras · Notatki · Podsumowanie/Raporty · Auta.
+  BEZ: Wyślij dokumenty, Dokumenty, Lista kontrolna, Przed wyjazdem.
+- Start/koniec trasy kierowcy – te same ekrany co u kierowcy (data, stawka, pierwszy/ostatni dzień), z wyborem auta
+  (domyślnie przypisane) i ramką „Ostatnia trasa…” z autem.
+- Słownictwo: „Wypłacone zaliczki” zamiast „Pobrane zaliczki” (ekrany, raporty, PDF).
+- **Wygaś** kierowcę: szary, tylko podgląd, bez startu/końca trasy i wpisów, „Przywróć”.
+  **Usuń**: znika z listy, dane zostają w raportach („(usunięty)”).
+- **Raporty**: wybór kierowców (Aktywni / Wygaszeni / Usunięci), skróty Wszyscy / Tylko aktywni / Wyczyść,
+  wyszukiwarka (nazwisko, rejestracja, notatka) + „Zaznacz widocznych”; okres Od–do / Miesięczne / Kwartalne / Roczne;
+  suma + tabela kierowców (kliknięcie → raport kierowcy); sortowanie Nazwisko / Zarobki / Bonusy / Zaliczki / Dni w trasie
+  (niebieska ramka, drugie kliknięcie odwraca); zapamiętanie wyboru; PDF (firma, okres, kierowcy) + CSV.
+- **Auta/Pojazdy u pracodawcy**: lista aut, „Przegląd do” (opcjonalnie), przypisanie do kierowcy; nowa rejestracja
+  wpisana przy kierowcy sama trafia do listy aut.
+- Profil pracodawcy: nazwa firmy, Language, waluta, przełącznik Kierowca / Pracodawca.
+- **Zakup**: produkt `employer_version` (cena w Play Console). Bez zakupu 1 kierowca, od 2. zakup.
+  Zakup pracodawcy odblokowuje też pełny tryb kierowcy.
+
+## Otwarte pytania
+- Stawka przy starcie trasy: sama się wpisuje z ostatniej trasy czy tylko informacja w ramce?
+- Ile dni przed przeglądem przypomnienie w trybie pracodawcy (u kierowcy: 10 dni).
