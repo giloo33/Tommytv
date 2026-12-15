@@ -89,5 +89,5 @@
   rejestracja + termin (+ kierowca). Kliknięcie → Edytuj / Ignoruj / Przypominaj.
   Ignoruj = ramka tego auta znika do zmiany daty przeglądu; Przypominaj = znika teraz, wraca przy pierwszym uruchomieniu następnego dnia.
 
-## Otwarte pytania
-- Czy te same opcje (Edytuj / Ignoruj / Przypominaj) dać też przy ostrzeżeniu o przeglądzie u kierowcy?
+- **Przegląd u kierowcy**: napis pod rejestracją na Pulpicie (KONIECZNY PRZEGLĄD ZA X DNI / BRAK PRZEGLĄDU) jest klikalny –
+  te same opcje Edytuj / Ignoruj / Przypominaj co u pracodawcy.
