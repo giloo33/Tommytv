@@ -122,3 +122,15 @@
 - Auto: węższa notatka + kafelek „Przejechane dni:” (suma dni tras tym autem).
 - Pasek pod kalendarzem: notatka z ikoną notatki (PNG), nie niebieska kropka.
 - Pulpit: przesunięcie palcem w górę chowa kalendarz i pokazuje 3 duże kafle: SKAN CMR, FOTKA ZAŁADUNEK, FOTKA ROZŁADUNEK; w dół (lub uchwyt) wraca kalendarz. Start aplikacji zawsze z kalendarzem; po zapisie/wysyłce powrót do kafli.
+
+## G. Pracodawca – zmiany (16.12.2026) – czekają na „wprowadź”
+- Licencja na razie wspólna (`full_version`), osobny zakup pracodawcy później.
+- **Dodawanie / edycja kierowcy**: usuwamy wpisywanie rejestracji. Zamiast pola – przycisk „Dodaj auto”,
+  który otwiera spis aut firmy (ten sam co w menu Auta); wybór auta przypisuje je kierowcy.
+  Na karcie kierowcy przycisk „Usuń kierowcę”.
+- **Karty paliwowe** (nowość): w menu FIRMA obok Aut – lista kart. Każda karta ma własną nazwę
+  (np. „DKV 1”, „Orlen 3”), bez numerów. Kartę przypisuje się do kierowcy (jak auto).
+  Przy kierowcy przycisk „Dodaj kartę” – opcjonalny; bez wyboru kierowca nie ma karty.
+- Kierowca w firmie = auto + karta paliwowa (opcjonalnie) + trasy.
+- Bez zmian: panel kierowcy, bonus / zaliczka / notatka, koszty „Zwrot dla kierowcy” (firma oddaje, dopłacasz)
+  i „Potrącenie” (odejmujesz od pensji) – bez „innego” kosztu u pracodawcy. Historia, notatki, przegląd – do sprawdzenia.
