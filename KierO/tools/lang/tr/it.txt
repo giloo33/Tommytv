@@ -558,3 +558,30 @@
 558|I promemoria nel calendario restano.
 559|Giorno di viaggio: %d
 560|(IN CORSO)
+561|Invia CMR e foto
+562|CMR e foto
+563|✓ Documento inviato
+564|Inviato %d.%m, %H:%M
+565|Sarà giorno di viaggio: %d
+566|Aggiungi nota
+567|Passaporto
+568|Visto
+569|Carta di pagamento
+570|Scaduto!
+571|Scade oggi!
+572|Scade tra %d giorno
+573|Scade tra %d giorni
+574|Validità del documento
+575|Modifica scadenza
+576|Te lo ricorderò al prossimo avvio.
+577|Valido fino al %d.%m.%Y
+578|Valido fino al
+579|Senza data
+580|OK
+581|%s – valido fino al %s
+582|Non inserire numeri di documenti, codici personali o altri dati che possano identificarti. Solo la data di scadenza – KierO ti avviserà prima.
+583|Senza scadenza
+584|+ Visto
+585|+ Carta
+586|Nome del documento
+587|Data di scadenza

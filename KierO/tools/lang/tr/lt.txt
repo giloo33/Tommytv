@@ -558,3 +558,30 @@
 558|Kalendoriaus priminimai liks.
 559|Reiso diena: %d
 560|(VYKSTA)
+561|Siųsti CMR ir nuotraukas
+562|CMR ir nuotraukos
+563|✓ Dokumentas išsiųstas
+564|Išsiųsta %d.%m, %H:%M
+565|Bus reiso diena: %d
+566|Pridėti įrašą
+567|Pasas
+568|Viza
+569|Mokėjimo kortelė
+570|Galiojimas baigėsi!
+571|Baigiasi šiandien!
+572|Baigiasi po %d dienos
+573|Baigiasi po %d d.
+574|Dokumento galiojimas
+575|Keisti galiojimo datą
+576|Priminsiu kitą kartą atidarius.
+577|Galioja iki %d.%m.%Y
+578|Galioja iki
+579|Be datos
+580|Gerai
+581|%s – galioja iki %s
+582|Neįveskite dokumentų numerių, asmens kodo ar kitų jus identifikuojančių duomenų. Tik galiojimo datą – KierO primins prieš jai baigiantis.
+583|Be galiojimo datos
+584|+ Viza
+585|+ Kortelė
+586|Dokumento pavadinimas
+587|Galiojimo data

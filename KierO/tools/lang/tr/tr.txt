@@ -558,3 +558,30 @@
 558|Takvimdeki hatırlatıcılar kalır.
 559|Sefer günü: %d
 560|(DEVAM EDİYOR)
+561|CMR ve foto gönder
+562|CMR ve fotoğraflar
+563|✓ Belge gönderildi
+564|Gönderildi %d.%m, %H:%M
+565|Sefer günü olacak: %d
+566|Not ekle
+567|Pasaport
+568|Vize
+569|Ödeme kartı
+570|Süresi doldu!
+571|Bugün sona eriyor!
+572|%d gün içinde sona eriyor
+573|%d gün içinde sona eriyor
+574|Belge geçerliliği
+575|Son geçerlilik tarihini düzenle
+576|Bir sonraki açılışta hatırlatırım.
+577|Geçerlilik %d.%m.%Y
+578|Son geçerlilik
+579|Tarihsiz
+580|Tamam
+581|%s – son geçerlilik %s
+582|Belge numaraları, kimlik numarası veya sizi tanımlayabilecek başka bilgi girmeyin. Yalnızca son geçerlilik tarihini girin – KierO süre dolmadan hatırlatır.
+583|Son geçerlilik tarihi yok
+584|+ Vize
+585|+ Kart
+586|Belge adı
+587|Son geçerlilik tarihi

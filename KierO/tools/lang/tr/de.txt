@@ -558,3 +558,30 @@
 558|Kalendererinnerungen bleiben erhalten.
 559|Reisetag: %d
 560|(LÄUFT)
+561|CMR & Fotos senden
+562|CMR & Fotos
+563|✓ Dokument gesendet
+564|Gesendet %d.%m., %H:%M
+565|Wird Reisetag: %d
+566|Eintrag hinzufügen
+567|Reisepass
+568|Visum
+569|Zahlungskarte
+570|Abgelaufen!
+571|Läuft heute ab!
+572|Läuft in %d Tag ab
+573|Läuft in %d Tagen ab
+574|Gültigkeit des Dokuments
+575|Ablaufdatum ändern
+576|Ich erinnere beim nächsten Start.
+577|Gültig bis %d.%m.%Y
+578|Gültig bis
+579|Ohne Datum
+580|OK
+581|%s – gültig bis %s
+582|Gib hier keine Dokumentnummern, Personennummern oder andere Daten ein, die dich identifizieren können. Nur das Ablaufdatum – KierO erinnert dich, bevor das Dokument abläuft.
+583|Ohne Ablaufdatum
+584|+ Visum
+585|+ Karte
+586|Name des Dokuments
+587|Ablaufdatum

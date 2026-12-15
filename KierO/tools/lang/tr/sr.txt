@@ -558,3 +558,30 @@
 558|Podsetnici u kalendaru ostaju.
 559|Dan ture: %d
 560|(U TOKU)
+561|Pošalji CMR i slike
+562|CMR i slike
+563|✓ Dokument poslat
+564|Poslato %d.%m, %H:%M
+565|Biće dan ture: %d
+566|Dodaj unos
+567|Pasoš
+568|Viza
+569|Platna kartica
+570|Isteklo!
+571|Ističe danas!
+572|Ističe za %d dan
+573|Ističe za %d dana
+574|Važenje dokumenta
+575|Izmeni datum važenja
+576|Podsetiću te pri sledećem pokretanju.
+577|Važi do %d.%m.%Y
+578|Važi do
+579|Bez datuma
+580|OK
+581|%s – važi do %s
+582|Ne unosi brojeve dokumenata, JMBG ni druge podatke koji te mogu identifikovati. Samo datum važenja – KierO će te podsetiti pre isteka.
+583|Bez datuma važenja
+584|+ Viza
+585|+ Kartica
+586|Naziv dokumenta
+587|Datum važenja

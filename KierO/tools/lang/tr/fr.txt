@@ -558,3 +558,30 @@
 558|Les rappels du calendrier restent.
 559|Jour de trajet : %d
 560|(EN COURS)
+561|Envoyer CMR et photos
+562|CMR et photos
+563|✓ Document envoyé
+564|Envoyé %d.%m, %H:%M
+565|Sera jour de trajet : %d
+566|Ajouter une note
+567|Passeport
+568|Visa
+569|Carte de paiement
+570|Expiré !
+571|Expire aujourd'hui !
+572|Expire dans %d jour
+573|Expire dans %d jours
+574|Validité du document
+575|Modifier la date d'expiration
+576|Rappel au prochain lancement.
+577|Valable jusqu'au %d.%m.%Y
+578|Valable jusqu'au
+579|Sans date
+580|OK
+581|%s – valable jusqu'au %s
+582|N'indiquez ni numéros de documents, ni numéro d'identification, ni autres données permettant de vous identifier. Saisissez seulement la date d'expiration – KierO vous préviendra avant.
+583|Sans date d'expiration
+584|+ Visa
+585|+ Carte
+586|Nom du document
+587|Date d'expiration

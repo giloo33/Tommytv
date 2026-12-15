@@ -558,3 +558,30 @@
 558|Mementourile din calendar rămân.
 559|Ziua cursei: %d
 560|(ÎN DESFĂȘURARE)
+561|Trimite CMR și poze
+562|CMR și poze
+563|✓ Document trimis
+564|Trimis %d.%m, %H:%M
+565|Va fi ziua cursei: %d
+566|Adaugă notă
+567|Pașaport
+568|Viză
+569|Card de plată
+570|Expirat!
+571|Expiră azi!
+572|Expiră în %d zi
+573|Expiră în %d zile
+574|Valabilitatea documentului
+575|Editează data expirării
+576|Îți amintesc la următoarea pornire.
+577|Valabil până la %d.%m.%Y
+578|Valabil până la
+579|Fără dată
+580|OK
+581|%s – valabil până la %s
+582|Nu introduce numere de documente, CNP sau alte date care te pot identifica. Doar data expirării – KierO îți amintește înainte.
+583|Fără dată de expirare
+584|+ Viză
+585|+ Card
+586|Numele documentului
+587|Data expirării

@@ -558,3 +558,30 @@
 558|Calendar reminders will stay.
 559|Trip day: %d
 560|(IN PROGRESS)
+561|Send CMR & photos
+562|CMR & photos
+563|✓ Document sent
+564|Sent %d.%m, %H:%M
+565|Will be trip day: %d
+566|Add entry
+567|Passport
+568|Visa
+569|Payment card
+570|Expired!
+571|Expires today!
+572|Expires in %d day
+573|Expires in %d days
+574|Document validity
+575|Edit expiry date
+576|I'll remind you next time you open the app.
+577|Valid until %d.%m.%Y
+578|Valid until
+579|No date
+580|OK
+581|%s – valid until %s
+582|Don't enter document numbers, ID numbers or any other data that could identify you. Enter only the expiry date – KierO will remind you before the document expires.
+583|No expiry date
+584|+ Visa
+585|+ Card
+586|Document name
+587|Expiry date

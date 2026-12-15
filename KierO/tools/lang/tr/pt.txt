@@ -558,3 +558,30 @@
 558|Os lembretes no calendário ficam.
 559|Dia de viagem: %d
 560|(EM CURSO)
+561|Enviar CMR e fotos
+562|CMR e fotos
+563|✓ Documento enviado
+564|Enviado %d.%m, %H:%M
+565|Será dia de viagem: %d
+566|Adicionar nota
+567|Passaporte
+568|Visto
+569|Cartão de pagamento
+570|Expirado!
+571|Expira hoje!
+572|Expira em %d dia
+573|Expira em %d dias
+574|Validade do documento
+575|Editar data de validade
+576|Lembrarei na próxima abertura.
+577|Válido até %d.%m.%Y
+578|Válido até
+579|Sem data
+580|OK
+581|%s – válido até %s
+582|Não introduza números de documentos, de identificação nem outros dados que o identifiquem. Apenas a data de validade – a KierO avisa antes de expirar.
+583|Sem data de validade
+584|+ Visto
+585|+ Cartão
+586|Nome do documento
+587|Data de validade

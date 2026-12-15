@@ -147,6 +147,7 @@ function setup()
     setCurrency(settings and settings.currency or defaultCurrency())
     welcome=nil
     K.checkData,K.showBefore=nil,not activeTrip
+    K.idCache,K.idLaunch=nil,true
     K.carsCache,K.empCache,K.driver,K.drvDraft,K.rep=nil,nil,nil,nil,nil
     profile.first,profile.last=profile.first or "",profile.last or ""
     K.installWords()
@@ -544,7 +545,8 @@ local function drawTrip(top)
     label("DNI W TRASIE",32,y+59,12,muted,true)
     if not activeTrip then
         label("Brak aktywnej trasy",32,y+24,17,white,true)
-        if K.readOnly() then box(232,y+21,126,41,{0.35,0.37,0.42,1}) fitLabel("Wygaszony",244,y+31,15,white,true,102) else
+        if K.noTripButton then
+        elseif K.readOnly() then box(232,y+21,126,41,{0.35,0.37,0.42,1}) fitLabel("Wygaszony",244,y+31,15,white,true,102) else
         button(232,y+21,126,41,"Start trasy",blue,openTripFlow) end
         return
     end
@@ -674,6 +676,8 @@ local function drawDailyNotes(top)
     local dt,ongoing=K.dayTrip(date)
     if dt and not (ongoing and date>todayNoon()) then
         dayTitle=dayTitle.." · "..TF("Dzień trasy: %d",math.floor((date-dt.start)/86400+0.5)+1)
+    elseif activeTrip and date>todayNoon() and date>=activeTrip.start and activeTrip.start<=todayNoon() then
+        dayTitle=dayTitle.." · "..TF("Będzie dzień trasy: %d",math.floor((date-activeTrip.start)/86400+0.5)+1)
     end
     fitLabel(dayTitle,30,top-548,13,muted,true,330)
     for i=1,visible do
@@ -1332,7 +1336,7 @@ selectEntryDay=function(date)
     end
 end
 
-local function centeredButton(x,y,w,title,background,action)
+local function centeredButton(x,y,w,title,background,action,foreground)
     box(x,y,w,43,background,9)
     local size=14
     style.font("HelveticaNeue-Bold")
@@ -1341,7 +1345,7 @@ local function centeredButton(x,y,w,title,background,action)
         size=size-0.5
         style.fontSize(size)
     end
-    label(title,x+(w-textSize(title))/2,y+13+(14-size)/2,size,white,true)
+    label(title,x+(w-textSize(title))/2,y+13+(14-size)/2,size,foreground or white,true)
     target(x,y,w,43,action)
     K.captureBack(title,action)
 end
@@ -1985,6 +1989,9 @@ function K.isBackfill(date)
     return date and date<todayNoon()-K.backfillDays*86400
 end
 function K.beginStart()
+    if not K.isEmployer() then K.idWarnChain({},K.startNow) else K.startNow() end
+end
+function K.startNow()
     local today=os.date("*t")
     tripDraft={year=today.year,month=today.month,selected=todayNoon(),rate="",firstRate="",full=true,
         ticks={},scroll={offset=0}}
@@ -2083,12 +2090,26 @@ function K.drawTripNotesAsk(x,top,w)
     label("Coś na następną trasę?",x+16,top-44,20,white,true)
     local lines={"Wybierz notatki, które KierO pokaże Ci","przed kolejnym wyjazdem, np. „weź CMR-ki","i długopisy”, „kup żarówki”."}
     for i,l in ipairs(lines) do label(l,x+16,top-80-(i-1)*21,14,muted) end
-    centeredButton(x+10,top-200,w-20,"Wybierz notatki",blue,function()
+    local function prepare()
         tripDraft.noteIds,tripDraft.noteScroll={},{offset=0}
         for _,id in ipairs(K.beforeIds()) do tripDraft.noteIds[id]=true end
+    end
+    -- Dodaj wpis: nowa notatka od razu zaznaczona „Przed wyjazdem”.
+    centeredButton(x+10,top-200,w-20,"Dodaj wpis",{255,236,140},function()
+        prepare()
+        local draftFlow=tripDraft
+        flow=nil
+        memo={scroll={limit=0,offset=0,step=108},original=nil,draft=memoDraft(todayNoon())}
+        memo.onSaved=function(item) draftFlow.noteIds[K.memoId(item)]=true end
+        memo.onClose=function() screen=K.returnScreen or "Pulpit" memo=nil flow="tripNotes" end
+        K.returnScreen=screen
+        screen=memoScreen
+    end,ink)
+    centeredButton(x+10,top-252,w-20,"Wybierz notatki",blue,function()
+        prepare()
         flow="tripNotes"
     end)
-    centeredButton(x+10,top-252,w-20,"Nie, zakończ trasę",card,function()
+    centeredButton(x+10,top-304,w-20,"Nie, zakończ trasę",card,function()
         tripDraft.notesAsked=true
         closeTrip()
     end)
@@ -2934,11 +2955,199 @@ function K.drawCarView(top,car,footer)
     end
 end
 
+-- Dokumenty kierowcy: tylko nazwy i daty ważności (bez numerów), przypomnienie 30 dni wcześniej.
+K.idFixed={passport="Paszport",idcard="Dowód osobisty",license="Prawo jazdy",tacho="Karta kierowcy (tachograf)"}
+K.idDefaults={visa="Wiza",card="Karta płatnicza",other="Inne"}
+function K.idData()
+    if not K.idCache then
+        local data=storage.project["kiero-iddocs"]
+        if type(data)~="table" or type(data.list)~="table" then
+            data={seq=2,list={{id=1,kind="passport"},{id=2,kind="idcard"},{id=3,kind="license"},
+                {id=4,kind="tacho"},{id=5,kind="visa"},{id=6,kind="card",num=1}}}
+            data.seq=6
+        end
+        K.idCache=data
+    end
+    return K.idCache
+end
+function K.saveIds()
+    storage.project["kiero-iddocs"]=K.idData()
+    storage.project:flush()
+end
+function K.idName(doc)
+    if K.idFixed[doc.kind] then return T(K.idFixed[doc.kind]) end
+    if doc.name and doc.name~="" then return doc.name end
+    if doc.kind=="card" then return T("Karta płatnicza").." "..(doc.num or 1) end
+    return T(K.idDefaults[doc.kind])
+end
+function K.idAdd(kind)
+    local data=K.idData()
+    data.seq=(data.seq or #data.list)+1
+    local doc={id=data.seq,kind=kind}
+    if kind=="card" then
+        local n=0
+        for _,d in ipairs(data.list) do if d.kind=="card" then n=math.max(n,d.num or 1) end end
+        doc.num=n+1
+    end
+    data.list[#data.list+1]=doc
+    K.saveIds()
+    return doc
+end
+function K.idWarning(doc)
+    if not doc.expiry then return nil end
+    local days=math.floor((doc.expiry-todayNoon())/86400+0.5)
+    if days<0 then return "expired",days end
+    if days<=30 then return "soon",days end
+end
+function K.idWarnText(doc,state,days)
+    if state=="expired" then return T("Ważność minęła!") end
+    if days==0 then return T("Ważność kończy się dziś!") end
+    return TP(days,"Ważność kończy się za %d dzień","Ważność kończy się za %d dni","Ważność kończy się za %d dni")
+end
+-- Ostrzeżenia po kolei; „Ignoruj” pomija dokument do następnego uruchomienia lub trasy.
+function K.idWarnChain(skip,continue)
+    for _,doc in ipairs(K.idData().list) do
+        if not skip[doc.id] and K.idWarning(doc) then
+            K.idCtx={doc=doc,skip=skip,next=function() K.idWarnChain(skip,continue) end}
+            flow="idWarn"
+            return
+        end
+    end
+    flow=nil
+    continue()
+end
+function K.drawIdWarn(x,top,w)
+    local c=K.idCtx
+    local doc=c.doc
+    label("Ważność dokumentu",x+16,top-44,20,white,true)
+    label(shortenedNote(K.idName(doc),w-32,17,true),x+16,top-78,17,white,true)
+    local state,days=K.idWarning(doc)
+    if state then label(shortenedNote(K.idWarnText(doc,state,days),w-32,15,true),x+16,top-106,15,{255,104,104},true) end
+    if doc.expiry then label(TD("Ważny do %d.%m.%Y",doc.expiry),x+16,top-132,14,white) end
+    centeredButton(x+10,top-196,w-20,"Edytuj datę ważności",blue,function() K.idDateFor(doc,c.next) end)
+    centeredButton(x+10,top-248,w-20,"Usuń",{187,35,57},function()
+        K.idRemove(doc)
+        c.next()
+    end)
+    centeredButton(x+10,top-300,w-20,"Ignoruj",card,function()
+        c.skip[doc.id]=true
+        c.next()
+    end)
+    label("Przypomnę przy następnym uruchomieniu.",x+16,top-322,11,muted)
+end
+-- Usunięcie: stałe pozycje tracą tylko datę, własne znikają z listy.
+function K.idRemove(doc)
+    local data=K.idData()
+    if K.idFixed[doc.kind] then doc.expiry=nil else
+        for i,d in ipairs(data.list) do if d==doc then table.remove(data.list,i) break end end
+    end
+    K.saveIds()
+end
+function K.idDateFor(doc,continue)
+    local t=os.date("*t",doc.expiry or todayNoon())
+    K.idCtx={doc=doc,next=continue,remind=false,cal={year=t.year,month=t.month,selected=doc.expiry}}
+    flow="idDate"
+end
+function K.drawIdDate(x,top,w)
+    local c=K.idCtx
+    drawMonth(x,top,w,c.cal,T("Ważny do").." · "..K.idName(c.doc),function(date)
+        if c.cal.selected==date then c.cal.selected=nil else c.cal.selected=date end
+    end)
+    local date=c.cal.selected
+    label(date and TD("Ważny do %d.%m.%Y",date) or T("Wybierz dzień"),x+14,top-372,14,lime,true)
+    K.checkCircle(x+30,top-410,c.remind)
+    label("Dodaj przypomnienie do kalendarza",x+50,top-418,14,white,true)
+    target(x+10,top-432,w-20,44,function() c.remind=not c.remind end)
+    local third=(w-40)/3
+    centeredButton(x+10,K.flowBottom+12,third,"Anuluj",card,function() c.next() end)
+    centeredButton(x+20+third,K.flowBottom+12,third,"Bez daty",card,function()
+        c.doc.expiry=nil
+        K.saveIds()
+        c.next()
+    end)
+    centeredButton(x+30+2*third,K.flowBottom+12,third,"OK",date and blue or card,function()
+        if not date then return end
+        c.doc.expiry=date
+        K.saveIds()
+        if c.remind and K.calendarReminder then
+            local t=os.date("*t",math.max(todayNoon(),date-30*86400))
+            K.calendarReminder({date=noon(t.year,t.month,t.day),title=K.idName(c.doc),
+                body=TF("%s – ważny do %s",K.idName(c.doc),os.date("%d.%m.%Y",date))})
+        end
+        c.next()
+    end)
+end
+function K.drawIdDocs(top)
+    K.flowX,K.flowW=18,354
+    if K.drawInput(18,top-50,354) then return end
+    local footer=math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
+    local info=K.wrapText(T("Nie wpisuj tu numerów dokumentów, PESEL ani innych danych, które mogą Cię zidentyfikować. Wpisz tylko datę ważności – KierO przypomni Ci, zanim dokument straci ważność."),326,12,5)
+    local infoH=#info*16+18
+    box(18,top-56-infoH,354,infoH,{58,46,24})
+    for i,line in ipairs(info) do label(line,32,top-56-i*16-2,12,{255,226,150}) end
+    local list=K.idData().list
+    K.idScroll=K.idScroll or {offset=0}
+    local high=top-64-infoH
+    local visible=K.listScroll(K.idScroll,#list,58,high,footer+56)
+    for i=1,math.min(visible,#list-K.idScroll.offset) do
+        local doc=list[K.idScroll.offset+i]
+        local y=high-i*58
+        box(18,y+4,354,52,ink)
+        local name=K.idName(doc)
+        label(shortenedNote(name,200,15,true),32,y+30,15,white,true)
+        local state,days=K.idWarning(doc)
+        if doc.expiry then
+            label(TD("Ważny do %d.%m.%Y",doc.expiry),32,y+11,12,state and {255,120,120} or muted,true)
+        else label("Bez daty ważności",32,y+11,12,muted) end
+        if state then
+            local t=shortenedNote(K.idWarnText(doc,state,days),150,10,true)
+            style.font("HelveticaNeue-Bold") style.fontSize(10)
+            label(t,350-textSize(t),y+32,10,{255,120,120},true)
+        end
+        label("›",352,y+12,22,white,true)
+        target(18,y+4,354,52,function() K.idCtx={doc=doc} flow="idEdit" end)
+    end
+    local third=(354-16)/3
+    centeredButton(18,footer,third,"+ Wiza",blue,function() K.idDateFor(K.idAdd("visa"),function() flow=nil end) end)
+    centeredButton(26+third,footer,third,"+ Karta",blue,function() K.idDateFor(K.idAdd("card"),function() flow=nil end) end)
+    centeredButton(34+2*third,footer,third,"+ Inne",blue,function()
+        K.ask("Nazwa dokumentu","",function(text)
+            if text=="" then return end
+            local doc=K.idAdd("other")
+            doc.name=text
+            K.saveIds()
+            K.idDateFor(doc,function() flow=nil end)
+        end)
+    end)
+end
+function K.drawIdEdit(x,top,w)
+    local doc=K.idCtx.doc
+    if K.drawInput(x,top,w) then return end
+    label(shortenedNote(K.idName(doc),w-32,20,true),x+16,top-44,20,white,true)
+    label(doc.expiry and TD("Ważny do %d.%m.%Y",doc.expiry) or T("Bez daty ważności"),x+16,top-74,14,muted)
+    local y=top-140
+    centeredButton(x+10,y,w-20,"Data ważności",blue,function() K.idDateFor(doc,function() flow=nil end) end)
+    if not K.idFixed[doc.kind] then
+        y=y-52
+        centeredButton(x+10,y,w-20,"Zmień nazwę",card,function()
+            K.ask("Nazwa dokumentu",K.idName(doc),function(text)
+                if text~="" then doc.name=text K.saveIds() end
+            end)
+        end)
+        y=y-52
+        centeredButton(x+10,y,w-20,"Usuń",{187,35,57},function() K.idRemove(doc) flow=nil end)
+    end
+    centeredButton(x+10,K.flowBottom+12,w-20,"Wróć",card,function() flow=nil end)
+end
+
 K.wideFlows={
     car=function(x,top,w) K.drawCarStep(x,top,w) end,
     carInspect=function(x,top,w) K.drawCarInspect(x,top,w) end,
     carExpired=function(x,top,w) K.drawCarExpired(x,top,w) end,
     carWarn=function(x,top,w) K.drawCarWarn(x,top,w) end,
+    idWarn=function(x,top,w) K.drawIdWarn(x,top,w) end,
+    idDate=function(x,top,w) K.drawIdDate(x,top,w) end,
+    idEdit=function(x,top,w) K.drawIdEdit(x,top,w) end,
     carPick=function(x,top,w) K.drawCarPick(x,top,w) end,
     carFrom=function(x,top,w) K.drawCarFrom(x,top,w) end,
     beforeTrip=function(x,top,w) K.drawBeforeTrip(x,top,w,false) end,
@@ -4454,7 +4663,13 @@ local function caption(action,stamp)
     return T(action.tag).."\n"..driverName().."\n"..os.date("%d.%m.%Y · %H:%M",stamp)
 end
 
-local function shareImages(batch,signature,kind,name)
+local storeDocs
+local function shareImages(batch,signature,kind,name,doc)
+    -- Po powrocie z okna udostępniania: „✓ Dokument wysłano” i znacznik w spisie.
+    local function sent()
+        K.toast={text="✓ Dokument wysłano",at=nil}
+        if doc then doc.sentAt=os.time() storeDocs() end
+    end
     local items={}
     for _,img in ipairs(batch.images) do items[#items+1]=img end
     if #items==0 then return end
@@ -4462,12 +4677,16 @@ local function shareImages(batch,signature,kind,name)
         if kind=="CMR" and LOVE_BRIDGE then
             local pdf=K.imagesPDF(items)
             if pdf then
-                LOVE_BRIDGE.shareFile((name or "CMR")..".pdf",pdf,"application/pdf")
+                LOVE_BRIDGE.shareFile((name or "CMR")..".pdf",pdf,"application/pdf",function(r)
+                    if r and r.status=="ok" then sent() end
+                end)
                 return
             end
         end
         items[#items+1]=signature
-        if LOVE_BRIDGE then LOVE_BRIDGE.share(items,nil,name) else viewer.share(items) end
+        if LOVE_BRIDGE then
+            LOVE_BRIDGE.share(items,function(r) if r and r.status=="ok" then sent() end end,name)
+        else viewer.share(items) sent() end
     end)
     if not ok then batch.error="Nie udało się udostępnić zdjęć." print(err) end
 end
@@ -4492,7 +4711,7 @@ local function docKey(doc,name)
     return docFolder(doc.kind,false)..name
 end
 
-local function storeDocs()
+storeDocs=function()
     storage.project["kiero-documents"]=documents
     storage.project:flush()
 end
@@ -4628,33 +4847,55 @@ drawDocuments=function(top)
                 if not img then viewer.alert(TF("Brak zdjęcia nr %d",i),"Nie można wysłać kompletu") return end
                 batch.images[i]=img
             end
-            shareImages(batch,doc.signature,doc.kind,doc.name)
-            if batch.error then viewer.alert(batch.error,"Dokumenty") end
+            shareImages(batch,doc.signature,doc.kind,doc.name,doc)
+            if batch.error then viewer.alert(batch.error,"CMR i fotki") end
         end)
         centeredButton(18,footer,173,"Wróć",ink,function() d.doc,d.img,d.loaded=nil,nil,nil end)
         centeredButton(199,footer,173,"Usuń",deleteRed,function() d.selected={[doc]=true} d.count=1 d.confirm=true end)
         return
     end
+    K.noTripButton=true
     drawTrip(top)
+    K.noTripButton=nil
+    -- Filtr rodzaju: CMR · Załadunek · Rozładunek (drugie dotknięcie wyłącza).
+    local kinds={{"CMR","CMR",blue},{"loading","Załadunek",yellow},{"unloading","Rozładunek",credit}}
+    for i,k in ipairs(kinds) do
+        local bx=18+(i-1)*120
+        if d.kind==k[1] then box(bx-3,top-205,120,46,blue,10) end
+        box(bx,top-202,114,40,ink,9)
+        dot(bx+16,top-182,k[3],9)
+        fitLabel(k[2],bx+28,top-189,13,white,true,80)
+        target(bx,top-202,114,40,function()
+            d.kind=d.kind~=k[1] and k[1] or nil
+            d.scroll.offset=0
+        end)
+    end
+    local list={}
+    for _,doc in ipairs(documents) do
+        if not d.kind or doc.kind==d.kind then list[#list+1]=doc end
+    end
     local s=d.scroll
-    s.high=top-167
-    local visible=math.min(#documents,math.floor((s.high-footer-54)/s.step))
+    s.high=top-210
+    local visible=math.min(#list,math.floor((s.high-footer-54)/s.step))
     s.low=s.high-visible*s.step
-    s.limit=#documents-visible
+    s.limit=#list-visible
     s.offset=math.min(s.offset,s.limit)
-    if #documents==0 then
+    if #list==0 then
         label("Brak zapisanych dokumentów",22,s.high-36,16,white,true)
         return
     end
     for row=1,visible do
-        local doc=documents[row+s.offset]
+        local doc=list[row+s.offset]
         local y=s.high-row*s.step+7
         local picked=d.selected[doc]
         box(18,y,354,55,picked and deleteRed or ink,10)
         dot(36,y+28,doc.kind=="CMR" and blue or doc.kind=="loading" and yellow or credit,9)
         label(docNames[doc.kind],51,y+30,14,white,true)
         label(os.date("%d.%m.%Y · %H:%M",doc.date),51,y+9,13,muted)
-        label(TF("Zdjęcia: %d",#doc.files),238,y+20,13,white,true)
+        if doc.sentAt then
+            label(TF("Zdjęcia: %d",#doc.files),238,y+30,12,white,true)
+            label(TD("Wysłano %d.%m, %H:%M",doc.sentAt),238,y+9,11,lime,true)
+        else label(TF("Zdjęcia: %d",#doc.files),238,y+20,13,white,true) end
         if d.selecting then
             dot(348,y+27,white,18)
             dot(348,y+27,picked and deleteRed or ink,14)
@@ -4669,7 +4910,7 @@ drawDocuments=function(top)
     end
     if s.limit>0 then
         local h=s.high-s.low
-        local bar=math.max(16,h*visible/#documents)
+        local bar=math.max(16,h*visible/#list)
         box(378,s.high-bar-(h-bar)*s.offset/s.limit,3,bar,white,1)
     end
     if d.selecting then
@@ -4846,7 +5087,7 @@ drawAction=function(top,action)
         local doc=archiveBatch(batch,action,signature)
         if not doc then return end
         batch.error=nil
-        if send then shareImages(batch,signature,action.kind,doc.name) end
+        if send then shareImages(batch,signature,action.kind,doc.name,doc) end
         batch.images,batch.page={},1
         batch.saved="Zapisano w Dokumentach."
         if batch.error then batch.error="Zapisano. Ponów wysyłkę w Dokumentach." end
@@ -4888,7 +5129,7 @@ end
 
 -- Niezapisane zdjęcia na ekranie wysyłki: funkcje zapisu i odrzucenia.
 actionPending=function(name)
-    local action=name=="Wyślij dokumenty" and K.sendKind and actions[K.sendKind]
+    local action=name=="Wyślij CMR i fotki" and K.sendKind and actions[K.sendKind]
     local batch=action and batches[action.tag]
     if not batch or #batch.images==0 then return end
     local function save()
@@ -5589,8 +5830,8 @@ local function drawMenu(top)
     local groups = {
         {title="TRASA I ROZLICZENIA",shade=ink,items={"Pulpit",activeTrip and "Koniec trasy" or "Start trasy","Historia tras","Podsumowanie"}},
         {title="NOTATKI",shade={35,45,68},items={memoScreen}},
-        {title="AUTA",shade={35,45,68},items={"Auta"}},
-        {title="DZIAŁANIA",shade=documentShade,items={"Wyślij dokumenty","Dokumenty"}},
+        {title="AUTA",shade={35,45,68},items={"Auta","Dokumenty"}},
+        {title="DZIAŁANIA",shade=documentShade,items={"Wyślij CMR i fotki","CMR i fotki"}},
         {title="USTAWIENIA",shade=settingsShade,items={"Profil"}}
     }
     if K.isEmployer() then
@@ -5619,22 +5860,23 @@ local function drawMenu(top)
                     K.askLeave(save,discard,function()
                         K.sendKind=nil
                         if item=="Start trasy" or item=="Koniec trasy" then openTripFlow() return end
-                        if item=="Dokumenty" then resetDocs() end
+                        if item=="CMR i fotki" then resetDocs() end
                         if item==memoScreen then memo={scroll={limit=0,offset=0,step=108}} end
                         screen=item
                     end)
                     return
                 end
-                if item=="Wyślij dokumenty" then K.sendKind=nil end
+                if item=="Wyślij CMR i fotki" then K.sendKind=nil end
                 if screen=="Profil" and item~="Profil" then leaveProfile() end
                 if item=="Start trasy" or item=="Koniec trasy" then
                     menu=false
                     openTripFlow()
                 else
-                    if item=="Dokumenty" then resetDocs() else docs=nil end
+                    if item=="CMR i fotki" then resetDocs() else docs=nil end
                     if item==memoScreen then memo={scroll={limit=0,offset=0,step=108}} end
                     if item=="Podsumowanie" then report=nil end
                     if item=="Auta" then K.carView,K.carsScroll=nil,nil end
+                    if item=="Dokumenty" then K.idScroll=nil end
                     if item=="Kierowcy" then K.leaveDriver() return end
                     if item=="Raporty" and K.rep then K.rep.cache=nil end
                     if item=="Historia tras" then historyScroll.offset,historyScroll.drag=0,nil end
@@ -5723,16 +5965,23 @@ function draw()
         drawSummary(top)
     elseif screen=="Historia tras" then
         drawHistory(top)
-    elseif screen=="Wyślij dokumenty" then
+    elseif screen=="Wyślij CMR i fotki" then
         K.drawSend(top)
-    elseif screen=="Dokumenty" then
+    elseif screen=="CMR i fotki" then
         drawDocuments(top)
     elseif screen=="Lista kontrolna" then
         K.drawChecklistEditor(top)
     elseif screen=="Auta" then
         K.drawCarsScreen(top)
+    elseif screen=="Dokumenty" then
+        K.drawIdDocs(top)
     elseif screen=="Kopia zapasowa" then
         K.drawBackup(top)
+    end
+    -- Przy uruchomieniu: kończąca się ważność dokumentów kierowcy.
+    if K.idLaunch and screen=="Pulpit" and not flow and not welcome and not menu then
+        K.idLaunch=nil
+        if not K.isEmployer() then K.idWarnChain({},function() end) end
     end
     -- Przy uruchomieniu między trasami: notatki „Przed wyjazdem”.
     if K.showBefore and screen=="Pulpit" and not flow and not activeTrip and not K.isEmployer() then
@@ -5774,6 +6023,16 @@ function draw()
     if flow then drawTripFlow(top) end
     if picker then drawPicker(top) end
     if K.leavePrompt then K.drawLeavePrompt(top) end
+    if K.toast then
+        K.toast.at=K.toast.at or os.time()
+        if os.time()-K.toast.at>=3 then K.toast=nil else
+            local y=math.max(40,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+60)
+            box(48,y,294,44,{24,150,84},12)
+            style.fontSize(16)
+            local t=T(K.toast.text)
+            label(t,195-textSize(t)/2,y+13,16,white,true)
+        end
+    end
 
     style.pop()
     matrix.pop()
@@ -5783,7 +6042,7 @@ function touched(touch)
     if not uiScale then return end
     local x,y=(touch.x-left)/uiScale,(touch.y-bottom)/uiScale
     local inMemos=screen==memoScreen and not memo.draft and not memo.picker and not memo.confirm
-    local inDocs=screen=="Dokumenty" and docs and not docs.confirm and not docs.doc
+    local inDocs=screen=="CMR i fotki" and docs and not docs.confirm and not docs.doc
     local scroll = K.dragScroll or inDocs and docs.scroll or inMemos and memo.scroll or (screen=="Historia tras" and historyScroll or noteScroll)
     local free=(inDocs or inMemos or screen=="Pulpit" or screen=="Historia tras") and not menu and not flow and not (removal and removal.confirm)
     if (K.dragScroll or free) and scroll.limit>0 then

@@ -558,3 +558,30 @@
 558|Kalendāra atgādinājumi paliks.
 559|Reisa diena: %d
 560|(NOTIEK)
+561|Sūtīt CMR un foto
+562|CMR un foto
+563|✓ Dokuments nosūtīts
+564|Nosūtīts %d.%m, %H:%M
+565|Būs reisa diena: %d
+566|Pievienot ierakstu
+567|Pase
+568|Vīza
+569|Maksājumu karte
+570|Derīgums beidzies!
+571|Beidzas šodien!
+572|Beidzas pēc %d dienas
+573|Beidzas pēc %d dienām
+574|Dokumenta derīgums
+575|Mainīt derīguma datumu
+576|Atgādināšu nākamreiz atverot.
+577|Derīgs līdz %d.%m.%Y
+578|Derīgs līdz
+579|Bez datuma
+580|Labi
+581|%s – derīgs līdz %s
+582|Neievadiet dokumentu numurus, personas kodu vai citus datus, kas var jūs identificēt. Tikai derīguma datumu – KierO atgādinās laikus.
+583|Bez derīguma datuma
+584|+ Vīza
+585|+ Karte
+586|Dokumenta nosaukums
+587|Derīguma datums

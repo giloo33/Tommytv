@@ -109,3 +109,10 @@
 - „Dziś” w kalendarzach wyboru daty i na pulpicie.
 - Start trasy: najpierw data; „Przed wyjazdem” i lista kontrolna tylko gdy start nie wcześniej niż 3 dni przed dziś; lista „Przed wyjazdem” znika tylko po prawdziwym starcie.
 - Notatki: hurtowe usuwanie.
+
+## E. v9 (15.12.2026) – wprowadzone
+- „Będzie dzień trasy: N” przy przyszłych dniach trwającej trasy.
+- „Coś na następną trasę?”: Dodaj wpis (żółty) / Wybierz notatki / Nie, zakończ trasę.
+- „✓ Dokument wysłano” po powrocie z udostępniania; „Wysłano dd.mm, gg:mm” w spisie.
+- CMR i fotki: bez Start trasy, filtr CMR / Załadunek / Rozładunek.
+- Menu: „Wyślij CMR i fotki”, „CMR i fotki”; AUTA → Dokumenty (dokumenty kierowcy, tylko nazwy i daty ważności, przypomnienie 30 dni).

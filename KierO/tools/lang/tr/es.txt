@@ -558,3 +558,30 @@
 558|Los recordatorios del calendario se mantienen.
 559|Día de ruta: %d
 560|(EN CURSO)
+561|Enviar CMR y fotos
+562|CMR y fotos
+563|✓ Documento enviado
+564|Enviado %d.%m, %H:%M
+565|Será día de ruta: %d
+566|Añadir nota
+567|Pasaporte
+568|Visado
+569|Tarjeta de pago
+570|¡Caducado!
+571|¡Caduca hoy!
+572|Caduca en %d día
+573|Caduca en %d días
+574|Validez del documento
+575|Editar fecha de caducidad
+576|Te lo recordaré al abrir la app.
+577|Válido hasta %d.%m.%Y
+578|Válido hasta
+579|Sin fecha
+580|OK
+581|%s – válido hasta %s
+582|No introduzcas números de documentos, de identidad ni otros datos que puedan identificarte. Solo la fecha de caducidad – KierO te avisará antes de que caduque.
+583|Sin fecha de caducidad
+584|+ Visado
+585|+ Tarjeta
+586|Nombre del documento
+587|Fecha de caducidad

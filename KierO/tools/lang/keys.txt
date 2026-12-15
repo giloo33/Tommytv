@@ -558,3 +558,30 @@
 558|Przypomnienia w Kalendarzu pozostaną.
 559|Dzień trasy: %d
 560|(W TRAKCIE)
+561|Wyślij CMR i fotki
+562|CMR i fotki
+563|✓ Dokument wysłano
+564|Wysłano %d.%m, %H:%M
+565|Będzie dzień trasy: %d
+566|Dodaj wpis
+567|Paszport
+568|Wiza
+569|Karta płatnicza
+570|Ważność minęła!
+571|Ważność kończy się dziś!
+572|Ważność kończy się za %d dzień
+573|Ważność kończy się za %d dni
+574|Ważność dokumentu
+575|Edytuj datę ważności
+576|Przypomnę przy następnym uruchomieniu.
+577|Ważny do %d.%m.%Y
+578|Ważny do
+579|Bez daty
+580|OK
+581|%s – ważny do %s
+582|Nie wpisuj tu numerów dokumentów, PESEL ani innych danych, które mogą Cię zidentyfikować. Wpisz tylko datę ważności – KierO przypomni Ci, zanim dokument straci ważność.
+583|Bez daty ważności
+584|+ Wiza
+585|+ Karta
+586|Nazwa dokumentu
+587|Data ważności
