@@ -466,3 +466,8 @@
 466|%d zi
 467|%d zile
 468|%d din %d zile (parte din cursă)
+469|Editează vehiculul
+470|Șterge vehiculul
+471|Acest vehicul este deja în listă.
+472|Ștergi vehiculul %s?
+473|Vehiculul dispare din listă. Decontările curselor păstrează numărul.

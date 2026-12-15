@@ -482,7 +482,11 @@ function keyboard.show()
     if keyboard.text == nil then keyboard.text = "" end
     -- Android (adjustPan): okno przesuwa sie tak, zeby miejsce ostatniego dotkniecia
     -- (pole tekstowe) bylo nad klawiatura
-    if lastTapY and C.PW then
+    -- Pole wpisywania u gory ekranu (okno K.ask): bez przesuwania okna.
+    if keyboard.atTop and C.PW then
+        keyboard.atTop = nil
+        love.keyboard.setTextInput(true, 0, 0, C.PW, math.floor(C.PH * 0.2))
+    elseif lastTapY and C.PW then
         local h = math.floor(C.PH * 0.08)
         love.keyboard.setTextInput(true, 0, math.max(0, math.floor(lastTapY - h / 2)), C.PW, h)
     else

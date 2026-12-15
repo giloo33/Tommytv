@@ -471,4 +471,9 @@ TR.tr = {
     ["%d dzień"] = "%d gün",
     ["%d dni"] = "%d gün",
     ["%d z %d dni (część trasy)"] = "%d / %d gün (seferin bir kısmı)",
+    ["Edytuj auto"] = "Aracı düzenle",
+    ["Usuń auto"] = "Aracı sil",
+    ["Takie auto już jest na liście."] = "Bu araç zaten listede.",
+    ["Usunąć auto %s?"] = "%s aracı silinsin mi?",
+    ["Auto zniknie z listy. Rozliczenia tras zachowają rejestrację."] = "Araç listeden kalkar. Sefer hesaplarında plaka kalır.",
 }

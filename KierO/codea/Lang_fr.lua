@@ -471,4 +471,9 @@ TR.fr = {
     ["%d dzień"] = "%d jour",
     ["%d dni"] = "%d jours",
     ["%d z %d dni (część trasy)"] = "%d sur %d jours (partie du trajet)",
+    ["Edytuj auto"] = "Modifier le véhicule",
+    ["Usuń auto"] = "Supprimer le véhicule",
+    ["Takie auto już jest na liście."] = "Ce véhicule est déjà dans la liste.",
+    ["Usunąć auto %s?"] = "Supprimer le véhicule %s ?",
+    ["Auto zniknie z listy. Rozliczenia tras zachowają rejestrację."] = "Le véhicule disparaît de la liste. Les décomptes gardent l'immatriculation.",
 }

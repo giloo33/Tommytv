@@ -471,4 +471,9 @@ TR.lv = {
     ["%d dzień"] = "%d diena",
     ["%d dni"] = "%d dienas",
     ["%d z %d dni (część trasy)"] = "%d no %d dienām (reisa daļa)",
+    ["Edytuj auto"] = "Rediģēt auto",
+    ["Usuń auto"] = "Dzēst auto",
+    ["Takie auto już jest na liście."] = "Šis auto jau ir sarakstā.",
+    ["Usunąć auto %s?"] = "Dzēst auto %s?",
+    ["Auto zniknie z listy. Rozliczenia tras zachowają rejestrację."] = "Auto pazudīs no saraksta. Reisu norēķinos numurs paliks.",
 }

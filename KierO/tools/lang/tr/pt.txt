@@ -466,3 +466,8 @@
 466|%d dia
 467|%d dias
 468|%d de %d dias (parte da viagem)
+469|Editar veículo
+470|Eliminar veículo
+471|Este veículo já está na lista.
+472|Eliminar o veículo %s?
+473|O veículo sai da lista. Os acertos das viagens mantêm a matrícula.

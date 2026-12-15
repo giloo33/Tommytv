@@ -466,3 +466,8 @@
 466|%d giorno
 467|%d giorni
 468|%d di %d giorni (parte del viaggio)
+469|Modifica veicolo
+470|Elimina veicolo
+471|Questo veicolo è già nell'elenco.
+472|Eliminare il veicolo %s?
+473|Il veicolo sparirà dall'elenco. I conteggi dei viaggi mantengono la targa.

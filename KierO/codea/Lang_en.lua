@@ -471,4 +471,9 @@ TR.en = {
     ["%d dzień"] = "%d day",
     ["%d dni"] = "%d days",
     ["%d z %d dni (część trasy)"] = "%d of %d days (part of trip)",
+    ["Edytuj auto"] = "Edit vehicle",
+    ["Usuń auto"] = "Delete vehicle",
+    ["Takie auto już jest na liście."] = "This vehicle is already on the list.",
+    ["Usunąć auto %s?"] = "Delete vehicle %s?",
+    ["Auto zniknie z listy. Rozliczenia tras zachowają rejestrację."] = "The vehicle will be removed from the list. Trip settlements keep the registration.",
 }

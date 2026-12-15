@@ -471,4 +471,9 @@ TR.de = {
     ["%d dzień"] = "%d Tag",
     ["%d dni"] = "%d Tage",
     ["%d z %d dni (część trasy)"] = "%d von %d Tagen (Teil der Tour)",
+    ["Edytuj auto"] = "Fahrzeug bearbeiten",
+    ["Usuń auto"] = "Fahrzeug löschen",
+    ["Takie auto już jest na liście."] = "Dieses Fahrzeug ist bereits in der Liste.",
+    ["Usunąć auto %s?"] = "Fahrzeug %s löschen?",
+    ["Auto zniknie z listy. Rozliczenia tras zachowają rejestrację."] = "Das Fahrzeug verschwindet aus der Liste. Tourabrechnungen behalten das Kennzeichen.",
 }

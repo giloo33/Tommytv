@@ -471,4 +471,9 @@ TR.es = {
     ["%d dzień"] = "%d día",
     ["%d dni"] = "%d días",
     ["%d z %d dni (część trasy)"] = "%d de %d días (parte de la ruta)",
+    ["Edytuj auto"] = "Editar vehículo",
+    ["Usuń auto"] = "Eliminar vehículo",
+    ["Takie auto już jest na liście."] = "Este vehículo ya está en la lista.",
+    ["Usunąć auto %s?"] = "¿Eliminar el vehículo %s?",
+    ["Auto zniknie z listy. Rozliczenia tras zachowają rejestrację."] = "El vehículo desaparecerá de la lista. Las liquidaciones conservan la matrícula.",
 }

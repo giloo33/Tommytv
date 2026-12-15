@@ -471,4 +471,9 @@ TR.ro = {
     ["%d dzień"] = "%d zi",
     ["%d dni"] = "%d zile",
     ["%d z %d dni (część trasy)"] = "%d din %d zile (parte din cursă)",
+    ["Edytuj auto"] = "Editează vehiculul",
+    ["Usuń auto"] = "Șterge vehiculul",
+    ["Takie auto już jest na liście."] = "Acest vehicul este deja în listă.",
+    ["Usunąć auto %s?"] = "Ștergi vehiculul %s?",
+    ["Auto zniknie z listy. Rozliczenia tras zachowają rejestrację."] = "Vehiculul dispare din listă. Decontările curselor păstrează numărul.",
 }

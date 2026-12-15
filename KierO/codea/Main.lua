@@ -92,6 +92,7 @@ function setup()
     profile,profileDraft,profileField={first="",last=""},nil,nil
     local notes,migrated={},false
     tripHistory={}
+    K.pending=nil
     settings,picker=nil,nil
     activeTrip, receiptTrip, flow, tripDraft, flowError = nil, nil, nil, nil, nil
     for _, key in ipairs(storage.project:keys()) do
@@ -99,6 +100,7 @@ function setup()
         if key == "driver-trips" then
             local state = storage.project[key]
             activeTrip, tripHistory = state.active, state.history or {}
+            K.pending=state.pending
         elseif key=="kiero-documents" then documents=storage.project[key] or {}
         elseif key=="kiro-memos" then
             memos=storage.project[key] or {}
@@ -384,10 +386,45 @@ local function openEntryCalendar(returnFlow)
     flow,flowError="entryCalendar",nil
 end
 
+-- Wpisy z dni poza trasą (gdy nie ma trwającej trasy) czekają w K.pending
+-- i przechodzą do następnej trasy przy jej starcie.
+function K.mergePending()
+    local p=K.pending
+    if not (activeTrip and p) then return end
+    for _,key in ipairs({"bonuses","advances","extrasPlus","extrasMinus"}) do
+        for _,entry in ipairs(p[key] or {}) do
+            activeTrip[key]=activeTrip[key] or {}
+            table.insert(activeTrip[key],entry)
+        end
+    end
+    K.pending=nil
+end
+
 local function persistTrips()
-    local state = {active=activeTrip,history=tripHistory}
+    K.mergePending()
+    local state = {active=activeTrip,history=tripHistory,pending=K.pending}
     storage.project["driver-trips"] = state
     storage.project:flush()
+end
+
+-- Wszystkie miejsca z wpisami: trwająca trasa, historia i wpisy oczekujące.
+function K.allTrips()
+    local list={}
+    if activeTrip then list[#list+1]=activeTrip end
+    for _,trip in ipairs(tripHistory) do list[#list+1]=trip end
+    if K.pending then list[#list+1]=K.pending end
+    return list
+end
+
+-- Gdzie zapisać wpis z danego dnia: zakończona trasa obejmująca dzień,
+-- inaczej trwająca trasa, a bez trasy – wpisy oczekujące na następną trasę.
+function K.tripForDate(date)
+    for _,trip in ipairs(tripHistory) do
+        if date>=trip.start and date<=trip.finish then return trip end
+    end
+    if activeTrip then return activeTrip end
+    K.pending=K.pending or {}
+    return K.pending
 end
 
 local function fullWeeksLabel(weeks)
@@ -498,10 +535,7 @@ local function appendAmounts(rows,date,kind,title,color)
             end
         end
     end
-    if activeTrip then collect(activeTrip) end
-    for _,trip in ipairs(tripHistory) do
-        if date>=trip.start and date<=trip.finish then collect(trip) end
-    end
+    for _,trip in ipairs(K.allTrips()) do collect(trip) end
     if #amounts==0 then return end
     style.font("HelveticaNeue-Bold")
     style.fontSize(14)
@@ -589,8 +623,7 @@ end
 
 local selectEntryDay
 local function dashboardDay(date)
-    local editable=activeTrip and date>=activeTrip.start
-    entryDraft={fromWeek=true,notesOnly=not editable}
+    entryDraft={fromWeek=true}
     flowError=nil
     selectEntryDay(date)
 end
@@ -667,8 +700,8 @@ local function drawDashboard(top)
         local _,earned = tripTotals(activeTrip,todayNoon())
         payout = money(netPay(activeTrip,earned))
         target(18,y,171,76,function() flow="earnings" end)
-        target(201,y,171,76,function() openEntryCalendar() end)
     end
+    target(201,y,171,76,function() openEntryCalendar() end)
     stat(18,y,"ZAROBIONE",payout)
     box(201,y,171,76,card)
     local function counter(title,marker,rowY,count,color)
@@ -743,12 +776,7 @@ local function drawDashboard(top)
         addDailyEntries(otherDays,trip,"extrasPlus")
         addDailyEntries(otherDays,trip,"extrasMinus")
     end
-    if activeTrip then collectMarkers(activeTrip) end
-    local firstDate=monthView and noon(t.year,t.month,1) or dayDate(1)
-    local lastDate=monthView and noon(t.year,t.month+1,0) or dayDate(7)
-    for _,past in ipairs(tripHistory) do
-        if past.finish>=firstDate and past.start<=lastDate then collectMarkers(past) end
-    end
+    for _,trip in ipairs(K.allTrips()) do collectMarkers(trip) end
     if monthView then
         dashboardMonth(top,chosen,today,bonusCounts,advanceCounts,otherDays,memoDates)
         drawDailyNotes(top)
@@ -1140,20 +1168,21 @@ end
 
 local memoKind={dayTitle="Notatka w tym dniu",remove="Usuń notatkę",confirm="Usunąć tę notatkę?"}
 local function entriesOn(date)
-    local activeTrip=historicalDraft() or activeTrip
     local entries = {}
-    if entryDraft and entryDraft.fromWeek then
+    local trips=historicalDraft() and {historicalDraft()} or K.allTrips()
+    if not historicalDraft() then
         for index,item in ipairs(memos) do
             if item.date==date then
                 entries[#entries+1]={kind=memoKind,index=index,entry=item}
             end
         end
-        if entryDraft.notesOnly then return entries end
     end
     for _,kind in ipairs(allKinds) do
-        for index,entry in ipairs(activeTrip[kind.key] or {}) do
-            if entry.date==date then
-                entries[#entries+1]={kind=kind,index=index,entry=entry}
+        for _,trip in ipairs(trips) do
+            for index,entry in ipairs(trip[kind.key] or {}) do
+                if entry.date==date then
+                    entries[#entries+1]={kind=kind,index=index,entry=entry,trip=trip}
+                end
             end
         end
     end
@@ -1167,7 +1196,11 @@ end
 
 selectEntryDay=function(date)
     entryDraft.selected,entryDraft.page = date,1
-    if flow=="costDate" then
+    entryDraft.picked = flow=="costDate" or flow=="entryDate"
+    if flow=="noteDate" then
+        flow,entryDraft,flowError=nil,nil,nil
+        beginNote(date)
+    elseif flow=="costDate" then
         flow="costSign"
     elseif flow=="entryDate" then
         openEntryForm()
@@ -1211,10 +1244,11 @@ end
 
 local function returnFromEntryForm()
     flowError=nil
-    if entryDraft.fromWeek then
-        flow=#entriesOn(entryDraft.selected)>0 and "entryList" or "entryDay"
+    if entryDraft.picked then
+        if entryDraft.returnAfter then flow,entryDraft=entryDraft.returnAfter,nil
+        else flow="entryCalendar" end
     else
-        flow="entryCalendar"
+        flow=#entriesOn(entryDraft.selected)>0 and "entryList" or "entryDay"
     end
 end
 
@@ -1243,6 +1277,11 @@ local function entryButtons(x,y,w,chooseDate)
             if chooseDate then flow="entryDate" else openEntryForm() end
         end,i==1 and black or white)
     end
+    if chooseDate and not historicalDraft() then
+        centeredButton(x+10,y-51,half,"Dodatkowe koszty",green,function() flow="costDate" end)
+        centeredButton(x+18+half,y-51,half,"Notatka",blue,function() flow="noteDate" end)
+        return
+    end
     centeredButton(x+10,y-51,w-20,"Dodatkowe koszty",green,function()
         flow=chooseDate and "costDate" or "costSign"
     end)
@@ -1253,20 +1292,25 @@ local function backToEntries()
         flow,entryDraft,flowError=nil,nil,nil
         return
     end
-    flow="entryCalendar"
+    if entryDraft.returnAfter then
+        flow,entryDraft,flowError=entryDraft.returnAfter,nil,nil
+        return
+    end
+    flow,flowError="entryCalendar",nil
 end
 
 local function drawEntryCalendar(x,top,w)
-    local activeTrip=historicalDraft() or activeTrip
-    local bonuses,advances = {},{}
-    addDailyEntries(bonuses,activeTrip,"bonuses")
-    addDailyEntries(advances,activeTrip,"advances")
-    local picking = flow=="entryDate" or flow=="costDate"
-    local title = flow=="costDate" and "Dodatkowe koszty" or (picking and entryDraft.kind.add or "Bonusy i zaliczki")
-    local costs = {}
-    addDailyEntries(costs,activeTrip,"extrasPlus")
-    addDailyEntries(costs,activeTrip,"extrasMinus")
-    if historicalDraft() and not picking then title="Bonusy, zaliczki i inne" end
+    local trips=historicalDraft() and {historicalDraft()} or K.allTrips()
+    local bonuses,advances,costs = {},{},{}
+    for _,trip in ipairs(trips) do
+        addDailyEntries(bonuses,trip,"bonuses")
+        addDailyEntries(advances,trip,"advances")
+        addDailyEntries(costs,trip,"extrasPlus")
+        addDailyEntries(costs,trip,"extrasMinus")
+    end
+    local picking = flow=="entryDate" or flow=="costDate" or flow=="noteDate"
+    local title = flow=="costDate" and "Dodatkowe koszty" or flow=="noteDate" and "Dodaj notatkę"
+        or (picking and entryDraft.kind.add or "Bonusy, zaliczki i inne")
     drawMonth(x,top,w,entryDraft,title,selectEntryDay,bonuses,advances,costs)
     if picking then
         label("Wybierz dzień",x+12,top-366,14,lime,true)
@@ -1290,7 +1334,7 @@ local function drawEntryCalendar(x,top,w)
 end
 
 local function saveEntry()
-    local activeTrip=historicalDraft() or activeTrip
+    local activeTrip=historicalDraft() or K.tripForDate(entryDraft.selected)
     if historicalDraft() and (entryDraft.selected<activeTrip.start or entryDraft.selected>activeTrip.finish) then
         flowError="Wybierz dzień w zakresie trasy."
         return
@@ -1303,7 +1347,11 @@ local function saveEntry()
     if historicalDraft() then flow,flowError="entryCalendar",nil return end
     persistTrips()
     focusDate(entry.date)
-    if entryDraft.fromWeek then
+    if entryDraft.picked and entryDraft.returnAfter then
+        flow,entryDraft,flowError=entryDraft.returnAfter,nil,nil
+        return
+    end
+    if not entryDraft.picked then
         for page,item in ipairs(entriesOn(entry.date)) do
             if item.entry==entry then entryDraft.page=page break end
         end
@@ -1349,14 +1397,12 @@ local function drawEntryNote(x,top,w)
 end
 
 local function dayActions(x,y,w)
-    if not entryDraft.notesOnly then
-        entryButtons(x,y,w,false)
-        y=y-102
-    end
-    if entryDraft.fromWeek then
+    entryButtons(x,y,w,false)
+    y=y-102
+    if not historicalDraft() then
         centeredButton(x+10,y,w-20,"Dodaj notatkę",blue,function()
             local date=entryDraft.selected
-            backToEntries()
+            flow,entryDraft,flowError=nil,nil,nil
             beginNote(date)
         end)
         y=y-51
@@ -1421,11 +1467,13 @@ local function drawEntryList(x,top,w)
                 table.remove(memos,index)
                 saveMemos()
             else
-                table.remove(activeTrip[entryDraft.kind.key],index)
+                local trip=item.trip or activeTrip
+                if trip[entryDraft.kind.key][index]~=entry then return end
+                table.remove(trip[entryDraft.kind.key],index)
                 if not historicalDraft() then persistTrips() end
             end
             entryDraft.page=math.max(1,math.min(page,#indexes-1))
-            flow=#indexes>1 and "entryList" or (entryDraft.fromWeek and "entryDay" or "entryCalendar")
+            flow=#indexes>1 and "entryList" or "entryDay"
         end,ink)
     else
         button(x+10,top-316,w-20,43,entryDraft.kind.remove,orange,function() flow="entryDelete" end,ink)
@@ -1481,10 +1529,16 @@ local function drawEarnings(x,top,w)
     box(x+10,top-362,w-20,39,card,9)
     earningsRow(x,top-353,w,"Do wypłaty",payout,lime,16)
 
-    button(x+10,top-414,w-20,44,"Wzięta zaliczka",blue,function()
-        openEntryCalendar("earnings")
-    end)
-    drawEntryIcon(advanceKind.marker,x+118,top-403,22,white)
+    -- Dodawanie z tego okna: wybór dnia w kalendarzu, potem powrót tutaj.
+    local third=(w-36)/3
+    for i,item in ipairs({{"Bonus",bonusKind,yellow,black},{"Zaliczka",advanceKind,routeRed,white},{"Inne",nil,green,white}}) do
+        button(x+10+(i-1)*(third+8),top-414,third,44,item[1],item[3],function()
+            openEntryCalendar("earnings")
+            entryDraft.returnAfter="earnings"
+            entryDraft.kind=item[2]
+            flow=item[2] and "entryDate" or "costDate"
+        end,item[4])
+    end
     button(x+10,top-472,87,42,"Wróć",card,function() flow=nil end)
 end
 
@@ -2116,24 +2170,67 @@ function K.carsSorted()
 end
 -- Odcinki tras przejechane danym autem (trasa może mieć kilka aut).
 function K.carSegments(reg)
-    local key=K.carKey(reg)
+    local keys={[K.carKey(reg)]=true}
+    local car=K.findCar(reg)
+    for _,old in ipairs(car and car.aliases or {}) do keys[K.carKey(old)]=true end
     local out={}
     local function scan(trip,active)
         local cars=trip.cars or {}
         local finish=trip.finish or math.max(todayNoon(),trip.start)
         local total=tripTotals(trip,finish)
         for i,c in ipairs(cars) do
-            if K.carKey(c.reg)==key then
+            if keys[K.carKey(c.reg)] then
                 local from=math.max(c.from or trip.start,trip.start)
                 local to=cars[i+1] and cars[i+1].from-86400 or finish
+                local prev=out[#out]
+                if prev and prev.trip==trip and math.abs(prev.to+86400-from)<7200 then
+                    from=prev.from
+                    out[#out]=nil
+                end
                 local days=math.max(0,math.floor((to-from)/86400+0.5)+1)
-                out[#out+1]={trip=trip,from=from,to=to,days=days,total=total,active=active,partial=days<total}
+                out[#out+1]={trip=trip,from=from,to=to,days=days,total=total,
+                    active=active and not cars[i+1],partial=days<total}
             end
         end
     end
     if activeTrip then scan(activeTrip,true) end
     for i=#tripHistory,1,-1 do scan(tripHistory[i],false) end
     return out
+end
+
+-- Zmiana rejestracji: stare trasy zostają ze starą, trwająca trasa od dziś ma nową.
+function K.renameCar(car,reg)
+    local name=K.carName(reg)
+    local old=car.reg
+    if K.carKey(name)=="" or K.carKey(name)==K.carKey(old) then return end
+    if K.findCar(name) then
+        viewer.alert(T("Takie auto już jest na liście."))
+        return
+    end
+    car.aliases=car.aliases or {}
+    table.insert(car.aliases,old)
+    car.reg=name
+    local data=K.carData()
+    if data.last and K.carKey(data.last)==K.carKey(old) then data.last=name end
+    local cars=activeTrip and activeTrip.cars
+    if cars and #cars>0 and K.carKey(cars[#cars].reg)==K.carKey(old) then
+        local today=math.max(todayNoon(),activeTrip.start)
+        if (cars[#cars].from or activeTrip.start)>=today then cars[#cars].reg=name
+        else cars[#cars+1]={reg=name,from=today} end
+        persistTrips()
+    end
+    K.saveCars()
+    K.carView=name
+end
+-- Usunięcie auta z listy; rozliczenia tras zachowują rejestrację.
+function K.deleteCar(car)
+    local data=K.carData()
+    for i,c in ipairs(data.list) do
+        if c==car then table.remove(data.list,i) break end
+    end
+    if data.last and K.carKey(data.last)==K.carKey(car.reg) then data.last=nil end
+    K.saveCars()
+    K.carView,K.carDelete=nil,nil
 end
 
 -- Przegląd: ostrzeżenie 10 dni wcześniej i po terminie.
@@ -2187,6 +2284,7 @@ end
 -- Okno wpisywania tekstu z klawiaturą.
 function K.ask(title,text,done)
     K.input={title=title,text=text or "",done=done}
+    keyboard.atTop=true
     keyboard.show()
     keyboard.text=text or ""
 end
@@ -2549,6 +2647,13 @@ function K.drawCarView(top,car,footer)
         end)
     end)
     local y=top-64-noteH
+    -- Edycja i usunięcie auta.
+    local half=(354-8)/2
+    centeredButton(18,y-43,half,"Edytuj auto",card,function()
+        K.ask("Rejestracja auta",car.reg,function(text) K.renameCar(car,text) end)
+    end)
+    centeredButton(26+half,y-43,half,"Usuń auto",{187,35,57},function() K.carDelete=car end)
+    y=y-51
     -- Przegląd.
     local state,days=K.carWarning(car)
     local h=state and 62 or 44
@@ -2583,6 +2688,18 @@ function K.drawCarView(top,car,footer)
         end)
     end
     centeredButton(18,footer,354,"Wróć",card,function() K.carView=nil end)
+    if K.carDelete==car then
+        hits={}
+        style.fill(0,0,0,155)
+        rect(0,0,390,designHeight)
+        local by=top-330
+        box(18,by,354,190,ink)
+        label(TF("Usunąć auto %s?",car.reg),34,by+150,18,white,true)
+        local lines=K.wrapText(T("Auto zniknie z listy. Rozliczenia tras zachowają rejestrację."),322,13,3)
+        for i,line in ipairs(lines) do label(line,34,by+124-(i-1)*18,13,muted) end
+        centeredButton(30,by+14,120,"Anuluj",card,function() K.carDelete=nil end)
+        centeredButton(158,by+14,202,"Usuń auto",{187,35,57},function() K.deleteCar(car) end)
+    end
 end
 
 K.wideFlows={
@@ -2604,7 +2721,8 @@ local function drawTripFlow(top)
     style.fill(0,0,0,120)
     rect(0,0,390,designHeight)
     local x,w = 94,278
-    local height = (flow=="entryCalendar" or (flow=="entryList" and entryDraft.fromWeek)) and 530 or 495
+    local height = flow=="entryCalendar" and 530 or 495
+    if (flow=="entryList" or flow=="entryDelete") and not historicalDraft() then height=580 end
     if K.wideFlows[flow] then
         -- Szerokie okna z listami (lista kontrolna, notatki, auta).
         local footer=math.max(28,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+4)
@@ -2623,7 +2741,7 @@ local function drawTripFlow(top)
     elseif flow=="rate" then drawRates(x,top,w)
     elseif flow=="earnings" then drawEarnings(x,top,w)
     elseif flow=="costSign" then drawCostSign(x,top,w)
-    elseif flow=="entryCalendar" or flow=="entryDate" or flow=="costDate" then drawEntryCalendar(x,top,w)
+    elseif flow=="entryCalendar" or flow=="entryDate" or flow=="costDate" or flow=="noteDate" then drawEntryCalendar(x,top,w)
     elseif flow=="entryDay" then
         label(os.date("%d.%m.%Y",entryDraft.selected),x+12,top-48,20,white,true)
         dayActions(x,top-126,w)

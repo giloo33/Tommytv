@@ -471,4 +471,9 @@ TR.lt = {
     ["%d dzień"] = "%d diena",
     ["%d dni"] = "%d d.",
     ["%d z %d dni (część trasy)"] = "%d iš %d d. (reiso dalis)",
+    ["Edytuj auto"] = "Redaguoti transportą",
+    ["Usuń auto"] = "Ištrinti transportą",
+    ["Takie auto już jest na liście."] = "Šis transportas jau yra sąraše.",
+    ["Usunąć auto %s?"] = "Ištrinti transportą %s?",
+    ["Auto zniknie z listy. Rozliczenia tras zachowają rejestrację."] = "Transportas dings iš sąrašo. Reisų atsiskaitymuose numeris liks.",
 }

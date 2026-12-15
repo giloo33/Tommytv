@@ -471,4 +471,9 @@ TR.it = {
     ["%d dzień"] = "%d giorno",
     ["%d dni"] = "%d giorni",
     ["%d z %d dni (część trasy)"] = "%d di %d giorni (parte del viaggio)",
+    ["Edytuj auto"] = "Modifica veicolo",
+    ["Usuń auto"] = "Elimina veicolo",
+    ["Takie auto już jest na liście."] = "Questo veicolo è già nell'elenco.",
+    ["Usunąć auto %s?"] = "Eliminare il veicolo %s?",
+    ["Auto zniknie z listy. Rozliczenia tras zachowają rejestrację."] = "Il veicolo sparirà dall'elenco. I conteggi dei viaggi mantengono la targa.",
 }

@@ -466,3 +466,8 @@
 466|%d gün
 467|%d gün
 468|%d / %d gün (seferin bir kısmı)
+469|Aracı düzenle
+470|Aracı sil
+471|Bu araç zaten listede.
+472|%s aracı silinsin mi?
+473|Araç listeden kalkar. Sefer hesaplarında plaka kalır.

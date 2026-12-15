@@ -471,4 +471,9 @@ TR.uk = {
     ["%d dzień"] = "%d день",
     ["%d dni"] = "%d днів",
     ["%d z %d dni (część trasy)"] = "%d з %d днів (частина рейсу)",
+    ["Edytuj auto"] = "Змінити авто",
+    ["Usuń auto"] = "Видалити авто",
+    ["Takie auto już jest na liście."] = "Це авто вже є у списку.",
+    ["Usunąć auto %s?"] = "Видалити авто %s?",
+    ["Auto zniknie z listy. Rozliczenia tras zachowają rejestrację."] = "Авто зникне зі списку. Розрахунки рейсів збережуть номер.",
 }

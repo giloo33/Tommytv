@@ -466,3 +466,8 @@
 466|%d jour
 467|%d jours
 468|%d sur %d jours (partie du trajet)
+469|Modifier le véhicule
+470|Supprimer le véhicule
+471|Ce véhicule est déjà dans la liste.
+472|Supprimer le véhicule %s ?
+473|Le véhicule disparaît de la liste. Les décomptes gardent l'immatriculation.

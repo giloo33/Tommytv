@@ -471,4 +471,9 @@ TR.sr = {
     ["%d dzień"] = "%d dan",
     ["%d dni"] = "%d dana",
     ["%d z %d dni (część trasy)"] = "%d od %d dana (deo ture)",
+    ["Edytuj auto"] = "Izmeni vozilo",
+    ["Usuń auto"] = "Obriši vozilo",
+    ["Takie auto już jest na liście."] = "Ovo vozilo je već na listi.",
+    ["Usunąć auto %s?"] = "Obrisati vozilo %s?",
+    ["Auto zniknie z listy. Rozliczenia tras zachowają rejestrację."] = "Vozilo nestaje sa liste. Obračuni tura zadržavaju registraciju.",
 }

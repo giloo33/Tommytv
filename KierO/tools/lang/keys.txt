@@ -466,3 +466,8 @@
 466|%d dzień
 467|%d dni
 468|%d z %d dni (część trasy)
+469|Edytuj auto
+470|Usuń auto
+471|Takie auto już jest na liście.
+472|Usunąć auto %s?
+473|Auto zniknie z listy. Rozliczenia tras zachowają rejestrację.

@@ -466,3 +466,8 @@
 466|%d día
 467|%d días
 468|%d de %d días (parte de la ruta)
+469|Editar vehículo
+470|Eliminar vehículo
+471|Este vehículo ya está en la lista.
+472|¿Eliminar el vehículo %s?
+473|El vehículo desaparecerá de la lista. Las liquidaciones conservan la matrícula.

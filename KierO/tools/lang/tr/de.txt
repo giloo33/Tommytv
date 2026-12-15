@@ -466,3 +466,8 @@
 466|%d Tag
 467|%d Tage
 468|%d von %d Tagen (Teil der Tour)
+469|Fahrzeug bearbeiten
+470|Fahrzeug löschen
+471|Dieses Fahrzeug ist bereits in der Liste.
+472|Fahrzeug %s löschen?
+473|Das Fahrzeug verschwindet aus der Liste. Tourabrechnungen behalten das Kennzeichen.

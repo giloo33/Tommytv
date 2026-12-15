@@ -471,4 +471,9 @@ TR.ru = {
     ["%d dzień"] = "%d день",
     ["%d dni"] = "%d дней",
     ["%d z %d dni (część trasy)"] = "%d из %d дней (часть рейса)",
+    ["Edytuj auto"] = "Изменить авто",
+    ["Usuń auto"] = "Удалить авто",
+    ["Takie auto już jest na liście."] = "Это авто уже есть в списке.",
+    ["Usunąć auto %s?"] = "Удалить авто %s?",
+    ["Auto zniknie z listy. Rozliczenia tras zachowają rejestrację."] = "Авто исчезнет из списка. Расчёты рейсов сохранят номер.",
 }

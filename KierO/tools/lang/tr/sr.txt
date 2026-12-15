@@ -466,3 +466,8 @@
 466|%d dan
 467|%d dana
 468|%d od %d dana (deo ture)
+469|Izmeni vozilo
+470|Obriši vozilo
+471|Ovo vozilo je već na listi.
+472|Obrisati vozilo %s?
+473|Vozilo nestaje sa liste. Obračuni tura zadržavaju registraciju.

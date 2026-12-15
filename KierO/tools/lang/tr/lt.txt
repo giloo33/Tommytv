@@ -466,3 +466,8 @@
 466|%d diena
 467|%d d.
 468|%d iš %d d. (reiso dalis)
+469|Redaguoti transportą
+470|Ištrinti transportą
+471|Šis transportas jau yra sąraše.
+472|Ištrinti transportą %s?
+473|Transportas dings iš sąrašo. Reisų atsiskaitymuose numeris liks.

@@ -466,3 +466,8 @@
 466|%d day
 467|%d days
 468|%d of %d days (part of trip)
+469|Edit vehicle
+470|Delete vehicle
+471|This vehicle is already on the list.
+472|Delete vehicle %s?
+473|The vehicle will be removed from the list. Trip settlements keep the registration.

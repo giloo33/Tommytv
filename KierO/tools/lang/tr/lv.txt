@@ -466,3 +466,8 @@
 466|%d diena
 467|%d dienas
 468|%d no %d dienām (reisa daļa)
+469|Rediģēt auto
+470|Dzēst auto
+471|Šis auto jau ir sarakstā.
+472|Dzēst auto %s?
+473|Auto pazudīs no saraksta. Reisu norēķinos numurs paliks.
