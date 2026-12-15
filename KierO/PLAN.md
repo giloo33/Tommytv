@@ -131,6 +131,8 @@
 - **Karty paliwowe** (nowość): w menu FIRMA obok Aut – lista kart. Każda karta ma własną nazwę
   (np. „DKV 1”, „Orlen 3”), bez numerów. Kartę przypisuje się do kierowcy (jak auto).
   Przy kierowcy przycisk „Dodaj kartę” – opcjonalny; bez wyboru kierowca nie ma karty.
+  Na ekranie kart pomarańczowa ramka (jak w Dokumentach): „Nazwij kartę po swojemu, np. „DKV – Jan” albo „Orlen 3”.
+  Nie wpisuj numeru karty ani PIN-u – telefon może się zgubić, a te dane mogłyby trafić w niepowołane ręce.”
 - Kierowca w firmie = auto + karta paliwowa (opcjonalnie) + trasy.
 - Bez zmian: panel kierowcy, bonus / zaliczka / notatka, koszty „Zwrot dla kierowcy” (firma oddaje, dopłacasz)
   i „Potrącenie” (odejmujesz od pensji) – bez „innego” kosztu u pracodawcy. Historia, notatki, przegląd – do sprawdzenia.
