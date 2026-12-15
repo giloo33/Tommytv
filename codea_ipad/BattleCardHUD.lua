@@ -1,6 +1,6 @@
 -- BattleCardHUD.lua | 2026-12-15
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- PIE FIX | tort odliczania bez mesh() (wywalal gre w Codea): gotowe obrazki 48 krokow, przezroczystosc przy rysowaniu
+-- PIE FIX 2 | tort odliczania rysowany liniami (pierscienie lukow); bez mesh() i setContext, ktore w Codea nie dzialaly
 -- V47 | bez litery R przy FREE +3; bez starego komunikatu BUILD; napis efektu z biala obwodka
 -- V45 | tort odliczania 20% mniejszy (kolko 86) i polprzezroczysty (tort 170, tlo 120, obwodka 140)
 -- V44 | odliczanie na kartach jako cytrynowy tort (stoper) w czarnym kolku z biala obwodka, 62% wysokosci karty; bez liczb
@@ -2269,41 +2269,32 @@ end
 
 -- V44: tort odliczania (stoper). frac 1 = pelne kolko, 0 = puste.
 -- Ubywa od godziny 12 zgodnie ze wskazowkami zegara.
--- Tort jako obrazek: pelny kolor w obrazku, przezroczystosc przy rysowaniu
--- (nakladajace sie linie nie robia ciemniejszych plam). Pamiec: 48 obrazkow.
-function BattleCardHUD:getCooldownPieImage(step, r)
-    self._pieImgs = self._pieImgs or {}
-    local img = self._pieImgs[step]
-    if img then return img end
-    local size = r * 2 + 8
-    local c = size * 0.5
-    local ok = pcall(function()
-        img = image(size, size)
-        pushStyle()
-        pushMatrix()
-        setContext(img)
-        resetMatrix()
-        background(0, 0, 0, 0)
-        stroke(255, 232, 90, 255)
-        strokeWidth(3)
-        local frac = step / 48
-        local start = math.pi * 0.5 - 2 * math.pi * (1 - frac)
-        local n = math.max(6, math.ceil(260 * frac))
-        for i = 0, n do
-            local t = start - 2 * math.pi * frac * (i / n)
-            line(c, c, c + math.cos(t) * r, c + math.sin(t) * r)
+-- Tort z samych linii: koncentryczne pierscienie lukow (bez mesh i bez setContext,
+-- ktore w Codea nie dzialaja). Odcinki sie nie nakladaja, wiec przezroczystosc jest rowna.
+function BattleCardHUD:drawLinePie(cx, cy, r, frac)
+    local sweep = 2 * math.pi * frac
+    local start = math.pi * 0.5
+    local w = 3
+    lineCapMode(SQUARE)
+    strokeWidth(w)
+    local rr = w * 0.5
+    while rr <= r do
+        local segs = math.max(3, math.ceil(rr * sweep / 4))
+        local px, py = cx + math.cos(start) * rr, cy + math.sin(start) * rr
+        for i = 1, segs do
+            local t = start - sweep * (i / segs)
+            local nx, ny = cx + math.cos(t) * rr, cy + math.sin(t) * rr
+            line(px, py, nx, ny)
+            px, py = nx, ny
         end
-        setContext()
-        popMatrix()
-        popStyle()
-    end)
-    if not ok then
-        pcall(setContext)
-        pcall(popMatrix)
-        return nil
+        rr = rr + w
     end
-    self._pieImgs[step] = img
-    return img
+    -- krawedzie klina, zeby brzeg byl rowny
+    line(cx, cy, cx + math.cos(start) * r, cy + math.sin(start) * r)
+    if frac < 0.999 then
+        local e = start - sweep
+        line(cx, cy, cx + math.cos(e) * r, cy + math.sin(e) * r)
+    end
 end
 
 function BattleCardHUD:drawCooldownPie(cx, cy, frac)
@@ -2320,15 +2311,8 @@ function BattleCardHUD:drawCooldownPie(cx, cy, frac)
     ellipse(cx, cy, r * 2 + 12)
     noStroke()
     if frac > 0.001 then
-        -- Bez mesh(): gotowy obrazek tortu (48 krokow), rysowany z przezroczystoscia.
-        local step = math.max(1, math.min(48, math.ceil(frac * 48 - 0.001)))
-        local img = self:getCooldownPieImage(step, r)
-        if img then
-            spriteMode(CENTER)
-            tint(255, 255, 255, 170)
-            sprite(img, cx, cy)
-            noTint()
-        end
+        stroke(255, 232, 90, 170)
+        self:drawLinePie(cx, cy, r - 1, frac)
     end
     popStyle()
 end
