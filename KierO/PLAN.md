@@ -100,3 +100,4 @@
   - dzień trwającej trasy: „Trasa trwa” / „03.12.2026 –” / „Dni w trasie: 13”
   - dzień bez trasy: „Dzień wolny”
   - kliknięcie nagłówka trasy otwiera rozliczenie tej trasy (jak w Historii tras).
+- **Pulpit, kafelek ZAROBIONE bez trasy**: zamiast „—” napis „NIE ZARABIASZ”.
