@@ -83,6 +83,11 @@
 - **Zakup**: produkt `employer_version` (cena w Play Console). Bez zakupu 1 kierowca, od 2. zakup.
   Zakup pracodawcy odblokowuje też pełny tryb kierowcy.
 
+- **Stawka**: kierowca wpisuje ją przy każdej trasie (pole puste, ostatnia stawka tylko w ramce „Ostatnia trasa”).
+  Pracodawca też wpisuje, ale w pustym polu ma podpowiedź „ostatnio: 360,00 zł” – kliknięcie podpowiedzi ją wstawia.
+- **Przegląd u pracodawcy**: 10 dni przed terminem (lub po terminie) ramka na górze pulpitu „Kierowcy”:
+  rejestracja + termin (+ kierowca). Kliknięcie → Edytuj / Ignoruj / Przypominaj.
+  Ignoruj = ramka tego auta znika do zmiany daty przeglądu; Przypominaj = znika teraz, wraca przy pierwszym uruchomieniu następnego dnia.
+
 ## Otwarte pytania
-- Stawka przy starcie trasy: sama się wpisuje z ostatniej trasy czy tylko informacja w ramce?
-- Ile dni przed przeglądem przypomnienie w trybie pracodawcy (u kierowcy: 10 dni).
+- Czy te same opcje (Edytuj / Ignoruj / Przypominaj) dać też przy ostrzeżeniu o przeglądzie u kierowcy?
