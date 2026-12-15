@@ -134,7 +134,8 @@
   Na ekranie kart pomarańczowa ramka (jak w Dokumentach): „Nazwij kartę po swojemu, np. „DKV – Jan” albo „Orlen 3”.
   Nie wpisuj numeru karty ani PIN-u – telefon może się zgubić, a te dane mogłyby trafić w niepowołane ręce.”
 - Karta jest tylko u jednego kierowcy naraz. Wybór karty, którą ma inny kierowca → okno
-  „KARTA PRZYPISANA DO INNEGO KIEROWCY” (+ imię i nazwisko tego kierowcy).
+  „KARTA PRZYPISANA DO INNEGO KIEROWCY” (+ imię i nazwisko tego kierowcy) z przyciskami
+  „Przenieś do tego kierowcy” (karta znika u poprzedniego) i „Wróć”.
 - Kierowca może mieć kilka kart.
 - **Pulpit kierowcy u pracodawcy**: pod paskiem AUTO (rejestracja) taki sam cienki pasek KARTY:
   1 karta → jej nazwa; więcej → „Liczba kart: ×N”. Kliknięcie → wybór/dodanie kart. Potem dni w trasie, zarobki itd.
