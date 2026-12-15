@@ -549,8 +549,9 @@ local function drawDailyNotes(top)
             rows[#rows+1]={editable=true,item=item,value=shortenedNote(title,298)}
         end
     end
-    local visible = math.min(4,#rows)
     local panelTop = top-523
+    local room = math.floor((panelTop-40-math.max(8,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+6))/25)
+    local visible = math.min(4,#rows,math.max(1,room))
     local height = 40+visible*25
     local scroll = noteScroll
     if scroll.date~=date then
@@ -658,6 +659,7 @@ local function dashboardMonth(top,date,today,bonuses,advances,others,marked)
 end
 
 local function drawDashboard(top)
+    top=top-K.drawCarBar(top)
     drawTrip(top)
     local y = top-237
     local payout = "—"
@@ -909,6 +911,11 @@ local function activateTrip(ongoing)
         return
     end
     local trip={start=tripDraft.selected,rate=rate,firstRate=firstRate,bonus=0,documents=0}
+    if tripDraft.car then
+        trip.cars={{reg=tripDraft.car,from=trip.start}}
+        K.carData().last=tripDraft.car
+        K.saveCars()
+    end
     if trip.start<=todayNoon() and not ongoing then
         tripDraft.pending,tripDraft.field,flow,flowError=trip,nil,"ongoing",nil
         return
@@ -972,6 +979,13 @@ end
 local function drawRates(x,top,w)
     label("Start trasy",x+12,top-37,20,white,true)
     label(os.date("%d.%m.%Y",tripDraft.selected),x+12,top-61,12,muted,true)
+    local lastTrip=tripHistory[#tripHistory]
+    if lastTrip then
+        local hint=T("Ostatnio").." "..money(lastTrip.rate)
+        style.font("HelveticaNeue-Bold")
+        style.fontSize(12)
+        label(hint,x+w-12-textSize(hint),top-61,12,muted,true)
+    end
     button(x+10,top-112,w-20,41,(tripDraft.rate=="" and (tripDraft.field=="rate" and "" or "Wpisz stawkę dzienną") or moneyInput(tripDraft.rate)),
         tripDraft.field=="rate" and blue or card,function() tripDraft.field="rate" end)
     label("Pierwszy dzień: pełna stawka?",x+12,top-141,13,white,true)
@@ -1478,9 +1492,9 @@ local function receiptRule(x,y,w)
     for dx=16,w-16,6 do dot(x+dx,y,muted,1.6) end
 end
 
-local function receiptText(x,y,w,title,value)
-    label(title,x+16,y,13,muted,true)
-    label(value,x+w-16-textSize(value),y,13,white,true)
+local function receiptText(x,y,w,title,value,size)
+    label(title,x+16,y,size or 13,muted,true)
+    label(value,x+w-16-textSize(value),y,size or 13,white,true)
 end
 
 local function receiptRates(trip)
@@ -1546,19 +1560,30 @@ local function drawReceipt(x,top,w,trip,closing)
     local count,earned = tripTotals(trip,finish)
     box(x,top-361,w,361,ink)
     local rates=receiptRates(trip)
-    local step=math.floor(108/(3+#rates))
+    local regs=not trip.summary and K.tripRegs(trip) or ""
+    local extra=regs~="" and 1 or 0
+    local step=math.floor(108/(3+extra+#rates))
+    local fs=step<16 and 12 or 13
     local y=top-21
-    receiptText(x,y,w,trip.summary and "Od" or "Start",os.date("%d.%m.%Y",trip.start))
+    if extra==1 then
+        label("Rejestracja",x+16,y,fs,muted,true)
+        local value=shortenedNote(regs,w-150,fs,true)
+        style.font("HelveticaNeue-Bold")
+        style.fontSize(fs)
+        label(value,x+w-16-textSize(value),y,fs,white,true)
+        y=y-step
+    end
+    receiptText(x,y,w,trip.summary and "Od" or "Start",os.date("%d.%m.%Y",trip.start),fs)
     local endTitle = (trip.finish or closing) and "Koniec" or "Dzisiaj"
     if trip.summary then endTitle="Do" end
     if count==0 and not trip.summary then
-        receiptText(x,y-step,w,"Status","Zaplanowana")
+        receiptText(x,y-step,w,"Status","Zaplanowana",fs)
     else
-        receiptText(x,y-step,w,endTitle,os.date("%d.%m.%Y",finish))
+        receiptText(x,y-step,w,endTitle,os.date("%d.%m.%Y",finish),fs)
     end
-    receiptText(x,y-2*step,w,"Dni w trasie",tostring(count))
+    receiptText(x,y-2*step,w,"Dni w trasie",tostring(count),fs)
     for index,rate in ipairs(rates) do
-        receiptText(x,y-(index+2)*step,w,rate[1],trip.summary and rate[2] or money(rate[2]))
+        receiptText(x,y-(index+2)*step,w,rate[1],trip.summary and rate[2] or money(rate[2]),fs)
     end
     receiptRule(x,top-122,w)
     earningsRow(x,top-147,w,"Dniówki",earned,white,14)
@@ -1966,7 +1991,550 @@ function K.drawChecklistEditor(top)
     end)
 end
 
+-- ===== Auta (kierowca) =====
+-- kiero-cars: {list={{reg,note,inspection,ignored,snooze,used}},last=rejestracja}
+-- trip.cars: {{reg=,from=data}}; zmiana auta w trakcie trasy dopisuje kolejny wpis.
+function K.carKey(reg)
+    local key=K.upperText(reg or ""):gsub("[%s%-%.]","")
+    return key
+end
+function K.carName(reg)
+    local name=K.upperText((reg or ""):gsub("%s+"," ")):match("^%s*(.-)%s*$")
+    return name
+end
+function K.carData()
+    if not K.carsCache then
+        local data=storage.project["kiero-cars"]
+        if type(data)~="table" then data={} end
+        data.list=data.list or {}
+        K.carsCache=data
+    end
+    return K.carsCache
+end
+function K.saveCars()
+    storage.project["kiero-cars"]=K.carData()
+    storage.project:flush()
+end
+function K.findCar(reg)
+    local key=K.carKey(reg)
+    if key=="" then return nil end
+    for _,car in ipairs(K.carData().list) do
+        if K.carKey(car.reg)==key then return car end
+    end
+end
+function K.addCar(reg)
+    local car=K.findCar(reg)
+    if car then return car,false end
+    car={reg=K.carName(reg),note="",used=os.time()}
+    local list=K.carData().list
+    list[#list+1]=car
+    return car,true
+end
+-- Auto bieżącej trasy (ostatni wpis) albo ostatnio wybrane między trasami.
+function K.tripCar(trip)
+    local cars=trip and trip.cars
+    return cars and #cars>0 and cars[#cars].reg or nil
+end
+function K.currentCarName()
+    return K.tripCar(activeTrip) or (not activeTrip and K.carData().last) or nil
+end
+function K.tripRegs(trip)
+    local out,seen={},{}
+    for _,c in ipairs(trip.cars or {}) do
+        local key=K.carKey(c.reg)
+        if not seen[key] then seen[key]=true out[#out+1]=c.reg end
+    end
+    return table.concat(out," · ")
+end
+function K.carsSorted()
+    local list={}
+    for _,car in ipairs(K.carData().list) do list[#list+1]=car end
+    local current=K.carKey(K.tripCar(activeTrip) or "")
+    table.sort(list,function(a,b)
+        local ca,cb=K.carKey(a.reg)==current,K.carKey(b.reg)==current
+        if ca~=cb then return ca end
+        return (a.used or 0)>(b.used or 0)
+    end)
+    return list
+end
+-- Odcinki tras przejechane danym autem (trasa może mieć kilka aut).
+function K.carSegments(reg)
+    local key=K.carKey(reg)
+    local out={}
+    local function scan(trip,active)
+        local cars=trip.cars or {}
+        local finish=trip.finish or math.max(todayNoon(),trip.start)
+        local total=tripTotals(trip,finish)
+        for i,c in ipairs(cars) do
+            if K.carKey(c.reg)==key then
+                local from=math.max(c.from or trip.start,trip.start)
+                local to=cars[i+1] and cars[i+1].from-86400 or finish
+                local days=math.max(0,math.floor((to-from)/86400+0.5)+1)
+                out[#out+1]={trip=trip,from=from,to=to,days=days,total=total,active=active,partial=days<total}
+            end
+        end
+    end
+    if activeTrip then scan(activeTrip,true) end
+    for i=#tripHistory,1,-1 do scan(tripHistory[i],false) end
+    return out
+end
+
+-- Przegląd: ostrzeżenie 10 dni wcześniej i po terminie.
+function K.carWarning(car)
+    if not car or not car.inspection then return nil end
+    if car.ignored==car.inspection or car.snooze==os.date("%Y-%m-%d") then return nil end
+    local days=math.floor((car.inspection-todayNoon())/86400+0.5)
+    if days<0 then return "expired",days end
+    if days<=10 then return "soon",days end
+end
+function K.warningText(state,days)
+    if state=="expired" then return T("UWAGA! BRAK PRZEGLĄDU!") end
+    if days==0 then return T("UWAGA! PRZEGLĄD KOŃCZY SIĘ DZIŚ!") end
+    return TP(days,"UWAGA! KONIECZNY PRZEGLĄD ZA %d DZIEŃ","UWAGA! KONIECZNY PRZEGLĄD ZA %d DNI","UWAGA! KONIECZNY PRZEGLĄD ZA %d DNI")
+end
+function K.inspectReminder(car)
+    if not K.calendarReminder or not car.inspection then return end
+    local t=os.date("*t",math.max(todayNoon(),car.inspection-10*86400))
+    K.calendarReminder({date=noon(t.year,t.month,t.day),title=TF("Przegląd %s",car.reg),
+        body=TF("Przegląd auta %s ważny do %s",car.reg,os.date("%d.%m.%Y",car.inspection))})
+end
+
+-- Tekst: zawijanie, koniec wpisywanego tekstu.
+function K.wrapText(text,width,size,maxLines)
+    style.font("HelveticaNeue")
+    style.fontSize(size)
+    local lines,line={},""
+    for word in (text or ""):gmatch("%S+") do
+        local try=line=="" and word or line.." "..word
+        if textSize(try)<=width then line=try
+        else
+            if line~="" then lines[#lines+1]=line end
+            line=textSize(word)<=width and word or shortenedNote(word,width,size)
+        end
+    end
+    if line~="" then lines[#lines+1]=line end
+    if maxLines and #lines>maxLines then
+        for i=#lines,maxLines+1,-1 do lines[i]=nil end
+        lines[maxLines]=shortenedNote(lines[maxLines].." …",width,size)
+    end
+    return lines
+end
+function K.tailText(text,width,size)
+    style.font("HelveticaNeue")
+    style.fontSize(size)
+    local s=text or ""
+    while s~="" and textSize(s)>width do s=(s:gsub("^"..characterPattern,"")) end
+    return s
+end
+
+-- Okno wpisywania tekstu z klawiaturą.
+function K.ask(title,text,done)
+    K.input={title=title,text=text or "",done=done}
+    keyboard.show()
+    keyboard.text=text or ""
+end
+function K.closeInput()
+    if K.input then keyboard.hide() end
+    K.input=nil
+end
+function K.drawInput(x,top,w)
+    local e=K.input
+    if not e then return false end
+    hits={}
+    e.text=keyboard.text or e.text
+    box(x,top-160,w,150,ink)
+    label(e.title,x+14,top-44,16,white,true)
+    box(x+12,top-104,w-24,42,card,9)
+    label(K.tailText(e.text,w-52,15).."|",x+24,top-91,15,white)
+    local half=(w-34)/2
+    centeredButton(x+12,top-158,half,"Anuluj",card,K.closeInput)
+    centeredButton(x+22+half,top-158,half,"Gotowe",blue,function()
+        local text=(e.text or ""):gsub("%s+"," "):match("^%s*(.-)%s*$")
+        K.closeInput()
+        e.done(text)
+    end)
+    return true
+end
+
+-- Po wyborze auta: nowe → „Przegląd do”, przegląd po terminie → pytanie.
+function K.afterCar(car,isNew,continue)
+    if isNew then K.inspectFor(car,continue) return end
+    if car.inspection and car.inspection<todayNoon() and car.ignored~=car.inspection then
+        K.carCtx={car=car,next=continue}
+        flow="carExpired"
+        return
+    end
+    continue()
+end
+function K.inspectFor(car,continue,back)
+    local base=car.inspection or todayNoon()
+    local t=os.date("*t",base)
+    K.carCtx={car=car,next=continue,back=back,remind=false,
+        cal={year=t.year,month=t.month,selected=car.inspection}}
+    flow="carInspect"
+end
+
+-- Krok „Auto” przy starcie trasy.
+function K.carStep()
+    local d=tripDraft
+    local data=K.carData()
+    if d.carText==nil then
+        d.carText=data.last or ""
+        local car=K.findCar(d.carText)
+        d.carNote=car and car.note or ""
+    end
+    d.carScroll=d.carScroll or {offset=0}
+    flow="car"
+end
+function K.carRow(x,y,w,car,picked,action)
+    box(x+10,y+3,w-20,40,picked and blue or card,9)
+    label(car.reg,x+24,y+15,16,white,true)
+    local state,days=K.carWarning(car)
+    if state then
+        style.font("HelveticaNeue-Bold")
+        style.fontSize(16)
+        local text=shortenedNote(K.warningText(state,days),w-64-textSize(car.reg),10,true)
+        style.font("HelveticaNeue-Bold")
+        style.fontSize(10)
+        label(text,x+w-24-textSize(text),y+17,10,picked and white or {255,120,120},true)
+    end
+    target(x+10,y+3,w-20,40,action)
+end
+function K.lastTripBox(x,y,w)
+    local last=tripHistory[#tripHistory]
+    if not last then return y end
+    box(x+10,y-80,w-20,74,card,9)
+    label("Ostatnia trasa",x+24,y-26,12,muted,true)
+    local days=tripTotals(last,last.finish)
+    label(os.date("%d.%m.%Y",last.start).." – "..os.date("%d.%m.%Y",last.finish).." · "
+        ..TP(days,"%d dzień","%d dni","%d dni"),x+24,y-48,14,white,true)
+    local line=T("Stawka")..": "..money(last.rate)
+    local regs=K.tripRegs(last)
+    if regs~="" then line=line.." · "..T("Auto")..": "..regs end
+    label(shortenedNote(line,w-48,13),x+24,y-70,13,lime,true)
+    return y-88
+end
+function K.drawCarStep(x,top,w)
+    local d=tripDraft
+    if K.drawInput(x,top,w) then return end
+    label("Auto",x+16,top-44,20,white,true)
+    label("Rejestracja auta",x+16,top-72,13,muted,true)
+    local reg=K.carName(d.carText or "")
+    box(x+10,top-124,w-20,44,card,9)
+    if reg=="" then label("Wpisz rejestrację",x+24,top-110,15,muted)
+    else label(reg,x+24,top-112,20,white,true) end
+    target(x+10,top-124,w-20,44,function()
+        K.ask("Rejestracja auta",d.carText or "",function(text)
+            d.carText=K.carName(text)
+            local car=K.findCar(text)
+            if car then d.carNote=car.note or "" end
+        end)
+    end)
+    label("Notatka do auta",x+16,top-146,13,muted,true)
+    box(x+10,top-194,w-20,40,card,9)
+    if (d.carNote or "")~="" then label(shortenedNote(d.carNote,w-48,14),x+24,top-181,14,white)
+    else label("Dodaj notatkę (opcjonalnie)",x+24,top-181,14,muted) end
+    target(x+10,top-194,w-20,40,function()
+        K.ask("Notatka do auta",d.carNote or "",function(text) d.carNote=text end)
+    end)
+    local y=K.lastTripBox(x,top-200,w)
+    local list=K.carsSorted()
+    if #list>0 then
+        label("Twoje auta:",x+16,y-20,13,muted,true)
+        local high=y-28
+        local visible=K.listScroll(d.carScroll,#list,44,high,K.flowBottom+64)
+        for i=1,math.min(visible,#list-d.carScroll.offset) do
+            local car=list[d.carScroll.offset+i]
+            K.carRow(x,high-i*44,w,car,K.carKey(car.reg)==K.carKey(reg),function()
+                d.carText,d.carNote=car.reg,car.note or ""
+            end)
+        end
+    end
+    local third=(w-40)/3
+    centeredButton(x+10,K.flowBottom+12,third,"Wróć",card,function() flow="checklist" end)
+    centeredButton(x+20+third,K.flowBottom+12,third,"Pomiń",card,function()
+        d.car=nil
+        flow="date"
+    end)
+    centeredButton(x+30+2*third,K.flowBottom+12,third,"Dalej",blue,function()
+        if reg=="" then d.car=nil flow="date" return end
+        local car,isNew=K.addCar(reg)
+        car.note=d.carNote or car.note
+        d.car=car.reg
+        K.saveCars()
+        K.afterCar(car,isNew,function() flow="date" end)
+    end)
+end
+
+-- „Przegląd do”: kalendarz, przypomnienie, OK / Pomiń.
+function K.drawCarInspect(x,top,w)
+    local c=K.carCtx
+    drawMonth(x,top,w,c.cal,T("Przegląd do").." · "..c.car.reg,function(date)
+        if c.cal.selected==date then c.cal.selected=nil else c.cal.selected=date end
+    end)
+    local date=c.cal.selected
+    label(date and TF("Przegląd do %s",os.date("%d.%m.%Y",date)) or T("Wybierz dzień"),x+14,top-372,14,lime,true)
+    K.checkCircle(x+30,top-410,c.remind)
+    label("Dodaj przypomnienie do kalendarza",x+50,top-418,14,white,true)
+    target(x+10,top-432,w-20,44,function() c.remind=not c.remind end)
+    local half=(w-30)/2
+    centeredButton(x+10,K.flowBottom+12,half,"Pomiń",card,function() c.next() end)
+    centeredButton(x+20+half,K.flowBottom+12,half,"OK",date and blue or card,function()
+        if not date then return end
+        c.car.inspection,c.car.ignored,c.car.snooze=date,nil,nil
+        K.saveCars()
+        if c.remind then K.inspectReminder(c.car) end
+        c.next()
+    end)
+end
+function K.drawCarExpired(x,top,w)
+    local c=K.carCtx
+    label(c.car.reg,x+16,top-44,20,white,true)
+    label("UWAGA! BRAK PRZEGLĄDU!",x+16,top-82,17,{255,104,104},true)
+    if c.car.inspection then
+        label(TF("Przegląd był ważny do %s.",os.date("%d.%m.%Y",c.car.inspection)),x+16,top-110,14,white)
+    end
+    centeredButton(x+10,top-170,w-20,"Edytuj przegląd",blue,function() K.inspectFor(c.car,c.next) end)
+    centeredButton(x+10,top-222,w-20,"Pomiń",card,function() c.next() end)
+end
+-- Ostrzeżenie o przeglądzie: Edytuj / Ignoruj / Przypominaj.
+function K.openCarWarn(car)
+    K.carCtx={car=car,next=function() flow=nil end}
+    flow="carWarn"
+end
+function K.drawCarWarn(x,top,w)
+    local c=K.carCtx
+    local state,days=K.carWarning(c.car)
+    label(c.car.reg,x+16,top-44,20,white,true)
+    if state then label(shortenedNote(K.warningText(state,days),w-32,15,true),x+16,top-80,15,{255,104,104},true) end
+    if c.car.inspection then
+        label(TF("Przegląd do %s",os.date("%d.%m.%Y",c.car.inspection)),x+16,top-108,14,white)
+    end
+    centeredButton(x+10,top-170,w-20,"Edytuj",blue,function() K.inspectFor(c.car,c.next) end)
+    centeredButton(x+10,top-222,w-20,"Ignoruj",card,function()
+        c.car.ignored=c.car.inspection
+        K.saveCars()
+        flow=nil
+    end)
+    label("Ostrzeżenie zniknie do zmiany daty przeglądu.",x+16,top-244,11,muted)
+    centeredButton(x+10,top-300,w-20,"Przypominaj",card,function()
+        c.car.snooze=os.date("%Y-%m-%d")
+        K.saveCars()
+        flow=nil
+    end)
+    label("Przypomnę jutro przy pierwszym uruchomieniu.",x+16,top-322,11,muted)
+    centeredButton(x+10,K.flowBottom+12,w-20,"Anuluj",card,function() flow=nil end)
+end
+
+-- Zmiana auta (Pulpit): lista aut, + Dodaj auto, dzień zmiany w trakcie trasy.
+function K.openCarPick()
+    K.pick={scroll={offset=0}}
+    flow="carPick"
+end
+function K.chooseCar(car)
+    car.used=os.time()
+    local data=K.carData()
+    if not activeTrip then
+        data.last=car.reg
+        K.saveCars()
+        K.afterCar(car,false,function() flow=nil end)
+        return
+    end
+    if K.carKey(K.tripCar(activeTrip) or "")==K.carKey(car.reg) then flow=nil return end
+    K.saveCars()
+    K.afterCar(car,false,function()
+        local today=todayNoon()
+        local t=os.date("*t",today)
+        K.carCtx={car=car,cal={year=t.year,month=t.month,selected=math.max(today,activeTrip.start)}}
+        flow="carFrom"
+    end)
+end
+function K.drawCarPick(x,top,w)
+    if K.drawInput(x,top,w) then return end
+    label(activeTrip and "Zmień auto" or "Auto",x+16,top-44,20,white,true)
+    local list=K.carsSorted()
+    local current=K.carKey(K.currentCarName() or "")
+    local high=top-60
+    if #list==0 then label("Brak aut. Dodaj pierwsze auto.",x+16,top-84,14,muted) end
+    local visible=K.listScroll(K.pick.scroll,#list,44,high,K.flowBottom+116)
+    for i=1,math.min(visible,#list-K.pick.scroll.offset) do
+        local car=list[K.pick.scroll.offset+i]
+        K.carRow(x,high-i*44,w,car,K.carKey(car.reg)==current,function() K.chooseCar(car) end)
+    end
+    centeredButton(x+10,K.flowBottom+64,w-20,"+ Dodaj auto",blue,function()
+        K.ask("Rejestracja auta","",function(text)
+            if K.carName(text)=="" then return end
+            local car,isNew=K.addCar(text)
+            K.saveCars()
+            if isNew then K.inspectFor(car,function() K.chooseCar(car) end)
+            else K.chooseCar(car) end
+        end)
+    end)
+    centeredButton(x+10,K.flowBottom+12,w-20,"Anuluj",card,function() flow=nil end)
+end
+function K.drawCarFrom(x,top,w)
+    local c=K.carCtx
+    drawMonth(x,top,w,c.cal,"Od kiedy tym autem?",function(date) c.cal.selected=date end)
+    local date=c.cal.selected
+    local ok=date and activeTrip and date>=activeTrip.start and date<=math.max(todayNoon(),activeTrip.start)
+    label(T("Zmiana auta").." · "..c.car.reg,x+14,top-372,14,lime,true)
+    if date and not ok then
+        label(TF("Wybierz dzień od %s do dziś.",os.date("%d.%m.%Y",activeTrip.start)),x+14,top-398,13,orange,true)
+    elseif date then
+        label(os.date("%d.%m.%Y",date),x+14,top-398,14,white,true)
+    end
+    local half=(w-30)/2
+    centeredButton(x+10,K.flowBottom+12,half,"Wróć",card,function() flow="carPick" end)
+    centeredButton(x+20+half,K.flowBottom+12,half,"Zmień auto",ok and blue or card,function()
+        if not ok then return end
+        local kept={}
+        for _,entry in ipairs(activeTrip.cars or {}) do
+            if entry.from<date then kept[#kept+1]=entry end
+        end
+        kept[#kept+1]={reg=c.car.reg,from=date}
+        activeTrip.cars=kept
+        K.carData().last=c.car.reg
+        K.saveCars()
+        persistTrips()
+        flow=nil
+    end)
+end
+
+-- Pasek z rejestracją na Pulpicie (nad „DNI W TRASIE”); zwraca przesunięcie w dół.
+function K.drawCarBar(top)
+    local reg=K.currentCarName()
+    local car=reg and K.findCar(reg)
+    local state,days=K.carWarning(car)
+    local h=state and 54 or 38
+    local y=top-58-h
+    box(18,y,354,h,ink)
+    local row=y+h-27
+    label("AUTO",32,row+3,11,muted,true)
+    if reg then
+        fitLabel(K.upperText(reg),80,row-1,18,activeTrip and lime or white,true,220)
+    else
+        label("Wybierz auto",80,row+1,15,muted,true)
+    end
+    style.font("HelveticaNeue-Bold")
+    style.fontSize(13)
+    local change=T(reg and "Zmień" or "Dodaj").."  ›"
+    label(change,358-textSize(change),row+1,13,muted,true)
+    target(18,y+(state and 22 or 0),354,h-(state and 22 or 0),K.openCarPick)
+    if state then
+        label(shortenedNote(K.warningText(state,days),326,12,true),32,y+8,12,{255,104,104},true)
+        target(18,y,354,24,function() K.openCarWarn(car) end)
+    end
+    return h-3
+end
+
+-- Ekran „Auta”: lista aut i szczegóły auta (notatka, przegląd, trasy).
+function K.drawCarsScreen(top)
+    K.flowX,K.flowW=18,354
+    if K.drawInput(18,top-50,354) then return end
+    local footer=math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
+    local car=K.carView and K.findCar(K.carView)
+    if car then return K.drawCarView(top,car,footer) end
+    K.carView=nil
+    local list=K.carsSorted()
+    local current=K.carKey(K.tripCar(activeTrip) or "")
+    K.carsScroll=K.carsScroll or {offset=0}
+    if #list==0 then
+        label("Brak aut.",18,top-90,17,white,true)
+        label("Rejestrację wpiszesz przy starcie trasy",18,top-116,13,muted)
+        label("albo przyciskiem poniżej.",18,top-134,13,muted)
+    end
+    local high=top-56
+    local visible=K.listScroll(K.carsScroll,#list,64,high,footer+56)
+    for i=1,math.min(visible,#list-K.carsScroll.offset) do
+        local c=list[K.carsScroll.offset+i]
+        local y=high-i*64
+        local isCurrent=K.carKey(c.reg)==current
+        box(18,y+4,354,58,isCurrent and blue or ink)
+        label(c.reg,32,y+33,18,white,true)
+        local segments=K.carSegments(c.reg)
+        local info=TP(#segments,"%d trasa","%d trasy","%d tras")
+        if isCurrent then info=info.." · "..T("w trasie") end
+        label(info,32,y+13,12,isCurrent and white or muted,true)
+        local state,days=K.carWarning(c)
+        if state then
+            local text=shortenedNote(K.warningText(state,days),180,10,true)
+            style.font("HelveticaNeue-Bold")
+            style.fontSize(10)
+            label(text,358-textSize(text),y+15,10,isCurrent and white or {255,120,120},true)
+        end
+        label("›",352,y+32,22,white,true)
+        target(18,y+4,354,58,function()
+            K.carView,K.carViewScroll=c.reg,{offset=0}
+        end)
+    end
+    centeredButton(18,footer,354,"+ Dodaj auto",blue,function()
+        K.ask("Rejestracja auta","",function(text)
+            if K.carName(text)=="" then return end
+            local c,isNew=K.addCar(text)
+            K.saveCars()
+            K.carView,K.carViewScroll=c.reg,{offset=0}
+            if isNew then K.inspectFor(c,function() flow=nil end) end
+        end)
+    end)
+end
+function K.drawCarView(top,car,footer)
+    -- Notatka (dowolny tekst, bez kategorii).
+    local lines=K.wrapText(car.note,322,14,3)
+    local noteH=math.max(1,#lines)*19+40
+    box(18,top-56-noteH,354,noteH,ink)
+    label("Notatka",32,top-80,12,muted,true)
+    if #lines==0 then label("Dodaj notatkę",32,top-102,14,muted) end
+    for i,line in ipairs(lines) do label(line,32,top-83-i*19,14,white) end
+    target(18,top-56-noteH,354,noteH,function()
+        K.ask("Notatka do auta",car.note or "",function(text)
+            car.note=text
+            K.saveCars()
+        end)
+    end)
+    local y=top-64-noteH
+    -- Przegląd.
+    local state,days=K.carWarning(car)
+    local h=state and 62 or 44
+    box(18,y-h,354,h,ink)
+    label(car.inspection and TF("Przegląd do %s",os.date("%d.%m.%Y",car.inspection)) or T("Przegląd: brak daty"),32,y-28,14,white,true)
+    style.font("HelveticaNeue-Bold")
+    style.fontSize(13)
+    local edit=T("Edytuj").."  ›"
+    label(edit,358-textSize(edit),y-28,13,muted,true)
+    if state then label(shortenedNote(K.warningText(state,days),326,12,true),32,y-50,12,{255,104,104},true) end
+    target(18,y-h,354,h,function() K.inspectFor(car,function() flow=nil end) end)
+    y=y-h-14
+    -- Trasy tym autem; kliknięcie otwiera rozliczenie trasy.
+    label("Trasy",18,y-16,16,white,true)
+    local segments=K.carSegments(car.reg)
+    if #segments==0 then label("Brak tras tym autem.",18,y-44,13,muted) end
+    local high=y-24
+    local visible=K.listScroll(K.carViewScroll,#segments,58,high,footer+56)
+    for i=1,math.min(visible,#segments-K.carViewScroll.offset) do
+        local s=segments[K.carViewScroll.offset+i]
+        local ry=high-i*58
+        box(18,ry+4,354,52,s.active and blue or card)
+        local range=os.date("%d.%m.%Y",s.from).." – "..(s.active and T("teraz") or os.date("%d.%m.%Y",s.to))
+        label(range,32,ry+30,15,white,true)
+        local info=s.partial and TF("%d z %d dni (część trasy)",s.days,s.total) or TP(s.days,"%d dzień","%d dni","%d dni")
+        if s.active then info="● "..T("w trasie").." · "..info end
+        label(info,32,ry+11,12,s.active and white or muted,true)
+        label("›",352,ry+20,22,white,true)
+        target(18,ry+4,354,52,function()
+            K.settleBack="Auta"
+            receiptTrip,settlementPage,screen=s.trip,1,"Rozliczenia"
+        end)
+    end
+    centeredButton(18,footer,354,"Wróć",card,function() K.carView=nil end)
+end
+
 K.wideFlows={
+    car=function(x,top,w) K.drawCarStep(x,top,w) end,
+    carInspect=function(x,top,w) K.drawCarInspect(x,top,w) end,
+    carExpired=function(x,top,w) K.drawCarExpired(x,top,w) end,
+    carWarn=function(x,top,w) K.drawCarWarn(x,top,w) end,
+    carPick=function(x,top,w) K.drawCarPick(x,top,w) end,
+    carFrom=function(x,top,w) K.drawCarFrom(x,top,w) end,
     beforeTrip=function(x,top,w) K.drawBeforeTrip(x,top,w,false) end,
     checklist=function(x,top,w) K.drawChecklist(x,top,w) end,
     checkWarn=function(x,top,w) K.drawCheckWarn(x,top,w) end,
@@ -2115,7 +2683,13 @@ local function receiptPDF(trip,asOf)
             write(101,699,name,nameSize(name),"F2")
         end
     end
-    write(101,672,status,13,"F2",azure)
+    local regs=not trip.summary and K.tripRegs(trip) or ""
+    if regs~="" then
+        write(101,676,regs,12,"F2",grey)
+        write(101,657,status,13,"F2",azure)
+    else
+        write(101,672,status,13,"F2",azure)
+    end
     rule(649)
     row(619,trip.summary and "Od" or "Start",os.date("%d.%m.%Y",trip.start))
     row(590,trip.summary and "Do" or trip.finish and "Koniec" or "Stan na",os.date("%d.%m.%Y",asOf))
@@ -2908,6 +3482,7 @@ local function memoPicker(mode,date)
     memo.picker={year=t.year,month=t.month,selected=date,mode=mode,memoDates=marked}
     memo.scroll.drag=nil
 end
+K.calendarReminder=calendarReminder
 
 local function memoLines(body,width)
     style.font("HelveticaNeue")
@@ -3598,6 +4173,7 @@ end
 end -- Aparat i archiwum
 
 function K.screenTitle()
+    if screen=="Auta" and K.carView then return K.carView end
     return actions[screen] and actions[screen].title or screen
 end
 
@@ -3606,6 +4182,8 @@ function K.goHome()
     local function proceed()
         leaveProfile()
         if memo and memo.typing then keyboard.hide() end
+        K.closeInput()
+        K.carView,K.settleBack=nil,nil
         menu,removal,picker=false,nil,nil
         docs,memo=nil,nil
         screen="Pulpit"
@@ -3631,12 +4209,15 @@ local function drawMenu(top)
     local groups = {
         {title="TRASA I ROZLICZENIA",shade=ink,items={"Pulpit",activeTrip and "Koniec trasy" or "Start trasy","Historia tras","Podsumowanie"}},
         {title="NOTATKI",shade={35,45,68},items={memoScreen}},
+        {title="AUTA",shade={35,45,68},items={"Auta"}},
         {title="DZIAŁANIA",shade=documentShade,items={"Wyślij CMR","Wyślij zdjęcia z załadunku","Wyślij zdjęcia z rozładunku"}},
         {title="DOKUMENTY I PLIKI",shade=contactShade,items={"Dokumenty"}},
         {title="USTAWIENIA",shade=settingsShade,items={"Profil"}}
     }
     local space=math.max(0,y-((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale-10)
-    local stride=math.min(46,math.floor((space-5*39)/10))
+    local itemCount=0
+    for _,group in ipairs(groups) do itemCount=itemCount+#group.items end
+    local stride=math.min(46,math.floor((space-#groups*39)/itemCount))
     for _,group in ipairs(groups) do
         box(18,y-27,246,27,group.shade,8)
         label(group.title,29,y-20,10,muted,true)
@@ -3651,6 +4232,7 @@ local function drawMenu(top)
                     if item=="Dokumenty" then resetDocs() else docs=nil end
                     if item==memoScreen then memo={scroll={limit=0,offset=0,step=108}} end
                     if item=="Podsumowanie" then report=nil end
+                    if item=="Auta" then K.carView,K.carsScroll=nil,nil end
                     if item=="Historia tras" then historyScroll.offset,historyScroll.drag=0,nil end
                     settlementPage=1
                     menu,screen=false,item
@@ -3724,7 +4306,8 @@ function draw()
     elseif screen=="Rozliczenia" then
         drawSettlement(top,receiptTrip)
         button(281,top-46,91,44,"‹ Wróć",ink,function()
-            screen,receiptTrip="Historia tras",nil
+            screen,receiptTrip=K.settleBack or "Historia tras",nil
+            K.settleBack=nil
         end)
     elseif screen==memoScreen then
         drawTrip(top)
@@ -3739,6 +4322,8 @@ function draw()
         drawDocuments(top)
     elseif screen=="Lista kontrolna" then
         K.drawChecklistEditor(top)
+    elseif screen=="Auta" then
+        K.drawCarsScreen(top)
     elseif screen=="Kopia zapasowa" then
         K.drawBackup(top)
     end
