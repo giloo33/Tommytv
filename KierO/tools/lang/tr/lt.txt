@@ -333,3 +333,136 @@
 333|Atkurti pirkimą
 334|Turiu prieigos kodą
 335|Ne dabar
+336|Transporto priemonė
+337|TR. PRIEMONĖ
+338|Pastaba
+339|Paskutinis
+340|Išmokėta %s
+341|Valst. numeris
+342|Vairuotojo pažymėjimas
+343|Asmens tapatybės kortelė
+344|Pasas (atvykimui į JK)
+345|Vairuotojo kortelė (tachografas)
+346|Europos sveikatos draudimo kortelė
+347|Registracijos liudijimas (vilkikas ir puspriekabė)
+348|Draudimas / Žalioji korta
+349|Bendrijos licencija (patvirtinta kopija)
+350|Profesinė kvalifikacija (kodas 95)
+351|A1 pažyma / komandiruotė
+352|Kuro kortelės
+353|Mokėjimo kortelės ir grynieji
+354|Telefonas ir įkroviklis
+355|Vaistai
+356|Akiniai (jei įrašyta pažymėjime)
+357|Prieš išvykstant
+358|Pastabos, išsaugotos po paskutinio reiso:
+359|Kontrolinis sąrašas
+360|Patikrinkite:
+361|Sąrašas tuščias – redaguokite jį profilyje.
+362|Nepažymėta punktų: %d
+363|Kažką kitam reisui?
+364|Pasirinkite pastabas, kurias KierO parodys
+365|prieš kitą išvykimą, pvz., „pasiimti CMR
+366|ir rašiklius“, „nupirkti lemputes“.
+367|Pasirinkti pastabas
+368|Ne, baigti reisą
+369|Kitam reisui
+370|+ Nauja pastaba
+371|Neatliktų pastabų nėra.
+372|Išsaugoti ir baigti reisą
+373|Atsarginė kopija
+374|Išsaugoti kopiją
+375|Reisai, atsiskaitymai, pastabos, transportas ir
+376|nustatymai viename faile. Išsaugokite „Google“ diske
+377|arba nusiųskite sau el. paštu.
+378|Dokumentų nuotraukos neįtraukiamos.
+379|Sukurti kopiją
+380|Atkurti iš kopijos
+381|Telefono duomenys bus pakeisti
+382|kopijos failo duomenimis.
+383|Pasirinkti kopijos failą
+384|Šiame įrenginyje negalima.
+385|Tai ne KierO kopijos failas.
+386|Atkurti kopiją?
+387|Kopija iš %s
+388|Dabartiniai duomenys bus pakeisti.
+389|Naujas punktas
+390|Pervadinti
+391|Tvarka ▲▼, numatytuosius galima paslėpti.
+392|Rodyti
+393|Slėpti
+394|+ Pridėti
+395|DĖMESIO! TA NEGALIOJA!
+396|DĖMESIO! TA BAIGIASI ŠIANDIEN!
+397|DĖMESIO! TA PO %d D.
+398|DĖMESIO! TA PO %d D.
+399|TA %s
+400|%s TA galioja iki %s
+401|Paskutinis reisas
+402|Tarifas
+403|Valstybinis numeris
+404|Įveskite numerį
+405|Pastaba apie transportą
+406|Pridėti pastabą (nebūtina)
+407|Jūsų transportas:
+408|Praleisti
+409|TA galioja iki
+410|TA iki %s
+411|Priminimas kalendoriuje
+412|TA galiojo iki %s.
+413|Redaguoti TA
+414|Redaguoti
+415|Ignoruoti
+416|Įspėjimas dings, kol nepakeisite datos.
+417|Priminti
+418|Priminsiu rytoj, kai atidarysite programėlę.
+419|Keisti transportą
+420|Transporto nėra. Pridėkite pirmą.
+421|+ Pridėti transportą
+422|Nuo kada šiuo transportu?
+423|Transporto keitimas
+424|Pasirinkite dieną nuo %s iki šiandien.
+425|Pasirinkti transportą
+426|Keisti
+427|Transporto nėra.
+428|Numerį įvesite pradėdami reisą
+429|arba mygtuku žemiau.
+430|reise
+431|dabar
+432|TA: data nenurodyta
+433|Reisai
+434|Šiuo transportu reisų nėra.
+435|Transportas
+436|TRANSPORTAS
+437|Bendrinimo klaida
+438|Eksporto klaida
+439|Žymėti kaip neišmokėtą
+440|Išmokėta…
+441|Kada išmokėta?
+442|Neišsaugoti pakeitimai
+443|Ką daryti su pakeitimais?
+444|Atmesti
+445|Pasveikinimo ekranas
+446|CSV / Excel
+447|Iš viso
+448|Kategorija
+449|Rūšiuoti:
+450|CMR skenavimas
+451|Pakrovimo nuotraukos
+452|Iškrovimo nuotraukos
+453|Nuotraukos su parašu
+454|Skenavimo peržiūra
+455|Keli puslapiai – vienas PDF.
+456|Puslapis %d iš %d
+457|CMR iš galerijos
+458|Kaip pridėti nuotraukas?
+459|Skenas (nespalvotas, kaip skeneriu)
+460|Originalas (be pakeitimų)
+461|Siųsti dokumentus
+462|Skeneris, vienas PDF
+463|%d reisas
+464|%d reisai
+465|%d reisų
+466|%d diena
+467|%d d.
+468|%d iš %d d. (reiso dalis)

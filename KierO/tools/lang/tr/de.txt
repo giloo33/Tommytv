@@ -333,3 +333,136 @@
 333|Kauf wiederherstellen
 334|Ich habe einen Zugangscode
 335|Jetzt nicht
+336|Fahrzeug
+337|FAHRZEUG
+338|Notiz
+339|Zuletzt
+340|Ausgezahlt %s
+341|Kennzeichen
+342|Führerschein
+343|Personalausweis
+344|Reisepass (Einreise nach UK)
+345|Fahrerkarte (Tachograph)
+346|EKVK (Krankenversicherungskarte)
+347|Zulassungsbescheinigung (Zugmaschine und Auflieger)
+348|Versicherung / Grüne Karte
+349|Gemeinschaftslizenz (beglaubigte Kopie)
+350|Fahrerqualifizierung (Code 95)
+351|A1-Bescheinigung / Entsendung
+352|Tankkarten
+353|Zahlungskarten und Bargeld
+354|Handy und Ladegerät
+355|Medikamente
+356|Brille (falls im Führerschein eingetragen)
+357|Vor der Abfahrt
+358|Nach der letzten Tour gespeicherte Notizen:
+359|Checkliste
+360|Prüfen:
+361|Die Liste ist leer – bearbeite sie im Profil.
+362|%d Punkte nicht abgehakt:
+363|Etwas für die nächste Tour?
+364|Wähle Notizen, die KierO dir
+365|vor der nächsten Abfahrt zeigt, z. B. „CMRs
+366|und Stifte mitnehmen", „Lampen kaufen".
+367|Notizen wählen
+368|Nein, Tour beenden
+369|Für die nächste Tour
+370|+ Neue Notiz
+371|Keine offenen Notizen.
+372|Speichern und Tour beenden
+373|Sicherung
+374|Sicherung speichern
+375|Touren, Abrechnungen, Notizen, Fahrzeuge und
+376|Einstellungen in einer Datei. Z. B. auf Google Drive
+377|speichern oder per E-Mail senden.
+378|Dokumentfotos sind nicht enthalten.
+379|Sicherung erstellen
+380|Aus Sicherung wiederherstellen
+381|Die Daten auf diesem Telefon werden durch
+382|die Daten aus der Sicherung ersetzt.
+383|Sicherungsdatei wählen
+384|Auf diesem Gerät nicht verfügbar.
+385|Das ist keine KierO-Sicherung.
+386|Sicherung wiederherstellen?
+387|Sicherung vom %s
+388|Aktuelle Daten werden ersetzt.
+389|Neuer Punkt
+390|Umbenennen
+391|Reihenfolge ▲▼, Standardpunkte ausblendbar.
+392|Zeigen
+393|Ausblenden
+394|+ Hinzufügen
+395|ACHTUNG! KEINE GÜLTIGE HU!
+396|ACHTUNG! HU LÄUFT HEUTE AB!
+397|ACHTUNG! HU FÄLLIG IN %d TAG
+398|ACHTUNG! HU FÄLLIG IN %d TAGEN
+399|HU %s
+400|HU für %s gültig bis %s
+401|Letzte Tour
+402|Satz
+403|Kennzeichen
+404|Kennzeichen eingeben
+405|Notiz zum Fahrzeug
+406|Notiz hinzufügen (optional)
+407|Deine Fahrzeuge:
+408|Überspringen
+409|HU gültig bis
+410|HU bis %s
+411|Erinnerung im Kalender
+412|HU war gültig bis %s.
+413|HU bearbeiten
+414|Bearbeiten
+415|Ignorieren
+416|Die Warnung bleibt bis zur Datumsänderung aus.
+417|Erinnern
+418|Ich erinnere dich morgen beim ersten Start.
+419|Fahrzeug wechseln
+420|Keine Fahrzeuge. Füge das erste hinzu.
+421|+ Fahrzeug hinzufügen
+422|Seit wann mit diesem Fahrzeug?
+423|Fahrzeugwechsel
+424|Wähle einen Tag vom %s bis heute.
+425|Fahrzeug wählen
+426|Ändern
+427|Keine Fahrzeuge.
+428|Das Kennzeichen gibst du beim Tourstart ein
+429|oder mit der Taste unten.
+430|unterwegs
+431|jetzt
+432|HU: kein Datum
+433|Touren
+434|Keine Touren mit diesem Fahrzeug.
+435|Fahrzeuge
+436|FAHRZEUGE
+437|Fehler beim Teilen
+438|Exportfehler
+439|Als nicht ausgezahlt markieren
+440|Ausgezahlt…
+441|Wann ausgezahlt?
+442|Ungespeicherte Änderungen
+443|Was tun mit den Änderungen?
+444|Verwerfen
+445|Startbildschirm
+446|CSV / Excel
+447|Summe
+448|Kategorie
+449|Sortieren:
+450|CMR-Scan
+451|Fotos Beladung
+452|Fotos Entladung
+453|Fotos mit Beschriftung
+454|Scan-Vorschau
+455|Mehrere Seiten werden ein PDF.
+456|Seite %d von %d
+457|CMR aus der Galerie
+458|Wie sollen die Fotos hinzugefügt werden?
+459|Scan (schwarz-weiß wie vom Scanner)
+460|Original (unverändert)
+461|Dokumente senden
+462|Scanner, eine PDF-Datei
+463|%d Tour
+464|%d Touren
+465|%d Touren
+466|%d Tag
+467|%d Tage
+468|%d von %d Tagen (Teil der Tour)

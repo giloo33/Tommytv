@@ -333,3 +333,136 @@
 333|Restaurar compra
 334|Tengo un código de acceso
 335|Ahora no
+336|Vehículo
+337|VEHÍCULO
+338|Nota
+339|Último
+340|Pagado %s
+341|Matrícula
+342|Permiso de conducir
+343|DNI / documento de identidad
+344|Pasaporte (entrada al Reino Unido)
+345|Tarjeta de conductor (tacógrafo)
+346|Tarjeta sanitaria europea
+347|Permiso de circulación (cabeza tractora y semirremolque)
+348|Seguro / Carta Verde
+349|Licencia comunitaria (copia certificada)
+350|CAP (código 95)
+351|Certificado A1 / desplazamiento
+352|Tarjetas de combustible
+353|Tarjetas y efectivo
+354|Teléfono y cargador
+355|Medicamentos
+356|Gafas (si constan en el permiso)
+357|Antes de salir
+358|Notas guardadas tras la última ruta:
+359|Lista de control
+360|Comprueba:
+361|La lista está vacía: edítala en Perfil.
+362|%d elementos sin marcar:
+363|¿Algo para la próxima ruta?
+364|Elige las notas que KierO te mostrará
+365|antes de la próxima salida, p. ej. «coger CMR
+366|y bolígrafos», «comprar bombillas».
+367|Elegir notas
+368|No, terminar la ruta
+369|Para la próxima ruta
+370|+ Nueva nota
+371|No hay notas pendientes.
+372|Guardar y terminar la ruta
+373|Copia de seguridad
+374|Guardar una copia
+375|Rutas, liquidaciones, notas, vehículos y ajustes
+376|en un solo archivo. Guárdalo p. ej. en Google Drive
+377|o envíatelo por correo.
+378|Las fotos de documentos no se incluyen.
+379|Crear copia
+380|Restaurar copia
+381|Los datos del teléfono se sustituirán
+382|por los de la copia.
+383|Elegir archivo de copia
+384|No disponible en este dispositivo.
+385|No es una copia de KierO.
+386|¿Restaurar la copia?
+387|Copia del %s
+388|Los datos actuales se sustituirán.
+389|Nuevo elemento
+390|Cambiar nombre
+391|Orden ▲▼, los predeterminados se pueden ocultar.
+392|Mostrar
+393|Ocultar
+394|+ Añadir
+395|¡ATENCIÓN! ITV CADUCADA!
+396|¡ATENCIÓN! LA ITV CADUCA HOY!
+397|¡ATENCIÓN! ITV EN %d DÍA
+398|¡ATENCIÓN! ITV EN %d DÍAS
+399|ITV %s
+400|ITV de %s válida hasta %s
+401|Última ruta
+402|Tarifa
+403|Matrícula
+404|Introduce la matrícula
+405|Nota del vehículo
+406|Añadir nota (opcional)
+407|Tus vehículos:
+408|Omitir
+409|ITV hasta
+410|ITV hasta %s
+411|Recordatorio en el calendario
+412|La ITV era válida hasta %s.
+413|Editar ITV
+414|Editar
+415|Ignorar
+416|El aviso se oculta hasta que cambie la fecha.
+417|Recordar
+418|Te lo recordaré mañana al abrir la app.
+419|Cambiar vehículo
+420|No hay vehículos. Añade el primero.
+421|+ Añadir vehículo
+422|¿Desde cuándo con este vehículo?
+423|Cambio de vehículo
+424|Elige un día del %s a hoy.
+425|Elegir vehículo
+426|Cambiar
+427|No hay vehículos.
+428|Introduces la matrícula al iniciar la ruta
+429|o con el botón de abajo.
+430|en ruta
+431|ahora
+432|ITV: sin fecha
+433|Rutas
+434|No hay rutas con este vehículo.
+435|Vehículos
+436|VEHÍCULOS
+437|Error al compartir
+438|Error de exportación
+439|Marcar como no pagado
+440|Pagado…
+441|¿Cuándo se pagó?
+442|Cambios sin guardar
+443|¿Qué hacer con los cambios?
+444|Descartar
+445|Pantalla de bienvenida
+446|CSV / Excel
+447|Total
+448|Categoría
+449|Ordenar:
+450|Escaneo CMR
+451|Fotos de carga
+452|Fotos de descarga
+453|Fotos con firma
+454|Vista previa del escaneo
+455|Varias páginas en un solo PDF.
+456|Página %d de %d
+457|CMR de la galería
+458|¿Cómo añadir las fotos?
+459|Escaneo (blanco y negro, como escáner)
+460|Original (sin cambios)
+461|Enviar documentos
+462|Escáner, un solo PDF
+463|%d ruta
+464|%d rutas
+465|%d rutas
+466|%d día
+467|%d días
+468|%d de %d días (parte de la ruta)

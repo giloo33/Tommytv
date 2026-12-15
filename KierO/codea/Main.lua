@@ -1925,7 +1925,7 @@ function K.drawBackup(top)
     local lines={"Trasy, rozliczenia, notatki, auta i ustawienia","w jednym pliku. Zapisz go np. na Dysku Google","albo wyślij sobie e-mailem.","Zdjęcia dokumentów nie wchodzą do kopii."}
     for i,l in ipairs(lines) do label(l,34,top-88-i*21,13,i==4 and orange or muted) end
     centeredButton(34,top-228,322,"Utwórz kopię",blue,function()
-        K.shareData("KierO_"..T("kopia").."_"..os.date("%d%m%y_%H%M")..".json",K.backupData,"application/json")
+        K.shareData("KierO_backup_"..os.date("%d%m%y_%H%M")..".json",K.backupData,"application/json")
     end)
     box(18,top-400,354,148,ink)
     label("Przywróć z kopii",34,top-284,17,white,true)
@@ -2466,11 +2466,11 @@ function K.drawCarBar(top)
     local y=top-58-h
     box(18,y,354,h,ink)
     local row=y+h-27
-    label("AUTO",32,row+3,11,muted,true)
+    local rx=math.max(80,32+label("AUTO",32,row+3,11,muted,true)+10)
     if reg then
-        fitLabel(K.upperText(reg),80,row-1,18,activeTrip and lime or white,true,220)
+        fitLabel(K.upperText(reg),rx,row-1,18,activeTrip and lime or white,true,300-rx)
     else
-        label("Wybierz auto",80,row+1,15,muted,true)
+        fitLabel("Wybierz auto",rx,row+1,15,muted,true,300-rx)
     end
     style.font("HelveticaNeue-Bold")
     style.fontSize(13)

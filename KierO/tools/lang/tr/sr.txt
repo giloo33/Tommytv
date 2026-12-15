@@ -333,3 +333,136 @@
 333|Vrati kupovinu
 334|Imam pristupni kod
 335|Ne sada
+336|Vozilo
+337|VOZILO
+338|Beleška
+339|Poslednji
+340|Isplaćeno %s
+341|Registracija
+342|Vozačka dozvola
+343|Lična karta
+344|Pasoš (ulazak u UK)
+345|Kartica vozača (tahograf)
+346|Evropska kartica zdravstvenog osiguranja
+347|Saobraćajna dozvola (tegljač i poluprikolica)
+348|Osiguranje / Zeleni karton
+349|Licenca za prevoz (overena kopija)
+350|Sertifikat o stručnoj osposobljenosti (kod 95)
+351|A1 potvrda / upućivanje
+352|Kartice za gorivo
+353|Platne kartice i gotovina
+354|Telefon i punjač
+355|Lekovi
+356|Naočare (ako su upisane u dozvolu)
+357|Pre polaska
+358|Beleške sačuvane posle poslednje ture:
+359|Kontrolna lista
+360|Proveri:
+361|Lista je prazna – menjaš je u Profilu.
+362|Nije označeno stavki: %d
+363|Nešto za sledeću turu?
+364|Izaberi beleške koje će ti KierO pokazati
+365|pre sledećeg polaska, npr. „uzmi CMR
+366|i hemijske”, „kupi sijalice”.
+367|Izaberi beleške
+368|Ne, završi turu
+369|Za sledeću turu
+370|+ Nova beleška
+371|Nema nerešenih beleški.
+372|Sačuvaj i završi turu
+373|Rezervna kopija
+374|Sačuvaj kopiju
+375|Ture, obračuni, beleške, vozila i podešavanja
+376|u jednom fajlu. Sačuvaj ga npr. na Google disku
+377|ili ga pošalji sebi mejlom.
+378|Fotografije dokumenata nisu uključene.
+379|Napravi kopiju
+380|Vrati iz kopije
+381|Podaci na telefonu biće zamenjeni
+382|podacima iz kopije.
+383|Izaberi fajl kopije
+384|Nije dostupno na ovom uređaju.
+385|Ovo nije fajl kopije KierO.
+386|Vratiti kopiju?
+387|Kopija od %s
+388|Trenutni podaci biće zamenjeni.
+389|Nova stavka
+390|Preimenuj
+391|Redosled ▲▼, podrazumevane se mogu sakriti.
+392|Prikaži
+393|Sakrij
+394|+ Dodaj
+395|PAŽNJA! NEMA TEHNIČKOG PREGLEDA!
+396|PAŽNJA! PREGLED ISTIČE DANAS!
+397|PAŽNJA! PREGLED ZA %d DAN
+398|PAŽNJA! PREGLED ZA %d DANA
+399|Tehnički pregled %s
+400|Pregled vozila %s važi do %s
+401|Poslednja tura
+402|Dnevnica
+403|Registarski broj
+404|Unesi registraciju
+405|Beleška o vozilu
+406|Dodaj belešku (opciono)
+407|Tvoja vozila:
+408|Preskoči
+409|Pregled važi do
+410|Pregled do %s
+411|Podsetnik u kalendaru
+412|Pregled je važio do %s.
+413|Izmeni pregled
+414|Izmeni
+415|Ignoriši
+416|Upozorenje nestaje do promene datuma.
+417|Podseti me
+418|Podsetiću te sutra pri prvom pokretanju.
+419|Promeni vozilo
+420|Nema vozila. Dodaj prvo.
+421|+ Dodaj vozilo
+422|Od kada ovim vozilom?
+423|Promena vozila
+424|Izaberi dan od %s do danas.
+425|Izaberi vozilo
+426|Promeni
+427|Nema vozila.
+428|Registraciju unosiš na početku ture
+429|ili dugmetom ispod.
+430|na turi
+431|sada
+432|Pregled: nema datuma
+433|Ture
+434|Nema tura ovim vozilom.
+435|Vozila
+436|VOZILA
+437|Greška pri deljenju
+438|Greška izvoza
+439|Označi kao neisplaćeno
+440|Isplaćeno…
+441|Kada je isplaćeno?
+442|Nesačuvane izmene
+443|Šta da radim sa izmenama?
+444|Odbaci
+445|Početni ekran
+446|CSV / Excel
+447|Ukupno
+448|Kategorija
+449|Sortiraj:
+450|Skeniranje CMR
+451|Fotke utovara
+452|Fotke istovara
+453|Fotke sa potpisom
+454|Pregled skena
+455|Više strana u jednom PDF-u.
+456|Strana %d od %d
+457|CMR iz galerije
+458|Kako dodati fotke?
+459|Sken (crno-beli, kao skener)
+460|Original (bez izmena)
+461|Pošalji dokumente
+462|Skener, jedan PDF
+463|%d tura
+464|%d ture
+465|%d tura
+466|%d dan
+467|%d dana
+468|%d od %d dana (deo ture)

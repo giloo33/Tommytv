@@ -333,3 +333,136 @@
 333|Restore purchase
 334|I have an access code
 335|Not now
+336|Vehicle
+337|VEHICLE
+338|Note
+339|Last time
+340|Paid %s
+341|Registration
+342|Driving licence
+343|ID card
+344|Passport (entry to the UK)
+345|Driver card (tachograph)
+346|EHIC card
+347|Registration papers (tractor and trailer)
+348|Insurance / Green Card
+349|Transport licence (certified copy)
+350|Driver CPC (code 95)
+351|A1 certificate / posting declaration
+352|Fuel cards
+353|Payment cards and cash
+354|Phone and charger
+355|Medication
+356|Glasses (if required by your licence)
+357|Before you leave
+358|Notes saved after your last trip:
+359|Checklist
+360|Check:
+361|The list is empty – edit it in Profile.
+362|%d items not checked:
+363|Anything for the next trip?
+364|Pick notes that KierO will show you
+365|before your next departure, e.g. "take CMRs
+366|and pens", "buy bulbs".
+367|Choose notes
+368|No, finish the trip
+369|For the next trip
+370|+ New note
+371|No open notes.
+372|Save and finish the trip
+373|Backup
+374|Save a backup
+375|Trips, settlements, notes, vehicles and settings
+376|in one file. Save it e.g. to Google Drive
+377|or e-mail it to yourself.
+378|Document photos are not included.
+379|Create backup
+380|Restore from backup
+381|The data on this phone will be replaced
+382|with the data from the backup file.
+383|Choose backup file
+384|Not available on this device.
+385|This is not a KierO backup file.
+386|Restore backup?
+387|Backup from %s
+388|Current data will be replaced.
+389|New item
+390|Rename
+391|Order ▲▼, default items can be hidden.
+392|Show
+393|Hide
+394|+ Add
+395|WARNING! NO VALID INSPECTION!
+396|WARNING! INSPECTION EXPIRES TODAY!
+397|WARNING! INSPECTION DUE IN %d DAY
+398|WARNING! INSPECTION DUE IN %d DAYS
+399|Inspection %s
+400|Inspection of %s valid until %s
+401|Last trip
+402|Rate
+403|Vehicle registration
+404|Enter registration
+405|Vehicle note
+406|Add a note (optional)
+407|Your vehicles:
+408|Skip
+409|Inspection valid until
+410|Inspection until %s
+411|Add a calendar reminder
+412|Inspection was valid until %s.
+413|Edit inspection
+414|Edit
+415|Ignore
+416|The warning stays hidden until the date changes.
+417|Remind me
+418|I'll remind you tomorrow when you open the app.
+419|Change vehicle
+420|No vehicles. Add the first one.
+421|+ Add vehicle
+422|Since when in this vehicle?
+423|Vehicle change
+424|Choose a day from %s to today.
+425|Choose vehicle
+426|Change
+427|No vehicles.
+428|You enter the registration when you start a trip
+429|or with the button below.
+430|on the road
+431|now
+432|Inspection: no date
+433|Trips
+434|No trips with this vehicle.
+435|Vehicles
+436|VEHICLES
+437|Sharing error
+438|Export error
+439|Mark as unpaid
+440|Paid…
+441|When was it paid?
+442|Unsaved changes
+443|What should happen to the changes?
+444|Discard
+445|Welcome screen
+446|CSV / Excel
+447|Total
+448|Category
+449|Sort:
+450|CMR scan
+451|Loading photos
+452|Unloading photos
+453|Photos with caption
+454|Scan preview
+455|Several pages are saved as one PDF.
+456|Page %d of %d
+457|CMR from gallery
+458|How to add the photos?
+459|Scan (black and white, like a scanner)
+460|Original (unchanged)
+461|Send documents
+462|Scanner, one PDF file
+463|%d trip
+464|%d trips
+465|%d trips
+466|%d day
+467|%d days
+468|%d of %d days (part of trip)

@@ -333,3 +333,136 @@
 333|Restaurează cumpărarea
 334|Am un cod de acces
 335|Nu acum
+336|Vehicul
+337|VEHICUL
+338|Notă
+339|Ultima
+340|Plătit %s
+341|Nr. înmatriculare
+342|Permis de conducere
+343|Carte de identitate
+344|Pașaport (intrare în Regatul Unit)
+345|Card de conducător (tahograf)
+346|Card european de sănătate
+347|Certificat de înmatriculare (cap tractor și semiremorcă)
+348|Asigurare RCA / Carte Verde
+349|Licență de transport (copie conformă)
+350|Atestat profesional (cod 95)
+351|Formular A1 / detașare
+352|Carduri de combustibil
+353|Carduri și numerar
+354|Telefon și încărcător
+355|Medicamente
+356|Ochelari (dacă sunt în permis)
+357|Înainte de plecare
+358|Note salvate după ultima cursă:
+359|Listă de verificare
+360|Verifică:
+361|Lista e goală – o editezi în Profil.
+362|%d elemente nebifate:
+363|Ceva pentru următoarea cursă?
+364|Alege notițele pe care KierO ți le arată
+365|înainte de următoarea plecare, ex. „ia CMR-uri
+366|și pixuri”, „cumpără becuri”.
+367|Alege notițe
+368|Nu, încheie cursa
+369|Pentru următoarea cursă
+370|+ Notă nouă
+371|Nicio notiță nerezolvată.
+372|Salvează și încheie cursa
+373|Copie de rezervă
+374|Salvează o copie
+375|Curse, decontări, notițe, vehicule și setări
+376|într-un singur fișier. Salvează-l pe Google Drive
+377|sau trimite-ți-l pe e-mail.
+378|Fotografiile documentelor nu sunt incluse.
+379|Creează copie
+380|Restaurează din copie
+381|Datele din telefon vor fi înlocuite
+382|cu datele din copie.
+383|Alege fișierul copiei
+384|Indisponibil pe acest dispozitiv.
+385|Nu este o copie KierO.
+386|Restaurezi copia?
+387|Copie din %s
+388|Datele actuale vor fi înlocuite.
+389|Element nou
+390|Redenumește
+391|Ordine ▲▼, cele implicite pot fi ascunse.
+392|Arată
+393|Ascunde
+394|+ Adaugă
+395|ATENȚIE! ITP EXPIRAT!
+396|ATENȚIE! ITP EXPIRĂ AZI!
+397|ATENȚIE! ITP ÎN %d ZI
+398|ATENȚIE! ITP ÎN %d ZILE
+399|ITP %s
+400|ITP pentru %s valabil până la %s
+401|Ultima cursă
+402|Tarif
+403|Nr. de înmatriculare
+404|Introdu numărul
+405|Notă despre vehicul
+406|Adaugă notă (opțional)
+407|Vehiculele tale:
+408|Omite
+409|ITP până la
+410|ITP până la %s
+411|Memento în calendar
+412|ITP-ul era valabil până la %s.
+413|Editează ITP
+414|Editează
+415|Ignoră
+416|Avertizarea dispare până la schimbarea datei.
+417|Amintește-mi
+418|Îți amintesc mâine la prima deschidere.
+419|Schimbă vehiculul
+420|Niciun vehicul. Adaugă primul.
+421|+ Adaugă vehicul
+422|De când cu acest vehicul?
+423|Schimbare vehicul
+424|Alege o zi de la %s până azi.
+425|Alege vehicul
+426|Schimbă
+427|Niciun vehicul.
+428|Introduci numărul la începutul cursei
+429|sau cu butonul de mai jos.
+430|în cursă
+431|acum
+432|ITP: fără dată
+433|Curse
+434|Nicio cursă cu acest vehicul.
+435|Vehicule
+436|VEHICULE
+437|Eroare la partajare
+438|Eroare la export
+439|Marchează ca neplătit
+440|Plătit…
+441|Când s-a plătit?
+442|Modificări nesalvate
+443|Ce faci cu modificările?
+444|Renunță
+445|Ecran de bun venit
+446|CSV / Excel
+447|Total
+448|Categorie
+449|Sortează:
+450|Scanare CMR
+451|Poze încărcare
+452|Poze descărcare
+453|Poze cu semnătură
+454|Previzualizare scanare
+455|Mai multe pagini într-un singur PDF.
+456|Pagina %d din %d
+457|CMR din galerie
+458|Cum adaugi pozele?
+459|Scanare (alb-negru, ca la scaner)
+460|Original (neschimbat)
+461|Trimite documente
+462|Scaner, un singur PDF
+463|%d cursă
+464|%d curse
+465|%d curse
+466|%d zi
+467|%d zile
+468|%d din %d zile (parte din cursă)

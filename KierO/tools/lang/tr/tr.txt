@@ -333,3 +333,136 @@
 333|Satın almayı geri yükle
 334|Erişim kodum var
 335|Şimdi değil
+336|Araç
+337|ARAÇ
+338|Not
+339|Son
+340|Ödendi %s
+341|Plaka
+342|Ehliyet
+343|Kimlik kartı
+344|Pasaport (Birleşik Krallık girişi)
+345|Sürücü kartı (takograf)
+346|Avrupa sağlık sigortası kartı
+347|Ruhsat (çekici ve dorse)
+348|Sigorta / Yeşil Kart
+349|Taşıma lisansı (onaylı suret)
+350|SRC belgesi (kod 95)
+351|A1 belgesi / görevlendirme
+352|Yakıt kartları
+353|Banka kartları ve nakit
+354|Telefon ve şarj cihazı
+355|İlaçlar
+356|Gözlük (ehliyette yazılıysa)
+357|Yola çıkmadan önce
+358|Son seferden sonra kaydedilen notlar:
+359|Kontrol listesi
+360|Kontrol et:
+361|Liste boş – Profil'den düzenleyebilirsin.
+362|İşaretlenmemiş %d madde:
+363|Bir sonraki sefer için bir şey var mı?
+364|KierO'nun bir sonraki yolculuktan önce
+365|göstereceği notları seç, ör. "CMR'leri
+366|ve kalemleri al", "ampul al".
+367|Not seç
+368|Hayır, seferi bitir
+369|Sonraki sefer için
+370|+ Yeni not
+371|Açık not yok.
+372|Kaydet ve seferi bitir
+373|Yedek
+374|Yedek kaydet
+375|Seferler, hesaplar, notlar, araçlar ve ayarlar
+376|tek dosyada. Örneğin Google Drive'a kaydet
+377|ya da kendine e-postayla gönder.
+378|Belge fotoğrafları yedeğe dahil değildir.
+379|Yedek oluştur
+380|Yedekten geri yükle
+381|Telefondaki veriler yedek dosyasındaki
+382|verilerle değiştirilecek.
+383|Yedek dosyası seç
+384|Bu cihazda kullanılamaz.
+385|Bu bir KierO yedek dosyası değil.
+386|Yedek geri yüklensin mi?
+387|%s tarihli yedek
+388|Mevcut veriler değiştirilecek.
+389|Yeni madde
+390|Yeniden adlandır
+391|Sıra ▲▼, varsayılanlar gizlenebilir.
+392|Göster
+393|Gizle
+394|+ Ekle
+395|DİKKAT! MUAYENE SÜRESİ DOLDU!
+396|DİKKAT! MUAYENE BUGÜN BİTİYOR!
+397|DİKKAT! MUAYENEYE %d GÜN
+398|DİKKAT! MUAYENEYE %d GÜN
+399|Muayene %s
+400|%s muayenesi %s tarihine kadar geçerli
+401|Son sefer
+402|Ücret
+403|Araç plakası
+404|Plakayı gir
+405|Araç notu
+406|Not ekle (isteğe bağlı)
+407|Araçların:
+408|Atla
+409|Muayene bitişi
+410|Muayene %s tarihine kadar
+411|Takvime hatırlatıcı ekle
+412|Muayene %s tarihine kadar geçerliydi.
+413|Muayeneyi düzenle
+414|Düzenle
+415|Yok say
+416|Uyarı tarih değişene kadar gizlenir.
+417|Hatırlat
+418|Yarın uygulamayı ilk açtığında hatırlatırım.
+419|Aracı değiştir
+420|Araç yok. İlkini ekle.
+421|+ Araç ekle
+422|Bu araçla ne zamandan beri?
+423|Araç değişikliği
+424|%s ile bugün arasında bir gün seç.
+425|Araç seç
+426|Değiştir
+427|Araç yok.
+428|Plakayı sefer başlarken girersin
+429|ya da aşağıdaki düğmeyle.
+430|seferde
+431|şimdi
+432|Muayene: tarih yok
+433|Seferler
+434|Bu araçla sefer yok.
+435|Araçlar
+436|ARAÇLAR
+437|Paylaşım hatası
+438|Dışa aktarma hatası
+439|Ödenmedi olarak işaretle
+440|Ödendi…
+441|Ne zaman ödendi?
+442|Kaydedilmemiş değişiklikler
+443|Değişiklikler ne olsun?
+444|Vazgeç
+445|Karşılama ekranı
+446|CSV / Excel
+447|Toplam
+448|Kategori
+449|Sırala:
+450|CMR tarama
+451|Yükleme fotoğrafı
+452|Boşaltma fotoğrafı
+453|İmzalı fotoğraflar
+454|Tarama önizlemesi
+455|Birden çok sayfa tek PDF olur.
+456|Sayfa %d / %d
+457|Galeriden CMR
+458|Fotoğraflar nasıl eklensin?
+459|Tarama (siyah beyaz, tarayıcı gibi)
+460|Orijinal (değişiklik yok)
+461|Belge gönder
+462|Tarayıcı, tek PDF
+463|%d sefer
+464|%d sefer
+465|%d sefer
+466|%d gün
+467|%d gün
+468|%d / %d gün (seferin bir kısmı)

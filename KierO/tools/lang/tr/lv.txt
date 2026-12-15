@@ -333,3 +333,136 @@
 333|Atjaunot pirkumu
 334|Man ir piekļuves kods
 335|Ne tagad
+336|Auto
+337|AUTO
+338|Piezīme
+339|Pēdējā
+340|Izmaksāts %s
+341|Reģ. numurs
+342|Vadītāja apliecība
+343|Personas apliecība
+344|Pase (iebraukšanai AK)
+345|Vadītāja karte (tahogrāfs)
+346|Eiropas veselības apdrošināšanas karte
+347|Reģistrācijas apliecība (vilcējs un puspiekabe)
+348|OCTA / Zaļā karte
+349|Kopienas licence (apliecināta kopija)
+350|Profesionālā kvalifikācija (kods 95)
+351|A1 apliecība / norīkošana
+352|Degvielas kartes
+353|Maksājumu kartes un skaidra nauda
+354|Telefons un lādētājs
+355|Zāles
+356|Brilles (ja norādītas apliecībā)
+357|Pirms izbraukšanas
+358|Piezīmes, saglabātas pēc pēdējā reisa:
+359|Kontrolsaraksts
+360|Pārbaudiet:
+361|Saraksts ir tukšs – rediģējiet to profilā.
+362|Neatzīmēti punkti: %d
+363|Kaut ko nākamajam reisam?
+364|Izvēlieties piezīmes, ko KierO parādīs
+365|pirms nākamās izbraukšanas, piem., „paņemt CMR
+366|un pildspalvas”, „nopirkt spuldzes”.
+367|Izvēlēties piezīmes
+368|Nē, beigt reisu
+369|Nākamajam reisam
+370|+ Jauna piezīme
+371|Nav neizpildītu piezīmju.
+372|Saglabāt un beigt reisu
+373|Rezerves kopija
+374|Saglabāt kopiju
+375|Reisi, norēķini, piezīmes, transports un
+376|iestatījumi vienā failā. Saglabājiet Google diskā
+377|vai nosūtiet sev e-pastā.
+378|Dokumentu fotoattēli netiek iekļauti.
+379|Izveidot kopiju
+380|Atjaunot no kopijas
+381|Tālruņa dati tiks aizstāti
+382|ar kopijas faila datiem.
+383|Izvēlēties kopijas failu
+384|Šajā ierīcē nav pieejams.
+385|Tas nav KierO kopijas fails.
+386|Atjaunot kopiju?
+387|Kopija no %s
+388|Pašreizējie dati tiks aizstāti.
+389|Jauns punkts
+390|Pārdēvēt
+391|Secība ▲▼, noklusējuma punktus var paslēpt.
+392|Rādīt
+393|Paslēpt
+394|+ Pievienot
+395|UZMANĪBU! NAV DERĪGAS TA!
+396|UZMANĪBU! TA BEIDZAS ŠODIEN!
+397|UZMANĪBU! TA PĒC %d DIENAS
+398|UZMANĪBU! TA PĒC %d DIENĀM
+399|TA %s
+400|%s TA derīga līdz %s
+401|Pēdējais reiss
+402|Likme
+403|Reģistrācijas numurs
+404|Ievadiet numuru
+405|Piezīme par auto
+406|Pievienot piezīmi (neobligāti)
+407|Jūsu auto:
+408|Izlaist
+409|TA derīga līdz
+410|TA līdz %s
+411|Atgādinājums kalendārā
+412|TA bija derīga līdz %s.
+413|Rediģēt TA
+414|Rediģēt
+415|Ignorēt
+416|Brīdinājums pazudīs līdz datuma maiņai.
+417|Atgādināt
+418|Atgādināšu rīt, kad atvērsiet lietotni.
+419|Mainīt auto
+420|Nav auto. Pievienojiet pirmo.
+421|+ Pievienot auto
+422|Kopš kura laika ar šo auto?
+423|Auto maiņa
+424|Izvēlieties dienu no %s līdz šodienai.
+425|Izvēlēties auto
+426|Mainīt
+427|Nav auto.
+428|Numuru ievadīsiet, sākot reisu
+429|vai ar pogu zemāk.
+430|reisā
+431|tagad
+432|TA: nav datuma
+433|Reisi
+434|Ar šo auto reisu nav.
+435|Auto
+436|AUTO
+437|Kopīgošanas kļūda
+438|Eksporta kļūda
+439|Atzīmēt kā neizmaksātu
+440|Izmaksāts…
+441|Kad izmaksāts?
+442|Nesaglabātas izmaiņas
+443|Ko darīt ar izmaiņām?
+444|Atmest
+445|Sveiciena ekrāns
+446|CSV / Excel
+447|Kopā
+448|Kategorija
+449|Kārtot:
+450|CMR skenēšana
+451|Iekraušanas foto
+452|Izkraušanas foto
+453|Foto ar parakstu
+454|Skenējuma priekšskatījums
+455|Vairākas lapas – viens PDF.
+456|Lapa %d no %d
+457|CMR no galerijas
+458|Kā pievienot foto?
+459|Skenējums (melnbalts kā skenerī)
+460|Oriģināls (bez izmaiņām)
+461|Sūtīt dokumentus
+462|Skeneris, viens PDF
+463|%d reiss
+464|%d reisi
+465|%d reisi
+466|%d diena
+467|%d dienas
+468|%d no %d dienām (reisa daļa)

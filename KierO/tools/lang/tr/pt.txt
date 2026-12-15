@@ -333,3 +333,136 @@
 333|Restaurar compra
 334|Tenho um código de acesso
 335|Agora não
+336|Veículo
+337|VEÍCULO
+338|Nota
+339|Último
+340|Pago em %s
+341|Matrícula
+342|Carta de condução
+343|Cartão de cidadão
+344|Passaporte (entrada no Reino Unido)
+345|Cartão de condutor (tacógrafo)
+346|Cartão europeu de seguro de doença
+347|Documento único (trator e semirreboque)
+348|Seguro / Carta Verde
+349|Licença comunitária (cópia certificada)
+350|CAM (código 95)
+351|Certificado A1 / destacamento
+352|Cartões de combustível
+353|Cartões e dinheiro
+354|Telemóvel e carregador
+355|Medicamentos
+356|Óculos (se constarem na carta)
+357|Antes de partir
+358|Notas guardadas após a última viagem:
+359|Lista de verificação
+360|Verifique:
+361|A lista está vazia – edite-a no Perfil.
+362|%d itens não marcados:
+363|Algo para a próxima viagem?
+364|Escolha as notas que o KierO lhe mostra
+365|antes da próxima partida, p. ex. «levar CMR
+366|e canetas», «comprar lâmpadas».
+367|Escolher notas
+368|Não, terminar a viagem
+369|Para a próxima viagem
+370|+ Nova nota
+371|Sem notas pendentes.
+372|Guardar e terminar a viagem
+373|Cópia de segurança
+374|Guardar uma cópia
+375|Viagens, acertos, notas, veículos e definições
+376|num só ficheiro. Guarde-o p. ex. no Google Drive
+377|ou envie-o por e-mail para si.
+378|As fotos dos documentos não são incluídas.
+379|Criar cópia
+380|Restaurar cópia
+381|Os dados do telemóvel serão substituídos
+382|pelos dados da cópia.
+383|Escolher ficheiro
+384|Indisponível neste dispositivo.
+385|Não é uma cópia do KierO.
+386|Restaurar a cópia?
+387|Cópia de %s
+388|Os dados atuais serão substituídos.
+389|Novo item
+390|Mudar o nome
+391|Ordem ▲▼, os itens padrão podem ser ocultados.
+392|Mostrar
+393|Ocultar
+394|+ Adicionar
+395|ATENÇÃO! INSPEÇÃO CADUCADA!
+396|ATENÇÃO! A INSPEÇÃO TERMINA HOJE!
+397|ATENÇÃO! INSPEÇÃO EM %d DIA
+398|ATENÇÃO! INSPEÇÃO EM %d DIAS
+399|Inspeção %s
+400|Inspeção de %s válida até %s
+401|Última viagem
+402|Tarifa
+403|Matrícula
+404|Introduza a matrícula
+405|Nota do veículo
+406|Adicionar nota (opcional)
+407|Os seus veículos:
+408|Saltar
+409|Inspeção até
+410|Inspeção até %s
+411|Lembrete no calendário
+412|A inspeção era válida até %s.
+413|Editar inspeção
+414|Editar
+415|Ignorar
+416|O aviso fica oculto até mudar a data.
+417|Lembrar
+418|Lembro amanhã ao abrir a app.
+419|Mudar de veículo
+420|Sem veículos. Adicione o primeiro.
+421|+ Adicionar veículo
+422|Desde quando com este veículo?
+423|Mudança de veículo
+424|Escolha um dia de %s até hoje.
+425|Escolher veículo
+426|Mudar
+427|Sem veículos.
+428|Introduz a matrícula ao iniciar a viagem
+429|ou com o botão abaixo.
+430|em viagem
+431|agora
+432|Inspeção: sem data
+433|Viagens
+434|Sem viagens com este veículo.
+435|Veículos
+436|VEÍCULOS
+437|Erro ao partilhar
+438|Erro de exportação
+439|Marcar como não pago
+440|Pago…
+441|Quando foi pago?
+442|Alterações não guardadas
+443|O que fazer às alterações?
+444|Descartar
+445|Ecrã de boas-vindas
+446|CSV / Excel
+447|Total
+448|Categoria
+449|Ordenar:
+450|Digitalização CMR
+451|Fotos de carga
+452|Fotos de descarga
+453|Fotos com legenda
+454|Pré-visualização
+455|Várias páginas num só PDF.
+456|Página %d de %d
+457|CMR da galeria
+458|Como adicionar as fotos?
+459|Digitalização (preto e branco)
+460|Original (sem alterações)
+461|Enviar documentos
+462|Digitalizador, um PDF
+463|%d viagem
+464|%d viagens
+465|%d viagens
+466|%d dia
+467|%d dias
+468|%d de %d dias (parte da viagem)

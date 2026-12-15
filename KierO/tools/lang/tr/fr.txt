@@ -333,3 +333,136 @@
 333|Restaurer l'achat
 334|J'ai un code d'accès
 335|Pas maintenant
+336|Véhicule
+337|VÉHICULE
+338|Note
+339|Dernier
+340|Payé le %s
+341|Immatriculation
+342|Permis de conduire
+343|Carte d'identité
+344|Passeport (entrée au Royaume-Uni)
+345|Carte conducteur (chronotachygraphe)
+346|Carte européenne d'assurance maladie
+347|Certificat d'immatriculation (tracteur et semi-remorque)
+348|Assurance / Carte verte
+349|Licence de transport (copie conforme)
+350|Carte de qualification (code 95)
+351|Certificat A1 / déclaration de détachement
+352|Cartes carburant
+353|Cartes bancaires et espèces
+354|Téléphone et chargeur
+355|Médicaments
+356|Lunettes (si mentionnées sur le permis)
+357|Avant le départ
+358|Notes enregistrées après le dernier trajet :
+359|Liste de contrôle
+360|Vérifiez :
+361|La liste est vide – modifiez-la dans Profil.
+362|%d éléments non cochés :
+363|Quelque chose pour le prochain trajet ?
+364|Choisissez les notes que KierO vous
+365|montrera avant le prochain départ, ex. « CMR
+366|et stylos », « acheter des ampoules ».
+367|Choisir des notes
+368|Non, terminer le trajet
+369|Pour le prochain trajet
+370|+ Nouvelle note
+371|Aucune note en attente.
+372|Enregistrer et terminer
+373|Sauvegarde
+374|Enregistrer une sauvegarde
+375|Trajets, décomptes, notes, véhicules et réglages
+376|dans un seul fichier. Enregistrez-le sur Google Drive
+377|ou envoyez-le-vous par e-mail.
+378|Les photos des documents ne sont pas incluses.
+379|Créer une sauvegarde
+380|Restaurer une sauvegarde
+381|Les données du téléphone seront remplacées
+382|par celles de la sauvegarde.
+383|Choisir le fichier
+384|Indisponible sur cet appareil.
+385|Ce n'est pas une sauvegarde KierO.
+386|Restaurer la sauvegarde ?
+387|Sauvegarde du %s
+388|Les données actuelles seront remplacées.
+389|Nouvel élément
+390|Renommer
+391|Ordre ▲▼, éléments par défaut masquables.
+392|Afficher
+393|Masquer
+394|+ Ajouter
+395|ATTENTION ! CONTRÔLE TECHNIQUE EXPIRÉ !
+396|ATTENTION ! CONTRÔLE TECHNIQUE EXPIRE AUJOURD'HUI !
+397|ATTENTION ! CONTRÔLE TECHNIQUE DANS %d JOUR
+398|ATTENTION ! CONTRÔLE TECHNIQUE DANS %d JOURS
+399|Contrôle technique %s
+400|Contrôle technique de %s valable jusqu'au %s
+401|Dernier trajet
+402|Tarif
+403|Immatriculation
+404|Saisir l'immatriculation
+405|Note sur le véhicule
+406|Ajouter une note (facultatif)
+407|Vos véhicules :
+408|Passer
+409|Contrôle technique jusqu'au
+410|Contrôle technique jusqu'au %s
+411|Rappel dans le calendrier
+412|Le contrôle technique était valable jusqu'au %s.
+413|Modifier le contrôle
+414|Modifier
+415|Ignorer
+416|L'alerte reste masquée jusqu'au changement de date.
+417|Me le rappeler
+418|Rappel demain à la première ouverture.
+419|Changer de véhicule
+420|Aucun véhicule. Ajoutez-en un.
+421|+ Ajouter un véhicule
+422|Depuis quand avec ce véhicule ?
+423|Changement de véhicule
+424|Choisissez un jour du %s à aujourd'hui.
+425|Choisir un véhicule
+426|Changer
+427|Aucun véhicule.
+428|Saisissez l'immatriculation au début du trajet
+429|ou avec le bouton ci-dessous.
+430|en route
+431|maintenant
+432|Contrôle technique : pas de date
+433|Trajets
+434|Aucun trajet avec ce véhicule.
+435|Véhicules
+436|VÉHICULES
+437|Erreur de partage
+438|Erreur d'export
+439|Marquer comme non payé
+440|Payé…
+441|Payé quand ?
+442|Modifications non enregistrées
+443|Que faire des modifications ?
+444|Ignorer
+445|Écran d'accueil
+446|CSV / Excel
+447|Total
+448|Catégorie
+449|Trier :
+450|Scan CMR
+451|Photos chargement
+452|Photos déchargement
+453|Photos avec légende
+454|Aperçu du scan
+455|Plusieurs pages en un seul PDF.
+456|Page %d sur %d
+457|CMR depuis la galerie
+458|Comment ajouter les photos ?
+459|Scan (noir et blanc, comme un scanner)
+460|Original (sans modification)
+461|Envoyer des documents
+462|Scanner, un seul PDF
+463|%d trajet
+464|%d trajets
+465|%d trajets
+466|%d jour
+467|%d jours
+468|%d sur %d jours (partie du trajet)

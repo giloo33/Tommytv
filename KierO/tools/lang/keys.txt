@@ -333,3 +333,136 @@
 333|Przywróć zakup
 334|Mam kod dostępu
 335|Nie teraz
+336|Auto
+337|AUTO
+338|Notka
+339|Ostatnio
+340|Wypłacono %s
+341|Rejestracja
+342|Prawo jazdy
+343|Dowód osobisty
+344|Paszport (wjazd do UK)
+345|Karta kierowcy (tachograf)
+346|Karta EKUZ
+347|Dowód rejestracyjny (ciągnik i naczepa)
+348|Ubezpieczenie OC / Zielona Karta
+349|Licencja transportowa (wypis)
+350|Świadectwo kwalifikacji (kod 95)
+351|Zaświadczenie A1 / delegowanie
+352|Karty paliwowe
+353|Karty płatnicze i gotówka
+354|Telefon i ładowarka
+355|Leki
+356|Okulary (jeśli wpisane w prawo jazdy)
+357|Przed wyjazdem
+358|Notatki zapisane po ostatniej trasie:
+359|Lista kontrolna
+360|Sprawdź:
+361|Lista jest pusta – edytujesz ją w Profilu.
+362|Nie zaznaczono %d pozycji:
+363|Coś na następną trasę?
+364|Wybierz notatki, które KierO pokaże Ci
+365|przed kolejnym wyjazdem, np. „weź CMR-ki
+366|i długopisy”, „kup żarówki”.
+367|Wybierz notatki
+368|Nie, zakończ trasę
+369|Na następną trasę
+370|+ Nowa notatka
+371|Brak niezałatwionych notatek.
+372|Zapisz i zakończ trasę
+373|Kopia zapasowa
+374|Zapisz kopię
+375|Trasy, rozliczenia, notatki, auta i ustawienia
+376|w jednym pliku. Zapisz go np. na Dysku Google
+377|albo wyślij sobie e-mailem.
+378|Zdjęcia dokumentów nie wchodzą do kopii.
+379|Utwórz kopię
+380|Przywróć z kopii
+381|Obecne dane w telefonie zostaną zastąpione
+382|danymi z pliku kopii.
+383|Wybierz plik kopii
+384|Niedostępne na tym urządzeniu.
+385|To nie jest plik kopii KierO.
+386|Przywrócić kopię?
+387|Kopia z %s
+388|Obecne dane zostaną zastąpione.
+389|Nowa pozycja
+390|Zmień nazwę
+391|Kolejność ▲▼, domyślne można ukryć.
+392|Pokaż
+393|Ukryj
+394|+ Dodaj
+395|UWAGA! BRAK PRZEGLĄDU!
+396|UWAGA! PRZEGLĄD KOŃCZY SIĘ DZIŚ!
+397|UWAGA! KONIECZNY PRZEGLĄD ZA %d DZIEŃ
+398|UWAGA! KONIECZNY PRZEGLĄD ZA %d DNI
+399|Przegląd %s
+400|Przegląd auta %s ważny do %s
+401|Ostatnia trasa
+402|Stawka
+403|Rejestracja auta
+404|Wpisz rejestrację
+405|Notatka do auta
+406|Dodaj notatkę (opcjonalnie)
+407|Twoje auta:
+408|Pomiń
+409|Przegląd do
+410|Przegląd do %s
+411|Dodaj przypomnienie do kalendarza
+412|Przegląd był ważny do %s.
+413|Edytuj przegląd
+414|Edytuj
+415|Ignoruj
+416|Ostrzeżenie zniknie do zmiany daty przeglądu.
+417|Przypominaj
+418|Przypomnę jutro przy pierwszym uruchomieniu.
+419|Zmień auto
+420|Brak aut. Dodaj pierwsze auto.
+421|+ Dodaj auto
+422|Od kiedy tym autem?
+423|Zmiana auta
+424|Wybierz dzień od %s do dziś.
+425|Wybierz auto
+426|Zmień
+427|Brak aut.
+428|Rejestrację wpiszesz przy starcie trasy
+429|albo przyciskiem poniżej.
+430|w trasie
+431|teraz
+432|Przegląd: brak daty
+433|Trasy
+434|Brak tras tym autem.
+435|Auta
+436|AUTA
+437|Błąd udostępniania
+438|Błąd eksportu
+439|Oznacz jako niewypłacone
+440|Wypłacono…
+441|Kiedy wypłacono?
+442|Niezapisane zmiany
+443|Co zrobić ze zmianami?
+444|Odrzuć
+445|Ekran powitalny
+446|CSV / Excel
+447|Razem
+448|Kategoria
+449|Sortuj:
+450|Skan CMR
+451|Fotka Załadunek
+452|Fotka Rozładunek
+453|Zdjęcia z podpisem
+454|Podgląd skanu
+455|Kilka stron zapiszesz jako jeden PDF.
+456|Strona %d z %d
+457|CMR z galerii
+458|Jak dodać zdjęcia?
+459|Skan (czarno-biały, jak ze skanera)
+460|Oryginał (bez zmian)
+461|Wyślij dokumenty
+462|Skaner, jeden plik PDF
+463|%d trasa
+464|%d trasy
+465|%d tras
+466|%d dzień
+467|%d dni
+468|%d z %d dni (część trasy)

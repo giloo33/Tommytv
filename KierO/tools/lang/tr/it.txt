@@ -333,3 +333,136 @@
 333|Ripristina acquisto
 334|Ho un codice di accesso
 335|Non ora
+336|Veicolo
+337|VEICOLO
+338|Nota
+339|Ultima
+340|Pagato %s
+341|Targa
+342|Patente di guida
+343|Carta d'identità
+344|Passaporto (ingresso nel Regno Unito)
+345|Carta del conducente (tachigrafo)
+346|Tessera sanitaria europea
+347|Libretto di circolazione (trattore e semirimorchio)
+348|Assicurazione / Carta verde
+349|Licenza comunitaria (copia conforme)
+350|CQC (codice 95)
+351|Certificato A1 / distacco
+352|Carte carburante
+353|Carte di pagamento e contanti
+354|Telefono e caricabatterie
+355|Medicinali
+356|Occhiali (se indicati sulla patente)
+357|Prima di partire
+358|Note salvate dopo l'ultimo viaggio:
+359|Lista di controllo
+360|Controlla:
+361|La lista è vuota – modificala nel Profilo.
+362|%d voci non spuntate:
+363|Qualcosa per il prossimo viaggio?
+364|Scegli le note che KierO ti mostrerà
+365|prima della prossima partenza, es. «prendi CMR
+366|e penne», «compra lampadine».
+367|Scegli note
+368|No, termina il viaggio
+369|Per il prossimo viaggio
+370|+ Nuova nota
+371|Nessuna nota in sospeso.
+372|Salva e termina il viaggio
+373|Backup
+374|Salva una copia
+375|Viaggi, conteggi, note, veicoli e impostazioni
+376|in un unico file. Salvalo ad es. su Google Drive
+377|o invialo a te stesso via e-mail.
+378|Le foto dei documenti non sono incluse.
+379|Crea copia
+380|Ripristina da copia
+381|I dati sul telefono saranno sostituiti
+382|con quelli della copia.
+383|Scegli il file di copia
+384|Non disponibile su questo dispositivo.
+385|Non è un file di copia KierO.
+386|Ripristinare la copia?
+387|Copia del %s
+388|I dati attuali saranno sostituiti.
+389|Nuova voce
+390|Rinomina
+391|Ordine ▲▼, le voci predefinite si possono nascondere.
+392|Mostra
+393|Nascondi
+394|+ Aggiungi
+395|ATTENZIONE! REVISIONE SCADUTA!
+396|ATTENZIONE! LA REVISIONE SCADE OGGI!
+397|ATTENZIONE! REVISIONE TRA %d GIORNO
+398|ATTENZIONE! REVISIONE TRA %d GIORNI
+399|Revisione %s
+400|Revisione di %s valida fino al %s
+401|Ultimo viaggio
+402|Tariffa
+403|Targa
+404|Inserisci la targa
+405|Nota sul veicolo
+406|Aggiungi nota (facoltativa)
+407|I tuoi veicoli:
+408|Salta
+409|Revisione fino al
+410|Revisione fino al %s
+411|Promemoria nel calendario
+412|La revisione era valida fino al %s.
+413|Modifica revisione
+414|Modifica
+415|Ignora
+416|L'avviso resta nascosto fino al cambio di data.
+417|Ricordamelo
+418|Te lo ricorderò domani alla prima apertura.
+419|Cambia veicolo
+420|Nessun veicolo. Aggiungi il primo.
+421|+ Aggiungi veicolo
+422|Da quando con questo veicolo?
+423|Cambio veicolo
+424|Scegli un giorno dal %s a oggi.
+425|Scegli veicolo
+426|Cambia
+427|Nessun veicolo.
+428|Inserisci la targa all'inizio del viaggio
+429|o con il pulsante sotto.
+430|in viaggio
+431|ora
+432|Revisione: nessuna data
+433|Viaggi
+434|Nessun viaggio con questo veicolo.
+435|Veicoli
+436|VEICOLI
+437|Errore di condivisione
+438|Errore di esportazione
+439|Segna come non pagato
+440|Pagato…
+441|Quando è stato pagato?
+442|Modifiche non salvate
+443|Cosa fare delle modifiche?
+444|Scarta
+445|Schermata iniziale
+446|CSV / Excel
+447|Totale
+448|Categoria
+449|Ordina:
+450|Scansione CMR
+451|Foto carico
+452|Foto scarico
+453|Foto con didascalia
+454|Anteprima scansione
+455|Più pagine in un unico PDF.
+456|Pagina %d di %d
+457|CMR dalla galleria
+458|Come aggiungere le foto?
+459|Scansione (bianco e nero, come scanner)
+460|Originale (senza modifiche)
+461|Invia documenti
+462|Scanner, un unico PDF
+463|%d viaggio
+464|%d viaggi
+465|%d viaggi
+466|%d giorno
+467|%d giorni
+468|%d di %d giorni (parte del viaggio)
