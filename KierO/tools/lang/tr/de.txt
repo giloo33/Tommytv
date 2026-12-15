@@ -556,3 +556,5 @@
 556|%d Notizen löschen?
 557|%d Notizen löschen?
 558|Kalendererinnerungen bleiben erhalten.
+559|Reisetag: %d
+560|(LÄUFT)

@@ -556,3 +556,5 @@
 556|Eliminar %d notas?
 557|Eliminar %d notas?
 558|Os lembretes no calendário ficam.
+559|Dia de viagem: %d
+560|(EM CURSO)

@@ -556,3 +556,5 @@
 556|%d not silinsin mi?
 557|%d not silinsin mi?
 558|Takvimdeki hatırlatıcılar kalır.
+559|Sefer günü: %d
+560|(DEVAM EDİYOR)

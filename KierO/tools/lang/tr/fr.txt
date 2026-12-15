@@ -556,3 +556,5 @@
 556|Supprimer %d notes ?
 557|Supprimer %d notes ?
 558|Les rappels du calendrier restent.
+559|Jour de trajet : %d
+560|(EN COURS)

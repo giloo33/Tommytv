@@ -561,4 +561,6 @@ TR.tr = {
     ["Usunąć %d notatki?"] = "%d not silinsin mi?",
     ["Usunąć %d notatek?"] = "%d not silinsin mi?",
     ["Przypomnienia w Kalendarzu pozostaną."] = "Takvimdeki hatırlatıcılar kalır.",
+    ["Dzień trasy: %d"] = "Sefer günü: %d",
+    ["(W TRAKCIE)"] = "(DEVAM EDİYOR)",
 }

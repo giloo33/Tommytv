@@ -556,3 +556,5 @@
 556|Delete %d notes?
 557|Delete %d notes?
 558|Calendar reminders will stay.
+559|Trip day: %d
+560|(IN PROGRESS)

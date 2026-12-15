@@ -405,6 +405,10 @@ local function calendarRouteColors(date,today,showHistory)
         if background then return background,foreground end
     end
     if not showHistory then return end
+    return K.historyColors(date)
+end
+
+function K.historyColors(date)
     for index=#tripHistory,1,-1 do
         local trip = tripHistory[index]
         if date>trip.start and date<trip.finish then return routeGold,ink end
@@ -666,7 +670,12 @@ local function drawDailyNotes(top)
     scroll.offset = math.min(scroll.limit,scroll.offset)
     scroll.low,scroll.high = panelTop-height,panelTop
     box(18,scroll.low,354,height,ink)
-    label(T(days[weekdayIndex(date)]).." · "..os.date("%d.%m",date),30,top-548,13,muted,true)
+    local dayTitle=T(days[weekdayIndex(date)]).." · "..os.date("%d.%m",date)
+    local dt,ongoing=K.dayTrip(date)
+    if dt and not (ongoing and date>todayNoon()) then
+        dayTitle=dayTitle.." · "..TF("Dzień trasy: %d",math.floor((date-dt.start)/86400+0.5)+1)
+    end
+    fitLabel(dayTitle,30,top-548,13,muted,true,330)
     for i=1,visible do
         local row = rows[scroll.offset+i]
         local y = top-574-(i-1)*25
@@ -722,7 +731,7 @@ local function dashboardMonth(top,date,today,bonuses,advances,others,marked)
             bg=col>=5 and orange or card
             fg=col>=5 and ink or white
         end
-        if current==date then box(x-2,y-2,w+4,h+4,lime,8) end
+        if current==date then box(x-3,y-3,w+6,h+6,credit,8) end
         box(x,y,w,h,bg,6)
         label(day,x+5,y+(h-14)/2,12,fg,true)
         local cy=y+h/2
@@ -756,9 +765,9 @@ local function dashboardMonth(top,date,today,bonuses,advances,others,marked)
                 drawEntryIcon(mark,mx-4,my-4,8,fg)
             end
         end
+        -- Pierwsze dotknięcie zaznacza dzień, drugie (na zaznaczonym) otwiera okno dnia.
         target(x-2,y-2,51,step,function()
-            focusDate(current)
-            dashboardDay(current)
+            if current==date then dashboardDay(current) else focusDate(current) end
         end)
     end
 end
@@ -797,7 +806,7 @@ local function drawDashboard(top)
     if monthView then heading=T(months[t.month]).." "..t.year end
     local nowT=os.date("*t")
     local away=monthView and (t.month~=nowT.month or t.year~=nowT.year) or (not monthView and weekOffset~=0)
-    local headW=away and 182 or 238
+    local headW=182
     style.font("HelveticaNeue-Bold")
     local titleSize=20
     style.fontSize(titleSize)
@@ -824,10 +833,10 @@ local function drawDashboard(top)
     if not monthView then
         label(os.date("%d.%m",dayDate(1)).." – "..os.date("%d.%m",dayDate(7)),18,top-304,13)
     end
-    if away then
-        -- „Dziś”: powrót do bieżącego tygodnia lub miesiąca.
+    do
+        -- „Dziś”: powrót do bieżącego tygodnia lub miesiąca i zaznaczenie dzisiejszego dnia.
         local y=top-(monthView and 287 or 312)
-        box(206,y,58,44,blue)
+        box(206,y,58,44,away and blue or ink)
         fitLabel("Dziś",214,y+14,14,white,true,44)
         target(206,y,58,44,function() focusDate(todayNoon()) end)
     end
@@ -881,7 +890,7 @@ local function drawDashboard(top)
             local foreground = weekday>=6 and ink or white
             local routeTile,routeInk = calendarRouteColors(date,today,true)
             if routeTile then tile,foreground = routeTile,routeInk end
-            if selected==day then box(x-2,y-2,tileWidth+4,58,white) end
+            if selected==day then box(x-3,y-3,tileWidth+6,60,credit) end
             box(x,y,tileWidth,54,tile)
             dayLine(T(days[weekday]),x,y+31,tileWidth-(memoDates[date] and 14 or 0),12,foreground,tile,"★",bonusCounts[date] or 0)
             dayLine(os.date("%d.%m",date),x,y+9,tileWidth-10,16,foreground,tile,"−",advanceCounts[date] or 0,otherDays[date])
@@ -890,8 +899,7 @@ local function drawDashboard(top)
                 dot(x+tileWidth-11,y+43,{36,101,197},8)
             end
             target(x,y,tileWidth,54,function()
-                selected=index
-                dashboardDay(date)
+                if selected==index then dashboardDay(date) else selected=index end
             end)
         end
     end
@@ -946,11 +954,13 @@ local function drawMonth(x,top,w,calendar,title,selectDay,bonuses,advances,costs
         local blocked=range and (date<range.start or date>range.finish)
         if calendar.routePreview then
             local route=calendar.routePreview
-            routeTile,routeInk=nil,nil
+            -- Poza podglądem tej trasy zostają kolory innych tras z historii.
             if date==route.start then
                 routeTile,routeInk=routeRed,routeWhite
-            elseif route.finish then
+            elseif route.finish and date>route.start and date<=route.finish then
                 routeTile,routeInk=tripColors(route,date,route.finish)
+            else
+                routeTile,routeInk=K.historyColors(date)
             end
         elseif range then
             if blocked then routeTile,routeInk=ink,muted
@@ -1151,7 +1161,7 @@ local function finishProblem(date)
     if todayNoon()<activeTrip.start then return "Trasa jeszcze się nie rozpoczęła." end
     if date<activeTrip.start then return "Wybierz dzień od daty startu." end
     if date>todayNoon() then return "Wybierz dziś lub wcześniejszy dzień." end
-    if tripDraft.origin and startConflict(activeTrip.start,date) then return "W tych dniach byłeś już w trasie." end
+    if startConflict(activeTrip.start,date) then return "W tych dniach byłeś już w trasie." end
     local latest=date
     for _,kind in ipairs(allKinds) do
         for _,entry in ipairs(activeTrip[kind.key] or {}) do
@@ -1929,8 +1939,9 @@ function K.beforeMemos()
     local byId={}
     for _,item in ipairs(memos) do if item.id then byId[item.id]=item end end
     local list={}
+    -- Odhaczone (załatwione) notatki znikają z listy „Przed wyjazdem”.
     for _,id in ipairs(K.beforeIds()) do
-        if byId[id] then list[#list+1]=byId[id] end
+        if byId[id] and not byId[id].done then list[#list+1]=byId[id] end
     end
     return list
 end
@@ -3386,7 +3397,7 @@ local function drawHistoryCard(y,trip,today)
         end
     end
     label(dates,32,y+99,15,white,true)
-    label(TF("Dni w trasie: %d",count),32,y+76,14,muted,true)
+    label(TF("Dni w trasie: %d",count)..((not trip.finish and count>0) and " "..T("(W TRAKCIE)") or ""),32,y+76,14,muted,true)
     box(27,y+9,336,59,picked and {181,38,60} or blue,9)
     local partial=not trip.settled and (trip.received or 0)>0
     label(partial and "POZOSTAŁO" or "SUMA DO WYPŁATY",39,y+45,11,white,true)

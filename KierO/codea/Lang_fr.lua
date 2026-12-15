@@ -561,4 +561,6 @@ TR.fr = {
     ["Usunąć %d notatki?"] = "Supprimer %d notes ?",
     ["Usunąć %d notatek?"] = "Supprimer %d notes ?",
     ["Przypomnienia w Kalendarzu pozostaną."] = "Les rappels du calendrier restent.",
+    ["Dzień trasy: %d"] = "Jour de trajet : %d",
+    ["(W TRAKCIE)"] = "(EN COURS)",
 }

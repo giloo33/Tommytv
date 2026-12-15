@@ -561,4 +561,6 @@ TR.de = {
     ["Usunąć %d notatki?"] = "%d Notizen löschen?",
     ["Usunąć %d notatek?"] = "%d Notizen löschen?",
     ["Przypomnienia w Kalendarzu pozostaną."] = "Kalendererinnerungen bleiben erhalten.",
+    ["Dzień trasy: %d"] = "Reisetag: %d",
+    ["(W TRAKCIE)"] = "(LÄUFT)",
 }

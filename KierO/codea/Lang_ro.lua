@@ -561,4 +561,6 @@ TR.ro = {
     ["Usunąć %d notatki?"] = "Ștergi %d note?",
     ["Usunąć %d notatek?"] = "Ștergi %d note?",
     ["Przypomnienia w Kalendarzu pozostaną."] = "Mementourile din calendar rămân.",
+    ["Dzień trasy: %d"] = "Ziua cursei: %d",
+    ["(W TRAKCIE)"] = "(ÎN DESFĂȘURARE)",
 }

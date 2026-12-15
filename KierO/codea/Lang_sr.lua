@@ -561,4 +561,6 @@ TR.sr = {
     ["Usunąć %d notatki?"] = "Obrisati %d beleške?",
     ["Usunąć %d notatek?"] = "Obrisati %d beleški?",
     ["Przypomnienia w Kalendarzu pozostaną."] = "Podsetnici u kalendaru ostaju.",
+    ["Dzień trasy: %d"] = "Dan ture: %d",
+    ["(W TRAKCIE)"] = "(U TOKU)",
 }

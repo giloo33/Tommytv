@@ -556,3 +556,5 @@
 556|Ištrinti %d pastabas?
 557|Ištrinti %d pastabų?
 558|Kalendoriaus priminimai liks.
+559|Reiso diena: %d
+560|(VYKSTA)

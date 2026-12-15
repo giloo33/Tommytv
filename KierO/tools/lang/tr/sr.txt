@@ -556,3 +556,5 @@
 556|Obrisati %d beleške?
 557|Obrisati %d beleški?
 558|Podsetnici u kalendaru ostaju.
+559|Dan ture: %d
+560|(U TOKU)

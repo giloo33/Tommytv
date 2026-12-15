@@ -561,4 +561,6 @@ TR.lt = {
     ["Usunąć %d notatki?"] = "Ištrinti %d pastabas?",
     ["Usunąć %d notatek?"] = "Ištrinti %d pastabų?",
     ["Przypomnienia w Kalendarzu pozostaną."] = "Kalendoriaus priminimai liks.",
+    ["Dzień trasy: %d"] = "Reiso diena: %d",
+    ["(W TRAKCIE)"] = "(VYKSTA)",
 }

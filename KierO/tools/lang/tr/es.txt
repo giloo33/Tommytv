@@ -556,3 +556,5 @@
 556|¿Eliminar %d notas?
 557|¿Eliminar %d notas?
 558|Los recordatorios del calendario se mantienen.
+559|Día de ruta: %d
+560|(EN CURSO)

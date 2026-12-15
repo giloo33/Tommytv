@@ -556,3 +556,5 @@
 556|Dzēst %d piezīmes?
 557|Dzēst %d piezīmes?
 558|Kalendāra atgādinājumi paliks.
+559|Reisa diena: %d
+560|(NOTIEK)

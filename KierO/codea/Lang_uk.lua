@@ -561,4 +561,6 @@ TR.uk = {
     ["Usunąć %d notatki?"] = "Видалити %d нотатки?",
     ["Usunąć %d notatek?"] = "Видалити %d нотаток?",
     ["Przypomnienia w Kalendarzu pozostaną."] = "Нагадування в календарі залишаться.",
+    ["Dzień trasy: %d"] = "День рейсу: %d",
+    ["(W TRAKCIE)"] = "(ТРИВАЄ)",
 }

@@ -561,4 +561,6 @@ TR.lv = {
     ["Usunąć %d notatki?"] = "Dzēst %d piezīmes?",
     ["Usunąć %d notatek?"] = "Dzēst %d piezīmes?",
     ["Przypomnienia w Kalendarzu pozostaną."] = "Kalendāra atgādinājumi paliks.",
+    ["Dzień trasy: %d"] = "Reisa diena: %d",
+    ["(W TRAKCIE)"] = "(NOTIEK)",
 }

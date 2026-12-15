@@ -561,4 +561,6 @@ TR.es = {
     ["Usunąć %d notatki?"] = "¿Eliminar %d notas?",
     ["Usunąć %d notatek?"] = "¿Eliminar %d notas?",
     ["Przypomnienia w Kalendarzu pozostaną."] = "Los recordatorios del calendario se mantienen.",
+    ["Dzień trasy: %d"] = "Día de ruta: %d",
+    ["(W TRAKCIE)"] = "(EN CURSO)",
 }

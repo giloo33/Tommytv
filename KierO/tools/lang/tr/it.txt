@@ -556,3 +556,5 @@
 556|Eliminare %d note?
 557|Eliminare %d note?
 558|I promemoria nel calendario restano.
+559|Giorno di viaggio: %d
+560|(IN CORSO)

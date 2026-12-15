@@ -556,3 +556,5 @@
 556|Usunąć %d notatki?
 557|Usunąć %d notatek?
 558|Przypomnienia w Kalendarzu pozostaną.
+559|Dzień trasy: %d
+560|(W TRAKCIE)

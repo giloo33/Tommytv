@@ -556,3 +556,5 @@
 556|Ștergi %d note?
 557|Ștergi %d note?
 558|Mementourile din calendar rămân.
+559|Ziua cursei: %d
+560|(ÎN DESFĂȘURARE)

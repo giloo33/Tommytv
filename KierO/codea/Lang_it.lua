@@ -561,4 +561,6 @@ TR.it = {
     ["Usunąć %d notatki?"] = "Eliminare %d note?",
     ["Usunąć %d notatek?"] = "Eliminare %d note?",
     ["Przypomnienia w Kalendarzu pozostaną."] = "I promemoria nel calendario restano.",
+    ["Dzień trasy: %d"] = "Giorno di viaggio: %d",
+    ["(W TRAKCIE)"] = "(IN CORSO)",
 }

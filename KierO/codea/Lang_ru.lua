@@ -561,4 +561,6 @@ TR.ru = {
     ["Usunąć %d notatki?"] = "Удалить %d заметки?",
     ["Usunąć %d notatek?"] = "Удалить %d заметок?",
     ["Przypomnienia w Kalendarzu pozostaną."] = "Напоминания в календаре останутся.",
+    ["Dzień trasy: %d"] = "День рейса: %d",
+    ["(W TRAKCIE)"] = "(В ПРОЦЕССЕ)",
 }

@@ -561,4 +561,6 @@ TR.en = {
     ["Usunąć %d notatki?"] = "Delete %d notes?",
     ["Usunąć %d notatek?"] = "Delete %d notes?",
     ["Przypomnienia w Kalendarzu pozostaną."] = "Calendar reminders will stay.",
+    ["Dzień trasy: %d"] = "Trip day: %d",
+    ["(W TRAKCIE)"] = "(IN PROGRESS)",
 }
