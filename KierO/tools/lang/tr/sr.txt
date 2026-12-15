@@ -524,3 +524,35 @@
 524|+ Dodaj vozača
 525|Izveštaji
 526|FIRMA
+527|Ukupno zarađeno
+528|UKUPNO ZARAĐENO
+529|UKUPNO ZA ISPLATU
+530|TROŠKOVI
+531|Troškovi
+532|Trošak za povrat
+533|Troškovi za povrat
+534|+ Troškovi za povrat
+535|Tvoj trošak
+536|Tvoj trošak (info)
+537|Odbitak
+538|Odbici
+539|− Odbici
+540|= Ukupno zarađeno
+541|Povrat vozaču
+542|Povraćaji
+543|Sačuvaj trošak
+544|firma vraća
+545|niko ne vraća
+546|firma odbija od plate
+547|odbijaš od plate
+548|Čiji je to novac?
+549|Iznos se dodaje na „Za isplatu“. Zarada se ne menja.
+550|Iznos se oduzima od zarade i od „Za isplatu“.
+551|Samo zapis tvojih troškova. Isplata i zarada se ne menjaju.
+552|Danas
+553|Označi sve
+554|Poništi
+555|Obrisati %d belešku?
+556|Obrisati %d beleške?
+557|Obrisati %d beleški?
+558|Podsetnici u kalendaru ostaju.

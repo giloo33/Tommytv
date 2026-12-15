@@ -524,3 +524,35 @@
 524|+ Pievienot vadītāju
 525|Atskaites
 526|UZŅĒMUMS
+527|Kopā nopelnīts
+528|KOPĀ NOPELNĪTS
+529|KOPĀ IZMAKSĀT
+530|IZMAKSAS
+531|Izmaksas
+532|Atmaksājamās izmaksas
+533|Atmaksājamās izmaksas
+534|+ Atmaksājamās izmaksas
+535|Jūsu izdevumi
+536|Jūsu izdevumi (info)
+537|Ieturējums
+538|Ieturējumi
+539|− Ieturējumi
+540|= Kopā nopelnīts
+541|Atmaksa vadītājam
+542|Atmaksas
+543|Saglabāt
+544|uzņēmums atmaksā
+545|neviens neatmaksā
+546|uzņēmums ietur no algas
+547|jūs ieturat no algas
+548|Kam pieder šī nauda?
+549|Summa tiek pieskaitīta „Izmaksāt“. Ienākumi nemainās.
+550|Summa tiek atskaitīta no ienākumiem un „Izmaksāt“.
+551|Tikai jūsu izdevumu ieraksts. Izmaksa un ienākumi nemainās.
+552|Šodien
+553|Atzīmēt visus
+554|Noņemt atzīmi
+555|Dzēst %d piezīmi?
+556|Dzēst %d piezīmes?
+557|Dzēst %d piezīmes?
+558|Kalendāra atgādinājumi paliks.

@@ -524,3 +524,35 @@
 524|+ Adaugă șofer
 525|Rapoarte
 526|FIRMĂ
+527|Total câștigat
+528|TOTAL CÂȘTIGAT
+529|TOTAL DE PLATĂ
+530|COSTURI
+531|Costuri
+532|Cost de rambursat
+533|Costuri de rambursat
+534|+ Costuri de rambursat
+535|Costul tău
+536|Costul tău (info)
+537|Reținere
+538|Rețineri
+539|− Rețineri
+540|= Total câștigat
+541|Rambursare șofer
+542|Rambursări
+543|Salvează costul
+544|firma îți dă înapoi
+545|nimeni nu dă înapoi
+546|firma reține din salariu
+547|reții din salariu
+548|Ai cui sunt banii?
+549|Suma se adaugă la „De plată”. Câștigul nu se schimbă.
+550|Suma se scade din câștig și din „De plată”.
+551|Doar evidența cheltuielilor tale. Plata și câștigul nu se schimbă.
+552|Azi
+553|Selectează tot
+554|Deselectează
+555|Ștergi %d notă?
+556|Ștergi %d note?
+557|Ștergi %d note?
+558|Mementourile din calendar rămân.

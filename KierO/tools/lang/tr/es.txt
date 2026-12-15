@@ -524,3 +524,35 @@
 524|+ Añadir conductor
 525|Informes
 526|EMPRESA
+527|Total ganado
+528|TOTAL GANADO
+529|TOTAL A PAGAR
+530|GASTOS
+531|Gastos
+532|Gasto reembolsable
+533|Gastos reembolsables
+534|+ Gastos reembolsables
+535|Tu gasto
+536|Tu gasto (info)
+537|Deducción
+538|Deducciones
+539|− Deducciones
+540|= Total ganado
+541|Reembolso al conductor
+542|Reembolsos
+543|Guardar gasto
+544|la empresa lo devuelve
+545|nadie lo devuelve
+546|la empresa lo descuenta del sueldo
+547|lo descuentas del sueldo
+548|¿De quién es el dinero?
+549|El importe se suma a «A pagar». Las ganancias no cambian.
+550|El importe se resta de las ganancias y de «A pagar».
+551|Solo un registro de tus gastos. Pago y ganancias no cambian.
+552|Hoy
+553|Seleccionar todo
+554|Deseleccionar
+555|¿Eliminar %d nota?
+556|¿Eliminar %d notas?
+557|¿Eliminar %d notas?
+558|Los recordatorios del calendario se mantienen.

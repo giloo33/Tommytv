@@ -524,3 +524,35 @@
 524|+ Aggiungi autista
 525|Report
 526|AZIENDA
+527|Totale guadagnato
+528|TOTALE GUADAGNATO
+529|TOTALE DA PAGARE
+530|COSTI
+531|Costi
+532|Costo da rimborsare
+533|Costi da rimborsare
+534|+ Costi da rimborsare
+535|Spesa tua
+536|Spesa tua (info)
+537|Trattenuta
+538|Trattenute
+539|− Trattenute
+540|= Totale guadagnato
+541|Rimborso all'autista
+542|Rimborsi
+543|Salva costo
+544|l'azienda rimborsa
+545|nessuno rimborsa
+546|l'azienda lo trattiene dallo stipendio
+547|lo trattieni dallo stipendio
+548|Di chi sono i soldi?
+549|L'importo si aggiunge a «Da pagare». Il guadagno non cambia.
+550|L'importo viene sottratto dal guadagno e da «Da pagare».
+551|Solo un promemoria delle tue spese. Paga e guadagno non cambiano.
+552|Oggi
+553|Seleziona tutto
+554|Deseleziona
+555|Eliminare %d nota?
+556|Eliminare %d note?
+557|Eliminare %d note?
+558|I promemoria nel calendario restano.

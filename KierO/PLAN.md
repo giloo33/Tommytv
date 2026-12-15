@@ -101,3 +101,11 @@
   - dzień bez trasy: „Dzień wolny”
   - kliknięcie nagłówka trasy otwiera rozliczenie tej trasy (jak w Historii tras).
 - **Pulpit, kafelek ZAROBIONE bez trasy**: zamiast „—” napis „NIE ZARABIASZ”.
+
+## D. Rachunki i poprawki (15.12.2026) – wprowadzone w v7
+- Suma zarobiona (dniówki + bonusy − potrącenia) osobno od „Do wypłaty” (− zaliczki + koszty do zwrotu): pulpit, okno Zarobione, rozliczenie, PDF, podsumowania, raporty, CSV.
+- Dodatkowe koszty: Koszt do zwrotu / Twój koszt / Potrącenie (u pracodawcy: Zwrot dla kierowcy / Potrącenie). Stare „+” = koszt do zwrotu, „−” = potrącenie. Kafelek „KOSZTY”.
+- Okienka zamykane dotknięciem tła (z wpisanymi danymi: Odrzuć / Zapisz / Wróć).
+- „Dziś” w kalendarzach wyboru daty i na pulpicie.
+- Start trasy: najpierw data; „Przed wyjazdem” i lista kontrolna tylko gdy start nie wcześniej niż 3 dni przed dziś; lista „Przed wyjazdem” znika tylko po prawdziwym starcie.
+- Notatki: hurtowe usuwanie.

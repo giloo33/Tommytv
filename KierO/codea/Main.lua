@@ -44,11 +44,25 @@ local advanceKind = {
 }
 local green = {21,132,79}
 local credit = {125,232,164}
-local costPlus = {key="extrasPlus",marker="+",add="Dodaj do wypłaty",save="Zapisz kwotę",
-    note="Opis kosztu",dayTitle="Dodatkowe koszty (+)",remove="Usuń wpis",confirm="Usunąć ten wpis?"}
-local costMinus = {key="extrasMinus",marker="−",add="Odejmij od wypłaty",save="Zapisz kwotę",
-    note="Opis kosztu",dayTitle="Dodatkowe koszty (−)",remove="Usuń wpis",confirm="Usunąć ten wpis?"}
-local allKinds = {bonusKind,advanceKind,costPlus,costMinus}
+-- Koszty: do zwrotu (dolicza się do wypłaty, nie do zarobku), twój koszt (tylko zapis),
+-- potrącenie (zmniejsza zarobek i wypłatę). Klucze extrasPlus/extrasMinus zostają ze starych danych.
+local K={}
+local costPlus = {key="extrasPlus",marker="+",add="Koszt do zwrotu",save="Zapisz koszt",
+    note="Opis kosztu",dayTitle="Koszt do zwrotu",remove="Usuń wpis",confirm="Usunąć ten wpis?",
+    sub="firma oddaje",hint="Kwotę doliczymy do „Do wypłaty”. Zarobek się nie zmienia.",stripe={125,232,164}}
+local costMinus = {key="extrasMinus",marker="−",add="Potrącenie",save="Zapisz koszt",
+    note="Opis kosztu",dayTitle="Potrącenie",remove="Usuń wpis",confirm="Usunąć ten wpis?",
+    sub="firma odejmuje od pensji",hint="Kwotę odejmiemy od zarobku i od „Do wypłaty”.",stripe={176,120,240}}
+K.costOwn = {key="costsOwn",marker="·",add="Twój koszt",save="Zapisz koszt",
+    note="Opis kosztu",dayTitle="Twój koszt",remove="Usuń wpis",confirm="Usunąć ten wpis?",
+    sub="nikt nie oddaje",hint="Tylko zapis Twoich wydatków. Wypłata i zarobek się nie zmieniają.",stripe={150,156,170}}
+local allKinds = {bonusKind,advanceKind,costPlus,costMinus,K.costOwn}
+K.costKinds = {costPlus,K.costOwn,costMinus}
+-- Wpływ wpisu na kwotę do wypłaty.
+function K.paySign(kind)
+    if kind==K.costOwn then return 0 end
+    return (kind==advanceKind or kind==costMinus) and -1 or 1
+end
 local settlementPage = 1
 local removal
 local historyScroll = {offset=0,limit=0,step=139}
@@ -64,7 +78,6 @@ local profile,profileDraft,profileField={first="",last=""},nil,nil
 -- Język i waluta (Lang.lua): {lang="pl",currency="PLN"}; picker = otwarta lista wyboru.
 local settings,picker
 -- K: nowe funkcje i stany (Lua pozwala na 200 zmiennych lokalnych w jednym pliku).
-local K={}
 local function driverName()
     -- Tryb pracodawcy: imię i nazwisko oglądanego kierowcy.
     if profile.role=="employer" then return K.driver and K.driverLabel(K.driver) or "" end
@@ -157,6 +170,38 @@ end
 local function box(x,y,w,h,c,r)
     style.fill(table.unpack(c))
     rect(x,y,w,h,r or 14)
+    local cap=K.cap
+    if cap then
+        cap.x1,cap.y1=math.min(cap.x1 or x,x),math.min(cap.y1 or y,y)
+        cap.x2,cap.y2=math.max(cap.x2 or x+w,x+w),math.max(cap.y2 or y+h,y+h)
+    end
+end
+
+-- Zamykanie okienek dotknięciem tła: podczas rysowania okna zapamiętujemy jego obszar
+-- (box) i przycisk Anuluj/Wróć; dotknięcie poza oknem działa jak ten przycisk.
+K.backTitles={["Anuluj"]=1,["Wróć"]=2,["Nie teraz"]=3}
+function K.overlayBegin() K.cap={} end
+function K.captureBack(title,action)
+    local cap=K.cap
+    local rank=cap and K.backTitles[title]
+    if rank and (not cap.rank or rank<cap.rank) then cap.rank,cap.back=rank,action end
+end
+function K.overlayEnd(fallback,dirty)
+    local cap=K.cap
+    K.cap=nil
+    local back=cap and cap.back or fallback
+    if not cap or not back then return end
+    if cap.x1 then
+        table.insert(hits,1,{x=cap.x1,y=cap.y1,w=cap.x2-cap.x1,h=cap.y2-cap.y1,action=function() end})
+    end
+    table.insert(hits,1,{x=0,y=0,w=390,h=designHeight,action=function()
+        local save=dirty and dirty()
+        if save and K.askLeave then
+            K.askLeave(save,nil,back)
+        else
+            back()
+        end
+    end})
 end
 
 local function dot(x,y,c,size)
@@ -407,7 +452,7 @@ end
 function K.mergePending()
     local p=K.pending
     if not (activeTrip and p) then return end
-    for _,key in ipairs({"bonuses","advances","extrasPlus","extrasMinus"}) do
+    for _,key in ipairs({"bonuses","advances","extrasPlus","extrasMinus","costsOwn"}) do
         for _,entry in ipairs(p[key] or {}) do
             activeTrip[key]=activeTrip[key] or {}
             table.insert(activeTrip[key],entry)
@@ -448,7 +493,7 @@ local function fullWeeksLabel(weeks)
     return TP(weeks,"(%d pełny tydzień)","(%d pełne tygodnie)","(%d pełnych tygodni)")
 end
 
-local function stat(x,y,title,value,accent,trip,kind)
+local function stat(x,y,title,value,accent,trip,kind,sub)
     box(x,y,171,76,card)
     local titleColor = accent or muted
     local width = label(title,x+14,y+50,12,titleColor,true)
@@ -460,19 +505,21 @@ local function stat(x,y,title,value,accent,trip,kind)
             label("X"..count,iconX+20,y+50,12,titleColor,true)
         end
     end
-    local size = 26
+    local size = sub and 22 or 26
     style.fontSize(size)
     while size>12 and textSize(value)>145 do
         size=size-1
         style.fontSize(size)
     end
-    label(value,x+14,y+12,size,accent or white,true)
+    label(value,x+14,sub and y+23 or y+12,size,accent or white,true)
+    if sub then fitLabel(sub,x+14,y+7,11,lime,true,146) end
 end
 
 local function button(x,y,w,h,title,background,action,foreground)
     box(x,y,w,h,background,9)
     target(x,y,w,h,action)
     fitLabel(title,x+10,y+(h-15)/2,13,foreground or white,true,w-16)
+    K.captureBack(title,action)
 end
 
 local function openTripFlow()
@@ -511,6 +558,10 @@ end
 local function netPay(trip,earned)
     return earned+entryTotal(trip,"bonuses")-entryTotal(trip,"advances")
         +entryTotal(trip,"extrasPlus")-entryTotal(trip,"extrasMinus")
+end
+-- Suma zarobiona: dniówki + bonusy − potrącenia (zaliczki i zwroty kosztów to nie zarobek).
+function K.earnedTotal(trip,earned)
+    return earned+entryTotal(trip,"bonuses")-entryTotal(trip,"extrasMinus")
 end
 
 local black = {0,0,0}
@@ -560,7 +611,7 @@ local function appendAmounts(rows,date,kind,title,color)
     style.fontSize(14)
     local line = title.." · "..amounts[1]
     local marker = kind.marker
-    if kind==costPlus or kind==costMinus then marker="±" end
+    if kind==costPlus or kind==costMinus or kind==K.costOwn then marker="±" end
     for i=2,#amounts do
         local nextAmount = " + "..amounts[i]
         if textSize(line..nextAmount)>300 then
@@ -594,8 +645,9 @@ local function drawDailyNotes(top)
     local rows = {}
     appendAmounts(rows,date,bonusKind,"Bonus",lime)
     appendAmounts(rows,date,advanceKind,"Zaliczka",muted)
-    appendAmounts(rows,date,costPlus,"Inne (+)",credit)
-    appendAmounts(rows,date,costMinus,"Inne (−)",orange)
+    appendAmounts(rows,date,costPlus,"Koszt do zwrotu",credit)
+    appendAmounts(rows,date,costMinus,"Potrącenie",orange)
+    appendAmounts(rows,date,K.costOwn,"Twój koszt",muted)
     for _,item in ipairs(memos) do
         if item.date==date then
             local title=item.title and item.title~="" and item.title or item.body
@@ -716,13 +768,15 @@ local function drawDashboard(top)
     drawTrip(top)
     local y = top-237
     local payout = "NIE ZARABIASZ"
+    local toPay
     if activeTrip then
         local _,earned = tripTotals(activeTrip,todayNoon())
-        payout = money(netPay(activeTrip,earned))
+        payout = money(K.earnedTotal(activeTrip,earned))
+        toPay = T("Do wypłaty")..": "..money(netPay(activeTrip,earned))
         target(18,y,171,76,function() flow="earnings" end)
     end
     target(201,y,171,76,function() openEntryCalendar() end)
-    stat(18,y,"ZAROBIONE",payout)
+    stat(18,y,"ZAROBIONE",payout,nil,nil,nil,toPay)
     box(201,y,171,76,card)
     local function counter(title,marker,rowY,count,color)
         fitLabel(title,215,rowY,12,color,true,76)
@@ -731,7 +785,7 @@ local function drawDashboard(top)
     end
     local trip = activeTrip or {}
     counter("BONUS","★",y+53,#(trip.bonuses or {}),lime)
-    counter("INNE","±",y+31,#(trip.extrasPlus or {})+#(trip.extrasMinus or {}),credit)
+    counter("KOSZTY","±",y+31,#(trip.extrasPlus or {})+#(trip.extrasMinus or {})+#(trip.costsOwn or {}),credit)
     counter("ZALICZKI","−",y+9,#(trip.advances or {}),white)
 
     local short={"pn.","wt.","śr.","czw.","pt.","sob.","nd."}
@@ -741,15 +795,18 @@ local function drawDashboard(top)
     local chosen=dayDate(selected)
     local t=os.date("*t",chosen)
     if monthView then heading=T(months[t.month]).." "..t.year end
+    local nowT=os.date("*t")
+    local away=monthView and (t.month~=nowT.month or t.year~=nowT.year) or (not monthView and weekOffset~=0)
+    local headW=away and 182 or 238
     style.font("HelveticaNeue-Bold")
     local titleSize=20
     style.fontSize(titleSize)
-    while titleSize>14 and textSize(heading)>238 do
+    while titleSize>14 and textSize(heading)>headW do
         titleSize=titleSize-1
         style.fontSize(titleSize)
     end
     label(heading,18,top-280,titleSize,white,true)
-    target(18,top-(monthView and 286 or 312),242,monthView and 44 or 60,function()
+    target(18,top-(monthView and 286 or 312),headW+4,monthView and 44 or 60,function()
         if monthView then
             monthView=false
         elseif activeTrip and not activeTrip.routeWeek then
@@ -766,6 +823,13 @@ local function drawDashboard(top)
     end)
     if not monthView then
         label(os.date("%d.%m",dayDate(1)).." – "..os.date("%d.%m",dayDate(7)),18,top-304,13)
+    end
+    if away then
+        -- „Dziś”: powrót do bieżącego tygodnia lub miesiąca.
+        local y=top-(monthView and 287 or 312)
+        box(206,y,58,44,blue)
+        fitLabel("Dziś",214,y+14,14,white,true,44)
+        target(206,y,58,44,function() focusDate(todayNoon()) end)
     end
     for _,option in ipairs({{270,"‹",-1},{325,"›",1}}) do
         local x,glyph,delta=table.unpack(option)
@@ -795,6 +859,7 @@ local function drawDashboard(top)
         end
         addDailyEntries(otherDays,trip,"extrasPlus")
         addDailyEntries(otherDays,trip,"extrasMinus")
+        addDailyEntries(otherDays,trip,"costsOwn")
     end
     for _,trip in ipairs(K.allTrips()) do collectMarkers(trip) end
     if monthView then
@@ -852,7 +917,14 @@ local function drawMonth(x,top,w,calendar,title,selectDay,bonuses,advances,costs
     label(title,x+12,top-37,20,white,true)
     button(x+10,top-90,37,37,"‹",card,function() monthShift(calendar,-1) end)
     button(x+w-47,top-90,37,37,"›",card,function() monthShift(calendar,1) end)
-    label(T(months[calendar.month]).." "..calendar.year,x+54,top-79,14,white,true)
+    -- „Dziś”: powrót kalendarza do bieżącego miesiąca i dzisiejszego dnia.
+    local nowT=os.date("*t")
+    local away=calendar.year~=nowT.year or calendar.month~=nowT.month
+    button(x+w-117,top-90,64,37,"Dziś",away and blue or card,function()
+        calendar.year,calendar.month=nowT.year,nowT.month
+        if calendar~=entryDraft and selectDay then selectDay(todayNoon()) end
+    end)
+    fitLabel(T(months[calendar.month]).." "..calendar.year,x+54,top-79,14,white,true,w-178)
 
     local first = noon(calendar.year,calendar.month,1)
     local offset = (tonumber(os.date("%w",first))+6)%7
@@ -932,7 +1004,7 @@ local function drawStartDate(x,top,w)
         label(os.date("%d.%m.%Y",conflict.start).." – "..os.date("%d.%m.%Y",conflict.finish),
             x+12,top-467,13,white,true)
     elseif date then
-        button(x+102,top-416,w-112,43,"Potwierdź datę",blue,function() flow="rate" end)
+        button(x+102,top-416,w-112,43,"Potwierdź datę",blue,function() K.afterDate() end)
     end
 end
 
@@ -971,9 +1043,11 @@ local function activateTrip(ongoing)
     if startConflict(trip.start) then return end
     activeTrip=trip
     persistTrips()
-    -- Lista „Przed wyjazdem” znika po starcie trasy (notatki zostają).
-    storage.project["kiero-before-trip"]={}
-    storage.project:flush()
+    -- Lista „Przed wyjazdem” znika po starcie prawdziwej trasy (notatki zostają).
+    if tripDraft.preTrip then
+        storage.project["kiero-before-trip"]={}
+        storage.project:flush()
+    end
     flow,tripDraft,flowError,menu,screen = nil,nil,nil,false,"Pulpit"
 end
 
@@ -1065,7 +1139,10 @@ local function drawRates(x,top,w)
         end)
     end
     if flowError then label(flowError,x+10,top-428,10,orange,true) end
-    button(x+10,top-481,72,42,"Wróć",card,function() flow,flowError="date",nil end)
+    button(x+10,top-481,72,42,"Wróć",card,function()
+        flowError=nil
+        if K.carStep then K.carStep() else flow="date" end
+    end)
     button(x+92,top-481,w-102,42,tripDraft.selected>todayNoon() and "Zaplanuj trasę" or "Dalej",blue,function() activateTrip(false) end)
 end
 
@@ -1179,6 +1256,11 @@ local function closeTrip()
     if not closing[flow] or not tripDraft or not tripDraft.preview then return end
     if finishProblem(tripDraft.selected) then flow="finishDate" return end
     settlementPage = 1
+    -- Trasa dopisana od razu jako zakończona: lista „Przed wyjazdem” znika, jeśli była pokazana.
+    if tripDraft.origin and tripDraft.origin.preTrip then
+        storage.project["kiero-before-trip"]={}
+        storage.project:flush()
+    end
     tripHistory[#tripHistory+1] = tripDraft.preview
     table.sort(tripHistory,function(a,b) return a.start<b.start end)
     receiptTrip = nil
@@ -1251,6 +1333,7 @@ local function centeredButton(x,y,w,title,background,action)
     end
     label(title,x+(w-textSize(title))/2,y+13+(14-size)/2,size,white,true)
     target(x,y,w,43,action)
+    K.captureBack(title,action)
 end
 
 -- Przycisk kategorii notatki: kropka + nazwa; wybrany ma niebieską ramkę.
@@ -1284,17 +1367,27 @@ end
 local function drawCostSign(x,top,w)
     label("Dodatkowe koszty",x+12,top-42,20,white,true)
     label(os.date("%d.%m.%Y",entryDraft.selected),x+12,top-76,14,lime,true)
-    label("Jak zmienić kwotę do wypłaty?",x+12,top-116,14,white,true)
-    local half = (w-28)/2
-    button(x+10,top-179,half,43,"Dodaj",yellow,function()
-        entryDraft.kind=costPlus
-        openEntryForm()
-    end,black)
-    button(x+18+half,top-179,half,43,"Odejmij",routeRed,function()
-        entryDraft.kind=costMinus
-        openEntryForm()
-    end)
-    centeredButton(x+10,top-237,w-20,"Wróć",card,returnFromEntryForm)
+    label("Czyje to pieniądze?",x+12,top-110,14,white,true)
+    local kinds=K.isEmployer() and {costPlus,costMinus} or K.costKinds
+    local y=top-130
+    for _,kind in ipairs(kinds) do
+        local title,sub=kind.add,kind.sub
+        if K.isEmployer() then
+            if kind==costPlus then title,sub="Zwrot dla kierowcy","firma oddaje"
+            else sub="odejmujesz od pensji" end
+        end
+        box(x+10,y-62,w-20,62,card,10)
+        box(x+10,y-62,8,62,kind.stripe,4)
+        fitLabel(title,x+28,y-28,16,white,true,w-50)
+        fitLabel(sub,x+28,y-50,12,muted,true,w-50)
+        local chosen=kind
+        target(x+10,y-62,w-20,62,function()
+            entryDraft.kind=chosen
+            openEntryForm()
+        end)
+        y=y-70
+    end
+    centeredButton(x+10,y-50,w-20,"Wróć",card,returnFromEntryForm)
 end
 
 local function entryButtons(x,y,w,chooseDate)
@@ -1336,6 +1429,7 @@ local function drawEntryCalendar(x,top,w)
         addDailyEntries(advances,trip,"advances")
         addDailyEntries(costs,trip,"extrasPlus")
         addDailyEntries(costs,trip,"extrasMinus")
+        addDailyEntries(costs,trip,"costsOwn")
     end
     local picking = flow=="entryDate" or flow=="costDate" or flow=="noteDate"
     local title = flow=="costDate" and "Dodatkowe koszty" or flow=="noteDate" and "Dodaj notatkę"
@@ -1391,8 +1485,21 @@ local function saveEntry()
 end
 
 local function drawEntryForm(x,top,w)
-    label(entryDraft.kind.add,x+12,top-37,20,white,true)
+    local kind=entryDraft.kind
+    local title=kind.add
+    if K.isEmployer() and kind==costPlus then title="Zwrot dla kierowcy" end
+    fitLabel(title,x+12,top-37,20,white,true,w-24)
     label(os.date("%d.%m.%Y",entryDraft.selected),x+12,top-65,13,lime,true)
+    if kind.hint then
+        -- Wyjaśnienie, co ten rodzaj kosztu robi z wypłatą (2 linie w wolnym miejscu nad klawiaturą).
+        box(x+10,top-240,6,30,kind.stripe,3)
+        style.font("HelveticaNeue-Bold")
+        style.fontSize(11)
+        style.fill(table.unpack(white))
+        style.textAlign(LEFT | TOP)
+        text(T(kind.hint),x+22,top-241,w-34,30)
+        style.textAlign(LEFT | BOTTOM)
+    end
     box(x+10,top-127,w-20,45,card)
     label(entryDraft.amount=="" and "Wpisz kwotę" or moneyInput(entryDraft.amount),x+20,top-111,15,white,true)
     label(entryDraft.kind.note,x+12,top-153,13,white,true)
@@ -1470,7 +1577,9 @@ local function drawEntryList(x,top,w)
             end)
         end
     else
-    label(money((entryDraft.kind==advanceKind or entryDraft.kind==costMinus) and -entry.amount or entry.amount),x+22,top-113,23,lime,true)
+    if entryDraft.kind.stripe then box(x+10,top-210,8,131,entryDraft.kind.stripe,4) end
+    local shown=K.paySign(entryDraft.kind)<0 and -entry.amount or entry.amount
+    label(money(shown),x+22,top-113,23,entryDraft.kind==K.costOwn and white or lime,true)
     label(entryDraft.kind.note,x+22,top-142,12,muted,true)
     style.font("HelveticaNeue")
     style.fontSize(13)
@@ -1534,7 +1643,7 @@ local function drawEarnings(x,top,w)
     local count,earned = tripTotals(activeTrip,todayNoon())
     local bonuses = entryTotal(activeTrip,"bonuses")
     local advances = entryTotal(activeTrip,"advances")
-    local total = earned+bonuses
+    local total = K.earnedTotal(activeTrip,earned)
     local payout = netPay(activeTrip,earned)
     local half = (w-28)/2
     label("Zarobione",x+12,top-72,20,white,true)
@@ -1542,8 +1651,8 @@ local function drawEarnings(x,top,w)
     box(x+18+half,top-167,half,73,card)
     label("DNI W TRASIE",x+19,top-119,10,muted,true)
     label(count,x+19,top-154,20,white,true)
-    label("PO ZALICZKACH",x+27+half,top-119,10,muted,true)
-    local value = money(payout)
+    fitLabel("SUMA ZAROBIONA",x+27+half,top-119,10,muted,true,half-16)
+    local value = money(total)
     style.font("HelveticaNeue-Bold")
     local size = 15
     style.fontSize(size)
@@ -1553,19 +1662,20 @@ local function drawEarnings(x,top,w)
     end
     label(value,x+w-19-textSize(value),top-154,size,lime,true)
 
-    earningsRow(x,top-198,w,"Z dniówek",earned,white,14)
-    earningsRow(x,top-225,w,"+ Bonusy",bonuses,white,14)
+    earningsRow(x,top-192,w,"Z dniówek",earned,white,14)
+    earningsRow(x,top-214,w,"+ Bonusy",bonuses,white,14)
+    earningsRow(x,top-236,w,"− Potrącenia",entryTotal(activeTrip,"extrasMinus"),orange,13)
     style.fill(table.unpack(contactShade))
-    rect(x+16,top-238,w-32,1)
-    earningsRow(x,top-264,w,"= Razem",total,white,15)
-    earningsRow(x,top-292,w,"− Zaliczki",advances,orange,14)
-    earningsRow(x,top-315,w,"Inne (+/−)",entryTotal(activeTrip,"extrasPlus")-entryTotal(activeTrip,"extrasMinus"),credit,13)
+    rect(x+16,top-245,w-32,1)
+    earningsRow(x,top-268,w,"= Suma zarobiona",total,white,15)
+    earningsRow(x,top-291,w,"− Zaliczki",advances,orange,14)
+    earningsRow(x,top-312,w,"+ Koszty do zwrotu",entryTotal(activeTrip,"extrasPlus"),credit,13)
     box(x+10,top-362,w-20,39,card,9)
     earningsRow(x,top-353,w,"Do wypłaty",payout,lime,16)
 
     -- Dodawanie z tego okna: wybór dnia w kalendarzu, potem powrót tutaj.
     local third=(w-36)/3
-    for i,item in ipairs(K.readOnly() and {} or {{"Bonus",bonusKind,yellow,black},{"Zaliczka",advanceKind,routeRed,white},{"Inne",nil,green,white}}) do
+    for i,item in ipairs(K.readOnly() and {} or {{"Bonus",bonusKind,yellow,black},{"Zaliczka",advanceKind,routeRed,white},{"Koszty",nil,green,white}}) do
         button(x+10+(i-1)*(third+8),top-414,third,44,item[1],item[3],function()
             openEntryCalendar("earnings")
             entryDraft.returnAfter="earnings"
@@ -1677,15 +1787,29 @@ local function drawReceipt(x,top,w,trip,closing)
         receiptText(x,y-(index+2)*step,w,rate[1],trip.summary and rate[2] or money(rate[2]),fs)
     end
     receiptRule(x,top-122,w)
-    earningsRow(x,top-147,w,"Dniówki",earned,white,14)
-    local names = {"+ Bonusy","− Zaliczki","+ Inne","− Inne"}
     local red = {255,104,104}
-    local colors = {yellow,red,credit,red}
-    for i,kind in ipairs(allKinds) do
-        local title = T(names[i]).." ("..#(trip[kind.key] or {})..")"
-        earningsRow(x,top-147-i*25,w,title,entryTotal(trip,kind.key),colors[i],14)
+    local function n(kind) return " ("..#(trip[kind.key] or {})..")" end
+    local rows = {
+        {"Dniówki",earned,white},
+        {T("+ Bonusy")..n(bonusKind),entryTotal(trip,"bonuses"),yellow},
+        {T("− Potrącenia")..n(costMinus),entryTotal(trip,"extrasMinus"),red},
+        {"= Suma zarobiona",K.earnedTotal(trip,earned),white,true},
+        {T("− Zaliczki")..n(advanceKind),entryTotal(trip,"advances"),red},
+        {T("+ Koszty do zwrotu")..n(costPlus),entryTotal(trip,"extrasPlus"),credit},
+    }
+    if entryTotal(trip,"costsOwn")>0 then
+        rows[#rows+1]={T("Twój koszt (info)")..n(K.costOwn),entryTotal(trip,"costsOwn"),muted}
     end
-    receiptRule(x,top-261,w)
+    local rowStep = math.floor(124/#rows)
+    for i,row in ipairs(rows) do
+        local ry = top-140-(i-1)*rowStep
+        if row[4] then
+            style.fill(table.unpack(contactShade))
+            rect(x+16,ry+rowStep-5,w-32,1)
+        end
+        earningsRow(x,ry,w,row[1],row[2],row[3],row[4] and 14 or 13)
+    end
+    receiptRule(x,top-263,w)
     box(x+10,top-351,w-20,77,blue,10)
     if not trip.summary and not trip.settled and (trip.received or 0)>0 then
         local total=netPay(trip,earned)
@@ -1698,7 +1822,7 @@ local function drawReceipt(x,top,w,trip,closing)
         label(amount,x+w-22-textSize(amount),top-341,20,white,true)
         return
     end
-    label(trip.summary and "ŁĄCZNIE PO POTRĄCENIACH" or "SUMA DO WYPŁATY",x+22,top-298,13,white,true)
+    label(trip.summary and "ŁĄCZNIE DO WYPŁATY" or "SUMA DO WYPŁATY",x+22,top-298,13,white,true)
     local payout = money(netPay(trip,earned))
     local available = w-44
     if trip.finish and not closing and not trip.summary then
@@ -1721,7 +1845,7 @@ local function drawFinish(x,top,w)
     button(x+10,top-478,72,46,"Anuluj",card,cancelFinish)
     button(x+87,top-478,58,46,"Wróć",card,function() flow=tripDraft.origin and "entryCalendar" or "finishRate" end)
     button(x+150,top-478,w-160,46,tripDraft.origin and "Zapisz trasę" or "Zakończ trasę",orange,function()
-        if tripDraft.origin or tripDraft.notesAsked or K.isEmployer() then closeTrip() else flow="tripNotesAsk" end
+        if tripDraft.origin or tripDraft.notesAsked or K.isEmployer() or K.isBackfill(tripDraft.selected) then closeTrip() else flow="tripNotesAsk" end
     end,ink)
 end
 
@@ -1842,18 +1966,35 @@ function K.listScroll(state,count,rowHeight,high,low)
     return visible
 end
 
--- Start trasy: „Przed wyjazdem” (jeśli są notatki) → lista kontrolna → auto → data i stawka.
+-- Start trasy: data → („Przed wyjazdem” → lista kontrolna, tylko przy prawdziwym wyjeździe)
+-- → auto → stawka. Bezpiecznik: trasy dopisywane wstecz (start wcześniej niż 3 dni przed dziś)
+-- pomijają „Przed wyjazdem” i listę kontrolną.
+K.backfillDays=3
+function K.isBackfill(date)
+    return date and date<todayNoon()-K.backfillDays*86400
+end
 function K.beginStart()
     local today=os.date("*t")
     tripDraft={year=today.year,month=today.month,selected=todayNoon(),rate="",firstRate="",full=true,
         ticks={},scroll={offset=0}}
     flowError=nil
-    if K.isEmployer() then K.afterChecklist() return end
-    if #K.beforeMemos()>0 then flow="beforeTrip" else flow="checklist" end
+    flow="date"
+end
+function K.afterDate()
+    local d=tripDraft
+    d.preTrip=not K.isEmployer() and not K.isBackfill(d.selected)
+    if d.preTrip then
+        if #K.beforeMemos()>0 then flow="beforeTrip" else flow="checklist" end
+    else
+        K.afterChecklist()
+    end
+end
+function K.carBack()
+    if tripDraft and tripDraft.preTrip then flow="checklist" else flow="date" end
 end
 
 function K.afterChecklist()
-    if K.carStep then K.carStep() else flow="date" end
+    if K.carStep then K.carStep() else flow="rate" end
 end
 
 -- Lista notatek z kółkami (Przed wyjazdem i wybór przy końcu trasy).
@@ -1883,7 +2024,7 @@ function K.drawBeforeTrip(x,top,w,launch)
     if launch then
         centeredButton(x+10,K.flowBottom+12,w-20,"OK",blue,function() K.showBefore=false end)
     else
-        centeredButton(x+10,K.flowBottom+12,100,"Anuluj",card,function() flow,tripDraft=nil,nil end)
+        centeredButton(x+10,K.flowBottom+12,100,"Wróć",card,function() flow="date" end)
         centeredButton(x+120,K.flowBottom+12,w-130,"Dalej",blue,function() flow="checklist" end)
     end
 end
@@ -1905,7 +2046,7 @@ function K.drawChecklist(x,top,w)
     local missing={}
     for _,item in ipairs(items) do if not d.ticks[item.id] then missing[#missing+1]=item.name end end
     centeredButton(x+10,K.flowBottom+12,100,"Wróć",card,function()
-        if #K.beforeMemos()>0 then flow="beforeTrip" else flow,tripDraft=nil,nil end
+        if #K.beforeMemos()>0 then flow="beforeTrip" else flow="date" end
     end)
     centeredButton(x+120,K.flowBottom+12,w-130,"Dalej",blue,function()
         if #missing>0 then d.missing=missing flow="checkWarn" else K.afterChecklist() end
@@ -2036,6 +2177,7 @@ function K.drawBackup(top)
     end)
     if b.pending then
         hits={}
+        K.overlayBegin()
         style.fill(0,0,0,155)
         rect(0,0,390,designHeight)
         local data=b.pending.data
@@ -2049,6 +2191,7 @@ function K.drawBackup(top)
         label("Obecne dane zostaną zastąpione.",34,y+78,13,orange,true)
         centeredButton(32,y+15,158,"Wróć",card,function() b.pending=nil end)
         centeredButton(200,y+15,158,"Przywróć",{187,35,57},function() K.restoreBackup(data) end)
+        K.overlayEnd()
     end
 end
 
@@ -2459,18 +2602,18 @@ function K.drawCarStep(x,top,w)
         end
     end
     local third=(w-40)/3
-    centeredButton(x+10,K.flowBottom+12,third,"Wróć",card,function() flow="checklist" end)
+    centeredButton(x+10,K.flowBottom+12,third,"Wróć",card,K.carBack)
     centeredButton(x+20+third,K.flowBottom+12,third,"Pomiń",card,function()
         d.car=nil
-        flow="date"
+        flow="rate"
     end)
     centeredButton(x+30+2*third,K.flowBottom+12,third,"Dalej",blue,function()
-        if reg=="" then d.car=nil flow="date" return end
+        if reg=="" then d.car=nil flow="rate" return end
         local car,isNew=K.addCar(reg)
         car.note=d.carNote or car.note
         d.car=car.reg
         K.saveCars()
-        K.afterCar(car,isNew,function() flow="date" end)
+        K.afterCar(car,isNew,function() flow="rate" end)
     end)
 end
 
@@ -2766,6 +2909,7 @@ function K.drawCarView(top,car,footer)
     centeredButton(18,footer,354,"Wróć",card,function() K.carView=nil end)
     if K.carDelete==car then
         hits={}
+        K.overlayBegin()
         style.fill(0,0,0,155)
         rect(0,0,390,designHeight)
         local by=top-330
@@ -2775,6 +2919,7 @@ function K.drawCarView(top,car,footer)
         for i,line in ipairs(lines) do label(line,34,by+124-(i-1)*18,13,muted) end
         centeredButton(30,by+14,120,"Anuluj",card,function() K.carDelete=nil end)
         centeredButton(158,by+14,202,"Usuń auto",{187,35,57},function() K.deleteCar(car) end)
+        K.overlayEnd()
     end
 end
 
@@ -2826,6 +2971,7 @@ end
 
 local function drawTripFlow(top)
     hits = {}
+    K.overlayBegin()
     style.fill(0,0,0,120)
     rect(0,0,390,designHeight)
     local x,w = 94,278
@@ -2866,6 +3012,11 @@ local function drawTripFlow(top)
     elseif flow=="entryNote" then drawEntryNote(x,top,w)
     elseif flow=="entryList" or flow=="entryDelete" then drawEntryList(x,top,w)
     else drawFinish(x,top,w) end
+    K.overlayEnd(nil,function()
+        if flow=="entryForm" and entryDraft and ((entryDraft.amount or "")~="" or (entryDraft.note or "")~="") then
+            return function() saveEntry() return false end
+        end
+    end)
 end
 
 -- PDF 1.4 z osadzonym fontem (PdfFont.lua: Liberation Sans, Type0 / Identity-H),
@@ -2993,15 +3144,29 @@ local function receiptPDF(trip,asOf)
         row(535-index*spacing,rate[1],trip.summary and rate[2] or money(rate[2]),grey)
     end
     rule(459)
-    row(427,"Dniówki",money(earned))
-    local names = {"Bonusy","Zaliczki","Inne dodatki","Inne potrącenia"}
-    for i,kind in ipairs(allKinds) do
+    local function entryRow(y,kind,title,minus)
         local amount = entryTotal(trip,kind.key)
-        local minus = kind==advanceKind or kind==costMinus
         local sign = minus and "- " or "+ "
         local color = minus and red or positive
         if amount==0 then sign,color="",grey end
-        row(427-33*i,T(names[i]).." ("..#(trip[kind.key] or {})..")",sign..money(amount),color)
+        row(y,T(title).." ("..#(trip[kind.key] or {})..")",sign..money(amount),color)
+    end
+    local own = entryTotal(trip,"costsOwn")
+    local ps = own>0 and 23 or 26
+    local py = 435
+    row(py,"Dniówki",money(earned)) py=py-ps
+    entryRow(py,bonusKind,"Bonusy") py=py-ps
+    entryRow(py,costMinus,"Potrącenia",true) py=py-ps+8
+    emit("0.58 0.64 0.73 RG 0.6 w [] 0 d 101 "..py.." m 494 "..py.." l S")
+    py=py-ps+4
+    write(101,py,"SUMA ZAROBIONA",13,"F2")
+    right(py,money(K.earnedTotal(trip,earned)),14)
+    py=py-ps
+    entryRow(py,advanceKind,K.isEmployer() and "Wypłacone zaliczki" or "Zaliczki",true) py=py-ps
+    entryRow(py,costPlus,"Koszty do zwrotu")
+    if own>0 then
+        py=py-ps
+        row(py,T("Twój koszt (info)").." ("..#(trip.costsOwn or {})..")",money(own),grey)
     end
     rule(268)
     emit(azure.." rg 88 147 419 97 re f")
@@ -3012,7 +3177,7 @@ local function receiptPDF(trip,asOf)
         write(101,165,"POZOSTAŁO",14,"F2","1 1 1")
         right(165,money(total-trip.received),22,"1 1 1")
     else
-    write(101,215,trip.summary and "ŁĄCZNIE PO POTRĄCENIACH" or "SUMA DO WYPŁATY",13,"F2","1 1 1")
+    write(101,215,trip.summary and "ŁĄCZNIE DO WYPŁATY" or "SUMA DO WYPŁATY",13,"F2","1 1 1")
     right(169,money(netPay(trip,earned)),26,"1 1 1")
     end
     rule(121)
@@ -3265,6 +3430,7 @@ end
 
 local function drawRemovalPrompt(top)
     hits={}
+    K.overlayBegin()
     style.fill(0,0,0,155)
     rect(0,0,390,designHeight)
     local y=top-400
@@ -3275,6 +3441,7 @@ local function drawRemovalPrompt(top)
     label("Tej operacji nie można cofnąć.",34,y+74,13,orange,true)
     centeredButton(32,y+15,158,"Wróć",card,function() removal.confirm=false end)
     centeredButton(200,y+15,158,"Usuń",deleteRed,confirmRemoval)
+    K.overlayEnd()
 end
 
 local function drawHistory(top)
@@ -3337,6 +3504,7 @@ end
 
 function K.drawLeavePrompt(top)
     hits={}
+    K.overlayBegin()
     style.fill(0,0,0,155)
     rect(0,0,390,designHeight)
     local p=K.leavePrompt
@@ -3354,6 +3522,7 @@ function K.drawLeavePrompt(top)
         if p.save()~=false then p.proceed() end
     end)
     centeredButton(256,y+15,102,"Wróć",card,function() K.leavePrompt=nil end)
+    K.overlayEnd()
 end
 
 function K.profileChanged()
@@ -3395,12 +3564,13 @@ local function drawChoices(title,items,columns,top,plain)
     if not plain then
         style.fill(0,0,0,150)
         rect(0,0,390,designHeight)
-        target(0,0,390,designHeight,function() end)
+        target(0,0,390,designHeight,function() if K.choicesDismiss then K.choicesDismiss() end end)
     end
     local rows=math.ceil(#items/columns)
     local height=86+rows*51+(items.close and 51 or 0)
     local y=math.min(top-10,designHeight/2+height/2)-height
     box(18,y,354,height,ink)
+    if not plain then target(18,y,354,height,function() end) end
     label(title,34,y+height-44,20,white,true)
     local w=(322-(columns-1)*10)/columns
     for i,item in ipairs(items) do
@@ -3457,6 +3627,7 @@ function K.languageButton(x,y,w,action,shade)
 end
 
 local function drawPicker(top)
+    K.choicesDismiss=function() picker=nil end
     if picker=="lang" then
         drawChoices("Language",languageChoices(function() picker=nil end,function() picker=nil end),2,top)
     elseif picker=="currency" then
@@ -3619,8 +3790,7 @@ local function aggregate(first,last,today)
                 if entry.date>=a and entry.date<=b then
                     entries[#entries+1]=entry
                     sums[kind.key]=(sums[kind.key] or 0)+entry.amount
-                    local negative=kind==advanceKind or kind==costMinus
-                    net=net+(negative and -entry.amount or entry.amount)
+                    net=net+K.paySign(kind)*entry.amount
                 end
             end
         end
@@ -3640,7 +3810,7 @@ local function aggregate(first,last,today)
             for _,kind in ipairs(allKinds) do
                 for _,entry in ipairs(trip[kind.key] or {}) do
                     if entry.date>=trip.start and entry.date<a then
-                        before=before+((kind==advanceKind or kind==costMinus) and -entry.amount or entry.amount)
+                        before=before+K.paySign(kind)*entry.amount
                     end
                 end
             end
@@ -3733,7 +3903,7 @@ function K.exportCSV(data)
         if value:find('[";,\n]') then value='"'..value:gsub('"','""')..'"' end
         return value
     end
-    local header={"Start","Koniec","Dni w trasie","Rejestracja","Stawka dzienna","Dniówki","Bonusy","Zaliczki","Inne dodatki","Inne potrącenia","Do wypłaty","Status"}
+    local header={"Start","Koniec","Dni w trasie","Rejestracja","Stawka dzienna","Dniówki","Bonusy","Potrącenia","Suma zarobiona","Zaliczki","Koszty do zwrotu","Twój koszt","Do wypłaty","Status"}
     local lines={}
     local row={}
     for i,h in ipairs(header) do row[i]=cell(T(h)) end
@@ -3743,12 +3913,14 @@ function K.exportCSV(data)
         local status=r.trip.finish and T(paymentStatus(r.trip)) or T("W trasie")
         lines[#lines+1]=table.concat({
             os.date("%d.%m.%Y",r.a),os.date("%d.%m.%Y",r.b),tostring(r.days),cell(K.tripRegs(r.trip)),
-            amount(r.trip.rate),amount(r.earned),amount(s.bonuses),amount(s.advances),amount(s.extrasPlus),
-            amount(s.extrasMinus),amount(r.net),cell(status)},sep)
+            amount(r.trip.rate),amount(r.earned),amount(s.bonuses),amount(s.extrasMinus),
+            amount(r.earned+(s.bonuses or 0)-(s.extrasMinus or 0)),amount(s.advances),amount(s.extrasPlus),
+            amount(s.costsOwn),amount(r.net),cell(status)},sep)
     end
     lines[#lines+1]=table.concat({cell(T("Razem")),"",tostring(data.days),"","",amount(data.earned),
-        amount(entryTotal(data,"bonuses")),amount(entryTotal(data,"advances")),amount(entryTotal(data,"extrasPlus")),
-        amount(entryTotal(data,"extrasMinus")),amount(data.paid+data.unpaid),""},sep)
+        amount(entryTotal(data,"bonuses")),amount(entryTotal(data,"extrasMinus")),amount(K.earnedTotal(data,data.earned)),
+        amount(entryTotal(data,"advances")),amount(entryTotal(data,"extrasPlus")),amount(entryTotal(data,"costsOwn")),
+        amount(data.paid+data.unpaid),""},sep)
     local name=T("Podsumowanie").."_"..receiptFilename(data,data.finish):gsub("%.pdf$",".csv")
     K.shareData(name,function() return "\239\187\191"..table.concat(lines,"\r\n").."\r\n" end,"text/csv")
 end
@@ -4089,14 +4261,63 @@ local function drawMemoPage(top)
             label(lines[k]..(k==2 and #lines>2 and "…" or ""),32,by+42-(k-1)*21,14,item.done and muted or white)
         end
         end
-        target(18,by,354,99,function() m.item=item m.saved=scroll.offset scroll.offset=0 end)
+        if m.bulk then
+            local on=m.bulk[item]
+            if on then
+                style.noFill() style.stroke(0,122,255) style.strokeWidth(3)
+                rect(18,by,354,99,14)
+                style.noStroke()
+            end
+            K.checkCircle(352,by+74,on)
+            target(18,by,354,99,function() m.bulk[item]=not m.bulk[item] or nil end)
+        else
+            target(18,by,354,99,function() m.item=item m.saved=scroll.offset scroll.offset=0 end)
+        end
     end
     if scroll.limit>0 then
         local track=scroll.high-scroll.low
         local thumb=math.max(15,track*visible/#list)
         box(378,scroll.high-thumb-(track-thumb)*scroll.offset/scroll.limit,3,thumb,muted,1)
     end
-    centeredButton(18,footer,354,"Dodaj",blue,function() memoPicker("new",m.filter or todayNoon()) end)
+    if m.bulk then
+        -- Hurtowe usuwanie: zaznaczanie kółkami, „Zaznacz wszystkie” działa z filtrami.
+        local count=0
+        for _ in pairs(m.bulk) do count=count+1 end
+        local all=#list>0
+        for _,item in ipairs(list) do if not m.bulk[item] then all=false end end
+        centeredButton(18,footer,100,"Anuluj",ink,function() m.bulk=nil end)
+        centeredButton(126,footer,122,all and "Odznacz" or "Zaznacz wszystkie",card,function()
+            if all then m.bulk={} else for _,item in ipairs(list) do m.bulk[item]=true end end
+        end)
+        centeredButton(256,footer,116,TF("Usuń (%d)",count),count>0 and deleteRed or card,function()
+            if count>0 then m.bulkConfirm=count end
+        end)
+        if m.bulkConfirm then
+            hits={}
+            K.overlayBegin()
+            style.fill(0,0,0,155)
+            rect(0,0,390,designHeight)
+            local py=top-400
+            box(18,py,354,160,ink)
+            label(TP(m.bulkConfirm,"Usunąć %d notatkę?","Usunąć %d notatki?","Usunąć %d notatek?"),34,py+118,19,white,true)
+            label("Przypomnienia w Kalendarzu pozostaną.",34,py+88,13,muted)
+            centeredButton(32,py+15,158,"Wróć",card,function() m.bulkConfirm=nil end)
+            centeredButton(200,py+15,158,"Usuń",deleteRed,function()
+                for i=#memos,1,-1 do
+                    if m.bulk[memos[i]] then table.remove(memos,i) end
+                end
+                saveMemos()
+                m.bulk,m.bulkConfirm=nil,nil
+                scroll.offset=0
+            end)
+            K.overlayEnd()
+        end
+        return
+    end
+    centeredButton(18,footer,173,"Dodaj",blue,function() memoPicker("new",m.filter or todayNoon()) end)
+    centeredButton(199,footer,173,"Usuń",#memos>0 and deleteRed or card,function()
+        if #memos>0 then m.bulk={} end
+    end)
 end
 
 -- Wspólny podgląd i podpis. Przed zapisem zdjęcia pozostają w pamięci.
@@ -4634,6 +4855,7 @@ drawAction=function(top,action)
     -- CMR z galerii: oryginał czy skan (czarno-biały wydruk).
     if batch.galleryAsk then
         hits={}
+        K.overlayBegin()
         style.fill(0,0,0,140)
         rect(0,0,390,designHeight)
         local py=top-330
@@ -4649,6 +4871,7 @@ drawAction=function(top,action)
             addFromGallery(batch,"gallery")
         end)
         centeredButton(34,py+4,322,"Anuluj",card,function() batch.galleryAsk=nil end)
+        K.overlayEnd()
     end
 end
 
@@ -5101,18 +5324,19 @@ function K.repRows(first,last)
     local r=K.repState()
     local key=first..":"..last..":"..r.sort..tostring(r.desc)
     if r.cache and r.cacheKey==key then return r.cache end
-    local rows,total={},{days=0,trips=0,earned=0,bonuses=0,advances=0,plus=0,minus=0,net=0}
+    local rows,total={},{days=0,trips=0,earned=0,bonuses=0,advances=0,plus=0,minus=0,net=0,gross=0}
     for _,d in ipairs(K.sortedDrivers(true)) do
         if r.sel[d.id] then
             local data=K.aggregateFor(d,first,last,todayNoon())
             local row={d=d,days=data.days,trips=data.trips,earned=data.earned,
                 bonuses=entryTotal(data,"bonuses"),advances=entryTotal(data,"advances"),
-                plus=entryTotal(data,"extrasPlus"),minus=entryTotal(data,"extrasMinus"),net=data.paid+data.unpaid}
+                plus=entryTotal(data,"extrasPlus"),minus=entryTotal(data,"extrasMinus"),net=data.paid+data.unpaid,
+                gross=K.earnedTotal(data,data.earned)}
             rows[#rows+1]=row
             for k in pairs(total) do total[k]=total[k]+row[k] end
         end
     end
-    local field={name=nil,net="net",bonuses="bonuses",advances="advances",days="days"}
+    local field={name=nil,net="gross",bonuses="bonuses",advances="advances",days="days"}
     table.sort(rows,function(a,b)
         local fa=field[r.sort]
         if fa and a[fa]~=b[fa] then
@@ -5197,14 +5421,18 @@ function K.drawReports(top)
     box(18,y-96,354,96,ink)
     label("RAZEM",32,y-22,11,muted,true)
     style.font("HelveticaNeue-Bold")
-    style.fontSize(20)
-    local v=money(tot.net)
-    label(v,358-textSize(v),y-30,20,lime,true)
+    style.fontSize(18)
+    local v=T("Do wypłaty")..": "..money(tot.net)
+    label(v,358-textSize(v),y-24,18,lime,true)
     label(TP(tot.trips,"%d trasa","%d trasy","%d tras").." · "..TP(tot.days,"%d dzień","%d dni","%d dni"),32,y-44,13,white,true)
+    style.fontSize(13)
+    local g=T("Suma zarobiona")..": "..money(tot.gross)
+    label(g,358-textSize(g),y-44,13,white,true)
     label(T("Dniówki")..": "..money(tot.earned),32,y-64,12,muted,true)
     label(T("Bonusy")..": "..money(tot.bonuses),200,y-64,12,yellow,true)
     label(T("Wypłacone zaliczki")..": "..money(tot.advances),32,y-84,12,orange,true)
-    label(T("Inne")..": "..money(tot.plus-tot.minus),250,y-84,12,credit,true)
+    local c=T("Zwroty")..": "..moneyShort(tot.plus).." · "..T("Potrącenia")..": "..moneyShort(tot.minus)
+    fitLabel(c,200,y-84,12,credit,true,160)
     y=y-104
     -- Sortowanie.
     label("Sortuj:",18,y-16,12,muted,true)
@@ -5238,9 +5466,9 @@ function K.drawReports(top)
         label(shortenedNote(name,200,14,true),30,ry+32,14,white,true)
         style.font("HelveticaNeue-Bold")
         style.fontSize(15)
-        local nv=money(row.net)
-        label(nv,360-textSize(nv),ry+31,15,lime,true)
-        local line=TP(row.days,"%d dzień","%d dni","%d dni").." · "..T("Bonusy")..": "..moneyShort(row.bonuses).." · "..T("Zaliczki")..": "..moneyShort(row.advances)
+        local nv=money(row.gross)
+        label(nv,360-textSize(nv),ry+31,15,white,true)
+        local line=TP(row.days,"%d dzień","%d dni","%d dni").." · "..T("Zaliczki")..": "..moneyShort(row.advances).." · "..T("Do wypłaty")..": "..moneyShort(row.net)
         label(shortenedNote(line,330,11,true),30,ry+12,11,muted,true)
         target(18,ry+4,354,52,function()
             -- Raport tego kierowcy za ten sam okres.
@@ -5265,7 +5493,7 @@ function K.exportReportCSV(rows,tot,first,last,title)
         return value
     end
     local lines={cell(K.empData().company)..sep..cell(os.date("%d.%m.%Y",first).." – "..os.date("%d.%m.%Y",last))}
-    local header={"Kierowca","Rejestracja","Notatka","Status","Trasy","Dni w trasie","Dniówki","Bonusy","Wypłacone zaliczki","Inne dodatki","Inne potrącenia","Do wypłaty"}
+    local header={"Kierowca","Rejestracja","Notatka","Status","Trasy","Dni w trasie","Dniówki","Bonusy","Potrącenia","Suma zarobiona","Wypłacone zaliczki","Koszty do zwrotu","Do wypłaty"}
     local row={}
     for i,h in ipairs(header) do row[i]=cell(T(h)) end
     lines[#lines+1]=table.concat(row,sep)
@@ -5273,11 +5501,11 @@ function K.exportReportCSV(rows,tot,first,last,title)
     for _,r in ipairs(rows) do
         local d=r.d
         lines[#lines+1]=table.concat({cell(K.driverLabel(d)),cell(d.reg),cell(d.note),cell(T(status[d.state])),
-            tostring(r.trips),tostring(r.days),amount(r.earned),amount(r.bonuses),amount(r.advances),
-            amount(r.plus),amount(r.minus),amount(r.net)},sep)
+            tostring(r.trips),tostring(r.days),amount(r.earned),amount(r.bonuses),amount(r.minus),
+            amount(r.gross),amount(r.advances),amount(r.plus),amount(r.net)},sep)
     end
     lines[#lines+1]=table.concat({cell(T("Razem")),"","","",tostring(tot.trips),tostring(tot.days),amount(tot.earned),
-        amount(tot.bonuses),amount(tot.advances),amount(tot.plus),amount(tot.minus),amount(tot.net)},sep)
+        amount(tot.bonuses),amount(tot.minus),amount(tot.gross),amount(tot.advances),amount(tot.plus),amount(tot.net)},sep)
     local name="KierO_raport_"..os.date("%d%m%y",first).."_"..os.date("%d%m%y",last)..".csv"
     K.shareData(name,function() return "\239\187\191"..table.concat(lines,"\r\n").."\r\n" end,"text/csv")
 end

@@ -524,3 +524,35 @@
 524|+ Dodaj kierowcę
 525|Raporty
 526|FIRMA
+527|Suma zarobiona
+528|SUMA ZAROBIONA
+529|ŁĄCZNIE DO WYPŁATY
+530|KOSZTY
+531|Koszty
+532|Koszt do zwrotu
+533|Koszty do zwrotu
+534|+ Koszty do zwrotu
+535|Twój koszt
+536|Twój koszt (info)
+537|Potrącenie
+538|Potrącenia
+539|− Potrącenia
+540|= Suma zarobiona
+541|Zwrot dla kierowcy
+542|Zwroty
+543|Zapisz koszt
+544|firma oddaje
+545|nikt nie oddaje
+546|firma odejmuje od pensji
+547|odejmujesz od pensji
+548|Czyje to pieniądze?
+549|Kwotę doliczymy do „Do wypłaty”. Zarobek się nie zmienia.
+550|Kwotę odejmiemy od zarobku i od „Do wypłaty”.
+551|Tylko zapis Twoich wydatków. Wypłata i zarobek się nie zmieniają.
+552|Dziś
+553|Zaznacz wszystkie
+554|Odznacz
+555|Usunąć %d notatkę?
+556|Usunąć %d notatki?
+557|Usunąć %d notatek?
+558|Przypomnienia w Kalendarzu pozostaną.

@@ -524,3 +524,35 @@
 524|+ Adicionar motorista
 525|Relatórios
 526|EMPRESA
+527|Total ganho
+528|TOTAL GANHO
+529|TOTAL A PAGAR
+530|CUSTOS
+531|Custos
+532|Custo a reembolsar
+533|Custos a reembolsar
+534|+ Custos a reembolsar
+535|O seu custo
+536|O seu custo (info)
+537|Desconto
+538|Descontos
+539|− Descontos
+540|= Total ganho
+541|Reembolso ao motorista
+542|Reembolsos
+543|Guardar custo
+544|a empresa devolve
+545|ninguém devolve
+546|a empresa desconta do salário
+547|desconta do salário
+548|De quem é o dinheiro?
+549|O valor soma-se a «A pagar». Os ganhos não mudam.
+550|O valor é descontado dos ganhos e de «A pagar».
+551|Apenas registo das suas despesas. Pagamento e ganhos não mudam.
+552|Hoje
+553|Selecionar tudo
+554|Desmarcar
+555|Eliminar %d nota?
+556|Eliminar %d notas?
+557|Eliminar %d notas?
+558|Os lembretes no calendário ficam.

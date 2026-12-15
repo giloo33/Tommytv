@@ -524,3 +524,35 @@
 524|+ Add driver
 525|Reports
 526|COMPANY
+527|Total earned
+528|TOTAL EARNED
+529|TOTAL TO PAY
+530|COSTS
+531|Costs
+532|Refundable cost
+533|Refundable costs
+534|+ Refundable costs
+535|Your cost
+536|Your cost (info)
+537|Deduction
+538|Deductions
+539|− Deductions
+540|= Total earned
+541|Refund to driver
+542|Refunds
+543|Save cost
+544|the company pays back
+545|nobody pays back
+546|the company deducts it from pay
+547|you deduct it from pay
+548|Whose money is it?
+549|The amount is added to "To pay". Earnings don't change.
+550|The amount is deducted from earnings and from "To pay".
+551|Just a record of your spending. Pay and earnings don't change.
+552|Today
+553|Select all
+554|Deselect
+555|Delete %d note?
+556|Delete %d notes?
+557|Delete %d notes?
+558|Calendar reminders will stay.

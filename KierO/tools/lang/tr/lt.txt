@@ -524,3 +524,35 @@
 524|+ Pridėti vairuotoją
 525|Ataskaitos
 526|ĮMONĖ
+527|Iš viso uždirbta
+528|IŠ VISO UŽDIRBTA
+529|IŠ VISO MOKĖTI
+530|IŠLAIDOS
+531|Išlaidos
+532|Grąžintinos išlaidos
+533|Grąžintinos išlaidos
+534|+ Grąžintinos išlaidos
+535|Jūsų išlaidos
+536|Jūsų išlaidos (info)
+537|Išskaita
+538|Išskaitos
+539|− Išskaitos
+540|= Iš viso uždirbta
+541|Grąžinimas vairuotojui
+542|Grąžinimai
+543|Išsaugoti
+544|įmonė grąžina
+545|niekas negrąžina
+546|įmonė išskaičiuoja iš atlyginimo
+547|išskaičiuojate iš atlyginimo
+548|Kieno tai pinigai?
+549|Suma pridedama prie „Mokėti“. Uždarbis nesikeičia.
+550|Suma atimama iš uždarbio ir iš „Mokėti“.
+551|Tik jūsų išlaidų įrašas. Išmoka ir uždarbis nesikeičia.
+552|Šiandien
+553|Pažymėti visus
+554|Atžymėti
+555|Ištrinti %d pastabą?
+556|Ištrinti %d pastabas?
+557|Ištrinti %d pastabų?
+558|Kalendoriaus priminimai liks.

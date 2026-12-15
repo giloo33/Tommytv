@@ -524,3 +524,35 @@
 524|+ Fahrer hinzufügen
 525|Berichte
 526|FIRMA
+527|Verdienst gesamt
+528|VERDIENST GESAMT
+529|GESAMT AUSZUZAHLEN
+530|KOSTEN
+531|Kosten
+532|Erstattungsfähige Kosten
+533|Erstattungsfähige Kosten
+534|+ Erstattungsfähige Kosten
+535|Deine Kosten
+536|Deine Kosten (Info)
+537|Abzug
+538|Abzüge
+539|− Abzüge
+540|= Verdienst gesamt
+541|Erstattung an Fahrer
+542|Erstattungen
+543|Kosten speichern
+544|die Firma erstattet
+545|niemand erstattet
+546|die Firma zieht es vom Lohn ab
+547|du ziehst es vom Lohn ab
+548|Wessen Geld ist das?
+549|Der Betrag kommt zu „Auszuzahlen“ hinzu. Der Verdienst bleibt gleich.
+550|Der Betrag wird vom Verdienst und von „Auszuzahlen“ abgezogen.
+551|Nur ein Eintrag deiner Ausgaben. Auszahlung und Verdienst bleiben gleich.
+552|Heute
+553|Alle auswählen
+554|Abwählen
+555|%d Notiz löschen?
+556|%d Notizen löschen?
+557|%d Notizen löschen?
+558|Kalendererinnerungen bleiben erhalten.

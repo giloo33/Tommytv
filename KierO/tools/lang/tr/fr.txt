@@ -524,3 +524,35 @@
 524|+ Ajouter un chauffeur
 525|Rapports
 526|ENTREPRISE
+527|Total gagné
+528|TOTAL GAGNÉ
+529|TOTAL À PAYER
+530|FRAIS
+531|Frais
+532|Frais à rembourser
+533|Frais à rembourser
+534|+ Frais à rembourser
+535|Votre dépense
+536|Votre dépense (info)
+537|Retenue
+538|Retenues
+539|− Retenues
+540|= Total gagné
+541|Remboursement au chauffeur
+542|Remboursements
+543|Enregistrer
+544|l'entreprise rembourse
+545|personne ne rembourse
+546|l'entreprise le retient sur le salaire
+547|vous le retenez sur le salaire
+548|À qui est cet argent ?
+549|Le montant s'ajoute au « À payer ». Le gain ne change pas.
+550|Le montant est déduit du gain et du « À payer ».
+551|Simple relevé de vos dépenses. Paie et gain ne changent pas.
+552|Auj.
+553|Tout sélectionner
+554|Désélectionner
+555|Supprimer %d note ?
+556|Supprimer %d notes ?
+557|Supprimer %d notes ?
+558|Les rappels du calendrier restent.

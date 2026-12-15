@@ -524,3 +524,35 @@
 524|+ Şoför ekle
 525|Raporlar
 526|FİRMA
+527|Toplam kazanç
+528|TOPLAM KAZANÇ
+529|TOPLAM ÖDENECEK
+530|MASRAFLAR
+531|Masraflar
+532|İade edilecek masraf
+533|İade edilecek masraflar
+534|+ İade edilecek masraflar
+535|Kendi masrafın
+536|Kendi masrafın (bilgi)
+537|Kesinti
+538|Kesintiler
+539|− Kesintiler
+540|= Toplam kazanç
+541|Şoföre iade
+542|İadeler
+543|Masrafı kaydet
+544|firma geri öder
+545|kimse geri ödemez
+546|firma maaştan keser
+547|maaştan kesersiniz
+548|Bu para kimin?
+549|Tutar „Ödenecek“e eklenir. Kazanç değişmez.
+550|Tutar kazançtan ve „Ödenecek“ten düşülür.
+551|Sadece harcama kaydı. Ödeme ve kazanç değişmez.
+552|Bugün
+553|Tümünü seç
+554|Seçimi kaldır
+555|%d not silinsin mi?
+556|%d not silinsin mi?
+557|%d not silinsin mi?
+558|Takvimdeki hatırlatıcılar kalır.
