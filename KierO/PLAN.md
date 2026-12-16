@@ -545,3 +545,10 @@ Pytania:
     - „Ignoruj” (na dole) – pokaże się znowu przy następnym uruchomieniu.
   - jedna notatka → od razu pełny tekst z tymi dwoma przyciskami.
 - Lista znika, gdy wszystkie przypomnienia są usunięte lub zignorowane w tym uruchomieniu.
+
+## AT. Profil – „Wróć” na dole zamiast domku (16.12.2026) – czeka na „wprowadź”
+- Ekran Profil (ustawienia: język, nazwa firmy / imię i nazwisko itd.), w trybie kierowcy i pracodawcy.
+- Usuwamy ikonę domku w prawym górnym rogu.
+- Na samym dole duży przycisk „Wróć” (powrót do pulpitu), jak na pozostałych ekranach.
+- Zasada na przyszłość: wszędzie „Wróć” na dole zamiast domku u góry (sprawdzić pozostałe ekrany z domkiem).
+- Licznik wersji próbnej pracodawcy (7 dni) w Profilu – część sekcji T (licencje), robimy na końcu razem ze zmianami w konsoli Google Play.
