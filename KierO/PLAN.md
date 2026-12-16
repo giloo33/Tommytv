@@ -376,3 +376,17 @@ Pytania:
   podgląd zdjęcia w CMR i fotki, tryby zaznaczania do usuwania (Anuluj / Wróć).
 - Menu pracodawcy (•••) gdy otwarty jest kierowca: grupa FIRMA (z „Pulpit firmy”) na samą górę,
   pod nią grupa kierowcy (Pulpit, Start/Koniec trasy, Historia tras, Podsumowanie), potem Notatki, Ustawienia.
+
+## AB. BŁĄD: to samo auto u dwóch kierowców (pracodawca) (16.12.2026) – czeka na „wprowadź”
+- Sprawdzone w kodzie: przy kartach jest kontrola („KARTA PRZYPISANA DO INNEGO KIEROWCY”),
+  przy autach jej nie ma – pracodawca może dać jedno auto dwóm kierowcom naraz.
+- Poprawka (wzór jak przy kartach):
+  - Na liście aut przy wyborze (start trasy kierowcy, zmiana auta w trasie, edycja kierowcy)
+    pod zajętym autem mały pomarańczowy dopisek „Kierowca: Adam K.”.
+  - Auto zajęte = inny kierowca jest nim teraz w trasie (ostatnie auto aktywnej trasy)
+    albo ma je przypisane w danych kierowcy.
+  - Dotknięcie zajętego auta → okno „AUTO UŻYWA INNY KIEROWCA” + rejestracja + nazwisko:
+    - inny kierowca W TRASIE tym autem → tylko „Wróć” (blokada);
+    - inny kierowca w domu, auto tylko przypisane → „Przenieś do tego kierowcy” / „Wróć”.
+  - To samo sprawdzenie, gdy rejestrację wpisze się ręcznie i naciśnie „Dalej”.
+- Tylko tryb pracodawcy (kierowca ma swoje auta tylko dla siebie).
