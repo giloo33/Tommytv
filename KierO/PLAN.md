@@ -601,3 +601,12 @@ Pytania:
 - Dodatkowo cienka stopka na dole Profilu, nad „Wróć”, małym szarym drukiem:
   „KierO 1.0 (23) · © 2026 Kreatywny Tomek Games”.
 - Numer wersji brany automatycznie z buildu (version_name + version_code).
+
+## AY. Profil – stopka koliduje z przyciskiem „Pełna wersja”; polityka prywatności (16.12.2026) – czeka na „wprowadź”
+- W wersji próbnej pod przyciskami Profilu jest przycisk „Pełna wersja · próba X dni”; nowa stopka „KierO 1.0 (24) · © 2026 …” nachodzi na niego (nie mieści się).
+- Zmiana: usuwamy stopkę z dołu Profilu – wersja i © zostają tylko w oknie „O aplikacji”. Przycisk „Pełna wersja” zostaje.
+- Polityka prywatności:
+  - w oknie „O aplikacji” przycisk/link „Polityka prywatności” (otwiera stronę w przeglądarce),
+  - ten sam adres w Google Play Console (wymagany),
+  - treść: dane tylko w telefonie, aplikacja nic nie wysyła, zdjęcia/PDF wysyła tylko użytkownik przez wybraną aplikację, zakupy obsługuje Google Play, kontakt tom.ortyl@icloud.com,
+  - strona: do ustalenia (np. GitHub Pages).
