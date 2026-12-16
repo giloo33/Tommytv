@@ -581,3 +581,9 @@ Pytania:
 2. Pracodawca → kierowca → Historia tras: na górze, nad listą tras, czarny pasek z imieniem i nazwiskiem oglądanego kierowcy
    (jak w nagłówkach innych ekranów), żeby było wiadomo, czyją historię się przegląda.
    Podsumowanie – bez zmian (nazwisko już jest w spisie).
+
+## AW. Kalendarz miesięczny zawsze po uruchomieniu (16.12.2026) – czeka na „wprowadź”
+- Po uruchomieniu aplikacji (po oknach ostrzeżeń / przypomnień) pierwszy ekran – pulpit kierowcy i pulpit firmy –
+  zawsze pokazuje kalendarz miesięczny.
+- Nawet jeśli przed zamknięciem aplikacji był ustawiony widok tygodniowy, przy następnym starcie wraca miesięczny.
+- W trakcie pracy przełączanie na tygodniowy działa jak dziś (pracodawca: wybór zostaje przy przechodzeniu między kierowcami do końca uruchomienia).
