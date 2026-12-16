@@ -677,3 +677,16 @@
 677|Bir mod seç
 678|Baştan başlansın mı?
 679|Ödendi
+680|Firma
+681|FİRMA NOTLARI
+682|Firma takvimi
+683|Notlar
+684|ARACI BAŞKA SÜRÜCÜ KULLANIYOR
+685|Önce seferini bitirin veya aracını değiştirin.
+686|Hoş geldin, %s!
+687|Hoş geldiniz, %s yöneticisi!
+688|Başlangıç için menüde Araçlar ve Belgeler sekmelerini geçerlilik tarihleriyle (muayene, ehliyet, kartlar) doldurmanızı öneririz (zorunlu değildir). KierO bir şeyin süresi dolmadan sizi uyarır, her sefer için aracı ve kartı tek dokunuşla seçersiniz.
+689|Geçmiş seferleri de, bir yılın tamamı için bile ekleyebilir ve kazancınızın tam dökümünü görebilirsiniz.
+690|Her şeyi üç nokta ••• menüsünde bulabilirsiniz.
+691|Başlangıç için menüde Araçlar ve Kartlar sekmelerini muayene ve geçerlilik tarihleriyle doldurmanızı öneririz (zorunlu değildir). KierO süreleri sizin için takip eder.
+692|Ardından sürücü ekleyip onlara araç ve kart atayabilirsiniz. Her yeni seferde her şey elinizin altında olur.

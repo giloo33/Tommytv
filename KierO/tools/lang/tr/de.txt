@@ -677,3 +677,16 @@
 677|Modus wählen
 678|Neu beginnen?
 679|Ausgezahlt
+680|Firma
+681|FIRMENNOTIZEN
+682|Firmenkalender
+683|Notizen
+684|FAHRZEUG NUTZT EIN ANDERER FAHRER
+685|Beende zuerst seine Tour oder ändere sein Fahrzeug.
+686|Willkommen, %s!
+687|Willkommen, Chef von %s!
+688|Für den Anfang empfehlen wir, im Menü die Bereiche Fahrzeuge und Dokumente auszufüllen (nicht verpflichtend), mit Ablaufdaten (Fahrzeugprüfung, Führerschein, Karten). KierO erinnert dich rechtzeitig, und für jede Tour wählst du Fahrzeug und Karte mit einem Tipp.
+689|Du kannst Touren auch rückwirkend eintragen, sogar für ein ganzes Jahr, und hast eine vollständige Übersicht deiner Verdienste.
+690|Alles findest du im Menü unter den drei Punkten •••.
+691|Für den Anfang empfehlen wir, im Menü die Bereiche Fahrzeuge und Karten auszufüllen (nicht verpflichtend), mit Prüf- und Ablaufdaten. KierO behält die Fristen für dich im Blick.
+692|Danach kannst du Fahrer hinzufügen und ihnen Fahrzeuge und Karten zuweisen. Bei jeder weiteren Tour ist alles griffbereit.

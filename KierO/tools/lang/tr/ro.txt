@@ -677,3 +677,16 @@
 677|Alege modul
 678|Începi din nou?
 679|Plătit
+680|Firmă
+681|NOTIȚE FIRMĂ
+682|Calendarul firmei
+683|Notițe
+684|VEHICUL FOLOSIT DE ALT ȘOFER
+685|Mai întâi încheie cursa lui sau schimbă-i vehiculul.
+686|Bun venit, %s!
+687|Bun venit, șef al %s!
+688|Pentru început, îți sugerăm să completezi în meniu filele Vehicule și Documente (nu este obligatoriu), cu datele de valabilitate (ITP, permis, carduri). KierO îți va aminti înainte să expire ceva, iar pentru fiecare cursă alegi vehiculul și cardul dintr-o atingere.
+689|Poți completa și curse din trecut, chiar pe un an întreg, și ai situația completă a câștigurilor.
+690|Găsești totul în meniul cu trei puncte •••.
+691|Pentru început, îți sugerăm să completezi în meniu filele Vehicule și Carduri (nu este obligatoriu), cu datele ITP și de valabilitate. KierO va urmări termenele în locul tău.
+692|Apoi poți adăuga șoferi și le poți atribui vehicule și carduri. La fiecare cursă vei avea totul la îndemână.

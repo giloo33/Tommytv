@@ -677,3 +677,16 @@
 677|Izaberi režim
 678|Početi ispočetka?
 679|Isplaćeno
+680|Firma
+681|BELEŠKE FIRME
+682|Kalendar firme
+683|Beleške
+684|VOZILO KORISTI DRUGI VOZAČ
+685|Prvo završi njegovu turu ili mu promeni vozilo.
+686|Dobro došao, %s!
+687|Dobro došao, šefe firme %s!
+688|Za početak predlažemo da u meniju popuniš kartice Vozila i Dokumenti (nije obavezno), sa datumima važenja (tehnički pregled, vozačka, kartice). KierO će te podsetiti pre nego što nešto istekne, a za svaku turu biraš vozilo i karticu jednim dodirom.
+689|Ture možeš unositi i unazad, čak za celu godinu, i imati potpun pregled zarade.
+690|Sve ćeš naći u meniju ispod tri tačke •••.
+691|Za početak predlažemo da u meniju popuniš kartice Vozila i Kartice (nije obavezno), sa datumima pregleda i važenja. KierO će paziti na rokove umesto tebe.
+692|Zatim možeš dodati vozače i dodeliti im vozila i kartice. Za svaku sledeću turu sve će biti pri ruci.

@@ -677,3 +677,16 @@
 677|Scegli una modalità
 678|Ricominciare?
 679|Pagato
+680|Azienda
+681|NOTE AZIENDALI
+682|Calendario aziendale
+683|Note
+684|VEICOLO USATO DA UN ALTRO AUTISTA
+685|Prima chiudi il suo viaggio o cambiagli il veicolo.
+686|Benvenuto, %s!
+687|Benvenuto, titolare di %s!
+688|Per iniziare ti suggeriamo di compilare nel menu le schede Veicoli e Documenti (non è obbligatorio), con le date di scadenza (revisione, patente, carte). KierO ti avviserà prima di ogni scadenza e sceglierai veicolo e carta di ogni viaggio con un tocco.
+689|Puoi anche inserire viaggi passati, persino di un anno intero, e avere il dettaglio completo dei guadagni.
+690|Trovi tutto nel menu sotto i tre puntini •••.
+691|Per iniziare ti suggeriamo di compilare nel menu le schede Veicoli e Carte (non è obbligatorio), con le date di revisione e scadenza. KierO terrà d'occhio le scadenze per te.
+692|Poi puoi aggiungere gli autisti e assegnare loro veicoli e carte. Per ogni viaggio avrai tutto a portata di mano.

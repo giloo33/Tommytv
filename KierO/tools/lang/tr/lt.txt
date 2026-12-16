@@ -677,3 +677,16 @@
 677|Pasirink režimą
 678|Pradėti iš naujo?
 679|Išmokėta
+680|Įmonė
+681|ĮMONĖS PASTABOS
+682|Įmonės kalendorius
+683|Pastabos
+684|AUTOMOBILĮ NAUDOJA KITAS VAIRUOTOJAS
+685|Pirmiausia užbaikite jo reisą arba pakeiskite automobilį.
+686|Sveiki, %s!
+687|Sveiki, %s vadove!
+688|Pradžiai siūlome meniu užpildyti skiltis Automobiliai ir Dokumentai (tai neprivaloma) su galiojimo datomis (techninė apžiūra, vairuotojo pažymėjimas, kortelės). KierO primins dar prieš baigiantis galiojimui, o kiekvienam reisui automobilį ir kortelę pasirinksite vienu prisilietimu.
+689|Reisus galite įvesti ir atgaline data, net už visus metus, ir matyti visą uždarbio suvestinę.
+690|Viską rasite meniu po trimis taškais •••.
+691|Pradžiai siūlome meniu užpildyti skiltis Automobiliai ir Kortelės (tai neprivaloma) su apžiūrų ir galiojimo datomis. KierO stebės terminus už jus.
+692|Tada galite pridėti vairuotojų ir priskirti jiems automobilius bei korteles. Kiekvienam reisui viskas bus po ranka.

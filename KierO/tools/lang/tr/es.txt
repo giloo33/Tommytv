@@ -677,3 +677,16 @@
 677|Elige un modo
 678|¿Empezar de nuevo?
 679|Pagado
+680|Empresa
+681|NOTAS DE LA EMPRESA
+682|Calendario de la empresa
+683|Notas
+684|VEHÍCULO USADO POR OTRO CONDUCTOR
+685|Primero termina su viaje o cámbiale el vehículo.
+686|¡Bienvenido, %s!
+687|¡Bienvenido, jefe de %s!
+688|Para empezar, te sugerimos completar en el menú las pestañas Vehículos y Documentos (no es obligatorio), con las fechas de caducidad (ITV, permiso de conducir, tarjetas). KierO te avisará antes de que algo caduque y elegirás el vehículo y la tarjeta de cada viaje con un toque.
+689|También puedes añadir viajes pasados, incluso de todo un año, y tener el desglose completo de tus ganancias.
+690|Encontrarás todo en el menú de los tres puntos •••.
+691|Para empezar, te sugerimos completar en el menú las pestañas Vehículos y Tarjetas (no es obligatorio), con las fechas de ITV y caducidad. KierO vigilará los plazos por ti.
+692|Después puedes añadir conductores y asignarles vehículos y tarjetas. En cada viaje lo tendrás todo a mano.

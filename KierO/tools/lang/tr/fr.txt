@@ -677,3 +677,16 @@
 677|Choisissez un mode
 678|Recommencer ?
 679|Versé
+680|Entreprise
+681|NOTES DE L'ENTREPRISE
+682|Agenda de l'entreprise
+683|Notes
+684|VÉHICULE UTILISÉ PAR UN AUTRE CHAUFFEUR
+685|Terminez d'abord son trajet ou changez son véhicule.
+686|Bienvenue, %s !
+687|Bienvenue, patron de %s !
+688|Pour bien commencer, nous vous suggérons de remplir les onglets Véhicules et Documents du menu (ce n'est pas obligatoire), avec les dates de validité (contrôle technique, permis, cartes). KierO vous préviendra avant toute échéance, et vous choisirez le véhicule et la carte de chaque trajet d'un seul geste.
+689|Vous pouvez aussi saisir des trajets passés, même sur toute une année, et avoir le détail complet de vos gains.
+690|Vous trouverez tout dans le menu sous les trois points •••.
+691|Pour commencer, nous vous suggérons de remplir les onglets Véhicules et Cartes du menu (ce n'est pas obligatoire), avec les dates de contrôle et de validité. KierO surveillera les échéances pour vous.
+692|Ensuite, vous pouvez ajouter des chauffeurs et leur attribuer véhicules et cartes. Tout sera à portée de main pour chaque trajet.

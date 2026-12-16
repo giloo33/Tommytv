@@ -331,7 +331,7 @@ Pytania:
 - USTALONE: same nagłówki drukowanymi literami (DROGI KIEROWCO!, DROGI PRACODAWCO!, TWOJE DANE SĄ TYLKO TWOJE.), tekst pod nimi zwykłymi literami; wszystko wyśrodkowane.
 - Ekran wyboru trybu: baton **KIEROWCA** w tym samym kolorze co dzisiejszy dzień w kalendarzu (jaskrawy niebieski {21,142,242}) z **białym** napisem i białym dopiskiem o cenie. PRACODAWCA zostaje jasnożółty z czarnym napisem.
 
-## X. Ekran „Witaj” po pierwszym wejściu na pulpit (16.12.2026) – czeka na „wprowadź”
+## X. Ekran „Witaj” po pierwszym wejściu na pulpit (16.12.2026) – WPROWADZONE v17
 - Pokazuje się raz: zaraz po formularzu (imię / imię, nazwisko, firma), przy pierwszym wejściu na pulpit.
   Po „Dalej” znika na zawsze (wraca tylko po „Resetuj”).
 - Wygląd jak okno informacyjne: nagłówek drukowanymi (limonkowy), tekst wyśrodkowany, przycisk „Dalej”.
@@ -350,7 +350,7 @@ Pytania:
   - Wszystko znajdziesz w menu pod trzema kropkami •••.
 - Teksty do tłumaczenia na 13 języków.
 
-## Y. Imię i nazwisko w nagłówku pulpitu – większe i pogrubione (16.12.2026) – czeka na „wprowadź”
+## Y. Imię i nazwisko w nagłówku pulpitu – większe i pogrubione (16.12.2026) – WPROWADZONE v17
 - Teraz: 16 pt, zwykła czcionka, WIELKIE litery, wyrównane do prawej.
 - Zmiana: 20 pt, POGRUBIONE, nadal WIELKIE litery i do prawej, wyśrodkowane w pionie z logo KierO.
 - Granica z lewej: taki sam odstęp od logo KierO, jak logo ma od przycisku ••• (ok. 13 pkt),
@@ -358,13 +358,13 @@ Pytania:
 - Długie nazwisko: czcionka zmniejsza się stopniowo do min. 12 pt; dopiero gdy i to za mało – „…” na końcu.
 - Dotyczy też nazwy firmy na Pulpicie firmy i nazwiska kierowcy podglądanego przez pracodawcę (tam z miejscem na domek).
 
-## Z. Nazwisko kierowcy w oknie dnia (pracodawca) (16.12.2026) – czeka na „wprowadź”
+## Z. Nazwisko kierowcy w oknie dnia (pracodawca) (16.12.2026) – WPROWADZONE v17
 - Pracodawca → kierowca → kalendarz → dotknięcie dnia → okno (bonus, wypłacona zaliczka, koszty, notatka).
 - Nad nagłówkiem „Trasa trwa” / „Trasa zakończona” / „Dzień wolny” dodać imię i nazwisko kierowcy
   (WIELKIE, pogrubione, limonkowe), żeby było pewne, do kogo dopisujemy wpis.
 - Długie nazwisko zmniejsza się do szerokości okna. Tylko w trybie pracodawcy (kierowca u siebie tego nie widzi).
 
-## AA. „Wróć” pod każdym „Usuń” + kolejność menu pracodawcy (16.12.2026) – czeka na „wprowadź”
+## AA. „Wróć” pod każdym „Usuń” + kolejność menu pracodawcy (16.12.2026) – WPROWADZONE v17
 - Zasada: na każdym ekranie, który ma na dole przycisk usuwania, pod nim (na samym dole) duży przycisk „Wróć”
   → wraca do Pulpitu (kierowca: Pulpit; pracodawca w kierowcy: Pulpit tego kierowcy).
   Chroni przed przypadkowym usunięciem „z rozpędu”.
@@ -377,7 +377,7 @@ Pytania:
 - Menu pracodawcy (•••) gdy otwarty jest kierowca: grupa FIRMA (z „Pulpit firmy”) na samą górę,
   pod nią grupa kierowcy (Pulpit, Start/Koniec trasy, Historia tras, Podsumowanie), potem Notatki, Ustawienia.
 
-## AB. BŁĄD: to samo auto u dwóch kierowców (pracodawca) (16.12.2026) – czeka na „wprowadź”
+## AB. BŁĄD: to samo auto u dwóch kierowców (pracodawca) (16.12.2026) – WPROWADZONE v17
 - Sprawdzone w kodzie: przy kartach jest kontrola („KARTA PRZYPISANA DO INNEGO KIEROWCY”),
   przy autach jej nie ma – pracodawca może dać jedno auto dwóm kierowcom naraz.
 - Poprawka (wzór jak przy kartach):
@@ -391,7 +391,7 @@ Pytania:
   - To samo sprawdzenie, gdy rejestrację wpisze się ręcznie i naciśnie „Dalej”.
 - Tylko tryb pracodawcy (kierowca ma swoje auta tylko dla siebie).
 
-## AC. Kolory menu pracodawcy – grupa FIRMA na czerwono (16.12.2026) – czeka na „wprowadź”
+## AC. Kolory menu pracodawcy – grupa FIRMA na czerwono (16.12.2026) – WPROWADZONE v17
 - Grupa FIRMA (Pulpit firmy, Kierowcy, Trasy, Rozliczenia, Raporty, Auta, Karty):
   - przyciski w czerwieni dnia startu trasy z kalendarza ({244,77,77}) z białymi napisami;
   - pasek nagłówka „FIRMA” (wielkie litery jak teraz) w jaśniejszym, delikatniejszym odcieniu tej czerwieni, napis BIAŁY;
@@ -400,9 +400,9 @@ Pytania:
 - USTAWIENIA / Profil – bez zmian (szary).
 - Razem z AA: FIRMA na samej górze menu, pod nią grupa kierowcy.
 
-## AD. Kalendarz i notatki firmy (właściciela) (16.12.2026) – czeka na „wprowadź”
+## AD. Kalendarz i notatki firmy (właściciela) (16.12.2026) – WPROWADZONE v17
 - Pulpit firmy, kafelki kierowców: PIERWSZY kafelek = „FIRMA” (nazwa firmy), czerwony {244,77,77}, biały napis.
-  Kierowcy przesuwają się o jedno miejsce (strony po 9 kafelków jak dotąd).
+  Kafelek FIRMA jest na KAŻDEJ stronie w lewym górnym rogu – na stronę wchodzi 8 kierowców (+ FIRMA = 9 kafelków).
 - Dotknięcie kafelka FIRMA → na dole kalendarz firmy (ten sam co u kierowcy: tydzień / miesiąc).
   Dotknięcie dnia → to samo okno z wszystkimi opcjami: bonus, zaliczka, koszty (3 rodzaje), notatka.
   Właściciel wpisuje, co chce – to jego prywatny kalendarz.

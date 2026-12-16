@@ -677,3 +677,16 @@
 677|Wybierz tryb
 678|Zacząć od nowa?
 679|Wypłacono
+680|Firma
+681|NOTATKI FIRMY
+682|Kalendarz firmy
+683|Notatki
+684|AUTO UŻYWA INNY KIEROWCA
+685|Najpierw zakończ jego trasę albo zmień mu auto.
+686|Witaj, %s!
+687|Witaj, prezesie firmy %s!
+688|Na dobry początek sugerujemy uzupełnić w menu zakładki Auta i Dokumenty (nie jest to obowiązkowe), razem z datami ważności (przegląd auta, prawo jazdy, karty). KierO przypomni Ci, zanim coś się skończy, a do każdej trasy wybierzesz auto i kartę jednym dotknięciem.
+689|Trasy możesz też uzupełniać wstecz, nawet z całego roku, i mieć pełną rozpiskę zarobków.
+690|Wszystko znajdziesz w menu pod trzema kropkami •••.
+691|Na początek sugerujemy uzupełnić w menu zakładki Auta i Karty (nie jest to obowiązkowe), z datami przeglądów i ważności. KierO będzie pilnował terminów za Ciebie.
+692|Potem możesz dodać kierowców i przypisać im auta i karty. Przy każdej kolejnej trasie wszystko będzie pod ręką.

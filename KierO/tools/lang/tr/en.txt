@@ -677,3 +677,16 @@
 677|Choose a mode
 678|Start over?
 679|Paid out
+680|Company
+681|COMPANY NOTES
+682|Company calendar
+683|Notes
+684|VEHICLE USED BY ANOTHER DRIVER
+685|First end their trip or change their vehicle.
+686|Welcome, %s!
+687|Welcome, head of %s!
+688|To get started, we suggest filling in the Vehicles and Documents tabs in the menu (this is optional), together with expiry dates (vehicle inspection, driving licence, cards). KierO will remind you before anything expires, and you can pick the vehicle and card for each trip with one tap.
+689|You can also add past trips, even for a whole year, and have a full breakdown of your earnings.
+690|You'll find everything in the menu under the three dots •••.
+691|To get started, we suggest filling in the Vehicles and Cards tabs in the menu (this is optional), with inspection and expiry dates. KierO will keep track of the deadlines for you.
+692|Then you can add drivers and assign them vehicles and cards. Everything will be at hand for every next trip.

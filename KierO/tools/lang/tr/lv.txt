@@ -677,3 +677,16 @@
 677|Izvēlies režīmu
 678|Sākt no jauna?
 679|Izmaksāts
+680|Uzņēmums
+681|UZŅĒMUMA PIEZĪMES
+682|Uzņēmuma kalendārs
+683|Piezīmes
+684|AUTO IZMANTO CITS VADĪTĀJS
+685|Vispirms pabeidz viņa reisu vai nomaini viņam auto.
+686|Sveiks, %s!
+687|Sveiks, %s vadītāj!
+688|Sākumam iesakām izvēlnē aizpildīt sadaļas Auto un Dokumenti (tas nav obligāti) ar derīguma termiņiem (tehniskā apskate, vadītāja apliecība, kartes). KierO atgādinās, pirms kaut kam beidzas termiņš, un katram reisam auto un karti izvēlēsies ar vienu pieskārienu.
+689|Reisus vari ievadīt arī atpakaļejoši, pat par visu gadu, un redzēt pilnu ienākumu pārskatu.
+690|Visu atradīsi izvēlnē zem trim punktiem •••.
+691|Sākumam iesakām izvēlnē aizpildīt sadaļas Auto un Kartes (tas nav obligāti) ar apskates un derīguma termiņiem. KierO sekos termiņiem tavā vietā.
+692|Pēc tam vari pievienot vadītājus un piešķirt viņiem auto un kartes. Katram nākamajam reisam viss būs pa rokai.
