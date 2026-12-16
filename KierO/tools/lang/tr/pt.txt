@@ -676,3 +676,4 @@
 676|Tudo o que guardaste no KierO será apagado do telemóvel: viagens e acertos, notas, veículos, documentos, cartões e motoristas, e também as tuas definições. Não pode ser desfeito.
 677|Escolhe um modo
 678|Recomeçar?
+679|Pago

@@ -676,3 +676,4 @@
 676|Sve što si sačuvao u KierO biće obrisano sa telefona: ture i obračuni, beleške, vozila, dokumenti, kartice i vozači, kao i tvoja podešavanja. Ovo se ne može poništiti.
 677|Izaberi režim
 678|Početi ispočetka?
+679|Isplaćeno

@@ -47,6 +47,17 @@ local credit = {125,232,164}
 -- Koszty: do zwrotu (dolicza się do wypłaty, nie do zarobku), twój koszt (tylko zapis),
 -- potrącenie (zmniejsza zarobek i wypłatę). Klucze extrasPlus/extrasMinus zostają ze starych danych.
 local K={}
+-- U2: notatki bez tematu – stary temat trafia na początek treści.
+function K.migrateMemos(list)
+    for _,item in ipairs(list or {}) do
+        if item.title and item.title~="" then
+            local body=item.body or ""
+            item.body=body~="" and (item.title.."\n"..body) or item.title
+        end
+        item.title=nil
+    end
+    return list
+end
 local costPlus = {key="extrasPlus",marker="+",add="Koszt do zwrotu",save="Zapisz koszt",
     note="Opis kosztu",dayTitle="Koszt do zwrotu",remove="Usuń wpis",confirm="Usunąć ten wpis?",
     sub="firma oddaje",hint="Kwotę doliczymy do „Do wypłaty”. Zarobek się nie zmienia.",stripe={125,232,164}}
@@ -118,7 +129,7 @@ function setup()
             K.pending=state.pending
         elseif key=="kiero-documents" then documents=storage.project[key] or {}
         elseif key=="kiro-memos" then
-            memos=storage.project[key] or {}
+            memos=K.migrateMemos(storage.project[key] or {})
         elseif key=="driver-profile" then
             profile=storage.project[key]
         elseif key=="kiero-settings" then
@@ -363,7 +374,7 @@ function K.memoCategory(item)
     return K.memoCategories[3]
 end
 local function memoDraft(date,item)
-    return {date=date,title=item and item.title or "",color=item and item.color or "white",body=item and item.body or ""}
+    return {date=date,title="",color=item and item.color or "white",body=item and item.body or ""}
 end
 local function beginNote(date,item)
     memo={scroll={limit=0,offset=0,step=108},fromDashboard=true,original=item,draft=memoDraft(date,item)}
@@ -997,6 +1008,9 @@ local function drawMonth(x,top,w,calendar,title,selectDay,bonuses,advances,costs
         local routeTile,routeInk = calendarRouteColors(date,today,calendar==tripDraft)
         local range=tripDraft and tripDraft.origin and calendar==entryDraft and tripDraft.preview
         local blocked=range and (date<range.start or date>range.finish)
+        -- V: start trasy najpóźniej dziś – przyszłe dni wygaszone.
+        local future=calendar.maxDate and date>calendar.maxDate
+        if future then blocked=true end
         if calendar.routePreview then
             local route=calendar.routePreview
             -- Poza podglądem tej trasy zostają kolory innych tras z historii.
@@ -1007,6 +1021,8 @@ local function drawMonth(x,top,w,calendar,title,selectDay,bonuses,advances,costs
             else
                 routeTile,routeInk=K.historyColors(date)
             end
+        elseif future and not routeTile then
+            routeTile,routeInk=ink,muted
         elseif range then
             if blocked then routeTile,routeInk=ink,muted
             else routeTile,routeInk=tripColors(range,date,range.finish) end
@@ -1046,6 +1062,8 @@ local function startConflict(date,endDate)
 end
 
 local function drawStartDate(x,top,w)
+    tripDraft.maxDate=todayNoon()
+    if tripDraft.selected and tripDraft.selected>tripDraft.maxDate then tripDraft.selected=nil end
     drawMonth(x,top,w,tripDraft,"Dzień startu trasy",function(date)
         if tripDraft.selected==date then tripDraft.selected=nil
         else tripDraft.selected=date end
@@ -1223,6 +1241,7 @@ end
 local function drawFinishDate(x,top,w)
     local activeTrip=tripDraft.pending or activeTrip
     local d=tripDraft
+    d.maxDate=nil
     local problem=finishProblem(d.selected)
     d.routePreview={start=activeTrip.start,finish=not problem and d.selected or nil}
     drawMonth(x,top,w,d,"Koniec trasy",function(date)
@@ -1616,8 +1635,7 @@ local function drawEntryList(x,top,w)
     label(os.date("%d.%m.%Y",entryDraft.selected),x+12,top-64,13,lime,true)
     box(x+10,top-210,w-20,131,card)
     if item.kind==memoKind then
-        local title=entry.title and entry.title~="" and entry.title or "Notatka"
-        label(shortenedNote(title,w-48),x+22,top-108,13,memoColor(entry),true)
+        label("Notatka",x+22,top-108,13,memoColor(entry),true)
         style.font("HelveticaNeue")
         style.fontSize(13)
         style.fill(table.unpack(white))
@@ -1739,17 +1757,21 @@ local function drawEarnings(x,top,w)
         end,item[4])
     end
     button(x+10,top-472,87,42,"Wróć",card,function() flow=nil end)
-    button(x+105,top-472,w-115,42,"Szczegółowo",blue,function() K.detailScroll={offset=0} flow="earnDetail" end)
+    button(x+105,top-472,w-115,42,"Szczegółowo",blue,function() K.detailTrip=nil K.detailScroll={offset=0} flow="earnDetail" end)
 end
 
 -- „Szczegółowo”: wszystkie wpisy trasy po kolei (data · kropka koloru · opis · kwota), na dole podsumowanie.
+function K.openTripDetail(trip)
+    K.detailTrip,K.detailScroll=trip,{offset=0}
+    flow="earnDetail"
+end
 function K.drawEarnDetail(x,top,w)
-    local trip=activeTrip
+    local trip=K.detailTrip or activeTrip
     if not trip then flow=nil return end
-    local count,earned=tripTotals(trip,todayNoon())
+    local count,earned=tripTotals(trip,trip.finish or math.max(todayNoon(),trip.start))
     label("Szczegóły trasy",x+16,top-40,20,white,true)
     local reg=K.tripRegs(trip)
-    local info=os.date("%d.%m.%Y",trip.start).." – "..T("teraz").." · "..TP(count,"%d dzień","%d dni","%d dni")
+    local info=os.date("%d.%m.%Y",trip.start).." – "..(trip.finish and os.date("%d.%m.%Y",trip.finish) or T("teraz")).." · "..TP(count,"%d dzień","%d dni","%d dni")
     label(shortenedNote(info,w-32,13,true),x+16,top-64,13,muted,true)
     label(shortenedNote(T("Stawka dzienna")..": "..money(trip.rate)..(reg~="" and " · "..reg or ""),w-32,13,true),x+16,top-84,13,muted,true)
     -- Wpisy ze wszystkich rodzajów, posortowane po dacie.
@@ -1765,7 +1787,8 @@ function K.drawEarnDetail(x,top,w)
         for _,e in ipairs(trip[k[1].key] or {}) do rows[#rows+1]={e=e,k=k} end
     end
     table.sort(rows,function(a,b) if a.e.date~=b.e.date then return a.e.date<b.e.date end return false end)
-    local sumH=196
+    local paidLine=trip.settled or (trip.received or 0)>0
+    local sumH=paidLine and 220 or 196
     local low=K.flowBottom+64+sumH
     local high=top-100
     if #rows==0 then label("Brak wpisów w tej trasie.",x+16,high-30,14,muted) end
@@ -1800,7 +1823,14 @@ function K.drawEarnDetail(x,top,w)
     earningsRow(x,y-144,w,"Twój koszt",entryTotal(trip,"costsOwn"),muted,13)
     box(x+10,y-186,w-20,34,card,9)
     earningsRow(x,y-175,w,"Do wypłaty",netPay(trip,earned),lime,15)
-    centeredButton(x+10,K.flowBottom+12,w-20,"Wróć",card,function() flow="earnings" end)
+    if paidLine then
+        local paid=trip.settled and T("Wypłacono") or T("Wypłacono")..": "..money(trip.received)
+        if trip.settled and trip.paidDate then paid=paid.." · "..os.date("%d.%m.%Y",trip.paidDate) end
+        label(shortenedNote(paid,w-40,12,true),x+20,y-206,12,credit,true)
+    end
+    centeredButton(x+10,K.flowBottom+12,w-20,"Wróć",card,function()
+        if K.detailTrip then K.detailTrip,flow=nil,nil else flow="earnings" end
+    end)
 end
 
 local function receiptRule(x,y,w)
@@ -2140,14 +2170,23 @@ function K.drawBeforeTrip(x,top,w,launch)
     label("Notatki zapisane po ostatniej trasie:",x+16,top-72,13,muted)
     local list=K.beforeMemos()
     K.beforeScroll=K.beforeScroll or {offset=0}
+    -- Dotknięcie tylko zaznacza; zaznaczone znikają (zrobione) dopiero po OK / Dalej.
+    K.beforePick=K.beforePick or {}
+    local pick=K.beforePick
+    local function commit()
+        local any=false
+        for item in pairs(pick) do item.done=true any=true end
+        if any then saveMemos() end
+        K.beforePick=nil
+    end
     K.memoRows(x,top,w,list,top-84,K.flowBottom+70,K.beforeScroll,
-        function(item) return item.done end,
-        function(item) item.done=not item.done saveMemos() end)
+        function(item) return pick[item] end,
+        function(item) pick[item]=not pick[item] or nil end)
     if launch then
-        centeredButton(x+10,K.flowBottom+12,w-20,"OK",blue,function() K.showBefore=false end)
+        centeredButton(x+10,K.flowBottom+12,w-20,"OK",blue,function() commit() K.showBefore=false end)
     else
         centeredButton(x+10,K.flowBottom+12,100,"Wróć",card,function() flow="date" end)
-        centeredButton(x+120,K.flowBottom+12,w-130,"Dalej",blue,function() flow="checklist" end)
+        centeredButton(x+120,K.flowBottom+12,w-130,"Dalej",blue,function() commit() flow="checklist" end)
     end
 end
 
@@ -3785,9 +3824,11 @@ local function drawSettlement(top,trip)
         label("Eksport",315-textSize("Eksport")/2,top-472,17,white,true)
         label("do PDF",315-textSize("do PDF")/2,top-495,17,white,true)
         target(258,top-523,114,94,function() exportReceipt(trip) end)
-        top=top-51
+        centeredButton(18,top-574,354,"Szczegółowo",settingsShade,function() K.openTripDetail(trip) end)
+        top=top-102
     else
-        centeredButton(18,top-472,354,"Eksport do PDF",blue,function() exportReceipt(trip) end)
+        centeredButton(18,top-472,232,"Eksport do PDF",blue,function() exportReceipt(trip) end)
+        centeredButton(258,top-472,114,"Szczegółowo",settingsShade,function() K.openTripDetail(trip) end)
     end
     local advances = trip.advances or {}
     if #advances==0 then return end
@@ -4467,7 +4508,13 @@ local function memoLines(body,width)
     for para in (body.."\n"):gmatch("(.-)\n") do
         local line=""
         for ch in para:gmatch(characterPattern) do
-            if textSize(line..ch)>width then lines[#lines+1]=line line="" end
+            if textSize(line..ch)>width then
+                -- Łamanie po ostatniej spacji, słowo przechodzi w całości do nowej linii.
+                local head,tail=line:match("^(.*%S)%s+(%S*)$")
+                if head and ch~=" " then lines[#lines+1]=head line=tail
+                else lines[#lines+1]=line line="" end
+                if ch==" " and line=="" then ch="" end
+            end
             line=line..ch
         end
         lines[#lines+1]=line
@@ -4531,11 +4578,11 @@ function K.saveMemoDraft()
         m.typing=nil
     end
     d.body=d.body:match("^%s*(.-)%s*$")
-    d.title=d.title:gsub("%s+"," "):match("^%s*(.-)%s*$")
-    if d.body=="" and d.title=="" then return false end
+    d.title=nil
+    if d.body=="" then return false end
     local item=m.original or d
     if m.original then
-        item.title,item.body,item.color=d.title,d.body,d.color
+        item.title,item.body,item.color=nil,d.body,d.color
     else
         table.insert(memos,1,d)
         m.filter=nil
@@ -4598,21 +4645,18 @@ local function drawMemoPage(top)
         box(18,y-452,354,452,ink)
         label(os.date("%d.%m.%Y",d.date),32,y-33,16,white,true)
         label(m.original and "Edycja notatki" or "Nowa notatka",230,y-33,13,muted,true)
-        box(30,y-96,330,44,card,9)
-        label(d.title=="" and "Tytuł notatki" or shortenedNote(d.title,300),42,y-81,13,d.title=="" and muted or memoColor(d))
-        target(30,y-96,330,44,function() typeIn("title") end)
-        label("Kategoria",32,y-124,13,muted,true)
+        label("Kategoria",32,y-68,13,muted,true)
         for i,cat in ipairs(K.memoCategories) do
             local key=cat.color
-            K.categoryButton(30+(i-1)*113,y-176,104,42,cat,d.color==key,function() d.color=key end)
+            K.categoryButton(30+(i-1)*113,y-120,104,42,cat,d.color==key,function() d.color=key end)
         end
-        box(30,y-293,330,103,card,9)
+        box(30,y-293,330,159,card,9)
         local lines=memoLines(d.body,300)
         if d.body=="" then lines={"Wpisz notatkę…"} end
-        for i=1,math.min(4,#lines) do
-            label(lines[i]..(i==4 and #lines>4 and "…" or ""),42,y-216-(i-1)*19,14,white)
+        for i=1,math.min(7,#lines) do
+            label(lines[i]..(i==7 and #lines>7 and "…" or ""),42,y-160-(i-1)*19,14,d.body=="" and muted or white)
         end
-        target(30,y-293,330,103,function() typeIn("body") end)
+        target(30,y-293,330,159,function() typeIn("body") end)
         if m.original and m.original.calendar then
             label("Zmiany dotyczą tylko notatki w KierO.",32,y-338,13,muted)
         else
@@ -4623,7 +4667,7 @@ local function drawMemoPage(top)
             if K.memoChanged() then K.askLeave(K.saveMemoDraft,K.closeMemoForm,function() end)
             else K.closeMemoForm() end
         end)
-        centeredButton(172,y-436,188,"Zapisz",(d.body..d.title):find("%S") and blue or card,K.saveMemoDraft)
+        centeredButton(172,y-436,188,"Zapisz",d.body:find("%S") and blue or card,K.saveMemoDraft)
         return
     end
     local scroll=m.scroll
@@ -5521,6 +5565,7 @@ end
 
 function K.screenTitle()
     if screen=="Auta" and K.carView then return K.carView end
+    if screen=="Rozliczenia firmy" then return "Rozliczenia" end
     return screen
 end
 
@@ -5588,7 +5633,7 @@ function K.loadDriver(d)
     local state=d and storage.project[K.tripsKey(d)] or {}
     if type(state)~="table" then state={} end
     activeTrip,tripHistory,K.pending=state.active,state.history or {},state.pending
-    memos=d and storage.project[K.memosKey(d)] or {}
+    memos=K.migrateMemos(d and storage.project[K.memosKey(d)] or {})
     receiptTrip,flow,tripDraft,entryDraft,report,memo=nil,nil,nil,nil,nil,nil
     monthView=activeTrip and activeTrip.monthView or false
     weekOffset,selected=0,(tonumber(os.date("%w"))+6)%7+1
@@ -6003,6 +6048,63 @@ function K.drawFirmTrips(top)
             if not trip then K.loadDriver(nil) return end
             K.settleBack="Trasy"
             receiptTrip,settlementPage,screen=trip,1,"Rozliczenia"
+        end)
+    end
+end
+
+-- Ekran „Rozliczenia” (pracodawca): rozliczenia wszystkich kierowców; trwające na górze, potem od najnowszej.
+function K.drawFirmSettlements(top)
+    if K.driver and not flow then K.loadDriver(nil) end
+    local footer=K.backFooter(math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10))
+    local list={}
+    for _,r in ipairs(K.firmTrips()) do list[#list+1]=r end
+    table.sort(list,function(a,b)
+        if a.active~=b.active then return a.active==true end
+        return a.trip.start>b.trip.start
+    end)
+    local today=todayNoon()
+    local high=top-56
+    if #list==0 then label("Brak rozliczeń",18,high-30,17,white,true) end
+    K.firmSettleScroll=K.firmSettleScroll or {offset=0}
+    local rowH=150
+    local visible=K.listScroll(K.firmSettleScroll,#list,rowH,high,footer+8)
+    for i=1,math.min(visible,#list-K.firmSettleScroll.offset) do
+        local r=list[K.firmSettleScroll.offset+i]
+        local trip=r.trip
+        local y=high-i*rowH+4
+        local finish=trip.finish or today
+        local count,earned=tripTotals(trip,math.max(trip.start,finish))
+        local status=paymentStatus(trip)
+        if not trip.finish then status=count==0 and T("Zaplanowana") or T("W trasie") end
+        box(18,y,340,142,ink)
+        -- Kierowca i rejestracja.
+        local name=K.driverLabel(r.d)
+        if r.d.state=="deleted" then name=name.." ("..T("usunięty")..")" end
+        local regs=K.tripRegs(trip)
+        if regs=="" and not trip.finish then regs=r.d.reg or "" end
+        style.font("HelveticaNeue-Bold") style.fontSize(13)
+        local rw=regs~="" and textSize(regs) or 0
+        fitLabel(name,32,y+117,15,r.d.state=="deleted" and muted or lime,true,300-rw-12)
+        if regs~="" then label(regs,344-rw,y+118,13,muted,true) end
+        local dates=os.date("%d.%m.%Y",trip.start).." – "..(trip.finish and os.date("%d.%m.%Y",trip.finish) or T("teraz"))
+        label(dates,32,y+94,15,white,true)
+        label(TF("Dni w trasie: %d",count)..((not trip.finish and count>0) and " "..T("(W TRAKCIE)") or ""),32,y+73,13,muted,true)
+        box(27,y+9,322,56,blue,9)
+        local partial=not trip.settled and (trip.received or 0)>0
+        label(partial and "POZOSTAŁO" or "SUMA DO WYPŁATY",39,y+43,11,white,true)
+        label(status,39,y+19,12,white,true)
+        local amount=money(netPay(trip,earned)-(partial and trip.received or 0))
+        local size=21
+        style.fontSize(size)
+        while size>11 and textSize(amount)>170 do size=size-1 style.fontSize(size) end
+        label(amount,337-textSize(amount),y+16,size,white,true)
+        target(18,y,340,142,function()
+            K.loadDriver(r.d)
+            local t=r.active and activeTrip or nil
+            if not t then for _,h in ipairs(tripHistory) do if h.start==trip.start then t=h end end end
+            if not t then K.loadDriver(nil) return end
+            K.settleBack="Rozliczenia firmy"
+            receiptTrip,settlementPage,screen=t,1,"Rozliczenia"
         end)
     end
 end
@@ -6621,7 +6723,7 @@ function K.drawWelcomeInfo(top)
     local size=14
     for _,b in ipairs(K.welcomeTexts) do
         local lines=K.wrapText(T(b[2]),318,size,12)
-        blocks[#blocks+1]={title=T(b[1]),lines=lines}
+        blocks[#blocks+1]={title=K.upperText(T(b[1])),lines=lines}
         h=h+26+#lines*19+14
     end
     local boxH=h+90
@@ -6630,9 +6732,17 @@ function K.drawWelcomeInfo(top)
     box(18,y,354,boxH,ink)
     local ty=y+boxH-36
     for _,b in ipairs(blocks) do
-        fitLabel(b.title,36,ty,17,lime,true,318)
+        -- W: nagłówki drukowanymi, wszystko wyśrodkowane.
+        style.font("HelveticaNeue-Bold") style.fontSize(17)
+        local tw=textSize(b.title)
+        tw=math.min(318,tw)
+        fitLabel(b.title,195-tw/2,ty,17,lime,true,318)
         ty=ty-26
-        for _,line in ipairs(b.lines) do label(line,36,ty,size,white) ty=ty-19 end
+        style.font("HelveticaNeue") style.fontSize(size)
+        for _,line in ipairs(b.lines) do
+            style.font("HelveticaNeue") style.fontSize(size)
+            label(line,195-textSize(line)/2,ty,size,white) ty=ty-19
+        end
         ty=ty-14
     end
     centeredButton(36,y+18,318,"OK",blue,function() welcome="role" end)
@@ -6650,7 +6760,7 @@ function K.drawWelcomeRole(top)
     local price=LOVE_LICENSE and LOVE_LICENSE.price and LOVE_LICENSE.price() or ""
     if price=="" then price="9,99 zł" end
     local roles={
-        {"Kierowca",{150,205,255},TF("14 dni za darmo, potem %s jednorazowo",price),function() welcome="driver" end},
+        {"Kierowca",blue,TF("14 dni za darmo, potem %s jednorazowo",price),function() welcome="driver" end},
         {"Pracodawca",{255,226,120},TF("7 dni za darmo, potem %s jednorazowo","19,99 zł"),function() welcome="employer" end},
     }
     for i,r in ipairs(roles) do
@@ -6658,10 +6768,11 @@ function K.drawWelcomeRole(top)
         box(36,by,318,96,r[2],16)
         style.font("HelveticaNeue-Bold") style.fontSize(24)
         local title=K.upperText(T(r[1]))
-        label(title,195-textSize(title)/2,by+52,24,{20,24,32},true)
+        local dark=r[2]~=blue
+        label(title,195-textSize(title)/2,by+52,24,dark and {20,24,32} or white,true)
         style.fontSize(12)
         local sub=r[3]
-        label(sub,195-textSize(sub)/2,by+22,12,{40,46,60},true)
+        label(sub,195-textSize(sub)/2,by+22,12,dark and {40,46,60} or white,true)
         target(36,by,318,96,r[4])
     end
     K.languageButton(65,y-60,260,function() K.langBack="role" welcome="langList" end)
@@ -7050,7 +7161,7 @@ local function drawMenu(top)
         {title="USTAWIENIA",shade=settingsShade,items={"Profil"}}
     }
     if K.isEmployer() then
-        groups={{title="FIRMA",shade=documentShade,items={"Pulpit firmy","Kierowcy","Trasy","Raporty","Auta","Karty"}}}
+        groups={{title="FIRMA",shade=documentShade,items={"Pulpit firmy","Kierowcy","Trasy","Rozliczenia","Raporty","Auta","Karty"}}}
         if K.driver and screen~="Pulpit firmy" then
             local items={"Pulpit","Historia tras","Podsumowanie"}
             if not K.readOnly() then table.insert(items,2,activeTrip and "Koniec trasy" or "Start trasy") end
@@ -7068,7 +7179,8 @@ local function drawMenu(top)
         label(group.title,29,y-20,10,muted,true)
         y = y-31
         for _,item in ipairs(group.items) do
-            button(18,y-stride+4,246,stride-4,item,screen==item and blue or group.shade,function()
+            local active=screen==item or (item=="Rozliczenia" and screen=="Rozliczenia firmy" and group.title=="FIRMA")
+            button(18,y-stride+4,246,stride-4,item,active and blue or group.shade,function()
                 local save,discard=actionPending(screen)
                 if save and item~=screen then
                     menu=false
@@ -7095,6 +7207,7 @@ local function drawMenu(top)
                     if item=="Dokumenty" then K.idScroll=nil end
                     if item=="Kierowcy" then K.drvBulk=nil K.leaveDriver("Kierowcy") return end
                     if item=="Trasy" then K.firmTripScroll=nil K.leaveDriver("Trasy") return end
+                    if item=="Rozliczenia" and group.title=="FIRMA" then K.firmSettleScroll=nil K.leaveDriver("Rozliczenia firmy") return end
                     if item=="Pulpit firmy" then K.leaveDriver() return end
                     -- Z pulpitu firmy (podgląd kierowcy w kalendarzu) do innych ekranów firmy: bez kierowcy.
                     if screen=="Pulpit firmy" then K.loadDriver(nil) end
@@ -7157,6 +7270,8 @@ function draw()
         K.drawDrivers(top)
     elseif screen=="Trasy" then
         K.drawFirmTrips(top)
+    elseif screen=="Rozliczenia firmy" then
+        K.drawFirmSettlements(top)
     elseif screen=="Pulpit" or screen=="Pulpit firmy" then
         if screen=="Pulpit" and not K.isEmployer() then K.headerTop,K.headerTitleW=top,titleWidth end
         K.drawHeaderName(top,titleWidth)

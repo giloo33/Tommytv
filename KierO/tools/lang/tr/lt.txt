@@ -676,3 +676,4 @@
 676|Viskas, ką išsaugojai KierO, bus ištrinta iš telefono: reisai ir atsiskaitymai, užrašai, automobiliai, dokumentai, kortelės ir vairuotojai, taip pat tavo nustatymai. To negalima atšaukti.
 677|Pasirink režimą
 678|Pradėti iš naujo?
+679|Išmokėta

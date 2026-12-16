@@ -676,3 +676,4 @@
 676|Tout ce que vous avez enregistré dans KierO sera supprimé du téléphone : trajets et décomptes, notes, véhicules, documents, cartes et chauffeurs, ainsi que vos réglages. Action irréversible.
 677|Choisissez un mode
 678|Recommencer ?
+679|Versé

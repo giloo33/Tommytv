@@ -676,3 +676,4 @@
 676|Alles, was du in KierO gespeichert hast, wird vom Handy gelöscht: Touren und Abrechnungen, Notizen, Fahrzeuge, Dokumente, Karten und Fahrer sowie deine Einstellungen. Das kann nicht rückgängig gemacht werden.
 677|Modus wählen
 678|Neu beginnen?
+679|Ausgezahlt

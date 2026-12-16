@@ -676,3 +676,4 @@
 676|KierO'da kaydettiğin her şey telefondan silinecek: seferler ve hesaplar, notlar, araçlar, belgeler, kartlar ve sürücüler ile ayarların. Geri alınamaz.
 677|Bir mod seç
 678|Baştan başlansın mı?
+679|Ödendi

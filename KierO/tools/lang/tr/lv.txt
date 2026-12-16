@@ -676,3 +676,4 @@
 676|Viss, ko saglabāji KierO, tiks dzēsts no telefona: braucieni un norēķini, piezīmes, auto, dokumenti, kartes un vadītāji, kā arī tavi iestatījumi. To nevar atsaukt.
 677|Izvēlies režīmu
 678|Sākt no jauna?
+679|Izmaksāts

@@ -676,3 +676,4 @@
 676|Everything you saved in KierO will be deleted from the phone: trips and settlements, notes, trucks, documents, cards and drivers, plus your settings. This cannot be undone.
 677|Choose a mode
 678|Start over?
+679|Paid out

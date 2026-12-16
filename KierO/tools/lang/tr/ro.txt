@@ -676,3 +676,4 @@
 676|Tot ce ai salvat în KierO va fi șters din telefon: curse și decontări, notițe, mașini, documente, carduri și șoferi, plus setările tale. Acțiunea nu poate fi anulată.
 677|Alege modul
 678|Începi din nou?
+679|Plătit

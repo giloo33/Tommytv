@@ -259,13 +259,13 @@ Przyciski (od góry):
 - Czerwona ramka z napisem dalej świeci w spisach: Auta (lista i widok auta), Karty, Dokumenty – dopóki termin jest bliski lub minął. Gaśnie dopiero po zmianie daty na poprawną.
 - Jedna wspólna reguła dla aut, kart i dokumentów.
 
-## Q. „Szczegółowo” także w rozliczeniu trasy (16.12.2026) – czeka na „wprowadź”
+## Q. „Szczegółowo” także w rozliczeniu trasy (16.12.2026) – WPROWADZONE v16
 - Droga: pulpit kierowcy (też kierowca wybrany u pracodawcy) → kalendarz → dzień ze starej trasy (1. dotknięcie zaznacza, 2. otwiera okno) → górny przycisk „Trasa zakończona” → ekran „Rozliczenia” tej trasy.
 - Na dole rozliczenia (pod „Eksport do PDF”) przycisk **Szczegółowo**.
 - Otwiera ten sam podgląd co z ZAROBIONE, ale dla tej trasy: daty start – koniec, dni, stawka, rejestracje; wszystkie bonusy, zaliczki, koszty i potrącenia po kolei według daty (kropka koloru, opis, kwota); na dole pełne podsumowanie do „Do wypłaty” (z kwotą wypłaconą, jeśli była).
 - Ta sama reguła wszędzie, gdzie otwiera się rozliczenie trasy (Historia tras, Trasy u pracodawcy, Auta → trasa).
 
-## R. Nowe menu „Rozliczenia” u pracodawcy (16.12.2026) – czeka na „wprowadź”
+## R. Nowe menu „Rozliczenia” u pracodawcy (16.12.2026) – WPROWADZONE v16
 - „Trasy” zostają bez zmian (wszystkie trasy według daty, sortowanie, dotknięcie → rozliczenie z przyciskiem „Szczegółowo” z sekcji Q).
 - Dodatkowa pozycja w menu FIRMA: **Rozliczenia** – same rozliczenia wszystkich kierowców.
 - Kafelek jak w „Historii tras” kierowcy: kierowca + rejestracja, daty, „Dni w trasie: X”, niebieskie pole SUMA DO WYPŁATY / POZOSTAŁO ze statusem wypłaty.
@@ -313,20 +313,20 @@ Pytania:
   Ceny z Google Play (waluta kraju). Ten sam opis w Profilu przy przełączniku trybu. Czeka na decyzję.
 - T: w v15 tylko ekran wyboru roli z cenami (14 dni / 9,99 i 7 dni / 19,99). Rozdział licencji i 7 dni pracodawcy – jeszcze nie (cena 19,99 na razie wpisana na stałe, produkt employer_version trzeba utworzyć w Play Console).
 
-## U. Notatki – poprawki (16.12.2026) – czeka na „wprowadź”
+## U. Notatki – poprawki (16.12.2026) – WPROWADZONE v16
 1. **Okno „Przed wyjazdem”** (przy starcie aplikacji i przy starcie trasy): dziś dotknięcie notatki od razu ją odhacza i notatka znika z listy (łatwo przypadkiem). Ma być: dotknięcie tylko zaznacza (ptaszek, można odznaczyć), notatka zostaje na liście. Dopiero po **Dalej / OK** zaznaczone znikają (zrobione) i już się nie pokazują; niezaznaczone zostają na następny raz.
 2. **Usunąć pole „Temat”** przy dodawaniu/edycji notatki (przy wpisywaniu coś się zawiesza; pole niepotrzebne). Zostaje sama treść notatki.
    - Na listach (Przegląd notatek, okno dnia, przypomnienia w kalendarzu) zamiast tematu pokazujemy początek treści: ok. 12 znaków + „…”.
    - Stare notatki z tematem: temat dopisujemy na początek treści (nic nie ginie).
 
-## V. Start trasy bez dat w przyszłości (16.12.2026) – czeka na „wprowadź”
+## V. Start trasy bez dat w przyszłości (16.12.2026) – WPROWADZONE v16
 - Błąd logiczny: trasę można zacząć w przyszłości (np. pojutrze), ale nie można jej zakończyć (kalendarz końca nie pozwala wybrać daty).
 - Poprawka: w kalendarzu „Start trasy” dni po dzisiejszym są zablokowane (wyszarzone). Domyślnie dziś.
 - Zostaje: start dziś i koniec dziś (trasa 1-dniowa); start w przeszłości (uzupełnianie starych tras, np. cały rok wstecz → pełna rozpiska zarobków) – POTWIERDZONE, zostaje.
 - Pracodawca: ta sama reguła przy starcie trasy kierowcy.
 - Istniejące „zaplanowane” trasy z datą w przyszłości: nadal działają (zaczną się same w swoim dniu).
 
-## W. Wygląd okna informacyjnego pierwszego startu (16.12.2026) – czeka na „wprowadź”
+## W. Wygląd okna informacyjnego pierwszego startu (16.12.2026) – WPROWADZONE v16
 - Okno „Drogi kierowco / Drogi pracodawco / Twoje dane są tylko Twoje”: wszystko wyśrodkowane.
 - USTALONE: same nagłówki drukowanymi literami (DROGI KIEROWCO!, DROGI PRACODAWCO!, TWOJE DANE SĄ TYLKO TWOJE.), tekst pod nimi zwykłymi literami; wszystko wyśrodkowane.
 - Ekran wyboru trybu: baton **KIEROWCA** w tym samym kolorze co dzisiejszy dzień w kalendarzu (jaskrawy niebieski {21,142,242}) z **białym** napisem i białym dopiskiem o cenie. PRACODAWCA zostaje jasnożółty z czarnym napisem.

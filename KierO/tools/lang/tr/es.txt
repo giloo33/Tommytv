@@ -676,3 +676,4 @@
 676|Todo lo que guardaste en KierO se borrará del teléfono: rutas y liquidaciones, notas, vehículos, documentos, tarjetas y conductores, además de tus ajustes. No se puede deshacer.
 677|Elige un modo
 678|¿Empezar de nuevo?
+679|Pagado

@@ -676,3 +676,4 @@
 676|Wszystko, co zapisałeś w KierO, zostanie usunięte z telefonu: trasy i rozliczenia, notatki, auta, dokumenty, karty i kierowcy, a także Twoje ustawienia. Tego nie da się cofnąć.
 677|Wybierz tryb
 678|Zacząć od nowa?
+679|Wypłacono
