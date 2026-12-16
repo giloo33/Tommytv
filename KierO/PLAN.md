@@ -329,3 +329,4 @@ Pytania:
 ## W. Wygląd okna informacyjnego pierwszego startu (16.12.2026) – czeka na „wprowadź”
 - Okno „Drogi kierowco / Drogi pracodawco / Twoje dane są tylko Twoje”: wszystko wyśrodkowane.
 - Do potwierdzenia: same nagłówki drukowanymi literami (DROGI KIEROWCO!, DROGI PRACODAWCO!, TWOJE DANE SĄ TYLKO TWOJE.) i tekst pod nimi wyśrodkowany zwykłymi literami – czy cały tekst drukowanymi.
+- Ekran wyboru trybu: baton **KIEROWCA** w tym samym kolorze co dzisiejszy dzień w kalendarzu (jaskrawy niebieski {21,142,242}) z **białym** napisem i białym dopiskiem o cenie. PRACODAWCA zostaje jasnożółty z czarnym napisem.
