@@ -316,9 +316,9 @@ Pytania:
   - dane obu trybów są osobne (trasy kierowcy ≠ kierowcy firmy) – przełączanie niczego nie kasuje,
   - po 7 dniach bez zakupu pracodawca blokuje się, tryb kierowcy działa do końca swoich 14 dni (i odwrotnie),
   - zakup 19,99 w czasie próby kierowcy odblokowuje oba tryby; zakup 9,99 nie rusza próby pracodawcy.
-  - DO USTALENIA: aplikacja startuje w ostatnio używanym trybie; gdy ten tryb jest zablokowany, a drugi działa →
+  - USTALONE: aplikacja startuje w ostatnio używanym trybie; gdy ten tryb jest zablokowany, a drugi działa →
     ekran zakupu z dodatkowym przyciskiem „Przejdź do trybu kierowcy / pracodawcy” (żeby nie utknąć).
-  - DO USTALENIA: w Profilu oba liczniki, np. „Kierowca: 12 dni próby · Pracodawca: 7 dni próby” / „kupione”.
+  - USTALONE: w Profilu oba liczniki, np. „Kierowca: 12 dni próby · Pracodawca: 7 dni próby” / „kupione”.
 - T: w v15 tylko ekran wyboru roli z cenami (14 dni / 9,99 i 7 dni / 19,99). Rozdział licencji i 7 dni pracodawcy – jeszcze nie (cena 19,99 na razie wpisana na stałe, produkt employer_version trzeba utworzyć w Play Console).
 
 ## U. Notatki – poprawki (16.12.2026) – WPROWADZONE v16
