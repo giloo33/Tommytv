@@ -203,3 +203,9 @@
 - Przewijanie palcem w lewo / prawo między stronami; pod kafelkami małe kółko ze strzałką (w prawo / w lewo)
   pokazujące, że jest następna / poprzednia strona.
 - Obszar kafelków oddzielony od kalendarza kropkowaną linią (jak na pulpicie kierowcy nad panelem zdjęć).
+- **Widok kalendarza na pulpicie firmy**: wybrany widok (tydzień / tydzień trasy / miesiąc) zostaje przy przełączaniu
+  kierowców, aż do zmiany (teraz każdy kierowca wczytuje swój widok).
+- **Pasek „UWAGA! Przeglądy i ważność: N”** → zamiast listy Kierowców nowe okno „Ostrzeżenia” z listą wszystkich
+  przeglądów aut i kart z kończącą się ważnością (rejestracja / nazwa karty, „za X dni” / minął, kierowca).
+  Dotknięcie pozycji → okno edycji (przegląd: Edytuj / Ignoruj / Przypominaj; karta: Edytuj datę ważności / Usuń / Ignoruj),
+  potem powrót do listy; „Wróć” → pulpit firmy.
