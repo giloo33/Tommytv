@@ -681,4 +681,5 @@ TR.lv = {
     ["Wszystko, co zapisałeś w KierO, zostanie usunięte z telefonu: trasy i rozliczenia, notatki, auta, dokumenty, karty i kierowcy, a także Twoje ustawienia. Tego nie da się cofnąć."] = "Viss, ko saglabāji KierO, tiks dzēsts no telefona: braucieni un norēķini, piezīmes, auto, dokumenti, kartes un vadītāji, kā arī tavi iestatījumi. To nevar atsaukt.",
     ["Wybierz tryb"] = "Izvēlies režīmu",
     ["Zacząć od nowa?"] = "Sākt no jauna?",
+    ["Wypłacono"] = "Izmaksāts",
 }

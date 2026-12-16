@@ -681,4 +681,5 @@ TR.en = {
     ["Wszystko, co zapisałeś w KierO, zostanie usunięte z telefonu: trasy i rozliczenia, notatki, auta, dokumenty, karty i kierowcy, a także Twoje ustawienia. Tego nie da się cofnąć."] = "Everything you saved in KierO will be deleted from the phone: trips and settlements, notes, trucks, documents, cards and drivers, plus your settings. This cannot be undone.",
     ["Wybierz tryb"] = "Choose a mode",
     ["Zacząć od nowa?"] = "Start over?",
+    ["Wypłacono"] = "Paid out",
 }

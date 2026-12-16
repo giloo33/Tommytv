@@ -681,4 +681,5 @@ TR.de = {
     ["Wszystko, co zapisałeś w KierO, zostanie usunięte z telefonu: trasy i rozliczenia, notatki, auta, dokumenty, karty i kierowcy, a także Twoje ustawienia. Tego nie da się cofnąć."] = "Alles, was du in KierO gespeichert hast, wird vom Handy gelöscht: Touren und Abrechnungen, Notizen, Fahrzeuge, Dokumente, Karten und Fahrer sowie deine Einstellungen. Das kann nicht rückgängig gemacht werden.",
     ["Wybierz tryb"] = "Modus wählen",
     ["Zacząć od nowa?"] = "Neu beginnen?",
+    ["Wypłacono"] = "Ausgezahlt",
 }

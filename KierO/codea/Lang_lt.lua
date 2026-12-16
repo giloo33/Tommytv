@@ -681,4 +681,5 @@ TR.lt = {
     ["Wszystko, co zapisałeś w KierO, zostanie usunięte z telefonu: trasy i rozliczenia, notatki, auta, dokumenty, karty i kierowcy, a także Twoje ustawienia. Tego nie da się cofnąć."] = "Viskas, ką išsaugojai KierO, bus ištrinta iš telefono: reisai ir atsiskaitymai, užrašai, automobiliai, dokumentai, kortelės ir vairuotojai, taip pat tavo nustatymai. To negalima atšaukti.",
     ["Wybierz tryb"] = "Pasirink režimą",
     ["Zacząć od nowa?"] = "Pradėti iš naujo?",
+    ["Wypłacono"] = "Išmokėta",
 }

@@ -681,4 +681,5 @@ TR.ru = {
     ["Wszystko, co zapisałeś w KierO, zostanie usunięte z telefonu: trasy i rozliczenia, notatki, auta, dokumenty, karty i kierowcy, a także Twoje ustawienia. Tego nie da się cofnąć."] = "Всё, что ты сохранил в KierO, будет удалено из телефона: рейсы и расчёты, заметки, машины, документы, карты и водители, а также твои настройки. Это нельзя отменить.",
     ["Wybierz tryb"] = "Выбери режим",
     ["Zacząć od nowa?"] = "Начать заново?",
+    ["Wypłacono"] = "Выплачено",
 }

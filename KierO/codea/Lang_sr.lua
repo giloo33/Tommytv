@@ -681,4 +681,5 @@ TR.sr = {
     ["Wszystko, co zapisałeś w KierO, zostanie usunięte z telefonu: trasy i rozliczenia, notatki, auta, dokumenty, karty i kierowcy, a także Twoje ustawienia. Tego nie da się cofnąć."] = "Sve što si sačuvao u KierO biće obrisano sa telefona: ture i obračuni, beleške, vozila, dokumenti, kartice i vozači, kao i tvoja podešavanja. Ovo se ne može poništiti.",
     ["Wybierz tryb"] = "Izaberi režim",
     ["Zacząć od nowa?"] = "Početi ispočetka?",
+    ["Wypłacono"] = "Isplaćeno",
 }

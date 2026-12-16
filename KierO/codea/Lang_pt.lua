@@ -681,4 +681,5 @@ TR.pt = {
     ["Wszystko, co zapisałeś w KierO, zostanie usunięte z telefonu: trasy i rozliczenia, notatki, auta, dokumenty, karty i kierowcy, a także Twoje ustawienia. Tego nie da się cofnąć."] = "Tudo o que guardaste no KierO será apagado do telemóvel: viagens e acertos, notas, veículos, documentos, cartões e motoristas, e também as tuas definições. Não pode ser desfeito.",
     ["Wybierz tryb"] = "Escolhe um modo",
     ["Zacząć od nowa?"] = "Recomeçar?",
+    ["Wypłacono"] = "Pago",
 }

@@ -681,4 +681,5 @@ TR.tr = {
     ["Wszystko, co zapisałeś w KierO, zostanie usunięte z telefonu: trasy i rozliczenia, notatki, auta, dokumenty, karty i kierowcy, a także Twoje ustawienia. Tego nie da się cofnąć."] = "KierO'da kaydettiğin her şey telefondan silinecek: seferler ve hesaplar, notlar, araçlar, belgeler, kartlar ve sürücüler ile ayarların. Geri alınamaz.",
     ["Wybierz tryb"] = "Bir mod seç",
     ["Zacząć od nowa?"] = "Baştan başlansın mı?",
+    ["Wypłacono"] = "Ödendi",
 }

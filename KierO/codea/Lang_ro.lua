@@ -681,4 +681,5 @@ TR.ro = {
     ["Wszystko, co zapisałeś w KierO, zostanie usunięte z telefonu: trasy i rozliczenia, notatki, auta, dokumenty, karty i kierowcy, a także Twoje ustawienia. Tego nie da się cofnąć."] = "Tot ce ai salvat în KierO va fi șters din telefon: curse și decontări, notițe, mașini, documente, carduri și șoferi, plus setările tale. Acțiunea nu poate fi anulată.",
     ["Wybierz tryb"] = "Alege modul",
     ["Zacząć od nowa?"] = "Începi din nou?",
+    ["Wypłacono"] = "Plătit",
 }

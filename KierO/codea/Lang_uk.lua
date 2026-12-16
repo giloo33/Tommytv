@@ -681,4 +681,5 @@ TR.uk = {
     ["Wszystko, co zapisałeś w KierO, zostanie usunięte z telefonu: trasy i rozliczenia, notatki, auta, dokumenty, karty i kierowcy, a także Twoje ustawienia. Tego nie da się cofnąć."] = "Усе, що ти зберіг у KierO, буде видалено з телефону: рейси й розрахунки, нотатки, авто, документи, картки й водії, а також твої налаштування. Це не можна скасувати.",
     ["Wybierz tryb"] = "Обери режим",
     ["Zacząć od nowa?"] = "Почати знову?",
+    ["Wypłacono"] = "Виплачено",
 }

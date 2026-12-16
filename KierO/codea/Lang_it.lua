@@ -681,4 +681,5 @@ TR.it = {
     ["Wszystko, co zapisałeś w KierO, zostanie usunięte z telefonu: trasy i rozliczenia, notatki, auta, dokumenty, karty i kierowcy, a także Twoje ustawienia. Tego nie da się cofnąć."] = "Tutto ciò che hai salvato in KierO verrà eliminato dal telefono: viaggi e conteggi, note, mezzi, documenti, carte e autisti, oltre alle tue impostazioni. Non si può annullare.",
     ["Wybierz tryb"] = "Scegli una modalità",
     ["Zacząć od nowa?"] = "Ricominciare?",
+    ["Wypłacono"] = "Pagato",
 }
