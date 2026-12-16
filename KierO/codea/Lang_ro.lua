@@ -721,4 +721,5 @@ TR.ro = {
     ["Aplikacja stworzona przez kierowcę dla kierowców."] = "O aplicație creată de un șofer pentru șoferi.",
     ["Kontakt i zgłaszanie błędów:"] = "Contact și raportare erori:",
     ["Twoje dane są zapisane tylko w tym telefonie."] = "Datele tale sunt salvate doar pe acest telefon.",
+    ["NIE ZARABIA"] = "NU CÂȘTIGĂ",
 }

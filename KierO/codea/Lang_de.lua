@@ -721,4 +721,5 @@ TR.de = {
     ["Aplikacja stworzona przez kierowcę dla kierowców."] = "Eine App von einem Fahrer für Fahrer.",
     ["Kontakt i zgłaszanie błędów:"] = "Kontakt und Fehlermeldungen:",
     ["Twoje dane są zapisane tylko w tym telefonie."] = "Deine Daten werden nur auf diesem Telefon gespeichert.",
+    ["NIE ZARABIA"] = "VERDIENT NICHT",
 }

@@ -721,4 +721,5 @@ TR.uk = {
     ["Aplikacja stworzona przez kierowcę dla kierowców."] = "Застосунок, створений водієм для водіїв.",
     ["Kontakt i zgłaszanie błędów:"] = "Контакт і повідомлення про помилки:",
     ["Twoje dane są zapisane tylko w tym telefonie."] = "Твої дані зберігаються лише на цьому телефоні.",
+    ["NIE ZARABIA"] = "НЕ ЗАРОБЛЯЄ",
 }

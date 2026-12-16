@@ -716,3 +716,4 @@
 716|Une application créée par un chauffeur pour les chauffeurs.
 717|Contact et signalement de bugs :
 718|Vos données sont enregistrées uniquement sur ce téléphone.
+719|NE GAGNE PAS

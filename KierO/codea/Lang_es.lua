@@ -721,4 +721,5 @@ TR.es = {
     ["Aplikacja stworzona przez kierowcę dla kierowców."] = "Una app creada por un conductor para conductores.",
     ["Kontakt i zgłaszanie błędów:"] = "Contacto y avisos de errores:",
     ["Twoje dane są zapisane tylko w tym telefonie."] = "Tus datos se guardan solo en este teléfono.",
+    ["NIE ZARABIA"] = "NO GANA",
 }

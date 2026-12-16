@@ -721,4 +721,5 @@ TR.lt = {
     ["Aplikacja stworzona przez kierowcę dla kierowców."] = "Programėlė, sukurta vairuotojo vairuotojams.",
     ["Kontakt i zgłaszanie błędów:"] = "Kontaktai ir klaidų pranešimai:",
     ["Twoje dane są zapisane tylko w tym telefonie."] = "Jūsų duomenys saugomi tik šiame telefone.",
+    ["NIE ZARABIA"] = "NEUŽDIRBA",
 }

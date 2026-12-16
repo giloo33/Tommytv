@@ -716,3 +716,4 @@
 716|Programėlė, sukurta vairuotojo vairuotojams.
 717|Kontaktai ir klaidų pranešimai:
 718|Jūsų duomenys saugomi tik šiame telefone.
+719|NEUŽDIRBA

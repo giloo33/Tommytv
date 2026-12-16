@@ -716,3 +716,4 @@
 716|Una app creada por un conductor para conductores.
 717|Contacto y avisos de errores:
 718|Tus datos se guardan solo en este teléfono.
+719|NO GANA

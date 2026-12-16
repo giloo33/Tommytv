@@ -716,3 +716,4 @@
 716|Aplikacja stworzona przez kierowcę dla kierowców.
 717|Kontakt i zgłaszanie błędów:
 718|Twoje dane są zapisane tylko w tym telefonie.
+719|NIE ZARABIA

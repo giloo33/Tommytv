@@ -721,4 +721,5 @@ TR.it = {
     ["Aplikacja stworzona przez kierowcę dla kierowców."] = "Un'app creata da un autista per gli autisti.",
     ["Kontakt i zgłaszanie błędów:"] = "Contatti e segnalazione errori:",
     ["Twoje dane są zapisane tylko w tym telefonie."] = "I tuoi dati sono salvati solo su questo telefono.",
+    ["NIE ZARABIA"] = "NON GUADAGNA",
 }

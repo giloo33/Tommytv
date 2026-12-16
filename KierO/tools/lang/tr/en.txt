@@ -716,3 +716,4 @@
 716|An app made by a driver for drivers.
 717|Contact and bug reports:
 718|Your data is stored only on this phone.
+719|NOT EARNING

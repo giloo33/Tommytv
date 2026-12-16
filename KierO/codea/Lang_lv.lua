@@ -721,4 +721,5 @@ TR.lv = {
     ["Aplikacja stworzona przez kierowcę dla kierowców."] = "Lietotne, ko šoferis izveidojis šoferiem.",
     ["Kontakt i zgłaszanie błędów:"] = "Kontakti un kļūdu ziņojumi:",
     ["Twoje dane są zapisane tylko w tym telefonie."] = "Tavi dati tiek glabāti tikai šajā tālrunī.",
+    ["NIE ZARABIA"] = "NEPELNA",
 }

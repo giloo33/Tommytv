@@ -716,3 +716,4 @@
 716|Bir şoför tarafından şoförler için yapıldı.
 717|İletişim ve hata bildirimi:
 718|Verilerin yalnızca bu telefonda saklanır.
+719|KAZANMIYOR

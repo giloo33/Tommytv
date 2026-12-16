@@ -716,3 +716,4 @@
 716|Eine App von einem Fahrer für Fahrer.
 717|Kontakt und Fehlermeldungen:
 718|Deine Daten werden nur auf diesem Telefon gespeichert.
+719|VERDIENT NICHT

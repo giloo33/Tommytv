@@ -821,7 +821,8 @@ local function drawDashboard(top)
     if K.isEmployer() and K.driver then top=top-K.drawCardBar(top) end
     drawTrip(top)
     local y = top-237
-    local payout = "NIE ZARABIASZ"
+    -- AZ: u pracodawcy chodzi o pracownika.
+    local payout = (K.isEmployer() and K.driver) and "NIE ZARABIA" or "NIE ZARABIASZ"
     local toPay
     if activeTrip then
         local _,earned = tripTotals(activeTrip,todayNoon())
@@ -5908,6 +5909,15 @@ end
 function K.drawHeader(top)
     box(18,top-46,46,44,ink)
     for i=0,2 do dot(33+i*8,top-24,white,4) end
+    -- AZ: pracodawca na pulpicie kierowcy – czerwony przycisk FIRMA zamiast logo (powrót do pulpitu firmy).
+    if K.isEmployer() and K.driver and not K.driver.firm and screen=="Pulpit" then
+        box(72,top-46,92,44,routeRed)
+        style.font("HelveticaNeue-Bold") style.fontSize(17)
+        local t=K.upperText(T("Firma"))
+        label(t,118-textSize(t)/2,top-35,17,white,true)
+        target(72,top-46,92,44,function() K.leaveDriver() end)
+        return 92-5
+    end
     local logoHeight=24
     local titleWidth=logoHeight*239/69
     style.spriteMode(CENTER)
@@ -5919,7 +5929,7 @@ function K.drawHeaderName(top,titleWidth)
     -- Z lewej ten sam odstęp od logo, co logo ma od przycisku •••.
     local name=K.upperText(screen=="Pulpit firmy" and K.empData().company or driverName())
     if name=="" then return end
-    local home=(K.isEmployer() and screen=="Pulpit") and 54 or 0
+    local home=0
     local available=372-77-titleWidth-13-home
     local size=20
     style.font("HelveticaNeue-Bold")
@@ -6075,7 +6085,8 @@ function K.loadDriver(d)
     activeTrip,tripHistory,K.pending=state.active,state.history or {},state.pending
     memos=K.migrateMemos(d and storage.project[K.memosKey(d)] or {})
     receiptTrip,flow,tripDraft,entryDraft,report,memo=nil,nil,nil,nil,nil,nil
-    monthView=activeTrip and activeTrip.monthView or false
+    -- AW: domyślnie kalendarz miesięczny (także kierowca bez trasy).
+    if activeTrip and activeTrip.monthView~=nil then monthView=activeTrip.monthView else monthView=true end
     weekOffset,selected=0,(tonumber(os.date("%w"))+6)%7+1
     noteScroll.offset,noteScroll.drag=0,nil
     historyScroll.offset,historyScroll.drag=0,nil
@@ -6083,6 +6094,7 @@ end
 function K.openDriver(d)
     K.firmMenuOpen=nil
     K.loadDriver(d)
+    if K.firmMonth~=nil then monthView=K.firmMonth end
     menu,K.carView,K.settleBack=false,nil,nil
     screen="Pulpit"
 end

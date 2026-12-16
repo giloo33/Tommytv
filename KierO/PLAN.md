@@ -613,7 +613,7 @@ Pytania:
   - ZROBIONE 16.12.2026: polityka uzupełniona (tryb pracodawcy, kopia zapasowa, pełna wersja kierowca/pracodawca), opublikowana na gałęzi domyślnej.
   - Zostaje do „wprowadź”: przycisk „Polityka prywatności” w oknie „O aplikacji” + usunięcie stopki z Profilu.
 
-## AZ. Pracodawca w kierowcy – „NIE ZARABIA” i szybki powrót do pulpitu firmy (16.12.2026) – czeka na „wprowadź”
+## AZ. Pracodawca w kierowcy – „NIE ZARABIA” i szybki powrót do pulpitu firmy (16.12.2026) – WPROWADZONE (v25): czerwony przycisk FIRMA obok ••• (zamiast logo); poprawka AW: kierowca bez trasy też z kalendarzem miesięcznym
 1. Kafel ZAROBIONE u pracodawcy (kierowca bez trasy): „NIE ZARABIASZ” → „NIE ZARABIA” (chodzi o pracownika). U kierowcy bez zmian.
 2. Szybki powrót do pulpitu firmy z pulpitu kierowcy (bez szukania w menu •••):
    - propozycja: w nagłówku, w miejscu logo KIERO, czerwony przycisk „‹ FIRMA” (wysokość jak •••, kolor czerwieni FIRMY, biały napis);
