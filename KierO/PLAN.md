@@ -305,8 +305,8 @@ Propozycja:
 6. Kod dla recenzentów Google odblokowuje oba tryby.
 Pytania:
 - a) USTALONE: pierwsze dotknięcie „Tryb: Pracodawca” → okno: „Dostajesz 7 dni trybu pracodawcy za darmo. Potem tryb zostanie zablokowany – możesz go kupić za 19,99.” [Rozpocznij 7 dni] [Wróć]. Licznik 7 dni osobny (zapisany w license.json obok próby kierowcy, ochrona przed cofaniem zegara jak teraz). Po 7 dniach: dane pracodawcy zostają, wejście tylko po zakupie. „Resetuj” nie zeruje liczników prób (license.json zostaje).
-- b) Kierowca, który kupił 9,99, a chce tryb pracodawcy: płaci pełne 19,99 czy dopłatę 10,00 (trzeci produkt `employer_upgrade`, widoczny tylko dla właścicieli wersji kierowcy)?
-- c) Czy pracodawca po zakupie ma mieć tryb kierowcy w gratisie (wcześniej ustalone: tak)?
+- b) USTALONE: kierowca, który kupił 9,99, za tryb pracodawcy płaci pełne 19,99 (bez dopłat, bez trzeciego produktu).
+- c) USTALONE: zakup pracodawcy (19,99) odblokowuje też tryb kierowcy – bez osobnej informacji o tym w aplikacji.
 - Propozycja do T (pierwszy start, wybór roli): oba batony widoczne, pod każdym mała informacja o cenie:
   - **KIEROWCA** – „14 dni za darmo, potem 9,99 jednorazowo”,
   - **PRACODAWCA** – „7 dni za darmo, potem 19,99 jednorazowo”.
