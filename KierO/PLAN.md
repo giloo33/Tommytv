@@ -533,3 +533,15 @@ Pytania:
   - „Wypłacono: Y” (trasy oznaczone Wypłacono),
   - „Zostało do wypłaty: Z”.
 - Kwoty zgodne z Raportami (to samo liczenie co AP). Dotyczy też Podsumowania u kierowcy.
+
+## AS. Notatki firmy – przypomnienie przy następnym uruchomieniu (16.12.2026) – czeka na „wprowadź”
+- Profil firmy → Notatki (kalendarz firmy): po wpisaniu notatki i „Zapisz” pytanie:
+  „Przypomnieć tę notatkę przy następnym uruchomieniu?” – Tak / Nie (jak pytanie o listę „Przed wyjazdem” u kierowcy).
+- Tak → notatka trafia na listę przypomnień firmy.
+- Przy uruchomieniu aplikacji (tryb pracodawcy, po oknach ważności kart/aut) wyskakuje okno z przypomnieniami:
+  - lista notatek (początek tekstu…), jak u kierowcy,
+  - dotknięcie notatki otwiera jej pełny tekst z dwoma przyciskami:
+    - „Usuń przypomnienie” (u góry) – więcej się nie wyświetli (sama notatka zostaje w Notatkach),
+    - „Ignoruj” (na dole) – pokaże się znowu przy następnym uruchomieniu.
+  - jedna notatka → od razu pełny tekst z tymi dwoma przyciskami.
+- Lista znika, gdy wszystkie przypomnienia są usunięte lub zignorowane w tym uruchomieniu.
