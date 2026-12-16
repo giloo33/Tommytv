@@ -560,3 +560,14 @@ Pytania:
 - Na samym dole duży przycisk „Wróć” (powrót do pulpitu), jak na pozostałych ekranach.
 - Zasada na przyszłość: wszędzie „Wróć” na dole zamiast domku u góry (sprawdzić pozostałe ekrany z domkiem).
 - Licznik wersji próbnej pracodawcy (7 dni) w Profilu – część sekcji T (licencje), robimy na końcu razem ze zmianami w konsoli Google Play.
+
+## AU. Rozliczenie trasy po oznaczeniu Wypłacono – trzy linie jak w Podsumowaniu (16.12.2026) – czeka na „wprowadź”
+- Dotyczy każdego rozliczenia (paragonu) trasy: Historia tras kierowcy (u pracodawcy i u kierowcy), FIRMA → Rozliczenia, Trasy, Auta → trasa.
+- Dziś: trasa oznaczona „Wypłacono 16.12.2026” nadal pokazuje w niebieskim polu „SUMA DO WYPŁATY: X”, jakby nic nie było wypłacone.
+- Zmiana: gdy trasa jest oznaczona Wypłacono (całość) albo Częściowo rozliczona, niebieskie pole ma ten sam układ co Podsumowanie (AR):
+  - „Wypłata łączna: X”,
+  - „Wypłacono: Y” (+ data wypłaty, jeśli jest),
+  - „Zostało do wypłaty: Z” (po pełnej wypłacie 0,00 zł).
+- Częściowe rozliczenie („Otrzymano X z Y / Pozostało”) przechodzi na ten sam układ trzech linii.
+- Trasa niewypłacona – bez zmian („SUMA DO WYPŁATY” duża kwota).
+- To samo w eksporcie PDF rozliczenia.
