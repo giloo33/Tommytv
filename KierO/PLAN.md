@@ -612,3 +612,13 @@ Pytania:
   - strona: JUŻ ISTNIEJE (od v9, PL + EN): https://giloo33.github.io/Tommytv/kiero-privacy.html (GitHub Pages, plik docs/kiero-privacy.html na gałęzi domyślnej claude/funny-dijkstra-121nwp).
   - ZROBIONE 16.12.2026: polityka uzupełniona (tryb pracodawcy, kopia zapasowa, pełna wersja kierowca/pracodawca), opublikowana na gałęzi domyślnej.
   - Zostaje do „wprowadź”: przycisk „Polityka prywatności” w oknie „O aplikacji” + usunięcie stopki z Profilu.
+
+## AZ. Pracodawca w kierowcy – „NIE ZARABIA” i szybki powrót do pulpitu firmy (16.12.2026) – czeka na „wprowadź”
+1. Kafel ZAROBIONE u pracodawcy (kierowca bez trasy): „NIE ZARABIASZ” → „NIE ZARABIA” (chodzi o pracownika). U kierowcy bez zmian.
+2. Szybki powrót do pulpitu firmy z pulpitu kierowcy (bez szukania w menu •••):
+   - propozycja: w nagłówku, w miejscu logo KIERO, czerwony przycisk „‹ FIRMA” (wysokość jak •••, kolor czerwieni FIRMY, biały napis);
+     dotknięcie → Pulpit firmy. Imię i nazwisko kierowcy zostaje po prawej.
+   - tylko w trybie pracodawcy, na pulpicie otwartego kierowcy.
+- Symulacja (16.12): kierowca z 4 zaliczkami, 2 kosztami, 2 bonusami jednego dnia – pasek dnia na dole („Środa · 16.12 · Dzień trasy”)
+  nie wychodzi poza ekran: wpisy są zgrupowane po rodzaju (Bonus · 50 zł + 25 zł; Zaliczka · 200 + 150 + 100 + 50 zł),
+  widać 2 wiersze, trzeci (koszty) po przewinięciu palcem w pasku (suwak po prawej). Pełna lista – po dotknięciu dnia.
