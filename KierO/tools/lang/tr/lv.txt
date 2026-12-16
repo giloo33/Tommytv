@@ -690,3 +690,10 @@
 690|Visu atradīsi izvēlnē zem trim punktiem •••.
 691|Sākumam iesakām izvēlnē aizpildīt sadaļas Auto un Kartes (tas nav obligāti) ar apskates un derīguma termiņiem. KierO sekos termiņiem tavā vietā.
 692|Pēc tam vari pievienot vadītājus un piešķirt viņiem auto un kartes. Katram nākamajam reisam viss būs pa rokai.
+693|Bez auto
+694|%s paliek bez auto.
+695|%s paliek bez piešķirtas kartes.
+696|Vispirms pabeidz viņa reisu, nomaini auto vai iestati „Bez auto”.
+697|Samainīt vadītāju auto?
+698|Auto maiņa
+699|+ Pievienot dokumentu

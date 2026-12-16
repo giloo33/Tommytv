@@ -695,4 +695,11 @@ TR.en = {
     ["Wszystko znajdziesz w menu pod trzema kropkami •••."] = "You'll find everything in the menu under the three dots •••.",
     ["Na początek sugerujemy uzupełnić w menu zakładki Auta i Karty (nie jest to obowiązkowe), z datami przeglądów i ważności. KierO będzie pilnował terminów za Ciebie."] = "To get started, we suggest filling in the Vehicles and Cards tabs in the menu (this is optional), with inspection and expiry dates. KierO will keep track of the deadlines for you.",
     ["Potem możesz dodać kierowców i przypisać im auta i karty. Przy każdej kolejnej trasie wszystko będzie pod ręką."] = "Then you can add drivers and assign them vehicles and cards. Everything will be at hand for every next trip.",
+    ["Brak auta"] = "No vehicle",
+    ["%s zostaje bez auta."] = "%s is left without a vehicle.",
+    ["%s zostaje bez przypisanej karty."] = "%s is left without an assigned card.",
+    ["Najpierw zakończ jego trasę, zmień mu auto lub ustaw auto na „Brak auta”."] = "First end their trip, change their vehicle or set it to \"No vehicle\".",
+    ["Zamienić kierowców autami?"] = "Swap the drivers' vehicles?",
+    ["Zamiana aut"] = "Vehicle swap",
+    ["+ Dodaj dokument"] = "+ Add document",
 }

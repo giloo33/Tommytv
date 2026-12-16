@@ -1006,6 +1006,8 @@ local function drawMonth(x,top,w,calendar,title,selectDay,bonuses,advances,costs
         local picked = calendar.selected==date
         if picked then box(tx-1,ty-1,cell-1,34,lime,7) end
         local routeTile,routeInk = calendarRouteColors(date,today,calendar==tripDraft)
+        -- AH: kalendarze przeglądów, ważności, notatek, raportów – bez tras.
+        if calendar.plain then routeTile,routeInk=date==today and blue or nil,date==today and routeWhite or nil end
         local range=tripDraft and tripDraft.origin and calendar==entryDraft and tripDraft.preview
         local blocked=range and (date<range.start or date>range.finish)
         -- V: start trasy najpóźniej dziś – przyszłe dni wygaszone.
@@ -1033,7 +1035,7 @@ local function drawMonth(x,top,w,calendar,title,selectDay,bonuses,advances,costs
         local hasOther = costs and costs[date]
         local hasEntries = hasBonus or hasAdvance or hasOther
         label(day,tx+(hasEntries and 3 or 7),ty+(hasEntries and 16 or 8),hasEntries and 11 or 12,routeInk or white,true)
-        if calendar.memoDates and calendar.memoDates[date] then
+        if calendar.memoDates and calendar.memoDates[date] and not calendar.plain then
             local cx,cy=tx+cell-13,ty+17
             if entryIcons.memo then
                 drawEntryIcon("memo",cx-7,cy-7,14,white)
@@ -2521,7 +2523,10 @@ end
 -- Auto bieżącej trasy (ostatni wpis) albo ostatnio wybrane między trasami.
 function K.tripCar(trip)
     local cars=trip and trip.cars
-    return cars and #cars>0 and cars[#cars].reg or nil
+    local reg=cars and #cars>0 and cars[#cars].reg or nil
+    -- „Brak auta” w trakcie trasy = pusta rejestracja.
+    if reg=="" then return nil end
+    return reg
 end
 function K.currentCarName()
     if K.isEmployer() then
@@ -2534,7 +2539,7 @@ function K.tripRegs(trip)
     local out,seen={},{}
     for _,c in ipairs(trip.cars or {}) do
         local key=K.carKey(c.reg)
-        if not seen[key] then seen[key]=true out[#out+1]=c.reg end
+        if key~="" and not seen[key] then seen[key]=true out[#out+1]=c.reg end
     end
     return table.concat(out," · ")
 end
@@ -2768,7 +2773,9 @@ end
 -- Wybór auta przez pracodawcę: zajęte auto → okno z blokadą albo „Przenieś”.
 function K.carGuard(reg,proceed)
     local o,inTrip=K.carOwner(reg)
-    if o then K.carAsk={reg=K.carName(reg),owner=o,inTrip=inTrip,proceed=proceed,form=flow=="drvCar"}
+    -- Zamiana możliwa tylko przy „Zmień auto” w trasie, gdy ten kierowca ma auto.
+    local mine=flow=="carPick" and activeTrip and K.tripCar(activeTrip)
+    if o then K.carAsk={reg=K.carName(reg),owner=o,inTrip=inTrip,proceed=proceed,form=flow=="drvCar",swap=inTrip and mine or nil}
     else proceed() end
 end
 function K.drawCarAsk(x,w)
@@ -2784,8 +2791,18 @@ function K.drawCarAsk(x,w)
     label(shortenedNote(a.reg,w-48,17,true),x+24,by+138,17,white,true)
     local who=K.driverLabel(a.owner)..(a.inTrip and " · "..T("w trasie") or "")
     label(shortenedNote(who,w-48,14,true),x+24,by+112,14,muted,true)
-    if a.inTrip then
-        label(shortenedNote(T("Najpierw zakończ jego trasę albo zmień mu auto."),w-48,12,true),x+24,by+84,12,orange,true)
+    if a.inTrip and a.swap then
+        centeredButton(x+22,by+64,w-44,"Zamienić kierowców autami?",blue,function()
+            local car=K.findCar(a.reg) or {reg=a.reg}
+            local today=todayNoon()
+            local t=os.date("*t",today)
+            K.carAsk=nil
+            K.carCtx={car=car,swap={other=a.owner,mine=a.swap},cal={year=t.year,month=t.month,selected=math.max(today,activeTrip.start)}}
+            flow="carFrom"
+        end)
+    elseif a.inTrip then
+        local lines=K.wrapText(T("Najpierw zakończ jego trasę, zmień mu auto lub ustaw auto na „Brak auta”."),w-64,12,3)
+        for i,l in ipairs(lines) do label(l,x+24,by+88-(i-1)*16,12,orange,true) end
     else
         centeredButton(x+22,by+64,w-44,"Przenieś do tego kierowcy",blue,function()
             -- W formularzu kierowcy zmiana zapisze się dopiero przy „Zapisz”.
@@ -2794,6 +2811,7 @@ function K.drawCarAsk(x,w)
                 if K.driver then K.driver.reg=a.reg end
                 K.saveEmp()
             end
+            K.toast={text=TF("%s zostaje bez auta.",K.driverLabel(a.owner))}
             K.carAsk=nil
             a.proceed()
         end)
@@ -2896,6 +2914,7 @@ end
 -- „Przegląd do”: kalendarz, przypomnienie, OK / Pomiń.
 function K.drawCarInspect(x,top,w)
     local c=K.carCtx
+    c.cal.plain=true
     drawMonth(x,top,w,c.cal,T("Przegląd do").." · "..c.car.reg,function(date)
         if c.cal.selected==date then c.cal.selected=nil else c.cal.selected=date end
     end)
@@ -2972,6 +2991,14 @@ end
 function K.chooseCar(car)
     car.used=os.time()
     local data=K.carData()
+    if not activeTrip and K.isEmployer() and K.driver then
+        -- AI: auto zapisuje się u tego kierowcy (nie jako „ostatnio wybrane”).
+        K.driver.reg=car.reg
+        K.saveEmp()
+        K.saveCars()
+        K.afterCar(car,false,function() flow=nil end)
+        return
+    end
     if not activeTrip then
         data.last=car.reg
         K.saveCars()
@@ -2993,7 +3020,26 @@ function K.drawCarPick(x,top,w)
     local list=K.carsSorted()
     local current=K.carKey(K.currentCarName() or "")
     local high=top-60
-    if #list==0 then label("Brak aut. Dodaj pierwsze auto.",x+16,top-84,14,muted) end
+    -- AI: u pracodawcy na górze „Brak auta” (zwalnia auto).
+    if K.isEmployer() and K.driver then
+        box(x+10,high-41,w-20,40,current=="" and blue or card,9)
+        label("Brak auta",x+24,high-29,16,white,true)
+        target(x+10,high-41,w-20,40,function()
+            if current=="" then flow=nil return end
+            if not activeTrip then
+                K.driver.reg=nil
+                K.saveEmp()
+                flow=nil
+                return
+            end
+            local today=todayNoon()
+            local t=os.date("*t",today)
+            K.carCtx={car={reg=""},none=true,cal={year=t.year,month=t.month,selected=math.max(today,activeTrip.start)}}
+            flow="carFrom"
+        end)
+        high=high-46
+    end
+    if #list==0 then label("Brak aut. Dodaj pierwsze auto.",x+16,high-24,14,muted) end
     local visible=K.listScroll(K.pick.scroll,#list,44,high,K.flowBottom+116)
     for i=1,math.min(visible,#list-K.pick.scroll.offset) do
         local car=list[K.pick.scroll.offset+i]
@@ -3016,7 +3062,9 @@ function K.drawCarFrom(x,top,w)
     drawMonth(x,top,w,c.cal,"Od kiedy tym autem?",function(date) c.cal.selected=date end)
     local date=c.cal.selected
     local ok=date and activeTrip and date>=activeTrip.start and date<=math.max(todayNoon(),activeTrip.start)
-    label(T("Zmiana auta").." · "..c.car.reg,x+14,top-372,14,lime,true)
+    local what=c.none and T("Brak auta") or c.car.reg
+    if c.swap then what=c.swap.mine.." / "..c.car.reg end
+    label(shortenedNote(T(c.swap and "Zamiana aut" or "Zmiana auta").." · "..what,w-28,14,true),x+14,top-372,14,lime,true)
     if date and not ok then
         label(TF("Wybierz dzień od %s do dziś.",os.date("%d.%m.%Y",activeTrip.start)),x+14,top-398,13,orange,true)
     elseif date then
@@ -3032,7 +3080,25 @@ function K.drawCarFrom(x,top,w)
         end
         kept[#kept+1]={reg=c.car.reg,from=date}
         activeTrip.cars=kept
-        K.carData().last=c.car.reg
+        if c.car.reg~="" then K.carData().last=c.car.reg end
+        if K.isEmployer() and K.driver then K.driver.reg=c.car.reg~="" and c.car.reg or nil K.saveEmp() end
+        -- AI: zamiana aut – drugi kierowca od tego dnia jedzie moim autem.
+        if c.swap then
+            local o=c.swap.other
+            local key=K.tripsKey(o)
+            local st=storage.project[key]
+            if type(st)=="table" and st.active then
+                local okept={}
+                for _,entry in ipairs(st.active.cars or {}) do
+                    if entry.from<date then okept[#okept+1]=entry end
+                end
+                okept[#okept+1]={reg=c.swap.mine,from=date}
+                st.active.cars=okept
+                storage.project[key]=st
+            end
+            o.reg=c.swap.mine
+            K.saveEmp()
+        end
         K.saveCars()
         persistTrips()
         flow=nil
@@ -3377,6 +3443,7 @@ function K.drawIdDate(x,top,w)
     local c=K.idCtx
     local name=c.name or K.idName(c.doc)
     local save=c.save or K.saveIds
+    c.cal.plain=true
     drawMonth(x,top,w,c.cal,T(c.valid and "Ważna do" or "Ważny do").." · "..name,function(date)
         if c.cal.selected==date then c.cal.selected=nil else c.cal.selected=date end
     end)
@@ -3416,6 +3483,8 @@ function K.drawIdDocs(top)
     K.flowX,K.flowW=18,354
     if K.drawInput(18,top-50,354) then return end
     local footer=math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
+    -- Na samym dole „Wróć” do Pulpitu, nad nim „+ Dodaj dokument”.
+    footer=K.homeBack(footer)
     local infoH=K.noticeBox(18,top-56,354,"Nie wpisuj tu numerów dokumentów, PESEL ani innych danych, które mogą Cię zidentyfikować. Wpisz tylko datę ważności – KierO przypomni Ci, zanim dokument straci ważność.")
     local list=K.idData().list
     K.idScroll=K.idScroll or {offset=0}
@@ -3440,10 +3509,8 @@ function K.drawIdDocs(top)
         label("›",352,y+12,22,white,true)
         target(18,y+4,354,52,function() K.idCtx={doc=doc} flow="idEdit" end)
     end
-    local third=(354-16)/3
-    centeredButton(18,footer,third,"+ Wiza",blue,function() K.idDateFor(K.idAdd("visa"),function() flow=nil end) end)
-    centeredButton(26+third,footer,third,"+ Karta",blue,function() K.idDateFor(K.idAdd("card"),function() flow=nil end) end)
-    centeredButton(34+2*third,footer,third,"+ Inne",blue,function()
+    -- Jeden przycisk: nazwa dokumentu, potem data ważności.
+    centeredButton(18,footer,354,"+ Dodaj dokument",blue,function()
         K.ask("Nazwa dokumentu","",function(text)
             if text=="" then return end
             local doc=K.idAdd("other")
@@ -4400,6 +4467,7 @@ local function drawSummary(top)
     if r.picker then
         local p=r.picker
         box(18,top-482,354,414,ink)
+        p.plain=true
         drawMonth(18,top-62,354,p,p.field=="first" and "Data od" or "Data do",function(date)
             r[p.field]=date
             r.picker=nil
@@ -4495,6 +4563,7 @@ end
 -- „Wypłacono…”: dzień wypłaty trasy.
 function K.drawPaidDate(x,top,w)
     local p=K.paid
+    p.cal.plain=true
     drawMonth(x,top,w,p.cal,"Kiedy wypłacono?",function(date) p.cal.selected=date end)
     local date=p.cal.selected
     label(date and TF("Wypłacono %s",os.date("%d.%m.%Y",date)) or T("Wybierz dzień"),x+14,top-372,14,lime,true)
@@ -4688,6 +4757,7 @@ local function drawMemoPage(top)
     if m.picker then
         local p=m.picker
         box(18,y-415,354,415,ink)
+        p.plain=true
         drawMonth(18,y,354,p,p.mode=="filter" and "Wybierz dzień" or "Data notatki",function(date)
             if p.mode=="filter" then m.filter=date
             else m.draft=memoDraft(date) end
@@ -6565,6 +6635,12 @@ function K.drawDriverCards(x,top,w)
         centeredButton(x+22,by+64,w-44,"Przenieś do tego kierowcy",blue,function()
             s.cards[c.id]=true
             s.ask=nil
+            -- AI: informacja, gdy poprzedni kierowca zostaje bez karty.
+            if owner then
+                local left=0
+                for _,o in ipairs(K.driverCards(owner)) do if o~=c then left=left+1 end end
+                if left==0 then K.toast={text=TF("%s zostaje bez przypisanej karty.",K.driverLabel(owner))} end
+            end
         end)
         centeredButton(x+22,by+12,w-44,"Wróć",card,function() s.ask=nil end)
         K.overlayEnd()
@@ -7204,6 +7280,7 @@ function K.drawReports(top)
     if r.picker then
         local p=r.picker
         box(18,top-482,354,414,ink)
+        p.plain=true
         drawMonth(18,top-62,354,p,p.field=="first" and "Data od" or "Data do",function(date)
             r[p.field]=date
             r.picker,r.cache=nil,nil
@@ -7264,7 +7341,7 @@ function K.drawReports(top)
     local tot=r.total
     -- Suma.
     local y=top-208
-    box(18,y-96,354,96,ink)
+    box(18,y-116,354,116,ink)
     label("RAZEM",32,y-22,11,muted,true)
     style.font("HelveticaNeue-Bold")
     style.fontSize(18)
@@ -7274,12 +7351,13 @@ function K.drawReports(top)
     style.fontSize(13)
     local g=T("Suma zarobiona")..": "..money(tot.gross)
     label(g,358-textSize(g),y-44,13,white,true)
-    label(T("Dniówki")..": "..money(tot.earned),32,y-64,12,muted,true)
-    label(T("Bonusy")..": "..money(tot.bonuses),200,y-64,12,yellow,true)
-    label(T("Wypłacone zaliczki")..": "..money(tot.advances),32,y-84,12,orange,true)
-    local c=T("Zwroty")..": "..moneyShort(tot.plus).." · "..T("Potrącenia")..": "..moneyShort(tot.minus)
-    fitLabel(c,200,y-84,12,credit,true,160)
-    y=y-104
+    -- AG: kwoty w dwóch równych kolumnach, każda w swojej połowie.
+    fitLabel(T("Dniówki")..": "..money(tot.earned),32,y-64,12,muted,true,322)
+    fitLabel(T("Wypłacone zaliczki")..": "..money(tot.advances),32,y-84,12,orange,true,160)
+    fitLabel(T("Bonusy")..": "..money(tot.bonuses),200,y-84,12,yellow,true,158)
+    fitLabel(T("Zwroty")..": "..money(tot.plus),32,y-104,12,credit,true,160)
+    fitLabel(T("Potrącenia")..": "..money(tot.minus),200,y-104,12,{255,140,140},true,158)
+    y=y-124
     -- Sortowanie.
     local sorts={{"name","Nazwisko"},{"net","Zarobki"},{"bonuses","Bonusy"},{"advances","Zaliczki"},{"days","Dni"}}
     local sw=(354-32)/5

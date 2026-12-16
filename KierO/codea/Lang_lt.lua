@@ -695,4 +695,11 @@ TR.lt = {
     ["Wszystko znajdziesz w menu pod trzema kropkami •••."] = "Viską rasite meniu po trimis taškais •••.",
     ["Na początek sugerujemy uzupełnić w menu zakładki Auta i Karty (nie jest to obowiązkowe), z datami przeglądów i ważności. KierO będzie pilnował terminów za Ciebie."] = "Pradžiai siūlome meniu užpildyti skiltis Automobiliai ir Kortelės (tai neprivaloma) su apžiūrų ir galiojimo datomis. KierO stebės terminus už jus.",
     ["Potem możesz dodać kierowców i przypisać im auta i karty. Przy każdej kolejnej trasie wszystko będzie pod ręką."] = "Tada galite pridėti vairuotojų ir priskirti jiems automobilius bei korteles. Kiekvienam reisui viskas bus po ranka.",
+    ["Brak auta"] = "Be automobilio",
+    ["%s zostaje bez auta."] = "%s lieka be automobilio.",
+    ["%s zostaje bez przypisanej karty."] = "%s lieka be priskirtos kortelės.",
+    ["Najpierw zakończ jego trasę, zmień mu auto lub ustaw auto na „Brak auta”."] = "Pirmiausia užbaikite jo reisą, pakeiskite automobilį arba nustatykite „Be automobilio“.",
+    ["Zamienić kierowców autami?"] = "Sukeisti vairuotojų automobilius?",
+    ["Zamiana aut"] = "Automobilių sukeitimas",
+    ["+ Dodaj dokument"] = "+ Pridėti dokumentą",
 }

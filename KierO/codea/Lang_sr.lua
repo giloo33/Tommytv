@@ -695,4 +695,11 @@ TR.sr = {
     ["Wszystko znajdziesz w menu pod trzema kropkami •••."] = "Sve ćeš naći u meniju ispod tri tačke •••.",
     ["Na początek sugerujemy uzupełnić w menu zakładki Auta i Karty (nie jest to obowiązkowe), z datami przeglądów i ważności. KierO będzie pilnował terminów za Ciebie."] = "Za početak predlažemo da u meniju popuniš kartice Vozila i Kartice (nije obavezno), sa datumima pregleda i važenja. KierO će paziti na rokove umesto tebe.",
     ["Potem możesz dodać kierowców i przypisać im auta i karty. Przy każdej kolejnej trasie wszystko będzie pod ręką."] = "Zatim možeš dodati vozače i dodeliti im vozila i kartice. Za svaku sledeću turu sve će biti pri ruci.",
+    ["Brak auta"] = "Bez vozila",
+    ["%s zostaje bez auta."] = "%s ostaje bez vozila.",
+    ["%s zostaje bez przypisanej karty."] = "%s ostaje bez dodeljene kartice.",
+    ["Najpierw zakończ jego trasę, zmień mu auto lub ustaw auto na „Brak auta”."] = "Prvo završi njegovu turu, promeni mu vozilo ili postavi „Bez vozila”.",
+    ["Zamienić kierowców autami?"] = "Zameniti vozila vozačima?",
+    ["Zamiana aut"] = "Zamena vozila",
+    ["+ Dodaj dokument"] = "+ Dodaj dokument",
 }

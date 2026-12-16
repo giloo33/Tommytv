@@ -695,4 +695,11 @@ TR.es = {
     ["Wszystko znajdziesz w menu pod trzema kropkami •••."] = "Encontrarás todo en el menú de los tres puntos •••.",
     ["Na początek sugerujemy uzupełnić w menu zakładki Auta i Karty (nie jest to obowiązkowe), z datami przeglądów i ważności. KierO będzie pilnował terminów za Ciebie."] = "Para empezar, te sugerimos completar en el menú las pestañas Vehículos y Tarjetas (no es obligatorio), con las fechas de ITV y caducidad. KierO vigilará los plazos por ti.",
     ["Potem możesz dodać kierowców i przypisać im auta i karty. Przy każdej kolejnej trasie wszystko będzie pod ręką."] = "Después puedes añadir conductores y asignarles vehículos y tarjetas. En cada viaje lo tendrás todo a mano.",
+    ["Brak auta"] = "Sin vehículo",
+    ["%s zostaje bez auta."] = "%s se queda sin vehículo.",
+    ["%s zostaje bez przypisanej karty."] = "%s se queda sin tarjeta asignada.",
+    ["Najpierw zakończ jego trasę, zmień mu auto lub ustaw auto na „Brak auta”."] = "Primero termina su viaje, cámbiale el vehículo o pon «Sin vehículo».",
+    ["Zamienić kierowców autami?"] = "¿Intercambiar los vehículos?",
+    ["Zamiana aut"] = "Intercambio de vehículos",
+    ["+ Dodaj dokument"] = "+ Añadir documento",
 }

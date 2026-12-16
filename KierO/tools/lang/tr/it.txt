@@ -690,3 +690,10 @@
 690|Trovi tutto nel menu sotto i tre puntini •••.
 691|Per iniziare ti suggeriamo di compilare nel menu le schede Veicoli e Carte (non è obbligatorio), con le date di revisione e scadenza. KierO terrà d'occhio le scadenze per te.
 692|Poi puoi aggiungere gli autisti e assegnare loro veicoli e carte. Per ogni viaggio avrai tutto a portata di mano.
+693|Nessun veicolo
+694|%s resta senza veicolo.
+695|%s resta senza carta assegnata.
+696|Prima chiudi il suo viaggio, cambiagli il veicolo o imposta «Nessun veicolo».
+697|Scambiare i veicoli degli autisti?
+698|Scambio veicoli
+699|+ Aggiungi documento

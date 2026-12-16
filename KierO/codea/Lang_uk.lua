@@ -695,4 +695,11 @@ TR.uk = {
     ["Wszystko znajdziesz w menu pod trzema kropkami •••."] = "Усе знайдеш у меню під трьома крапками •••.",
     ["Na początek sugerujemy uzupełnić w menu zakładki Auta i Karty (nie jest to obowiązkowe), z datami przeglądów i ważności. KierO będzie pilnował terminów za Ciebie."] = "Для початку радимо заповнити в меню вкладки Авто та Картки (це не обов'язково) з датами техоглядів і терміном дії. KierO стежитиме за термінами замість тебе.",
     ["Potem możesz dodać kierowców i przypisać im auta i karty. Przy każdej kolejnej trasie wszystko będzie pod ręką."] = "Потім можеш додати водіїв і призначити їм авто та картки. Для кожного наступного рейсу все буде під рукою.",
+    ["Brak auta"] = "Без авто",
+    ["%s zostaje bez auta."] = "%s залишається без авто.",
+    ["%s zostaje bez przypisanej karty."] = "%s залишається без призначеної картки.",
+    ["Najpierw zakończ jego trasę, zmień mu auto lub ustaw auto na „Brak auta”."] = "Спочатку заверши його рейс, зміни авто або встанови «Без авто».",
+    ["Zamienić kierowców autami?"] = "Поміняти водіїв авто?",
+    ["Zamiana aut"] = "Обмін авто",
+    ["+ Dodaj dokument"] = "+ Додати документ",
 }

@@ -695,4 +695,11 @@ TR.fr = {
     ["Wszystko znajdziesz w menu pod trzema kropkami •••."] = "Vous trouverez tout dans le menu sous les trois points •••.",
     ["Na początek sugerujemy uzupełnić w menu zakładki Auta i Karty (nie jest to obowiązkowe), z datami przeglądów i ważności. KierO będzie pilnował terminów za Ciebie."] = "Pour commencer, nous vous suggérons de remplir les onglets Véhicules et Cartes du menu (ce n'est pas obligatoire), avec les dates de contrôle et de validité. KierO surveillera les échéances pour vous.",
     ["Potem możesz dodać kierowców i przypisać im auta i karty. Przy każdej kolejnej trasie wszystko będzie pod ręką."] = "Ensuite, vous pouvez ajouter des chauffeurs et leur attribuer véhicules et cartes. Tout sera à portée de main pour chaque trajet.",
+    ["Brak auta"] = "Aucun véhicule",
+    ["%s zostaje bez auta."] = "%s n'a plus de véhicule.",
+    ["%s zostaje bez przypisanej karty."] = "%s n'a plus de carte attribuée.",
+    ["Najpierw zakończ jego trasę, zmień mu auto lub ustaw auto na „Brak auta”."] = "Terminez d'abord son trajet, changez son véhicule ou choisissez « Aucun véhicule ».",
+    ["Zamienić kierowców autami?"] = "Échanger les véhicules des chauffeurs ?",
+    ["Zamiana aut"] = "Échange de véhicules",
+    ["+ Dodaj dokument"] = "+ Ajouter un document",
 }

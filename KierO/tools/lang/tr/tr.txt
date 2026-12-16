@@ -690,3 +690,10 @@
 690|Her şeyi üç nokta ••• menüsünde bulabilirsiniz.
 691|Başlangıç için menüde Araçlar ve Kartlar sekmelerini muayene ve geçerlilik tarihleriyle doldurmanızı öneririz (zorunlu değildir). KierO süreleri sizin için takip eder.
 692|Ardından sürücü ekleyip onlara araç ve kart atayabilirsiniz. Her yeni seferde her şey elinizin altında olur.
+693|Araç yok
+694|%s araçsız kaldı.
+695|%s atanmış kartsız kaldı.
+696|Önce seferini bitirin, aracını değiştirin veya „Araç yok” seçin.
+697|Sürücülerin araçları değiştirilsin mi?
+698|Araç değişimi
+699|+ Belge ekle

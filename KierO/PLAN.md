@@ -430,7 +430,7 @@ Pytania:
 - Menu pracodawcy w otwartym kierowcy: na górze menu kierowcy (nazwisko), potem Notatki,
   niżej FIRMA zwinięta – dotknięcie nagłówka FIRMA rozwija/zwija jej pozycje. Na Pulpicie firmy FIRMA rozwinięta na górze.
 
-## AG. Raporty (firma) – nachodzące kwoty w polu RAZEM (16.12.2026) – czeka na „wprowadź”
+## AG. Raporty (firma) – nachodzące kwoty w polu RAZEM (16.12.2026) – WPROWADZONE v20
 - Teraz ostatnia linijka: „Wypłacone zaliczki” po lewej i „Zwroty · Potrącenia” po prawej w jednej linii → nachodzą na siebie.
 - Poprawka: pole RAZEM o jedną linijkę wyższe, kwoty w dwóch równych kolumnach (lewa / prawa połowa):
   - Dniówki            |
@@ -438,7 +438,7 @@ Pytania:
   - Zwroty             | Potrącenia
   Każda pozycja mieści się w swojej połowie (dłuższe języki – mniejsza czcionka), kwoty pełne (nie skrócone).
 
-## AH. BŁĄD: trasa kierowcy widoczna w kalendarzach przeglądu i ważności (16.12.2026) – czeka na „wprowadź”
+## AH. BŁĄD: trasa kierowcy widoczna w kalendarzach przeglądu i ważności (16.12.2026) – WPROWADZONE v20
 - Przyczyna (sprawdzone w kodzie): każdy miesięczny kalendarz wyboru daty koloruje dni aktywnej trasy
   aktualnie wczytanego kierowcy. Na Pulpicie firmy wczytany jest zaznaczony kafelek → jego trasa
   pojawia się np. w „Przegląd do” nowego auta, w „Ważna do” karty/dokumentu.
@@ -448,7 +448,7 @@ Pytania:
   Widoczny zostaje tylko dzisiejszy dzień (niebieski) i wybrany dzień.
 - Trasy zostają tam, gdzie mają sens: Start trasy, Koniec trasy, kalendarz na Pulpicie, dodawanie bonusu/zaliczki.
 
-## AI. Zmiana auta u pracodawcy: zamiana, „Brak auta”, błąd przypisania, info o karcie (16.12.2026) – czeka na „wprowadź”
+## AI. Zmiana auta u pracodawcy: zamiana, „Brak auta”, błąd przypisania, info o karcie (16.12.2026) – WPROWADZONE v20
 - BŁĄD (sprawdzone w kodzie): kierowca w domu → AUTO „Zmień” → wybór wolnego auta zapisywał się do
   ogólnego „ostatnio wybranego auta”, a nie do kierowcy – dlatego wracało stare auto.
   Poprawka: wybrane auto zapisuje się u tego kierowcy (i zdejmuje się z innego kierowcy w domu, jeśli tam było).
@@ -466,3 +466,6 @@ Pytania:
   a po przeniesieniu krótka informacja: „Jan Kowalski zostaje bez auta.”
 - Karty: po „Przenieś do tego kierowcy” informacja: „Jan Kowalski zostaje bez przypisanej karty.”
   (gdy nie ma już żadnej innej karty); u niego w polu KARTY widać „Bez karty”.
+
+## AJ. Dokumenty kierowcy – jeden przycisk (16.12.2026) – WPROWADZONE v20
+- Zamiast „+ Wiza / + Karta / + Inne” jeden „+ Dodaj dokument” (nazwa → data ważności), pod nim „Wróć” do Pulpitu.

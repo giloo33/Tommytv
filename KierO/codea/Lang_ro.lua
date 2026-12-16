@@ -695,4 +695,11 @@ TR.ro = {
     ["Wszystko znajdziesz w menu pod trzema kropkami •••."] = "Găsești totul în meniul cu trei puncte •••.",
     ["Na początek sugerujemy uzupełnić w menu zakładki Auta i Karty (nie jest to obowiązkowe), z datami przeglądów i ważności. KierO będzie pilnował terminów za Ciebie."] = "Pentru început, îți sugerăm să completezi în meniu filele Vehicule și Carduri (nu este obligatoriu), cu datele ITP și de valabilitate. KierO va urmări termenele în locul tău.",
     ["Potem możesz dodać kierowców i przypisać im auta i karty. Przy każdej kolejnej trasie wszystko będzie pod ręką."] = "Apoi poți adăuga șoferi și le poți atribui vehicule și carduri. La fiecare cursă vei avea totul la îndemână.",
+    ["Brak auta"] = "Fără vehicul",
+    ["%s zostaje bez auta."] = "%s rămâne fără vehicul.",
+    ["%s zostaje bez przypisanej karty."] = "%s rămâne fără card atribuit.",
+    ["Najpierw zakończ jego trasę, zmień mu auto lub ustaw auto na „Brak auta”."] = "Mai întâi încheie cursa, schimbă-i vehiculul sau setează „Fără vehicul”.",
+    ["Zamienić kierowców autami?"] = "Schimbi vehiculele între șoferi?",
+    ["Zamiana aut"] = "Schimb de vehicule",
+    ["+ Dodaj dokument"] = "+ Adaugă document",
 }

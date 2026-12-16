@@ -695,4 +695,11 @@ TR.ru = {
     ["Wszystko znajdziesz w menu pod trzema kropkami •••."] = "Всё найдёшь в меню под тремя точками •••.",
     ["Na początek sugerujemy uzupełnić w menu zakładki Auta i Karty (nie jest to obowiązkowe), z datami przeglądów i ważności. KierO będzie pilnował terminów za Ciebie."] = "Для начала советуем заполнить в меню вкладки Авто и Карты (это не обязательно) с датами техосмотров и сроками действия. KierO будет следить за сроками за тебя.",
     ["Potem możesz dodać kierowców i przypisać im auta i karty. Przy każdej kolejnej trasie wszystko będzie pod ręką."] = "Затем можешь добавить водителей и назначить им авто и карты. Для каждого следующего рейса всё будет под рукой.",
+    ["Brak auta"] = "Без авто",
+    ["%s zostaje bez auta."] = "%s остаётся без авто.",
+    ["%s zostaje bez przypisanej karty."] = "%s остаётся без назначенной карты.",
+    ["Najpierw zakończ jego trasę, zmień mu auto lub ustaw auto na „Brak auta”."] = "Сначала заверши его рейс, смени авто или установи «Без авто».",
+    ["Zamienić kierowców autami?"] = "Поменять водителей авто?",
+    ["Zamiana aut"] = "Обмен авто",
+    ["+ Dodaj dokument"] = "+ Добавить документ",
 }

@@ -690,3 +690,10 @@
 690|Găsești totul în meniul cu trei puncte •••.
 691|Pentru început, îți sugerăm să completezi în meniu filele Vehicule și Carduri (nu este obligatoriu), cu datele ITP și de valabilitate. KierO va urmări termenele în locul tău.
 692|Apoi poți adăuga șoferi și le poți atribui vehicule și carduri. La fiecare cursă vei avea totul la îndemână.
+693|Fără vehicul
+694|%s rămâne fără vehicul.
+695|%s rămâne fără card atribuit.
+696|Mai întâi încheie cursa, schimbă-i vehiculul sau setează „Fără vehicul”.
+697|Schimbi vehiculele între șoferi?
+698|Schimb de vehicule
+699|+ Adaugă document

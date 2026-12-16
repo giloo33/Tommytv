@@ -690,3 +690,10 @@
 690|Encontra tudo no menu dos três pontos •••.
 691|Para começar, sugerimos preencher no menu as abas Veículos e Cartões (não é obrigatório), com as datas de inspeção e validade. O KierO controla os prazos por si.
 692|Depois pode adicionar motoristas e atribuir-lhes veículos e cartões. Em cada viagem terá tudo à mão.
+693|Sem veículo
+694|%s fica sem veículo.
+695|%s fica sem cartão atribuído.
+696|Primeiro termine a viagem, troque o veículo ou escolha «Sem veículo».
+697|Trocar os veículos dos motoristas?
+698|Troca de veículos
+699|+ Adicionar documento

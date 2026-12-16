@@ -690,3 +690,10 @@
 690|Vous trouverez tout dans le menu sous les trois points •••.
 691|Pour commencer, nous vous suggérons de remplir les onglets Véhicules et Cartes du menu (ce n'est pas obligatoire), avec les dates de contrôle et de validité. KierO surveillera les échéances pour vous.
 692|Ensuite, vous pouvez ajouter des chauffeurs et leur attribuer véhicules et cartes. Tout sera à portée de main pour chaque trajet.
+693|Aucun véhicule
+694|%s n'a plus de véhicule.
+695|%s n'a plus de carte attribuée.
+696|Terminez d'abord son trajet, changez son véhicule ou choisissez « Aucun véhicule ».
+697|Échanger les véhicules des chauffeurs ?
+698|Échange de véhicules
+699|+ Ajouter un document

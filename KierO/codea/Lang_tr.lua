@@ -695,4 +695,11 @@ TR.tr = {
     ["Wszystko znajdziesz w menu pod trzema kropkami •••."] = "Her şeyi üç nokta ••• menüsünde bulabilirsiniz.",
     ["Na początek sugerujemy uzupełnić w menu zakładki Auta i Karty (nie jest to obowiązkowe), z datami przeglądów i ważności. KierO będzie pilnował terminów za Ciebie."] = "Başlangıç için menüde Araçlar ve Kartlar sekmelerini muayene ve geçerlilik tarihleriyle doldurmanızı öneririz (zorunlu değildir). KierO süreleri sizin için takip eder.",
     ["Potem możesz dodać kierowców i przypisać im auta i karty. Przy każdej kolejnej trasie wszystko będzie pod ręką."] = "Ardından sürücü ekleyip onlara araç ve kart atayabilirsiniz. Her yeni seferde her şey elinizin altında olur.",
+    ["Brak auta"] = "Araç yok",
+    ["%s zostaje bez auta."] = "%s araçsız kaldı.",
+    ["%s zostaje bez przypisanej karty."] = "%s atanmış kartsız kaldı.",
+    ["Najpierw zakończ jego trasę, zmień mu auto lub ustaw auto na „Brak auta”."] = "Önce seferini bitirin, aracını değiştirin veya „Araç yok” seçin.",
+    ["Zamienić kierowców autami?"] = "Sürücülerin araçları değiştirilsin mi?",
+    ["Zamiana aut"] = "Araç değişimi",
+    ["+ Dodaj dokument"] = "+ Belge ekle",
 }

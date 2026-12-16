@@ -690,3 +690,10 @@
 690|You'll find everything in the menu under the three dots •••.
 691|To get started, we suggest filling in the Vehicles and Cards tabs in the menu (this is optional), with inspection and expiry dates. KierO will keep track of the deadlines for you.
 692|Then you can add drivers and assign them vehicles and cards. Everything will be at hand for every next trip.
+693|No vehicle
+694|%s is left without a vehicle.
+695|%s is left without an assigned card.
+696|First end their trip, change their vehicle or set it to "No vehicle".
+697|Swap the drivers' vehicles?
+698|Vehicle swap
+699|+ Add document

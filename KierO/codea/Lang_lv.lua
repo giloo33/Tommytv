@@ -695,4 +695,11 @@ TR.lv = {
     ["Wszystko znajdziesz w menu pod trzema kropkami •••."] = "Visu atradīsi izvēlnē zem trim punktiem •••.",
     ["Na początek sugerujemy uzupełnić w menu zakładki Auta i Karty (nie jest to obowiązkowe), z datami przeglądów i ważności. KierO będzie pilnował terminów za Ciebie."] = "Sākumam iesakām izvēlnē aizpildīt sadaļas Auto un Kartes (tas nav obligāti) ar apskates un derīguma termiņiem. KierO sekos termiņiem tavā vietā.",
     ["Potem możesz dodać kierowców i przypisać im auta i karty. Przy każdej kolejnej trasie wszystko będzie pod ręką."] = "Pēc tam vari pievienot vadītājus un piešķirt viņiem auto un kartes. Katram nākamajam reisam viss būs pa rokai.",
+    ["Brak auta"] = "Bez auto",
+    ["%s zostaje bez auta."] = "%s paliek bez auto.",
+    ["%s zostaje bez przypisanej karty."] = "%s paliek bez piešķirtas kartes.",
+    ["Najpierw zakończ jego trasę, zmień mu auto lub ustaw auto na „Brak auta”."] = "Vispirms pabeidz viņa reisu, nomaini auto vai iestati „Bez auto”.",
+    ["Zamienić kierowców autami?"] = "Samainīt vadītāju auto?",
+    ["Zamiana aut"] = "Auto maiņa",
+    ["+ Dodaj dokument"] = "+ Pievienot dokumentu",
 }

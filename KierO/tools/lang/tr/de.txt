@@ -690,3 +690,10 @@
 690|Alles findest du im Menü unter den drei Punkten •••.
 691|Für den Anfang empfehlen wir, im Menü die Bereiche Fahrzeuge und Karten auszufüllen (nicht verpflichtend), mit Prüf- und Ablaufdaten. KierO behält die Fristen für dich im Blick.
 692|Danach kannst du Fahrer hinzufügen und ihnen Fahrzeuge und Karten zuweisen. Bei jeder weiteren Tour ist alles griffbereit.
+693|Kein Fahrzeug
+694|%s hat jetzt kein Fahrzeug.
+695|%s hat jetzt keine zugewiesene Karte.
+696|Beende zuerst seine Tour, ändere sein Fahrzeug oder setze es auf „Kein Fahrzeug“.
+697|Fahrzeuge der Fahrer tauschen?
+698|Fahrzeugtausch
+699|+ Dokument hinzufügen

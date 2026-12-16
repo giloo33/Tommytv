@@ -690,3 +690,10 @@
 690|Encontrarás todo en el menú de los tres puntos •••.
 691|Para empezar, te sugerimos completar en el menú las pestañas Vehículos y Tarjetas (no es obligatorio), con las fechas de ITV y caducidad. KierO vigilará los plazos por ti.
 692|Después puedes añadir conductores y asignarles vehículos y tarjetas. En cada viaje lo tendrás todo a mano.
+693|Sin vehículo
+694|%s se queda sin vehículo.
+695|%s se queda sin tarjeta asignada.
+696|Primero termina su viaje, cámbiale el vehículo o pon «Sin vehículo».
+697|¿Intercambiar los vehículos?
+698|Intercambio de vehículos
+699|+ Añadir documento

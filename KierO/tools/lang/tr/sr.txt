@@ -690,3 +690,10 @@
 690|Sve ćeš naći u meniju ispod tri tačke •••.
 691|Za početak predlažemo da u meniju popuniš kartice Vozila i Kartice (nije obavezno), sa datumima pregleda i važenja. KierO će paziti na rokove umesto tebe.
 692|Zatim možeš dodati vozače i dodeliti im vozila i kartice. Za svaku sledeću turu sve će biti pri ruci.
+693|Bez vozila
+694|%s ostaje bez vozila.
+695|%s ostaje bez dodeljene kartice.
+696|Prvo završi njegovu turu, promeni mu vozilo ili postavi „Bez vozila”.
+697|Zameniti vozila vozačima?
+698|Zamena vozila
+699|+ Dodaj dokument

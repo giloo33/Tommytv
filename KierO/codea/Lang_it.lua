@@ -695,4 +695,11 @@ TR.it = {
     ["Wszystko znajdziesz w menu pod trzema kropkami •••."] = "Trovi tutto nel menu sotto i tre puntini •••.",
     ["Na początek sugerujemy uzupełnić w menu zakładki Auta i Karty (nie jest to obowiązkowe), z datami przeglądów i ważności. KierO będzie pilnował terminów za Ciebie."] = "Per iniziare ti suggeriamo di compilare nel menu le schede Veicoli e Carte (non è obbligatorio), con le date di revisione e scadenza. KierO terrà d'occhio le scadenze per te.",
     ["Potem możesz dodać kierowców i przypisać im auta i karty. Przy każdej kolejnej trasie wszystko będzie pod ręką."] = "Poi puoi aggiungere gli autisti e assegnare loro veicoli e carte. Per ogni viaggio avrai tutto a portata di mano.",
+    ["Brak auta"] = "Nessun veicolo",
+    ["%s zostaje bez auta."] = "%s resta senza veicolo.",
+    ["%s zostaje bez przypisanej karty."] = "%s resta senza carta assegnata.",
+    ["Najpierw zakończ jego trasę, zmień mu auto lub ustaw auto na „Brak auta”."] = "Prima chiudi il suo viaggio, cambiagli il veicolo o imposta «Nessun veicolo».",
+    ["Zamienić kierowców autami?"] = "Scambiare i veicoli degli autisti?",
+    ["Zamiana aut"] = "Scambio veicoli",
+    ["+ Dodaj dokument"] = "+ Aggiungi documento",
 }

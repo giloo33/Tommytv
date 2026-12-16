@@ -690,3 +690,10 @@
 690|Viską rasite meniu po trimis taškais •••.
 691|Pradžiai siūlome meniu užpildyti skiltis Automobiliai ir Kortelės (tai neprivaloma) su apžiūrų ir galiojimo datomis. KierO stebės terminus už jus.
 692|Tada galite pridėti vairuotojų ir priskirti jiems automobilius bei korteles. Kiekvienam reisui viskas bus po ranka.
+693|Be automobilio
+694|%s lieka be automobilio.
+695|%s lieka be priskirtos kortelės.
+696|Pirmiausia užbaikite jo reisą, pakeiskite automobilį arba nustatykite „Be automobilio“.
+697|Sukeisti vairuotojų automobilius?
+698|Automobilių sukeitimas
+699|+ Pridėti dokumentą
