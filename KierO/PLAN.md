@@ -172,6 +172,7 @@
 - **Dokumenty (kierowca)**: pole dokumentu z kończącą się / minioną ważnością – czerwona obwódka (jak w kartach / wyborze auta).
 - **Auta (kierowca, lista kafelków)**: auto z kończącym się / minionym przeglądem – czerwona obwódka
   + napis obok rejestracji „Kończy się przegląd za X dni” / „BRAK PRZEGLĄDU!” (dolny wiersz „2 trasy · w trasie” zostaje).
+  To samo w menu Auta u pracodawcy (ten sam wygląd co lista Kart).
 - **Pracodawca – lista kierowców**: przy zielonym „● W trasie” dopisać liczbę dni: „W trasie · X dni”.
 - **Nazwa „Karty paliwowe” → „Karty”** (paliwowe i inne): menu FIRMA, ekran, formularz kierowcy, ramka z informacją.
 - **Pracodawca – pulpit „Kierowcy”**: w czerwonych paskach ostrzeżeń (obecnie tylko przegląd aut) także karty
