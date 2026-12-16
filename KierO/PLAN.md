@@ -496,3 +496,14 @@ Pytania:
 - Kwota do wypłaty: gdy jest ujemna (np. zaliczka wzięta na początku trasy), wyświetla się na czerwono.
 - Gdy jest dodatnia (lub zero), kwota ma ten sam kolor co napis „Do wypłaty” (bez zmian).
 - Okno po kliknięciu kafelka – bez zmian.
+
+## AO. „Dodaj starszą trasę” w czasie trwającej trasy (16.12.2026) – czeka na „wprowadź”
+- Problem: gdy trasa trwa, przycisk startu trasy znika i nie da się dopisać starej trasy.
+- W menu (••• ) pod pozycją „Koniec trasy” dochodzi „Dodaj starszą trasę”:
+  - w profilu kierowcy (gdy trasa trwa),
+  - w profilu pracodawcy w otwartym kierowcy (pulpit kierowcy, gdy ten kierowca jest w trasie).
+- Działa jak dodanie trasy z przeszłości: wybór auta, daty startu i końca, stawka, zapis jako zakończona trasa.
+- Stara trasa nie może kolidować z aktualną ani z innymi trasami:
+  - musi się skończyć przed dniem startu aktualnej trasy,
+  - nie może nachodzić na żadną zapisaną trasę (blokada jak przy dwóch trasach tego samego dnia).
+- Aktualna trasa zostaje nietknięta (nadal aktywna).
