@@ -245,3 +245,11 @@ Przyciski (od góry):
    - Trasy: na dole, lista tras nad nim przewijana (przy dużej liczbie tras).
    - Kierowcy: pod „+ Dodaj kierowcę” / „Usuń kierowcę”, lista kierowców nad nim przewijana.
 2. **Kierowcy – jedno wspólne ostrzeżenie**: zamiast kilku pasków jeden pod drugim (każdy przegląd i każda karta osobno) jeden pasek jak na Pulpicie firmy: „⚠ UWAGA! Przeglądy i ważność: N ›”, który otwiera listę „Ostrzeżenia”.
+
+## O. Szczegóły zarobków trasy (16.12.2026) – czeka na „wprowadź”
+- Pulpit firmy → kierowca → dotknięcie kafelka ZAROBIONE: obecne okno z opisem wypłaty zostaje. Obok „Wróć” dochodzi drugi, dłuższy przycisk **Szczegółowo**.
+- „Szczegółowo” otwiera podgląd na cały ekran (tylko do czytania):
+  1. Na górze trasa: start – dziś/koniec, dni w trasie, stawka, rejestracja.
+  2. Lista wszystkich wpisów trasy jeden pod drugim, po kolei według daty: data · kolorowa kropka (bonus, zaliczka, koszt do zwrotu, twój koszt, potrącenie – kolory jak w kalendarzu) · nazwa/opis · kwota (+ / –). Np. 5 bonusów, 3 zaliczki i potrącenia – każdy osobno.
+  3. Na dole podsumowanie szczegółowe: dniówki, bonusy razem, potrącenia razem, suma zarobiona, zaliczki, koszty do zwrotu, do wypłaty.
+  4. Długa lista się przewija; na dole „Wróć”.
