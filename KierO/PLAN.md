@@ -258,3 +258,9 @@ Przyciski (od góry):
 - „Usuń ostrzeżenie” zdejmuje tylko wyskakujące okna, pasek „UWAGA!” i pozycję na liście „Ostrzeżenia”.
 - Czerwona ramka z napisem dalej świeci w spisach: Auta (lista i widok auta), Karty, Dokumenty – dopóki termin jest bliski lub minął. Gaśnie dopiero po zmianie daty na poprawną.
 - Jedna wspólna reguła dla aut, kart i dokumentów.
+
+## Q. „Szczegółowo” także w rozliczeniu trasy (16.12.2026) – czeka na „wprowadź”
+- Droga: pulpit kierowcy (też kierowca wybrany u pracodawcy) → kalendarz → dzień ze starej trasy (1. dotknięcie zaznacza, 2. otwiera okno) → górny przycisk „Trasa zakończona” → ekran „Rozliczenia” tej trasy.
+- Na dole rozliczenia (pod „Eksport do PDF”) przycisk **Szczegółowo**.
+- Otwiera ten sam podgląd co z ZAROBIONE, ale dla tej trasy: daty start – koniec, dni, stawka, rejestracje; wszystkie bonusy, zaliczki, koszty i potrącenia po kolei według daty (kropka koloru, opis, kwota); na dole pełne podsumowanie do „Do wypłaty” (z kwotą wypłaconą, jeśli była).
+- Ta sama reguła wszędzie, gdzie otwiera się rozliczenie trasy (Historia tras, Trasy u pracodawcy, Auta → trasa).
