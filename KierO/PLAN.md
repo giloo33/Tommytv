@@ -357,3 +357,9 @@ Pytania:
   czyli nazwisko zajmuje maks. ok. połowę szerokości ekranu.
 - Długie nazwisko: czcionka zmniejsza się stopniowo do min. 12 pt; dopiero gdy i to za mało – „…” na końcu.
 - Dotyczy też nazwy firmy na Pulpicie firmy i nazwiska kierowcy podglądanego przez pracodawcę (tam z miejscem na domek).
+
+## Z. Nazwisko kierowcy w oknie dnia (pracodawca) (16.12.2026) – czeka na „wprowadź”
+- Pracodawca → kierowca → kalendarz → dotknięcie dnia → okno (bonus, wypłacona zaliczka, koszty, notatka).
+- Nad nagłówkiem „Trasa trwa” / „Trasa zakończona” / „Dzień wolny” dodać imię i nazwisko kierowcy
+  (WIELKIE, pogrubione, limonkowe), żeby było pewne, do kogo dopisujemy wpis.
+- Długie nazwisko zmniejsza się do szerokości okna. Tylko w trybie pracodawcy (kierowca u siebie tego nie widzi).
