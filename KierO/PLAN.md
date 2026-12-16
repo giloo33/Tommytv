@@ -312,3 +312,9 @@ Pytania:
   - **PRACODAWCA** – „7 dni za darmo, potem 19,99 jednorazowo”.
   Ceny z Google Play (waluta kraju). Ten sam opis w Profilu przy przełączniku trybu. Czeka na decyzję.
 - T: w v15 tylko ekran wyboru roli z cenami (14 dni / 9,99 i 7 dni / 19,99). Rozdział licencji i 7 dni pracodawcy – jeszcze nie (cena 19,99 na razie wpisana na stałe, produkt employer_version trzeba utworzyć w Play Console).
+
+## U. Notatki – poprawki (16.12.2026) – czeka na „wprowadź”
+1. **Okno „Przed wyjazdem”** (przy starcie aplikacji i przy starcie trasy): dziś dotknięcie notatki od razu ją odhacza i notatka znika z listy (łatwo przypadkiem). Ma być: dotknięcie tylko zaznacza (ptaszek, można odznaczyć), notatka zostaje na liście. Dopiero po **Dalej / OK** zaznaczone znikają (zrobione) i już się nie pokazują; niezaznaczone zostają na następny raz.
+2. **Usunąć pole „Temat”** przy dodawaniu/edycji notatki (przy wpisywaniu coś się zawiesza; pole niepotrzebne). Zostaje sama treść notatki.
+   - Na listach (Przegląd notatek, okno dnia, przypomnienia w kalendarzu) zamiast tematu pokazujemy początek treści: ok. 12 znaków + „…”.
+   - Stare notatki z tematem: temat dopisujemy na początek treści (nic nie ginie).
