@@ -710,3 +710,4 @@
 710|%d notes
 711|Total pay
 712|LEFT TO PAY
+713|partly

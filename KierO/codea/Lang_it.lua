@@ -715,4 +715,5 @@ TR.it = {
     ["%d notatek"] = "%d note",
     ["Wypłata łączna"] = "Paga totale",
     ["ZOSTAŁO DO WYPŁATY"] = "DA PAGARE",
+    ["częściowo"] = "in parte",
 }

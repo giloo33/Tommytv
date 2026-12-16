@@ -715,4 +715,5 @@ TR.sr = {
     ["%d notatek"] = "%d beleški",
     ["Wypłata łączna"] = "Ukupna isplata",
     ["ZOSTAŁO DO WYPŁATY"] = "PREOSTALO ZA ISPLATU",
+    ["częściowo"] = "delimično",
 }

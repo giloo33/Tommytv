@@ -710,3 +710,4 @@
 710|%d Notizen
 711|Gesamtlohn
 712|NOCH AUSZUZAHLEN
+713|teilweise

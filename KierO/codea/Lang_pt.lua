@@ -715,4 +715,5 @@ TR.pt = {
     ["%d notatek"] = "%d notas",
     ["Wypłata łączna"] = "Pagamento total",
     ["ZOSTAŁO DO WYPŁATY"] = "FALTA PAGAR",
+    ["częściowo"] = "parcialmente",
 }

@@ -710,3 +710,4 @@
 710|%d pastabų
 711|Bendras atlyginimas
 712|LIKO IŠMOKĖTI
+713|iš dalies

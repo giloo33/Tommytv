@@ -715,4 +715,5 @@ TR.es = {
     ["%d notatek"] = "%d notas",
     ["Wypłata łączna"] = "Pago total",
     ["ZOSTAŁO DO WYPŁATY"] = "PENDIENTE DE PAGO",
+    ["częściowo"] = "parcialmente",
 }

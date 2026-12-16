@@ -715,4 +715,5 @@ TR.de = {
     ["%d notatek"] = "%d Notizen",
     ["Wypłata łączna"] = "Gesamtlohn",
     ["ZOSTAŁO DO WYPŁATY"] = "NOCH AUSZUZAHLEN",
+    ["częściowo"] = "teilweise",
 }

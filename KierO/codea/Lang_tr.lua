@@ -715,4 +715,5 @@ TR.tr = {
     ["%d notatek"] = "%d not",
     ["Wypłata łączna"] = "Toplam ödeme",
     ["ZOSTAŁO DO WYPŁATY"] = "ÖDENECEK KALAN",
+    ["częściowo"] = "kısmen",
 }

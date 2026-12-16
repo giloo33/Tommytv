@@ -710,3 +710,4 @@
 710|%d notas
 711|Pagamento total
 712|FALTA PAGAR
+713|parcialmente

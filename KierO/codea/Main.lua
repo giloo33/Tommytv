@@ -1910,6 +1910,30 @@ local function receiptRates(trip)
 end
 
 local payment
+-- AU: kwoty po wypłacie (całość lub częściowo): łącznie, wypłacono, zostało.
+function K.paidInfo(trip,earned)
+    local total=netPay(trip,earned)
+    local paid=trip.settled and total or (trip.received or 0)
+    return total,paid,total-paid
+end
+function K.isPaidAny(trip)
+    return not trip.summary and trip.finish and (trip.settled or (trip.received or 0)>0)
+end
+-- Karta listy (Historia tras, Rozliczenia firmy) po wypłacie: trzy informacje.
+function K.drawPaidCard(bx,by,bw,trip,earned)
+    local total,paid,left=K.paidInfo(trip,earned)
+    label("ZOSTAŁO DO WYPŁATY",bx+12,by+37,11,white,true)
+    local p=T("Wypłacono")..": "..moneyShort(paid)
+    if trip.settled and trip.paidDate then p=p.." · "..os.date("%d.%m",trip.paidDate) end
+    fitLabel(T("Wypłata łączna")..": "..moneyShort(total),bx+12,by+20,11,white,true,bw-150)
+    fitLabel(p,bx+12,by+5,11,white,true,bw-150)
+    local amount=money(left)
+    local size=23
+    style.font("HelveticaNeue-Bold")
+    style.fontSize(size)
+    while size>11 and textSize(amount)>130 do size=size-1 style.fontSize(size) end
+    label(amount,bx+bw-12-textSize(amount),by+8,size,white,true)
+end
 local function paymentStatus(trip)
     if trip.settled then
         return trip.paidDate and TF("Wypłacono %s",os.date("%d.%m.%Y",trip.paidDate)) or "Rozliczone"
@@ -2016,21 +2040,16 @@ local function drawReceipt(x,top,w,trip,closing)
     end
     receiptRule(x,top-263,w)
     box(x+10,top-351,w-20,77,blue,10)
-    if not trip.summary and not trip.settled and (trip.received or 0)>0 then
-        local total=netPay(trip,earned)
-        label("Częściowo rozliczone",x+22,top-296,13,white,true)
-        label(TF("Otrzymano %s z %s",money(trip.received),money(total)),x+22,top-314,12,white)
-        label("Pozostało",x+22,top-339,14,white,true)
-        style.font("HelveticaNeue-Bold")
-        style.fontSize(20)
-        local amount=money(total-trip.received)
-        label(amount,x+w-22-textSize(amount),top-341,20,white,true)
-        return
-    end
-    if trip.summary then
-        -- AR: Wypłata łączna · Wypłacono · Zostało do wypłaty.
-        local lines={{"Wypłata łączna",money(netPay(trip,earned)),13},{"Wypłacono",money(trip.paid or 0),13},
-            {"Zostało do wypłaty",money(trip.unpaid or 0),16}}
+    if trip.summary or (K.isPaidAny(trip) and not closing) then
+        -- AR/AU: Wypłata łączna · Wypłacono · Zostało do wypłaty.
+        local total,paid,left
+        if trip.summary then total,paid,left=netPay(trip,earned),trip.paid or 0,trip.unpaid or 0
+        else total,paid,left=K.paidInfo(trip,earned) end
+        local pl=T("Wypłacono")
+        if not trip.summary and trip.settled and trip.paidDate then pl=pl.." · "..os.date("%d.%m.%Y",trip.paidDate)
+        elseif not trip.summary and not trip.settled then pl=pl.." ("..T("częściowo")..")" end
+        local lines={{"Wypłata łączna",money(total),13},{pl,money(paid),13},
+            {"Zostało do wypłaty",money(left),16}}
         for i,l in ipairs(lines) do
             local ly=top-296-(i-1)*21
             label(l[1],x+22,ly,l[3],white,true)
@@ -3886,12 +3905,14 @@ local function receiptPDF(trip,asOf)
     end
     rule(268)
     emit(azure.." rg 88 147 419 97 re f")
-    if not trip.summary and not trip.settled and (trip.received or 0)>0 then
-        local total=netPay(trip,earned)
-        row(222,"Należność",money(total),"1 1 1")
-        row(199,"Otrzymano",money(trip.received),"1 1 1")
-        write(101,165,"POZOSTAŁO",14,"F2","1 1 1")
-        right(165,money(total-trip.received),22,"1 1 1")
+    if K.isPaidAny(trip) then
+        local total,paid,left=K.paidInfo(trip,earned)
+        local pl=T("Wypłacono")
+        if trip.settled and trip.paidDate then pl=pl.." · "..os.date("%d.%m.%Y",trip.paidDate) end
+        row(222,"Wypłata łączna",money(total),"1 1 1")
+        row(199,pl,money(paid),"1 1 1")
+        write(101,165,"ZOSTAŁO DO WYPŁATY",14,"F2","1 1 1")
+        right(165,money(left),22,"1 1 1")
     else
     if trip.summary then
         row(222,"Wypłata łączna",money(netPay(trip,earned)),"1 1 1")
@@ -4114,17 +4135,18 @@ local function drawHistoryCard(y,trip,today)
     label(dates,32,y+99,15,white,true)
     label(TF("Dni w trasie: %d",count)..((not trip.finish and count>0) and " "..T("(W TRAKCIE)") or ""),32,y+76,14,muted,true)
     box(27,y+9,336,59,picked and {181,38,60} or blue,9)
-    local partial=not trip.settled and (trip.received or 0)>0
-    label(partial and "POZOSTAŁO" or "SUMA DO WYPŁATY",39,y+45,11,white,true)
+    if K.isPaidAny(trip) then K.drawPaidCard(27,y+9,336,trip,earned) else
+    label("SUMA DO WYPŁATY",39,y+45,11,white,true)
     label(status,39,y+20,12,white,true)
-    local amount = money(netPay(trip,earned)-(partial and trip.received or 0))
+    local amount = money(netPay(trip,earned))
     local size = 23
     style.fontSize(size)
-    while size>11 and textSize(amount)>(partial and 164 or 199) do
+    while size>11 and textSize(amount)>199 do
         size=size-1
         style.fontSize(size)
     end
     label(amount,351-textSize(amount),y+16,size,white,true)
+    end
     target(18,y,354,129,function()
         if removal then
             if not trip.finish or removal.confirm then return end
@@ -6550,14 +6572,15 @@ function K.drawFirmSettlements(top)
         label(dates,32,y+94,15,white,true)
         label(TF("Dni w trasie: %d",count)..((not trip.finish and count>0) and " "..T("(W TRAKCIE)") or ""),32,y+73,13,muted,true)
         box(27,y+9,322,56,blue,9)
-        local partial=not trip.settled and (trip.received or 0)>0
-        label(partial and "POZOSTAŁO" or "SUMA DO WYPŁATY",39,y+43,11,white,true)
+        if K.isPaidAny(trip) then K.drawPaidCard(27,y+7,322,trip,earned) else
+        label("SUMA DO WYPŁATY",39,y+43,11,white,true)
         label(status,39,y+19,12,white,true)
-        local amount=money(netPay(trip,earned)-(partial and trip.received or 0))
+        local amount=money(netPay(trip,earned))
         local size=21
         style.fontSize(size)
         while size>11 and textSize(amount)>170 do size=size-1 style.fontSize(size) end
         label(amount,337-textSize(amount),y+16,size,white,true)
+        end
         target(18,y,340,142,function()
             K.loadDriver(r.d)
             local t=r.active and activeTrip or nil

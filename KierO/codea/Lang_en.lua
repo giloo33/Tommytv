@@ -715,4 +715,5 @@ TR.en = {
     ["%d notatek"] = "%d notes",
     ["Wypłata łączna"] = "Total pay",
     ["ZOSTAŁO DO WYPŁATY"] = "LEFT TO PAY",
+    ["częściowo"] = "partly",
 }

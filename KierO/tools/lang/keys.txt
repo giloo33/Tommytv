@@ -710,3 +710,4 @@
 710|%d notatek
 711|Wypłata łączna
 712|ZOSTAŁO DO WYPŁATY
+713|częściowo

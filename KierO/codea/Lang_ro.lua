@@ -715,4 +715,5 @@ TR.ro = {
     ["%d notatek"] = "%d note",
     ["Wypłata łączna"] = "Plată totală",
     ["ZOSTAŁO DO WYPŁATY"] = "RĂMAS DE PLATĂ",
+    ["częściowo"] = "parțial",
 }

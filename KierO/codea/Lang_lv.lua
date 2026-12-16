@@ -715,4 +715,5 @@ TR.lv = {
     ["%d notatek"] = "%d piezīmes",
     ["Wypłata łączna"] = "Kopējā izmaksa",
     ["ZOSTAŁO DO WYPŁATY"] = "ATLICIS IZMAKSĀT",
+    ["częściowo"] = "daļēji",
 }

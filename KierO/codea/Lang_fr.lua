@@ -715,4 +715,5 @@ TR.fr = {
     ["%d notatek"] = "%d notes",
     ["Wypłata łączna"] = "Paie totale",
     ["ZOSTAŁO DO WYPŁATY"] = "RESTE À PAYER",
+    ["częściowo"] = "partiellement",
 }

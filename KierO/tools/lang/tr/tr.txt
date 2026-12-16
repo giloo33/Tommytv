@@ -710,3 +710,4 @@
 710|%d not
 711|Toplam ödeme
 712|ÖDENECEK KALAN
+713|kısmen

@@ -710,3 +710,4 @@
 710|%d note
 711|Paga totale
 712|DA PAGARE
+713|in parte

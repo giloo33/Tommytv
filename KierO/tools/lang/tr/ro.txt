@@ -710,3 +710,4 @@
 710|%d note
 711|Plată totală
 712|RĂMAS DE PLATĂ
+713|parțial

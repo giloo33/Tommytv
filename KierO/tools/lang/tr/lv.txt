@@ -710,3 +710,4 @@
 710|%d piezīmes
 711|Kopējā izmaksa
 712|ATLICIS IZMAKSĀT
+713|daļēji

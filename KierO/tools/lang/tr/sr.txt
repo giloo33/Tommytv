@@ -710,3 +710,4 @@
 710|%d beleški
 711|Ukupna isplata
 712|PREOSTALO ZA ISPLATU
+713|delimično

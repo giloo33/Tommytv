@@ -710,3 +710,4 @@
 710|%d notas
 711|Pago total
 712|PENDIENTE DE PAGO
+713|parcialmente

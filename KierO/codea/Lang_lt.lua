@@ -715,4 +715,5 @@ TR.lt = {
     ["%d notatek"] = "%d pastabų",
     ["Wypłata łączna"] = "Bendras atlyginimas",
     ["ZOSTAŁO DO WYPŁATY"] = "LIKO IŠMOKĖTI",
+    ["częściowo"] = "iš dalies",
 }
