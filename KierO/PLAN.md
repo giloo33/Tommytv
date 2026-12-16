@@ -433,7 +433,7 @@ Pytania:
 ## AG. Raporty (firma) – nachodzące kwoty w polu RAZEM (16.12.2026) – czeka na „wprowadź”
 - Teraz ostatnia linijka: „Wypłacone zaliczki” po lewej i „Zwroty · Potrącenia” po prawej w jednej linii → nachodzą na siebie.
 - Poprawka: pole RAZEM o jedną linijkę wyższe, kwoty w dwóch równych kolumnach (lewa / prawa połowa):
-  - Dniówki            | Bonusy
-  - Wypłacone zaliczki | Zwroty
-  -                    | Potrącenia  (lub: Potrącenia w lewej kolumnie trzeciego wiersza)
+  - Dniówki            |
+  - Wypłacone zaliczki | Bonusy
+  - Zwroty             | Potrącenia
   Każda pozycja mieści się w swojej połowie (dłuższe języki – mniejsza czcionka), kwoty pełne (nie skrócone).
