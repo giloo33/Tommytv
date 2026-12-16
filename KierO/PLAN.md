@@ -280,6 +280,7 @@ Przyciski (od góry):
    - Zakup pełnej wersji zostaje (jest w Google Play, nie w danych aplikacji).
 
 **Język przy pierwszym starcie**: bez wyboru – aplikacja czyta język telefonu (Android przekazuje ustawienia regionalne do aplikacji). Jeśli tego języka nie ma wśród 14 tłumaczeń → angielski. Zmiana później w Profilu (Language). Waluta domyślnie z kraju telefonu (jak dotąd w Profilu).
+   - Pierwszy ekran po logo: pokazuje wybrany automatycznie język (np. „Language: Polski”) z przyciskiem **Zmień język** (lista 14 języków) i przyciskiem **Dalej**. Pod spodem mała notatka: „Język zmienisz później w Profilu”. Potem okno informacyjne.
 
 **Pierwszy start:**
 1. Okno informacyjne (jedno, mieści się na ekranie) + przycisk **OK**. Projekt tekstu:
@@ -289,4 +290,4 @@ Przyciski (od góry):
 2. Wybór roli: dwa osobne duże „batony” – **KIEROWCA** (jasnoniebieski) i **PRACODAWCA** (jasnożółty), czarne napisy, drukowane litery.
 3. Jeden formularz na jednym ekranie (bez kroków jeden po drugim):
    - kierowca: Imię, pod spodem Nazwisko, przycisk Dalej / Rozpocznij,
-   - pracodawca: Nazwa firmy (+ ewentualnie imię i nazwisko – do ustalenia).
+   - pracodawca: Imię, Nazwisko i Nazwa firmy na jednym ekranie; nazwa firmy wyświetla się na Pulpicie firmy (jak teraz).
