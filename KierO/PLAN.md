@@ -203,6 +203,8 @@
 - Przewijanie palcem w lewo / prawo między stronami; pod kafelkami małe kółko ze strzałką (w prawo / w lewo)
   pokazujące, że jest następna / poprzednia strona.
 - Obszar kafelków oddzielony od kalendarza kropkowaną linią (jak na pulpicie kierowcy nad panelem zdjęć).
+- Dotknięcie pustego kafelka → „Nowy kierowca” (formularz dodawania).
+- Bez strzałki przy nazwie firmy – wystarczy mała strzałka (kółko) pod kafelkami, tuż nad kropkowaną linią.
 - **Widok kalendarza na pulpicie firmy**: wybrany widok (tydzień / tydzień trasy / miesiąc) zostaje przy przełączaniu
   kierowców, aż do zmiany (teraz każdy kierowca wczytuje swój widok).
 - **Pasek „UWAGA! Przeglądy i ważność: N”** → zamiast listy Kierowców nowe okno „Ostrzeżenia” z listą wszystkich
