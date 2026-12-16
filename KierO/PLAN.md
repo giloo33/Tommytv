@@ -571,3 +571,6 @@ Pytania:
 - Częściowe rozliczenie („Otrzymano X z Y / Pozostało”) przechodzi na ten sam układ trzech linii.
 - Trasa niewypłacona – bez zmian („SUMA DO WYPŁATY” duża kwota).
 - To samo w eksporcie PDF rozliczenia.
+- Dopisek (16.12.2026): „Zostało do wypłaty” (zarobione − wypłacone, całość lub częściowo) ma być podstawową,
+  czytelną informacją na każdym polu z rozliczeniem – także na kartach list (Historia tras, FIRMA → Rozliczenia):
+  wypłacone w całości → „Zostało do wypłaty: 0,00 zł” + „Wypłacono 16.12.2026”.
