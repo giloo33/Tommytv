@@ -481,3 +481,12 @@ Pytania:
 - Profil kierowcy → Auta: auto z kończącym się przeglądem ma czerwoną ramkę (bez zmian).
 - Napis „Przegląd kończy się za X dni” ma być czerwony, w tym samym kolorze co ramka.
 - Rejestracja i pozostałe informacje zostają w dotychczasowych kolorach.
+
+## AM. Szczegółowo – auta w trasie (16.12.2026) – czeka na „wprowadź”
+- Okno „Szczegółowo” (rozliczenie trasy, u kierowcy i u pracodawcy) pokazuje też zmiany auta.
+- W nagłówku szczegółów trasy (daty, liczba dni, stawka dzienna) usuwamy rejestrację.
+- Zaraz pod nagłówkiem, przed wpisami (bonusy, zaliczki itd.), lista aut w tym samym kolorze co nagłówek, np.:
+  - PCT 99130: 01.12 – 14.12
+  - WGM 12345: 14.12 – 16.12 (dziś, jeśli trasa trwa; dla zakończonej trasy – do jej końca)
+- Dzień zmiany auta występuje w obu wierszach (jak w kalendarzu).
+- Trasa z jednym autem: jeden wiersz z całym zakresem dat.
