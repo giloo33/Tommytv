@@ -190,3 +190,5 @@
 - 1. dotknięcie kafelka: zaznacza kierowcę, kalendarz pokazuje jego trasy (start/środek/koniec, kolory jak u kierowcy).
   2. dotknięcie tego samego kafelka: wejście do pulpitu tego kierowcy (jak teraz z listy).
 - Kolory kafelków: odcienie jednego koloru pasujące do całości (do ustalenia).
+- Menu pracodawcy: pierwsza pozycja „Pulpit” (nowy ekran), potem „Kierowcy” (obecna lista). Domek w prawym górnym rogu
+  (u kierowcy w trybie pracodawcy) prowadzi do nowego Pulpitu. Makiety A/B/C: store/mockups/pulpit_pracodawcy_ABC.png.
