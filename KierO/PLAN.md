@@ -330,3 +330,22 @@ Pytania:
 - Okno „Drogi kierowco / Drogi pracodawco / Twoje dane są tylko Twoje”: wszystko wyśrodkowane.
 - USTALONE: same nagłówki drukowanymi literami (DROGI KIEROWCO!, DROGI PRACODAWCO!, TWOJE DANE SĄ TYLKO TWOJE.), tekst pod nimi zwykłymi literami; wszystko wyśrodkowane.
 - Ekran wyboru trybu: baton **KIEROWCA** w tym samym kolorze co dzisiejszy dzień w kalendarzu (jaskrawy niebieski {21,142,242}) z **białym** napisem i białym dopiskiem o cenie. PRACODAWCA zostaje jasnożółty z czarnym napisem.
+
+## X. Ekran „Witaj” po pierwszym wejściu na pulpit (16.12.2026) – czeka na „wprowadź”
+- Pokazuje się raz: zaraz po formularzu (imię / imię, nazwisko, firma), przy pierwszym wejściu na pulpit.
+  Po „Dalej” znika na zawsze (wraca tylko po „Resetuj”).
+- Wygląd jak okno informacyjne: nagłówek drukowanymi (limonkowy), tekst wyśrodkowany, przycisk „Dalej”.
+- Kierowca:
+  - WITAJ, {IMIĘ}!
+  - Na dobry początek uzupełnij w menu zakładki Auta i Dokumenty – razem z datami ważności
+    (przegląd auta, prawo jazdy, karty). KierO przypomni Ci, zanim coś się skończy,
+    a do każdej trasy wybierzesz auto i kartę jednym dotknięciem.
+  - Trasy możesz też uzupełniać wstecz – nawet z całego roku – i mieć pełną rozpiskę zarobków.
+  - Wszystko znajdziesz w menu pod trzema kropkami •••.
+- Pracodawca:
+  - WITAJ, PREZESIE FIRMY {NAZWA FIRMY}!
+  - Na początek uzupełnij w menu zakładki Auta i Karty – z datami przeglądów i ważności.
+    KierO będzie pilnował terminów za Ciebie.
+  - Potem dodaj kierowców i przypisz im auta i karty – przy każdej kolejnej trasie wszystko będzie pod ręką.
+  - Wszystko znajdziesz w menu pod trzema kropkami •••.
+- Teksty do tłumaczenia na 13 języków.
