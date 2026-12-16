@@ -702,4 +702,6 @@ TR.uk = {
     ["Zamienić kierowców autami?"] = "Поміняти водіїв авто?",
     ["Zamiana aut"] = "Обмін авто",
     ["+ Dodaj dokument"] = "+ Додати документ",
+    ["Zostało do wypłaty"] = "Залишилось виплатити",
+    ["Dodaj starszą trasę"] = "Додати попередній рейс",
 }

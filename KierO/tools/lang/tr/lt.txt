@@ -697,3 +697,5 @@
 697|Sukeisti vairuotojų automobilius?
 698|Automobilių sukeitimas
 699|+ Pridėti dokumentą
+700|Liko išmokėti
+701|Pridėti ankstesnį reisą

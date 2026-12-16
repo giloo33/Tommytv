@@ -697,3 +697,5 @@
 697|Zameniti vozila vozačima?
 698|Zamena vozila
 699|+ Dodaj dokument
+700|Preostalo za isplatu
+701|Dodaj raniju turu

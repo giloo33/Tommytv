@@ -697,3 +697,5 @@
 697|Samainīt vadītāju auto?
 698|Auto maiņa
 699|+ Pievienot dokumentu
+700|Atlicis izmaksāt
+701|Pievienot agrāku reisu

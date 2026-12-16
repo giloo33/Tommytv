@@ -697,3 +697,5 @@
 697|Zamienić kierowców autami?
 698|Zamiana aut
 699|+ Dodaj dokument
+700|Zostało do wypłaty
+701|Dodaj starszą trasę

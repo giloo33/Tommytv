@@ -702,4 +702,6 @@ TR.es = {
     ["Zamienić kierowców autami?"] = "¿Intercambiar los vehículos?",
     ["Zamiana aut"] = "Intercambio de vehículos",
     ["+ Dodaj dokument"] = "+ Añadir documento",
+    ["Zostało do wypłaty"] = "Pendiente de pago",
+    ["Dodaj starszą trasę"] = "Añadir un viaje anterior",
 }

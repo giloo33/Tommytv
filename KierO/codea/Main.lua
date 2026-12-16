@@ -535,7 +535,11 @@ local function stat(x,y,title,value,accent,trip,kind,sub)
         style.fontSize(size)
     end
     label(value,x+14,sub and y+23 or y+12,size,accent or white,true)
-    if sub then fitLabel(sub,x+14,y+7,11,lime,true,146) end
+    if type(sub)=="table" then
+        -- AN: napis „Do wypłaty:” zostaje w kolorze, kwota ujemna na czerwono.
+        local w=label(sub[1],x+14,y+7,11,lime,true)
+        fitLabel(sub[2],x+18+w,y+7,11,sub[3] and {255,90,90} or lime,true,142-w)
+    elseif sub then fitLabel(sub,x+14,y+7,11,lime,true,146) end
 end
 
 local function button(x,y,w,h,title,background,action,foreground)
@@ -555,6 +559,17 @@ local function openTripFlow()
     else
         K.beginStart()
     end
+end
+
+-- AO: starsza trasa dopisywana w czasie trwającej trasy (kończy się przed jej startem).
+function K.startOld()
+    if K.readOnly() or not activeTrip then return end
+    local last=activeTrip.start-86400
+    local t=os.date("*t",last)
+    tripDraft={year=t.year,month=t.month,selected=nil,rate="",firstRate="",full=true,
+        ticks={},scroll={offset=0},old=true}
+    flowError=nil
+    flow="date"
 end
 
 local function drawTrip(top)
@@ -808,7 +823,8 @@ local function drawDashboard(top)
     if activeTrip then
         local _,earned = tripTotals(activeTrip,todayNoon())
         payout = money(K.earnedTotal(activeTrip,earned))
-        toPay = T("Do wypłaty")..": "..money(netPay(activeTrip,earned))
+        local net=netPay(activeTrip,earned)
+        toPay = {T("Do wypłaty")..":",money(net),net<0}
         target(18,y,171,76,function() flow="earnings" end)
     end
     target(201,y,171,76,function() openEntryCalendar() end)
@@ -1055,18 +1071,25 @@ local function drawMonth(x,top,w,calendar,title,selectDay,bonuses,advances,costs
     end
 end
 
+function K.oldDraft()
+    local d=tripDraft
+    return activeTrip and d and (d.old or (d.origin and d.origin.old)) and true or false
+end
 local function startConflict(date,endDate)
     if not date then return nil end
     local finish = endDate or math.max(date,todayNoon())
     for _,trip in ipairs(tripHistory) do
         if date<=trip.finish and finish>=trip.start then return trip end
     end
+    if K.oldDraft() and finish>=activeTrip.start then
+        return {start=activeTrip.start,finish=todayNoon()}
+    end
 end
 
 local function drawStartDate(x,top,w)
-    tripDraft.maxDate=todayNoon()
+    tripDraft.maxDate=tripDraft.old and activeTrip and activeTrip.start-86400 or todayNoon()
     if tripDraft.selected and tripDraft.selected>tripDraft.maxDate then tripDraft.selected=nil end
-    drawMonth(x,top,w,tripDraft,"Dzień startu trasy",function(date)
+    drawMonth(x,top,w,tripDraft,tripDraft.old and "Dodaj starszą trasę" or "Dzień startu trasy",function(date)
         if tripDraft.selected==date then tripDraft.selected=nil
         else tripDraft.selected=date end
     end)
@@ -1093,7 +1116,7 @@ local function parseRate(raw)
 end
 
 local function activateTrip(ongoing)
-    if activeTrip or not tripDraft or not tripDraft.selected then return end
+    if (activeTrip and not (tripDraft and tripDraft.old)) or not tripDraft or not tripDraft.selected then return end
     if startConflict(tripDraft.selected,tripDraft.selected) then
         flow="date"
         return
@@ -1108,8 +1131,17 @@ local function activateTrip(ongoing)
     local trip={start=tripDraft.selected,rate=rate,firstRate=firstRate,bonus=0,documents=0}
     if tripDraft.car then
         trip.cars={{reg=tripDraft.car,from=trip.start}}
-        K.carData().last=tripDraft.car
-        K.saveCars()
+        if not tripDraft.old then
+            K.carData().last=tripDraft.car
+            K.saveCars()
+        end
+    end
+    if tripDraft.old then
+        -- Starsza trasa: od razu wybór końca (zawsze zakończona).
+        local t=os.date("*t",trip.start)
+        tripDraft={pending=trip,origin=tripDraft,selected=trip.start,year=t.year,month=t.month}
+        flow,flowError="finishDate",nil
+        return
     end
     if trip.start<=todayNoon() and not ongoing then
         tripDraft.pending,tripDraft.field,flow,flowError=trip,nil,"ongoing",nil
@@ -1174,7 +1206,7 @@ local function drawOngoing(x,top,w)
 end
 
 local function drawRates(x,top,w)
-    label("Start trasy",x+12,top-37,20,white,true)
+    label(tripDraft.old and "Dodaj starszą trasę" or "Start trasy",x+12,top-37,20,white,true)
     label(os.date("%d.%m.%Y",tripDraft.selected),x+12,top-61,12,muted,true)
     local lastTrip=tripHistory[#tripHistory]
     if lastTrip then
@@ -1263,7 +1295,7 @@ local function drawFinishDate(x,top,w)
         if #(activeTrip[kind.key] or {})>0 then canGoBack=false end
     end
     button(x+10,top-478,80,46,canGoBack and "Wróć" or "Anuluj",card,function()
-        if canGoBack then tripDraft,flow=d.origin,"ongoing" else cancelFinish() end
+        if canGoBack then tripDraft,flow=d.origin,(d.origin.old and "rate" or "ongoing") else cancelFinish() end
     end)
     button(x+98,top-478,w-108,46,"Zakończ trasę",problem and card or blue,function()
         if finishProblem(d.selected) then return end
@@ -1340,7 +1372,7 @@ local function closeTrip()
     tripHistory[#tripHistory+1] = tripDraft.preview
     table.sort(tripHistory,function(a,b) return a.start<b.start end)
     receiptTrip = nil
-    activeTrip = nil
+    if not (tripDraft.origin and tripDraft.origin.old) then activeTrip = nil end
     persistTrips()
     historyScroll.offset,historyScroll.drag = 0,nil
     weekOffset,selected = 0,(tonumber(os.date("%w"))+6)%7+1
@@ -1767,15 +1799,33 @@ function K.openTripDetail(trip)
     K.detailTrip,K.detailScroll=trip,{offset=0}
     flow="earnDetail"
 end
+function K.tripCarLines(trip)
+    local cars=trip.cars or {}
+    local finish=trip.finish or math.max(todayNoon(),trip.start)
+    local out={}
+    for i,c in ipairs(cars) do
+        local from=math.max(c.from or trip.start,trip.start)
+        local to=cars[i+1] and math.max(from,cars[i+1].from or from) or finish
+        local reg=c.reg~="" and c.reg or T("Brak auta")
+        out[#out+1]=reg..": "..os.date("%d.%m",from).." – "..os.date("%d.%m",to)
+    end
+    -- Najwyżej 4 wiersze (ostatnie auta), żeby lista wpisów się zmieściła.
+    while #out>4 do table.remove(out,1) end
+    return out
+end
 function K.drawEarnDetail(x,top,w)
     local trip=K.detailTrip or activeTrip
     if not trip then flow=nil return end
     local count,earned=tripTotals(trip,trip.finish or math.max(todayNoon(),trip.start))
     label("Szczegóły trasy",x+16,top-40,20,white,true)
-    local reg=K.tripRegs(trip)
     local info=os.date("%d.%m.%Y",trip.start).." – "..(trip.finish and os.date("%d.%m.%Y",trip.finish) or T("teraz")).." · "..TP(count,"%d dzień","%d dni","%d dni")
     label(shortenedNote(info,w-32,13,true),x+16,top-64,13,muted,true)
-    label(shortenedNote(T("Stawka dzienna")..": "..money(trip.rate)..(reg~="" and " · "..reg or ""),w-32,13,true),x+16,top-84,13,muted,true)
+    label(shortenedNote(T("Stawka dzienna")..": "..money(trip.rate),w-32,13,true),x+16,top-84,13,muted,true)
+    -- AM: auta w trasie z datami; dzień zmiany auta w obu wierszach.
+    local carLines=K.tripCarLines(trip)
+    for i,line in ipairs(carLines) do
+        label(shortenedNote(line,w-32,13,true),x+16,top-84-i*20,13,muted,true)
+    end
     -- Wpisy ze wszystkich rodzajów, posortowane po dacie.
     local kinds={
         {bonusKind,"Bonus",1,"★"},
@@ -1792,7 +1842,7 @@ function K.drawEarnDetail(x,top,w)
     local paidLine=trip.settled or (trip.received or 0)>0
     local sumH=paidLine and 220 or 196
     local low=K.flowBottom+64+sumH
-    local high=top-100
+    local high=top-100-#carLines*20
     if #rows==0 then label("Brak wpisów w tej trasie.",x+16,high-30,14,muted) end
     K.detailScroll=K.detailScroll or {offset=0}
     local visible=K.listScroll(K.detailScroll,#rows,40,high,low)
@@ -2136,7 +2186,7 @@ function K.startNow()
 end
 function K.afterDate()
     local d=tripDraft
-    d.preTrip=not K.isEmployer() and not K.isBackfill(d.selected)
+    d.preTrip=not K.isEmployer() and not d.old and not K.isBackfill(d.selected)
     if d.preTrip then
         if #K.beforeMemos()>0 then flow="beforeTrip" else flow="checklist" end
     else
@@ -2888,7 +2938,8 @@ function K.drawCarStep(x,top,w)
         for i=1,math.min(visible,#list-d.carScroll.offset) do
             local car=list[d.carScroll.offset+i]
             K.carRow(x,high-i*44,w,car,K.carKey(car.reg)==K.carKey(reg),function()
-                K.carGuard(car.reg,function() d.carText,d.carNote=car.reg,car.note or "" end)
+                if d.old then d.carText,d.carNote=car.reg,car.note or ""
+                else K.carGuard(car.reg,function() d.carText,d.carNote=car.reg,car.note or "" end) end
             end)
         end
     end
@@ -2900,6 +2951,14 @@ function K.drawCarStep(x,top,w)
     end)
     centeredButton(x+30+2*third,K.flowBottom+12,third,"Dalej",blue,function()
         if reg=="" then d.car=nil flow="rate" return end
+        if d.old then
+            local car=K.addCar(reg)
+            car.note=d.carNote or car.note
+            d.car=car.reg
+            K.saveCars()
+            flow="rate"
+            return
+        end
         K.carGuard(reg,function()
             local car,isNew=K.addCar(reg)
             car.note=d.carNote or car.note
@@ -2954,6 +3013,7 @@ function K.carWarnChain(skip,continue)
         if not skip[car] and K.carWarning(car) then
             skip[car]=true
             K.openCarWarn(car,function() K.carWarnChain(skip,continue) end)
+            K.carCtx.chain=true
             return
         end
     end
@@ -2971,16 +3031,15 @@ function K.drawCarWarn(x,top,w)
     K.warnButtons(x,top,w,"Edytuj datę przeglądu",function() K.inspectFor(c.car,c.next) end,
         function() c.next() end,
         function() c.car.ignored=c.car.inspection K.saveCars() c.next() end,
-        "Ostrzeżenie zniknie do zmiany daty przeglądu.")
+        "Ostrzeżenie zniknie do zmiany daty przeglądu.",c.chain)
 end
 -- Wspólne przyciski okna ostrzeżenia: Edytuj datę · Ignoruj · Usuń ostrzeżenie · Wróć.
-function K.warnButtons(x,top,w,editTitle,edit,ignore,dismiss,dismissNote)
+-- AK: w łańcuchu (start aplikacji / przed trasą) dolny przycisk to „Ignoruj”, z listy – „Wróć”.
+function K.warnButtons(x,top,w,editTitle,edit,ignore,dismiss,dismissNote,chain)
     centeredButton(x+10,top-170,w-20,editTitle,blue,edit)
-    centeredButton(x+10,top-222,w-20,"Ignoruj",card,ignore)
-    label("Ostrzeżenie zostaje.",x+16,top-244,11,muted)
-    centeredButton(x+10,top-300,w-20,"Usuń ostrzeżenie",{187,35,57},dismiss)
-    label(dismissNote,x+16,top-322,11,muted)
-    centeredButton(x+10,K.flowBottom+12,w-20,"Wróć",card,ignore)
+    centeredButton(x+10,top-222,w-20,"Usuń ostrzeżenie",{187,35,57},dismiss)
+    label(dismissNote,x+16,top-244,11,muted)
+    centeredButton(x+10,K.flowBottom+12,w-20,chain and "Ignoruj" or "Wróć",card,ignore)
 end
 
 -- Zmiana auta (Pulpit): lista aut, + Dodaj auto, dzień zmiany w trakcie trasy.
@@ -3175,8 +3234,12 @@ function K.drawCarsScreen(top)
             style.font("HelveticaNeue-Bold")
             style.fontSize(18)
             local rx=lx+textSize(c.reg)+10
-            local text=shortenedNote(K.warningShort(state,days),340-rx,11,true)
-            label(text,rx,y+36,11,isCurrent and white or {255,120,120},true)
+            local text=shortenedNote(K.warningShort(state,days),330-rx,11,true)
+            -- AL: napis na czerwonym tle, w kolorze ramki.
+            style.fontSize(11)
+            local tw=textSize(text)
+            box(rx-5,y+29,tw+10,20,{235,64,64},6)
+            label(text,rx,y+34,11,white,true)
         end
         if not bulk then label("›",352,y+32,22,white,true) end
         target(18,y+4,354,58,function()
@@ -3398,7 +3461,7 @@ function K.idWarnChain(skip,continue)
     for _,doc in ipairs(K.idData().list) do
         if not skip[doc.id] and K.idWarning(doc) then
             skip[doc.id]=true
-            K.idCtx={doc=doc,skip=skip,next=function() K.idWarnChain(skip,continue) end}
+            K.idCtx={doc=doc,skip=skip,chain=true,next=function() K.idWarnChain(skip,continue) end}
             flow="idWarn"
             return
         end
@@ -3424,7 +3487,7 @@ function K.drawIdWarn(x,top,w)
         end,
         function() if c.skip then c.skip[doc.id or doc]=true end c.next() end,
         function() doc.ignored=doc.expiry save() c.next() end,
-        "Ostrzeżenie zniknie do zmiany daty ważności.")
+        "Ostrzeżenie zniknie do zmiany daty ważności.",c.chain)
 end
 -- Usunięcie: stałe pozycje tracą tylko datę, własne znikają z listy.
 function K.idRemove(doc)
@@ -6432,7 +6495,7 @@ function K.cardWarnChain(skip,continue)
             skip[c]=true
             local owner=K.cardOwner(c)
             local function next() K.cardWarnChain(skip,continue) end
-            K.idCtx={doc=c,skip={},title="Ważność karty",name=c.name,sub=owner and K.driverLabel(owner),valid="Ważna do %d.%m.%Y",
+            K.idCtx={doc=c,skip={},chain=true,title="Ważność karty",name=c.name,sub=owner and K.driverLabel(owner),valid="Ważna do %d.%m.%Y",
                 next=next,edit=function() K.cardDateFor(c,next,nil,true) end}
             flow="idWarn"
             return
@@ -7246,13 +7309,13 @@ function K.repRows(first,last)
     local r=K.repState()
     local key=first..":"..last..":"..r.sort..tostring(r.desc)
     if r.cache and r.cacheKey==key then return r.cache end
-    local rows,total={},{days=0,trips=0,earned=0,bonuses=0,advances=0,plus=0,minus=0,net=0,gross=0}
+    local rows,total={},{days=0,trips=0,earned=0,bonuses=0,advances=0,plus=0,minus=0,net=0,gross=0,paid=0,unpaid=0}
     for _,d in ipairs(K.sortedDrivers(true)) do
         if r.sel[d.id] then
             local data=K.aggregateFor(d,first,last,todayNoon())
             local row={d=d,days=data.days,trips=data.trips,earned=data.earned,
                 bonuses=entryTotal(data,"bonuses"),advances=entryTotal(data,"advances"),
-                plus=entryTotal(data,"extrasPlus"),minus=entryTotal(data,"extrasMinus"),net=data.paid+data.unpaid,
+                plus=entryTotal(data,"extrasPlus"),minus=entryTotal(data,"extrasMinus"),net=data.paid+data.unpaid,paid=data.paid,unpaid=data.unpaid,
                 gross=K.earnedTotal(data,data.earned)}
             rows[#rows+1]=row
             for k in pairs(total) do total[k]=total[k]+row[k] end
@@ -7345,14 +7408,19 @@ function K.drawReports(top)
     label("RAZEM",32,y-22,11,muted,true)
     style.font("HelveticaNeue-Bold")
     style.fontSize(18)
-    local v=T("Do wypłaty")..": "..money(tot.net)
-    label(v,358-textSize(v),y-24,18,lime,true)
+    -- AP: na górze Suma zarobiona, pod nią to, co jeszcze zostało do wypłaty (bez tras oznaczonych Wypłacono).
+    local v=T("Suma zarobiona")..": "..money(tot.gross)
+    local vw=textSize(v)
+    if vw>260 then fitLabel(v,98,y-24,18,white,true,260) else label(v,358-vw,y-24,18,white,true) end
     label(TP(tot.trips,"%d trasa","%d trasy","%d tras").." · "..TP(tot.days,"%d dzień","%d dni","%d dni"),32,y-44,13,white,true)
+    style.font("HelveticaNeue-Bold")
     style.fontSize(13)
-    local g=T("Suma zarobiona")..": "..money(tot.gross)
-    label(g,358-textSize(g),y-44,13,white,true)
+    local g=T("Zostało do wypłaty")..": "..money(tot.unpaid)
+    local gw=textSize(g)
+    if gw>200 then fitLabel(g,158,y-44,13,lime,true,200) else label(g,358-gw,y-44,13,lime,true) end
     -- AG: kwoty w dwóch równych kolumnach, każda w swojej połowie.
-    fitLabel(T("Dniówki")..": "..money(tot.earned),32,y-64,12,muted,true,322)
+    fitLabel(T("Dniówki")..": "..money(tot.earned),32,y-64,12,muted,true,160)
+    fitLabel(T("Wypłacono")..": "..money(tot.paid),200,y-64,12,blue,true,158)
     fitLabel(T("Wypłacone zaliczki")..": "..money(tot.advances),32,y-84,12,orange,true,160)
     fitLabel(T("Bonusy")..": "..money(tot.bonuses),200,y-84,12,yellow,true,158)
     fitLabel(T("Zwroty")..": "..money(tot.plus),32,y-104,12,credit,true,160)
@@ -7391,7 +7459,7 @@ function K.drawReports(top)
         style.fontSize(15)
         local nv=money(row.gross)
         label(nv,360-textSize(nv),ry+31,15,white,true)
-        local line=TP(row.days,"%d dzień","%d dni","%d dni").." · "..T("Zaliczki")..": "..moneyShort(row.advances).." · "..T("Do wypłaty")..": "..moneyShort(row.net)
+        local line=TP(row.days,"%d dzień","%d dni","%d dni").." · "..T("Zaliczki")..": "..moneyShort(row.advances).." · "..T("Zostało do wypłaty")..": "..moneyShort(row.unpaid)
         label(shortenedNote(line,330,11,true),30,ry+12,11,muted,true)
         target(18,ry+4,354,52,function()
             -- Raport tego kierowcy za ten sam okres.
@@ -7417,7 +7485,7 @@ function K.exportReportCSV(rows,tot,first,last,title)
         return value
     end
     local lines={cell(K.empData().company)..sep..cell(os.date("%d.%m.%Y",first).." – "..os.date("%d.%m.%Y",last))}
-    local header={"Kierowca","Rejestracja","Notatka","Status","Trasy","Dni w trasie","Dniówki","Bonusy","Potrącenia","Suma zarobiona","Wypłacone zaliczki","Koszty do zwrotu","Do wypłaty"}
+    local header={"Kierowca","Rejestracja","Notatka","Status","Trasy","Dni w trasie","Dniówki","Bonusy","Potrącenia","Suma zarobiona","Wypłacone zaliczki","Koszty do zwrotu","Wypłacono","Zostało do wypłaty"}
     local row={}
     for i,h in ipairs(header) do row[i]=cell(T(h)) end
     lines[#lines+1]=table.concat(row,sep)
@@ -7426,10 +7494,10 @@ function K.exportReportCSV(rows,tot,first,last,title)
         local d=r.d
         lines[#lines+1]=table.concat({cell(K.driverLabel(d)),cell(d.reg),cell(d.note),cell(T(status[d.state])),
             tostring(r.trips),tostring(r.days),amount(r.earned),amount(r.bonuses),amount(r.minus),
-            amount(r.gross),amount(r.advances),amount(r.plus),amount(r.net)},sep)
+            amount(r.gross),amount(r.advances),amount(r.plus),amount(r.paid),amount(r.unpaid)},sep)
     end
     lines[#lines+1]=table.concat({cell(T("Razem")),"","","",tostring(tot.trips),tostring(tot.days),amount(tot.earned),
-        amount(tot.bonuses),amount(tot.minus),amount(tot.gross),amount(tot.advances),amount(tot.plus),amount(tot.net)},sep)
+        amount(tot.bonuses),amount(tot.minus),amount(tot.gross),amount(tot.advances),amount(tot.plus),amount(tot.paid),amount(tot.unpaid)},sep)
     local name="KierO_raport_"..os.date("%d%m%y",first).."_"..os.date("%d%m%y",last)..".csv"
     K.shareData(name,function() return "\239\187\191"..table.concat(lines,"\r\n").."\r\n" end,"text/csv")
 end
@@ -7498,7 +7566,8 @@ local function drawMenu(top)
     rect(0,0,390,top-56)
     local y = top-68
     local groups = {
-        {title="TRASA I ROZLICZENIA",shade=ink,items={"Pulpit",activeTrip and "Koniec trasy" or "Start trasy","Historia tras","Podsumowanie"}},
+        {title="TRASA I ROZLICZENIA",shade=ink,items=activeTrip and {"Pulpit","Koniec trasy","Dodaj starszą trasę","Historia tras","Podsumowanie"}
+            or {"Pulpit","Start trasy","Historia tras","Podsumowanie"}},
         {title="NOTATKI",shade={35,45,68},items={memoScreen}},
         {title="AUTA",shade={35,45,68},items={"Auta","Dokumenty"}},
         {title="DZIAŁANIA",shade=documentShade,items={"Wyślij CMR i fotki","CMR i fotki"}},
@@ -7512,7 +7581,10 @@ local function drawMenu(top)
         if K.driver and not K.driver.firm and screen~="Pulpit firmy" then
             -- W kierowcy: jego menu na górze, FIRMA na dole zwinięta (rozwija się dotknięciem nagłówka).
             local items={"Pulpit","Historia tras","Podsumowanie"}
-            if not K.readOnly() then table.insert(items,2,activeTrip and "Koniec trasy" or "Start trasy") end
+            if not K.readOnly() then
+                table.insert(items,2,activeTrip and "Koniec trasy" or "Start trasy")
+                if activeTrip then table.insert(items,3,"Dodaj starszą trasę") end
+            end
             groups={{title=K.upperText(K.driverLabel(K.driver)),shade=ink,items=items},
                 {title="NOTATKI",shade={35,45,68},items={memoScreen}}}
             firmGroup.fold=true
@@ -7550,6 +7622,7 @@ local function drawMenu(top)
                     K.askLeave(save,discard,function()
                         K.sendKind=nil
                         if item=="Start trasy" or item=="Koniec trasy" then openTripFlow() return end
+                        if item=="Dodaj starszą trasę" then K.startOld() return end
                         if item=="CMR i fotki" then resetDocs() end
                         if item==memoScreen then memo={scroll={limit=0,offset=0,step=108}} end
                         screen=item
@@ -7561,6 +7634,9 @@ local function drawMenu(top)
                 if item=="Start trasy" or item=="Koniec trasy" then
                     menu=false
                     openTripFlow()
+                elseif item=="Dodaj starszą trasę" then
+                    menu=false
+                    K.startOld()
                 else
                     if item=="CMR i fotki" then resetDocs() else docs=nil end
                     if item==memoScreen then memo={scroll={limit=0,offset=0,step=108}} end

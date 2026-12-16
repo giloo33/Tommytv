@@ -702,4 +702,6 @@ TR.tr = {
     ["Zamienić kierowców autami?"] = "Sürücülerin araçları değiştirilsin mi?",
     ["Zamiana aut"] = "Araç değişimi",
     ["+ Dodaj dokument"] = "+ Belge ekle",
+    ["Zostało do wypłaty"] = "Ödenecek kalan",
+    ["Dodaj starszą trasę"] = "Önceki sefer ekle",
 }

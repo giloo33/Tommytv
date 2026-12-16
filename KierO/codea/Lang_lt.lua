@@ -702,4 +702,6 @@ TR.lt = {
     ["Zamienić kierowców autami?"] = "Sukeisti vairuotojų automobilius?",
     ["Zamiana aut"] = "Automobilių sukeitimas",
     ["+ Dodaj dokument"] = "+ Pridėti dokumentą",
+    ["Zostało do wypłaty"] = "Liko išmokėti",
+    ["Dodaj starszą trasę"] = "Pridėti ankstesnį reisą",
 }

@@ -697,3 +697,5 @@
 697|¿Intercambiar los vehículos?
 698|Intercambio de vehículos
 699|+ Añadir documento
+700|Pendiente de pago
+701|Añadir un viaje anterior

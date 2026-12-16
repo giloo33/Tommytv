@@ -702,4 +702,6 @@ TR.ro = {
     ["Zamienić kierowców autami?"] = "Schimbi vehiculele între șoferi?",
     ["Zamiana aut"] = "Schimb de vehicule",
     ["+ Dodaj dokument"] = "+ Adaugă document",
+    ["Zostało do wypłaty"] = "Rămas de plată",
+    ["Dodaj starszą trasę"] = "Adaugă o cursă anterioară",
 }

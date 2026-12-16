@@ -470,19 +470,19 @@ Pytania:
 ## AJ. Dokumenty kierowcy – jeden przycisk (16.12.2026) – WPROWADZONE v20
 - Zamiast „+ Wiza / + Karta / + Inne” jeden „+ Dodaj dokument” (nazwa → data ważności), pod nim „Wróć” do Pulpitu.
 
-## AK. Okna ostrzeżeń przy starcie aplikacji (16.12.2026) – czeka na „wprowadź”
+## AK. Okna ostrzeżeń przy starcie aplikacji (16.12.2026) – WPROWADZONE (v21)
 - Dotyczy okien z łańcucha startowego: przegląd auta, ważność dokumentów (kierowca), ważność kart (pracodawca).
 - Przy starcie aplikacji nie ma dokąd „wrócić”, więc dolny przycisk „Wróć” zmienia się na „Ignoruj” (działa jak dotychczasowe Ignoruj: ostrzeżenie zostaje, pokaże się następnym razem).
 - Środkowy „Ignoruj” razem z dopiskiem „Ostrzeżenie zostaje.” znika.
 - Zostają: Edytuj datę (u góry), Usuń ostrzeżenie (środek, z dopiskiem), Ignoruj (na dole).
 - Propozycja: to samo okno otwarte z listy Ostrzeżenia ma na dole „Wróć” (powrót do listy), też bez środkowego Ignoruj.
 
-## AL. Auta kierowcy – kolor napisu o przeglądzie (16.12.2026) – czeka na „wprowadź”
+## AL. Auta kierowcy – kolor napisu o przeglądzie (16.12.2026) – WPROWADZONE (v21)
 - Profil kierowcy → Auta: auto z kończącym się przeglądem ma czerwoną ramkę (bez zmian).
 - Napis „Przegląd kończy się za X dni” ma być czerwony, w tym samym kolorze co ramka.
 - Rejestracja i pozostałe informacje zostają w dotychczasowych kolorach.
 
-## AM. Szczegółowo – auta w trasie (16.12.2026) – czeka na „wprowadź”
+## AM. Szczegółowo – auta w trasie (16.12.2026) – WPROWADZONE (v21)
 - Okno „Szczegółowo” (rozliczenie trasy, u kierowcy i u pracodawcy) pokazuje też zmiany auta.
 - W nagłówku szczegółów trasy (daty, liczba dni, stawka dzienna) usuwamy rejestrację.
 - Zaraz pod nagłówkiem, przed wpisami (bonusy, zaliczki itd.), lista aut w tym samym kolorze co nagłówek, np.:
@@ -491,13 +491,13 @@ Pytania:
 - Dzień zmiany auta występuje w obu wierszach (jak w kalendarzu).
 - Trasa z jednym autem: jeden wiersz z całym zakresem dat.
 
-## AN. Pulpit kierowcy – kafel „Zarobione”, ujemne „Do wypłaty” (16.12.2026) – czeka na „wprowadź”
+## AN. Pulpit kierowcy – kafel „Zarobione”, ujemne „Do wypłaty” (16.12.2026) – WPROWADZONE (v21)
 - Na kafelku „Zarobione” na pulpicie: napis „Do wypłaty” zostaje żółty.
 - Kwota do wypłaty: gdy jest ujemna (np. zaliczka wzięta na początku trasy), wyświetla się na czerwono.
 - Gdy jest dodatnia (lub zero), kwota ma ten sam kolor co napis „Do wypłaty” (bez zmian).
 - Okno po kliknięciu kafelka – bez zmian.
 
-## AO. „Dodaj starszą trasę” w czasie trwającej trasy (16.12.2026) – czeka na „wprowadź”
+## AO. „Dodaj starszą trasę” w czasie trwającej trasy (16.12.2026) – WPROWADZONE (v21)
 - Problem: gdy trasa trwa, przycisk startu trasy znika i nie da się dopisać starej trasy.
 - W menu (••• ) pod pozycją „Koniec trasy” dochodzi „Dodaj starszą trasę”:
   - w profilu kierowcy (gdy trasa trwa),
@@ -508,7 +508,7 @@ Pytania:
   - nie może nachodzić na żadną zapisaną trasę (blokada jak przy dwóch trasach tego samego dnia).
 - Aktualna trasa zostaje nietknięta (nadal aktywna).
 
-## AP. Raporty firmy – „Zostało do wypłaty” po oznaczeniu Wypłacono (16.12.2026) – czeka na „wprowadź”
+## AP. Raporty firmy – „Zostało do wypłaty” po oznaczeniu Wypłacono (16.12.2026) – WPROWADZONE (v21)
 - Stan obecny: oznaczanie istnieje (rozliczenie trasy → „Wypłacono” z datą, widać na niebiesko w Rozliczeniach),
   ale Raporty pokazują „Do wypłaty” = suma wszystkich tras (wypłacone + niewypłacone), więc wypłata nie zmniejsza kwoty.
 - Zmiana w karcie RAZEM:

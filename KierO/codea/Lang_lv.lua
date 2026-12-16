@@ -702,4 +702,6 @@ TR.lv = {
     ["Zamienić kierowców autami?"] = "Samainīt vadītāju auto?",
     ["Zamiana aut"] = "Auto maiņa",
     ["+ Dodaj dokument"] = "+ Pievienot dokumentu",
+    ["Zostało do wypłaty"] = "Atlicis izmaksāt",
+    ["Dodaj starszą trasę"] = "Pievienot agrāku reisu",
 }

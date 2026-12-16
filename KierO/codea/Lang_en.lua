@@ -702,4 +702,6 @@ TR.en = {
     ["Zamienić kierowców autami?"] = "Swap the drivers' vehicles?",
     ["Zamiana aut"] = "Vehicle swap",
     ["+ Dodaj dokument"] = "+ Add document",
+    ["Zostało do wypłaty"] = "Left to pay",
+    ["Dodaj starszą trasę"] = "Add an earlier trip",
 }

@@ -702,4 +702,6 @@ TR.fr = {
     ["Zamienić kierowców autami?"] = "Échanger les véhicules des chauffeurs ?",
     ["Zamiana aut"] = "Échange de véhicules",
     ["+ Dodaj dokument"] = "+ Ajouter un document",
+    ["Zostało do wypłaty"] = "Reste à payer",
+    ["Dodaj starszą trasę"] = "Ajouter un trajet antérieur",
 }

@@ -697,3 +697,5 @@
 697|Trocar os veículos dos motoristas?
 698|Troca de veículos
 699|+ Adicionar documento
+700|Falta pagar
+701|Adicionar viagem anterior

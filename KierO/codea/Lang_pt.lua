@@ -702,4 +702,6 @@ TR.pt = {
     ["Zamienić kierowców autami?"] = "Trocar os veículos dos motoristas?",
     ["Zamiana aut"] = "Troca de veículos",
     ["+ Dodaj dokument"] = "+ Adicionar documento",
+    ["Zostało do wypłaty"] = "Falta pagar",
+    ["Dodaj starszą trasę"] = "Adicionar viagem anterior",
 }

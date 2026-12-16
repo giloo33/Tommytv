@@ -697,3 +697,5 @@
 697|Fahrzeuge der Fahrer tauschen?
 698|Fahrzeugtausch
 699|+ Dokument hinzufügen
+700|Noch auszuzahlen
+701|Frühere Tour hinzufügen

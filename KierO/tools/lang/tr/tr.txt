@@ -697,3 +697,5 @@
 697|Sürücülerin araçları değiştirilsin mi?
 698|Araç değişimi
 699|+ Belge ekle
+700|Ödenecek kalan
+701|Önceki sefer ekle

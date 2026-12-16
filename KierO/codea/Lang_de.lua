@@ -702,4 +702,6 @@ TR.de = {
     ["Zamienić kierowców autami?"] = "Fahrzeuge der Fahrer tauschen?",
     ["Zamiana aut"] = "Fahrzeugtausch",
     ["+ Dodaj dokument"] = "+ Dokument hinzufügen",
+    ["Zostało do wypłaty"] = "Noch auszuzahlen",
+    ["Dodaj starszą trasę"] = "Frühere Tour hinzufügen",
 }

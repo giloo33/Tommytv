@@ -697,3 +697,5 @@
 697|Scambiare i veicoli degli autisti?
 698|Scambio veicoli
 699|+ Aggiungi documento
+700|Da pagare
+701|Aggiungi un viaggio precedente

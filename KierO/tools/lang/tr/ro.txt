@@ -697,3 +697,5 @@
 697|Schimbi vehiculele între șoferi?
 698|Schimb de vehicule
 699|+ Adaugă document
+700|Rămas de plată
+701|Adaugă o cursă anterioară

@@ -702,4 +702,6 @@ TR.sr = {
     ["Zamienić kierowców autami?"] = "Zameniti vozila vozačima?",
     ["Zamiana aut"] = "Zamena vozila",
     ["+ Dodaj dokument"] = "+ Dodaj dokument",
+    ["Zostało do wypłaty"] = "Preostalo za isplatu",
+    ["Dodaj starszą trasę"] = "Dodaj raniju turu",
 }

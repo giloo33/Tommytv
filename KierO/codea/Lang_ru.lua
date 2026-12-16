@@ -702,4 +702,6 @@ TR.ru = {
     ["Zamienić kierowców autami?"] = "Поменять водителей авто?",
     ["Zamiana aut"] = "Обмен авто",
     ["+ Dodaj dokument"] = "+ Добавить документ",
+    ["Zostało do wypłaty"] = "Осталось выплатить",
+    ["Dodaj starszą trasę"] = "Добавить прежний рейс",
 }

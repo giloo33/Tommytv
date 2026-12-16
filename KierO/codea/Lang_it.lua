@@ -702,4 +702,6 @@ TR.it = {
     ["Zamienić kierowców autami?"] = "Scambiare i veicoli degli autisti?",
     ["Zamiana aut"] = "Scambio veicoli",
     ["+ Dodaj dokument"] = "+ Aggiungi documento",
+    ["Zostało do wypłaty"] = "Da pagare",
+    ["Dodaj starszą trasę"] = "Aggiungi un viaggio precedente",
 }
