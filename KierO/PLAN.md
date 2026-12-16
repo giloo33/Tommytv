@@ -437,3 +437,13 @@ Pytania:
   - Wypłacone zaliczki | Bonusy
   - Zwroty             | Potrącenia
   Każda pozycja mieści się w swojej połowie (dłuższe języki – mniejsza czcionka), kwoty pełne (nie skrócone).
+
+## AH. BŁĄD: trasa kierowcy widoczna w kalendarzach przeglądu i ważności (16.12.2026) – czeka na „wprowadź”
+- Przyczyna (sprawdzone w kodzie): każdy miesięczny kalendarz wyboru daty koloruje dni aktywnej trasy
+  aktualnie wczytanego kierowcy. Na Pulpicie firmy wczytany jest zaznaczony kafelek → jego trasa
+  pojawia się np. w „Przegląd do” nowego auta, w „Ważna do” karty/dokumentu.
+- Poprawka: kalendarze „czyste” – bez kolorów tras i bez znaczków – w:
+  przeglądzie auta (Przegląd do), ważności kart i dokumentów (Ważna/Ważny do), „Od kiedy tym autem?”,
+  „Kiedy wypłacono?”, wyborze daty notatki, Od/Do w raportach.
+  Widoczny zostaje tylko dzisiejszy dzień (niebieski) i wybrany dzień.
+- Trasy zostają tam, gdzie mają sens: Start trasy, Koniec trasy, kalendarz na Pulpicie, dodawanie bonusu/zaliczki.
