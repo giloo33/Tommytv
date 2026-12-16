@@ -507,3 +507,14 @@ Pytania:
   - musi się skończyć przed dniem startu aktualnej trasy,
   - nie może nachodzić na żadną zapisaną trasę (blokada jak przy dwóch trasach tego samego dnia).
 - Aktualna trasa zostaje nietknięta (nadal aktywna).
+
+## AP. Raporty firmy – „Zostało do wypłaty” po oznaczeniu Wypłacono (16.12.2026) – czeka na „wprowadź”
+- Stan obecny: oznaczanie istnieje (rozliczenie trasy → „Wypłacono” z datą, widać na niebiesko w Rozliczeniach),
+  ale Raporty pokazują „Do wypłaty” = suma wszystkich tras (wypłacone + niewypłacone), więc wypłata nie zmniejsza kwoty.
+- Zmiana w karcie RAZEM:
+  - u góry, duża: „Suma zarobiona” (całość zarobiona przez zaznaczonych kierowców w okresie),
+  - pod nią: „Zostało do wypłaty” = tylko nierozliczone (bez tras oznaczonych Wypłacono),
+  - dodatkowo krótko: „Wypłacono: X” (to, co już oznaczone), żeby suma się zgadzała.
+- W wierszu kierowcy na liście: „Do wypłaty” → „Zostało do wypłaty” (tylko niewypłacone).
+- Po oznaczeniu trasy jako Wypłacono kwota „Zostało do wypłaty” w Raportach od razu maleje.
+- CSV/PDF raportu: kolumna „Do wypłaty” → „Zostało do wypłaty” + kolumna „Wypłacono”.
