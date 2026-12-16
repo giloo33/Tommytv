@@ -155,3 +155,8 @@
   (jak w Dokumentach): „Dodać tę notatkę do listy „Przed wyjazdem”? Przypomnimy Ci o niej przed następną trasą.”
   Przyciski „Nie, tylko notatka” / „Tak, dodaj”. Tak → notatka od razu trafia na listę „Przed wyjazdem”;
   przy końcu trasy („Coś na następną trasę?”) jest już na liście, można dołożyć inne notatki. Notatka zostaje też w kalendarzu.
+- **Ważność dokumentów – jedno okno**: gdy kończy się ważność kilku dokumentów (przy uruchomieniu i przy Start trasy),
+  zamiast okien jeden po drugim jedno okno „Kończy się ważność (N)” z listą: nazwa + „za X dni” / „Ważność minęła!”.
+  Dotknięcie pozycji → Edytuj datę ważności / Usuń (po zmianie wraca do listy). Na dole „Ignoruj wszystkie” i „Dalej”.
+  Przy jednym dokumencie zostaje obecne okno. Kolejność reszty bez zmian: dokumenty → data → Przed wyjazdem → lista
+  kontrolna → auto (przegląd) → stawka.
