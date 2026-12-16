@@ -429,3 +429,11 @@ Pytania:
 - Karty: alfabetycznie (było). Notatki: wg daty (było).
 - Menu pracodawcy w otwartym kierowcy: na górze menu kierowcy (nazwisko), potem Notatki,
   niżej FIRMA zwinięta – dotknięcie nagłówka FIRMA rozwija/zwija jej pozycje. Na Pulpicie firmy FIRMA rozwinięta na górze.
+
+## AG. Raporty (firma) – nachodzące kwoty w polu RAZEM (16.12.2026) – czeka na „wprowadź”
+- Teraz ostatnia linijka: „Wypłacone zaliczki” po lewej i „Zwroty · Potrącenia” po prawej w jednej linii → nachodzą na siebie.
+- Poprawka: pole RAZEM o jedną linijkę wyższe, kwoty w dwóch równych kolumnach (lewa / prawa połowa):
+  - Dniówki            | Bonusy
+  - Wypłacone zaliczki | Zwroty
+  -                    | Potrącenia  (lub: Potrącenia w lewej kolumnie trzeciego wiersza)
+  Każda pozycja mieści się w swojej połowie (dłuższe języki – mniejsza czcionka), kwoty pełne (nie skrócone).
