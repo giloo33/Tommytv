@@ -476,3 +476,8 @@ Pytania:
 - Środkowy „Ignoruj” razem z dopiskiem „Ostrzeżenie zostaje.” znika.
 - Zostają: Edytuj datę (u góry), Usuń ostrzeżenie (środek, z dopiskiem), Ignoruj (na dole).
 - Propozycja: to samo okno otwarte z listy Ostrzeżenia ma na dole „Wróć” (powrót do listy), też bez środkowego Ignoruj.
+
+## AL. Auta kierowcy – kolor napisu o przeglądzie (16.12.2026) – czeka na „wprowadź”
+- Profil kierowcy → Auta: auto z kończącym się przeglądem ma czerwoną ramkę (bez zmian).
+- Napis „Przegląd kończy się za X dni” ma być czerwony, w tym samym kolorze co ramka.
+- Rejestracja i pozostałe informacje zostają w dotychczasowych kolorach.
