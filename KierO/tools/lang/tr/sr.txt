@@ -717,3 +717,4 @@
 717|Kontakt i prijava grešaka:
 718|Tvoji podaci su sačuvani samo na ovom telefonu.
 719|NE ZARAĐUJE
+720|Politika privatnosti

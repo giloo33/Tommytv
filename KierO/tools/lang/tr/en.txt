@@ -717,3 +717,4 @@
 717|Contact and bug reports:
 718|Your data is stored only on this phone.
 719|NOT EARNING
+720|Privacy policy

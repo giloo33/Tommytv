@@ -4451,7 +4451,6 @@ local function drawProfile(top)
                 end)
             end
             centeredButton(18,K.footerY(),354,"Wróć",card,K.goHome)
-            K.drawCredit(K.footerY()+52)
         end
     end
     for i,key in ipairs({"first","last"}) do
@@ -4824,6 +4823,7 @@ function K.drawBeforeAsk(top)
 end
 -- AX: wersja aplikacji (plik version.txt dokładany przy budowaniu).
 K.authorEmail="tom.ortyl@icloud.com"
+K.privacyURL="https://giloo33.github.io/Tommytv/kiero-privacy.html"
 function K.appVersion()
     if K.versionText==nil then
         K.versionText=""
@@ -4832,13 +4832,6 @@ function K.appVersion()
         end
     end
     return K.versionText
-end
--- Stopka Profilu: mały szary napis nad „Wróć”.
-function K.drawCredit(y)
-    local v=K.appVersion()
-    local t="KierO"..(v~="" and " "..v or "").." · © 2026 Kreatywny Tomek Games"
-    style.font("HelveticaNeue") style.fontSize(11)
-    label(t,195-textSize(t)/2,y+6,11,muted)
 end
 -- Okno „O aplikacji”: wszystko WIELKIMI, wyśrodkowane.
 function K.drawAbout(top)
@@ -4869,7 +4862,11 @@ function K.drawAbout(top)
         if love and love.system then pcall(love.system.openURL,"mailto:"..K.authorEmail) end
     end)
     local dl=K.wrapText(K.upperText(T("Twoje dane są zapisane tylko w tym telefonie.")),310,12,2)
-    for i,l in ipairs(dl) do center(l,py+140-(i-1)*17,12,muted,true) end
+    for i,l in ipairs(dl) do center(l,py+150-(i-1)*17,12,muted,true) end
+    -- AY: polityka prywatności (strona w przeglądarce).
+    centeredButton(36,py+70,318,"Polityka prywatności",settingsShade,function()
+        if love and love.system then pcall(love.system.openURL,K.privacyURL) end
+    end)
     centeredButton(36,py+18,318,"Wróć",card,close)
     K.overlayEnd(close)
 end
@@ -7227,7 +7224,6 @@ function K.drawEmployerProfile(top)
         centeredButton(18+((i-1)%2)*182,top-260-math.floor((i-1)/2)*51,172,b[1],b[3] or settingsShade,b[2])
     end
     centeredButton(18,K.footerY(),354,"Wróć",card,K.goHome)
-    K.drawCredit(K.footerY()+52)
 end
 -- ===== Pierwszy start: język → informacja → rola → formularz =====
 -- Język telefonu (Android); gdy nie ma tłumaczenia – angielski.

@@ -722,4 +722,5 @@ TR.it = {
     ["Kontakt i zgłaszanie błędów:"] = "Contatti e segnalazione errori:",
     ["Twoje dane są zapisane tylko w tym telefonie."] = "I tuoi dati sono salvati solo su questo telefono.",
     ["NIE ZARABIA"] = "NON GUADAGNA",
+    ["Polityka prywatności"] = "Informativa sulla privacy",
 }

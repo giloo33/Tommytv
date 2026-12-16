@@ -722,4 +722,5 @@ TR.ro = {
     ["Kontakt i zgłaszanie błędów:"] = "Contact și raportare erori:",
     ["Twoje dane są zapisane tylko w tym telefonie."] = "Datele tale sunt salvate doar pe acest telefon.",
     ["NIE ZARABIA"] = "NU CÂȘTIGĂ",
+    ["Polityka prywatności"] = "Politica de confidențialitate",
 }

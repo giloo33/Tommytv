@@ -722,4 +722,5 @@ TR.de = {
     ["Kontakt i zgłaszanie błędów:"] = "Kontakt und Fehlermeldungen:",
     ["Twoje dane są zapisane tylko w tym telefonie."] = "Deine Daten werden nur auf diesem Telefon gespeichert.",
     ["NIE ZARABIA"] = "VERDIENT NICHT",
+    ["Polityka prywatności"] = "Datenschutzerklärung",
 }

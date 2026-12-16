@@ -722,4 +722,5 @@ TR.lt = {
     ["Kontakt i zgłaszanie błędów:"] = "Kontaktai ir klaidų pranešimai:",
     ["Twoje dane są zapisane tylko w tym telefonie."] = "Jūsų duomenys saugomi tik šiame telefone.",
     ["NIE ZARABIA"] = "NEUŽDIRBA",
+    ["Polityka prywatności"] = "Privatumo politika",
 }

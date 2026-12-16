@@ -717,3 +717,4 @@
 717|Contacto e relato de erros:
 718|Os seus dados ficam guardados só neste telefone.
 719|NÃO GANHA
+720|Política de privacidade

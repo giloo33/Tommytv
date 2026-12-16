@@ -717,3 +717,4 @@
 717|Contact și raportare erori:
 718|Datele tale sunt salvate doar pe acest telefon.
 719|NU CÂȘTIGĂ
+720|Politica de confidențialitate

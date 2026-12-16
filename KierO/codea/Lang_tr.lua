@@ -722,4 +722,5 @@ TR.tr = {
     ["Kontakt i zgłaszanie błędów:"] = "İletişim ve hata bildirimi:",
     ["Twoje dane są zapisane tylko w tym telefonie."] = "Verilerin yalnızca bu telefonda saklanır.",
     ["NIE ZARABIA"] = "KAZANMIYOR",
+    ["Polityka prywatności"] = "Gizlilik politikası",
 }

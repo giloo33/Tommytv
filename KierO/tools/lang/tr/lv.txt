@@ -717,3 +717,4 @@
 717|Kontakti un kļūdu ziņojumi:
 718|Tavi dati tiek glabāti tikai šajā tālrunī.
 719|NEPELNA
+720|Privātuma politika

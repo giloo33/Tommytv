@@ -717,3 +717,4 @@
 717|Kontaktai ir klaidų pranešimai:
 718|Jūsų duomenys saugomi tik šiame telefone.
 719|NEUŽDIRBA
+720|Privatumo politika

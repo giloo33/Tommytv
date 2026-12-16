@@ -722,4 +722,5 @@ TR.lv = {
     ["Kontakt i zgłaszanie błędów:"] = "Kontakti un kļūdu ziņojumi:",
     ["Twoje dane są zapisane tylko w tym telefonie."] = "Tavi dati tiek glabāti tikai šajā tālrunī.",
     ["NIE ZARABIA"] = "NEPELNA",
+    ["Polityka prywatności"] = "Privātuma politika",
 }

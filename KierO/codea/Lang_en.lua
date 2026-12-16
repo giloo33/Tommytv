@@ -722,4 +722,5 @@ TR.en = {
     ["Kontakt i zgłaszanie błędów:"] = "Contact and bug reports:",
     ["Twoje dane są zapisane tylko w tym telefonie."] = "Your data is stored only on this phone.",
     ["NIE ZARABIA"] = "NOT EARNING",
+    ["Polityka prywatności"] = "Privacy policy",
 }

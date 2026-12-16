@@ -722,4 +722,5 @@ TR.es = {
     ["Kontakt i zgłaszanie błędów:"] = "Contacto y avisos de errores:",
     ["Twoje dane są zapisane tylko w tym telefonie."] = "Tus datos se guardan solo en este teléfono.",
     ["NIE ZARABIA"] = "NO GANA",
+    ["Polityka prywatności"] = "Política de privacidad",
 }

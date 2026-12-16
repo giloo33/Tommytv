@@ -717,3 +717,4 @@
 717|İletişim ve hata bildirimi:
 718|Verilerin yalnızca bu telefonda saklanır.
 719|KAZANMIYOR
+720|Gizlilik politikası

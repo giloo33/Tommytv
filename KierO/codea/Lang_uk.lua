@@ -722,4 +722,5 @@ TR.uk = {
     ["Kontakt i zgłaszanie błędów:"] = "Контакт і повідомлення про помилки:",
     ["Twoje dane są zapisane tylko w tym telefonie."] = "Твої дані зберігаються лише на цьому телефоні.",
     ["NIE ZARABIA"] = "НЕ ЗАРОБЛЯЄ",
+    ["Polityka prywatności"] = "Політика конфіденційності",
 }

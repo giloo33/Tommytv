@@ -717,3 +717,4 @@
 717|Kontakt und Fehlermeldungen:
 718|Deine Daten werden nur auf diesem Telefon gespeichert.
 719|VERDIENT NICHT
+720|Datenschutzerklärung

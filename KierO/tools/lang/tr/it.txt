@@ -717,3 +717,4 @@
 717|Contatti e segnalazione errori:
 718|I tuoi dati sono salvati solo su questo telefono.
 719|NON GUADAGNA
+720|Informativa sulla privacy
