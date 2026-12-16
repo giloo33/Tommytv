@@ -469,3 +469,10 @@ Pytania:
 
 ## AJ. Dokumenty kierowcy – jeden przycisk (16.12.2026) – WPROWADZONE v20
 - Zamiast „+ Wiza / + Karta / + Inne” jeden „+ Dodaj dokument” (nazwa → data ważności), pod nim „Wróć” do Pulpitu.
+
+## AK. Okna ostrzeżeń przy starcie aplikacji (16.12.2026) – czeka na „wprowadź”
+- Dotyczy okien z łańcucha startowego: przegląd auta, ważność dokumentów (kierowca), ważność kart (pracodawca).
+- Przy starcie aplikacji nie ma dokąd „wrócić”, więc dolny przycisk „Wróć” zmienia się na „Ignoruj” (działa jak dotychczasowe Ignoruj: ostrzeżenie zostaje, pokaże się następnym razem).
+- Środkowy „Ignoruj” razem z dopiskiem „Ostrzeżenie zostaje.” znika.
+- Zostają: Edytuj datę (u góry), Usuń ostrzeżenie (środek, z dopiskiem), Ignoruj (na dole).
+- Propozycja: to samo okno otwarte z listy Ostrzeżenia ma na dole „Wróć” (powrót do listy), też bez środkowego Ignoruj.
