@@ -587,3 +587,17 @@ Pytania:
   zawsze pokazuje kalendarz miesięczny.
 - Nawet jeśli przed zamknięciem aplikacji był ustawiony widok tygodniowy, przy następnym starcie wraca miesięczny.
 - W trakcie pracy przełączanie na tygodniowy działa jak dziś (pracodawca: wybór zostaje przy przechodzeniu między kierowcami do końca uruchomienia).
+
+## AX. Profil – usunąć „Ekran powitalny”, dodać stopkę / „O aplikacji” (16.12.2026) – propozycja, czeka na decyzję
+- Usuwamy przycisk „Ekran powitalny” z Profilu (kierowca i pracodawca) – dubluje „Tryb” i Profil, miał błąd z trybem, omijałby licencje.
+- Na jego miejscu przycisk „O aplikacji” (szary, jak pozostałe) → okno:
+  - logo KierO, „Wersja 1.0 (23)”,
+  - „Aplikacja stworzona przez kierowcę dla kierowców.”,
+  - „© 2026 Kreatywny Tomek Games”,
+  - „Kontakt i zgłaszanie błędów: …” (adres do ustalenia – osobny, publiczny e-mail),
+  - „Polityka prywatności” (link do strony – wymagany przez Google Play),
+  - „Twoje dane są zapisane tylko w tym telefonie.”,
+  - przycisk „Wróć”.
+- Dodatkowo cienka stopka na dole Profilu, nad „Wróć”, małym szarym drukiem:
+  „KierO 1.0 (23) · © 2026 Kreatywny Tomek Games”.
+- Numer wersji brany automatycznie z buildu (version_name + version_code).
