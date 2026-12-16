@@ -711,3 +711,8 @@
 711|Toplam ödeme
 712|ÖDENECEK KALAN
 713|kısmen
+714|Hakkında
+715|Sürüm
+716|Bir şoför tarafından şoförler için yapıldı.
+717|İletişim ve hata bildirimi:
+718|Verilerin yalnızca bu telefonda saklanır.

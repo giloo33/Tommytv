@@ -711,3 +711,8 @@
 711|Ukupna isplata
 712|PREOSTALO ZA ISPLATU
 713|delimično
+714|O aplikaciji
+715|Verzija
+716|Aplikacija koju je napravio vozač za vozače.
+717|Kontakt i prijava grešaka:
+718|Tvoji podaci su sačuvani samo na ovom telefonu.

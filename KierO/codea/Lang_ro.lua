@@ -716,4 +716,9 @@ TR.ro = {
     ["Wypłata łączna"] = "Plată totală",
     ["ZOSTAŁO DO WYPŁATY"] = "RĂMAS DE PLATĂ",
     ["częściowo"] = "parțial",
+    ["O aplikacji"] = "Despre aplicație",
+    ["Wersja"] = "Versiune",
+    ["Aplikacja stworzona przez kierowcę dla kierowców."] = "O aplicație creată de un șofer pentru șoferi.",
+    ["Kontakt i zgłaszanie błędów:"] = "Contact și raportare erori:",
+    ["Twoje dane są zapisane tylko w tym telefonie."] = "Datele tale sunt salvate doar pe acest telefon.",
 }

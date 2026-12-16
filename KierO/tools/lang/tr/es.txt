@@ -711,3 +711,8 @@
 711|Pago total
 712|PENDIENTE DE PAGO
 713|parcialmente
+714|Acerca de
+715|Versión
+716|Una app creada por un conductor para conductores.
+717|Contacto y avisos de errores:
+718|Tus datos se guardan solo en este teléfono.

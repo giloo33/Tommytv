@@ -711,3 +711,8 @@
 711|Total pay
 712|LEFT TO PAY
 713|partly
+714|About
+715|Version
+716|An app made by a driver for drivers.
+717|Contact and bug reports:
+718|Your data is stored only on this phone.

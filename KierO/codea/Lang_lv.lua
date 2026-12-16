@@ -716,4 +716,9 @@ TR.lv = {
     ["Wypłata łączna"] = "Kopējā izmaksa",
     ["ZOSTAŁO DO WYPŁATY"] = "ATLICIS IZMAKSĀT",
     ["częściowo"] = "daļēji",
+    ["O aplikacji"] = "Par lietotni",
+    ["Wersja"] = "Versija",
+    ["Aplikacja stworzona przez kierowcę dla kierowców."] = "Lietotne, ko šoferis izveidojis šoferiem.",
+    ["Kontakt i zgłaszanie błędów:"] = "Kontakti un kļūdu ziņojumi:",
+    ["Twoje dane są zapisane tylko w tym telefonie."] = "Tavi dati tiek glabāti tikai šajā tālrunī.",
 }

@@ -716,4 +716,9 @@ TR.it = {
     ["Wypłata łączna"] = "Paga totale",
     ["ZOSTAŁO DO WYPŁATY"] = "DA PAGARE",
     ["częściowo"] = "in parte",
+    ["O aplikacji"] = "Informazioni",
+    ["Wersja"] = "Versione",
+    ["Aplikacja stworzona przez kierowcę dla kierowców."] = "Un'app creata da un autista per gli autisti.",
+    ["Kontakt i zgłaszanie błędów:"] = "Contatti e segnalazione errori:",
+    ["Twoje dane są zapisane tylko w tym telefonie."] = "I tuoi dati sono salvati solo su questo telefono.",
 }

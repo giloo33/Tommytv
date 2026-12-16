@@ -716,4 +716,9 @@ TR.sr = {
     ["Wypłata łączna"] = "Ukupna isplata",
     ["ZOSTAŁO DO WYPŁATY"] = "PREOSTALO ZA ISPLATU",
     ["częściowo"] = "delimično",
+    ["O aplikacji"] = "O aplikaciji",
+    ["Wersja"] = "Verzija",
+    ["Aplikacja stworzona przez kierowcę dla kierowców."] = "Aplikacija koju je napravio vozač za vozače.",
+    ["Kontakt i zgłaszanie błędów:"] = "Kontakt i prijava grešaka:",
+    ["Twoje dane są zapisane tylko w tym telefonie."] = "Tvoji podaci su sačuvani samo na ovom telefonu.",
 }

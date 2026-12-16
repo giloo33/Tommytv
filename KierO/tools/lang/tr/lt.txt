@@ -711,3 +711,8 @@
 711|Bendras atlyginimas
 712|LIKO IŠMOKĖTI
 713|iš dalies
+714|Apie programėlę
+715|Versija
+716|Programėlė, sukurta vairuotojo vairuotojams.
+717|Kontaktai ir klaidų pranešimai:
+718|Jūsų duomenys saugomi tik šiame telefone.

@@ -711,3 +711,8 @@
 711|Kopējā izmaksa
 712|ATLICIS IZMAKSĀT
 713|daļēji
+714|Par lietotni
+715|Versija
+716|Lietotne, ko šoferis izveidojis šoferiem.
+717|Kontakti un kļūdu ziņojumi:
+718|Tavi dati tiek glabāti tikai šajā tālrunī.

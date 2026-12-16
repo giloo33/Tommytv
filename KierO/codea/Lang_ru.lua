@@ -716,4 +716,9 @@ TR.ru = {
     ["Wypłata łączna"] = "Общая выплата",
     ["ZOSTAŁO DO WYPŁATY"] = "ОСТАЛОСЬ ВЫПЛАТИТЬ",
     ["częściowo"] = "частично",
+    ["O aplikacji"] = "О приложении",
+    ["Wersja"] = "Версия",
+    ["Aplikacja stworzona przez kierowcę dla kierowców."] = "Приложение, созданное водителем для водителей.",
+    ["Kontakt i zgłaszanie błędów:"] = "Контакт и сообщения об ошибках:",
+    ["Twoje dane są zapisane tylko w tym telefonie."] = "Твои данные хранятся только на этом телефоне.",
 }

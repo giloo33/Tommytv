@@ -150,7 +150,10 @@ function setup()
         storage.project["kiro-memo-import"]=true
         storage.project:flush()
     end
-    monthView=activeTrip and activeTrip.monthView or false
+    -- AW: po uruchomieniu zawsze kalendarz miesięczny (kierowca i pulpit firmy).
+    monthView=true
+    if activeTrip then activeTrip.monthView=true end
+    K.firmMonth=true
     if activeTrip and activeTrip.routeWeek then
         selected=(tonumber(os.date("%w"))-tonumber(os.date("%w",activeTrip.start)))%7+1
     end
@@ -4200,6 +4203,12 @@ local function drawHistory(top)
     local footer=math.max(38,(safeBottom-bottom)/uiScale+10)
     -- AA: „Wróć” na samym dole, pod „Usuń trasę z historii”.
     if not removal then footer=K.homeBack(footer) end
+    -- AV: pracodawca – czarny pasek z nazwiskiem oglądanego kierowcy.
+    if K.isEmployer() and K.driver and not K.driver.firm then
+        box(18,top-94,354,40,ink)
+        fitLabel(K.driverLabel(K.driver),32,top-81,16,white,true,326)
+        top=top-46
+    end
     local visible = math.min(total,4,math.max(1,math.floor((top-65-footer-53)/scroll.step)))
     scroll.limit = total-visible
     scroll.offset = math.min(scroll.offset,scroll.limit)
@@ -4416,9 +4425,9 @@ local function drawProfile(top)
                     leaveProfile()
                     K.openBackup()
                 end},
-                {"Ekran powitalny",function()
+                {"O aplikacji",function()
                     leaveProfile()
-                    welcome,screen="role","Witaj"
+                    K.aboutOpen=true
                 end},
                 {"Tryb: Pracodawca",function()
                     leaveProfile()
@@ -4441,6 +4450,7 @@ local function drawProfile(top)
                 end)
             end
             centeredButton(18,K.footerY(),354,"Wróć",card,K.goHome)
+            K.drawCredit(K.footerY()+52)
         end
     end
     for i,key in ipairs({"first","last"}) do
@@ -4810,6 +4820,57 @@ function K.drawBeforeAsk(top)
         K.toast={text="✓ Dodano do „Przed wyjazdem”"}
     end)
     K.overlayEnd(no)
+end
+-- AX: wersja aplikacji (plik version.txt dokładany przy budowaniu).
+K.authorEmail="tom.ortyl@icloud.com"
+function K.appVersion()
+    if K.versionText==nil then
+        K.versionText=""
+        if love and love.filesystem and love.filesystem.getInfo("version.txt") then
+            K.versionText=(love.filesystem.read("version.txt") or ""):match("^%s*(.-)%s*$")
+        end
+    end
+    return K.versionText
+end
+-- Stopka Profilu: mały szary napis nad „Wróć”.
+function K.drawCredit(y)
+    local v=K.appVersion()
+    local t="KierO"..(v~="" and " "..v or "").." · © 2026 Kreatywny Tomek Games"
+    style.font("HelveticaNeue") style.fontSize(11)
+    label(t,195-textSize(t)/2,y+6,11,muted)
+end
+-- Okno „O aplikacji”: wszystko WIELKIMI, wyśrodkowane.
+function K.drawAbout(top)
+    hits={}
+    local function close() K.aboutOpen=nil end
+    K.overlayBegin()
+    style.fill(0,0,0,155)
+    rect(0,0,390,designHeight)
+    local py=top-560
+    box(18,py,354,500,ink)
+    K.welcomeLogo(py+450)
+    local function center(text,y,size,c,bold)
+        style.font(bold and "HelveticaNeue-Bold" or "HelveticaNeue") style.fontSize(size)
+        local w=textSize(text)
+        if w>326 then fitLabel(text,32,y,size,c,bold,326) else label(text,195-w/2,y,size,c,bold) end
+    end
+    local v=K.appVersion()
+    center(K.upperText(T("Wersja"))..(v~="" and " "..v or " 1.0"),py+398,14,muted,true)
+    local lines=K.wrapText(K.upperText(T("Aplikacja stworzona przez kierowcę dla kierowców.")),310,15,3)
+    for i,l in ipairs(lines) do center(l,py+366-(i-1)*21,15,white,true) end
+    local by=py+250
+    box(36,by,318,70,blue,14)
+    center("KREATYWNY TOMEK GAMES",by+36,20,white,true)
+    center("© 2026",by+12,13,white,true)
+    center(K.upperText(T("Kontakt i zgłaszanie błędów:")),py+212,12,muted,true)
+    center(K.authorEmail,py+188,16,white,true)
+    target(36,py+176,318,36,function()
+        if love and love.system then pcall(love.system.openURL,"mailto:"..K.authorEmail) end
+    end)
+    local dl=K.wrapText(K.upperText(T("Twoje dane są zapisane tylko w tym telefonie.")),310,12,2)
+    for i,l in ipairs(dl) do center(l,py+140-(i-1)*17,12,muted,true) end
+    centeredButton(36,py+18,318,"Wróć",card,close)
+    K.overlayEnd(close)
 end
 -- AS: przypomnienia notatek firmy (pokazywane przy uruchomieniu w trybie pracodawcy).
 function K.firmRemindIds()
@@ -7147,13 +7208,14 @@ function K.drawEmployerProfile(top)
         {T("Waluta").." · "..(c.symbol==c.code and c.code or c.code.." "..c.symbol),function() picker="currency" end},
         {"Kopia zapasowa",function() K.openBackup() end},
         {"Tryb: Kierowca",function() K.switchRole("driver") end},
-        {"Ekran powitalny",function() welcome,screen="role","Witaj" end},
+        {"O aplikacji",function() K.aboutOpen=true end},
         {"Resetuj",function() K.openReset() end,{187,35,57}},
     }
     for i,b in ipairs(buttons) do
         centeredButton(18+((i-1)%2)*182,top-260-math.floor((i-1)/2)*51,172,b[1],b[3] or settingsShade,b[2])
     end
     centeredButton(18,K.footerY(),354,"Wróć",card,K.goHome)
+    K.drawCredit(K.footerY()+52)
 end
 -- ===== Pierwszy start: język → informacja → rola → formularz =====
 -- Język telefonu (Android); gdy nie ma tłumaczenia – angielski.
@@ -7741,7 +7803,8 @@ local function drawMenu(top)
             groups={{title=K.upperText(K.driverLabel(K.driver)),shade=ink,items=items},
                 {title="NOTATKI",shade={35,45,68},items={memoScreen}}}
             firmGroup.fold=true
-            if not K.firmMenuOpen then firmGroup.items={} end
+            -- AV: zwinięta FIRMA – „Pulpit firmy” zostaje widoczny.
+            if not K.firmMenuOpen then firmGroup.items={"Pulpit firmy"} end
             groups[#groups+1]=firmGroup
         end
         groups[#groups+1]={title="USTAWIENIA",shade=settingsShade,items={"Profil"}}
@@ -7755,7 +7818,7 @@ local function drawMenu(top)
         label(group.title,29,y-20,10,group.headInk or muted,true)
         if group.fold then
             -- Zwinięta FIRMA: strzałka i dotknięcie nagłówka.
-            local open=#group.items>0
+            local open=K.firmMenuOpen
             if open then
                 K.strokeLine(238,y-11,244,y-17,2.2,white) K.strokeLine(244,y-17,250,y-11,2.2,white)
             else
@@ -7943,6 +8006,7 @@ function draw()
     if K.leavePrompt then K.drawLeavePrompt(top) end
     if K.beforeAsk then K.drawBeforeAsk(top) end
     if K.firmAsk then K.drawFirmAsk(top) end
+    if K.aboutOpen then K.drawAbout(top) end
     if profile.helloPending and (screen=="Pulpit" or screen=="Pulpit firmy") and not welcome then K.drawHello(top) end
     if K.toast then
         K.toast.at=K.toast.at or os.time()

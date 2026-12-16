@@ -575,20 +575,20 @@ Pytania:
   czytelną informacją na każdym polu z rozliczeniem – także na kartach list (Historia tras, FIRMA → Rozliczenia):
   wypłacone w całości → „Zostało do wypłaty: 0,00 zł” + „Wypłacono 16.12.2026”.
 
-## AV. Menu FIRMA zwinięte – „Pulpit firmy” zawsze widoczny; nazwisko w Historii tras (16.12.2026) – czeka na „wprowadź”
+## AV. Menu FIRMA zwinięte – „Pulpit firmy” zawsze widoczny; nazwisko w Historii tras (16.12.2026) – WPROWADZONE (v24)
 1. Pracodawca w otwartym kierowcy: grupa FIRMA na dole jest zwinięta, przez co „Pulpit firmy” znika z menu.
    Zmiana: przy zwiniętej FIRMIE pozycja „Pulpit firmy” zostaje widoczna (jedyna); reszta (Kierowcy, Trasy, Rozliczenia…) rozwija się po dotknięciu nagłówka FIRMA.
 2. Pracodawca → kierowca → Historia tras: na górze, nad listą tras, czarny pasek z imieniem i nazwiskiem oglądanego kierowcy
    (jak w nagłówkach innych ekranów), żeby było wiadomo, czyją historię się przegląda.
    Podsumowanie – bez zmian (nazwisko już jest w spisie).
 
-## AW. Kalendarz miesięczny zawsze po uruchomieniu (16.12.2026) – czeka na „wprowadź”
+## AW. Kalendarz miesięczny zawsze po uruchomieniu (16.12.2026) – WPROWADZONE (v24)
 - Po uruchomieniu aplikacji (po oknach ostrzeżeń / przypomnień) pierwszy ekran – pulpit kierowcy i pulpit firmy –
   zawsze pokazuje kalendarz miesięczny.
 - Nawet jeśli przed zamknięciem aplikacji był ustawiony widok tygodniowy, przy następnym starcie wraca miesięczny.
 - W trakcie pracy przełączanie na tygodniowy działa jak dziś (pracodawca: wybór zostaje przy przechodzeniu między kierowcami do końca uruchomienia).
 
-## AX. Profil – usunąć „Ekran powitalny”, dodać stopkę / „O aplikacji” (16.12.2026) – propozycja, czeka na decyzję
+## AX. Profil – usunąć „Ekran powitalny”, dodać stopkę / „O aplikacji” (16.12.2026) – WPROWADZONE (v24): e-mail tom.ortyl@icloud.com, napisy WIELKIMI i wyśrodkowane, KREATYWNY TOMEK GAMES na niebieskim z białym pogrubionym; link do polityki prywatności – dodać, gdy będzie strona
 - Usuwamy przycisk „Ekran powitalny” z Profilu (kierowca i pracodawca) – dubluje „Tryb” i Profil, miał błąd z trybem, omijałby licencje.
 - Na jego miejscu przycisk „O aplikacji” (szary, jak pozostałe) → okno:
   - logo KierO, „Wersja 1.0 (23)”,

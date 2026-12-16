@@ -716,4 +716,9 @@ TR.uk = {
     ["Wypłata łączna"] = "Загальна виплата",
     ["ZOSTAŁO DO WYPŁATY"] = "ЗАЛИШИЛОСЬ ВИПЛАТИТИ",
     ["częściowo"] = "частково",
+    ["O aplikacji"] = "Про застосунок",
+    ["Wersja"] = "Версія",
+    ["Aplikacja stworzona przez kierowcę dla kierowców."] = "Застосунок, створений водієм для водіїв.",
+    ["Kontakt i zgłaszanie błędów:"] = "Контакт і повідомлення про помилки:",
+    ["Twoje dane są zapisane tylko w tym telefonie."] = "Твої дані зберігаються лише на цьому телефоні.",
 }

@@ -711,3 +711,8 @@
 711|Paie totale
 712|RESTE À PAYER
 713|partiellement
+714|À propos
+715|Version
+716|Une application créée par un chauffeur pour les chauffeurs.
+717|Contact et signalement de bugs :
+718|Vos données sont enregistrées uniquement sur ce téléphone.

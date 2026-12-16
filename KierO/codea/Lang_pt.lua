@@ -716,4 +716,9 @@ TR.pt = {
     ["Wypłata łączna"] = "Pagamento total",
     ["ZOSTAŁO DO WYPŁATY"] = "FALTA PAGAR",
     ["częściowo"] = "parcialmente",
+    ["O aplikacji"] = "Sobre",
+    ["Wersja"] = "Versão",
+    ["Aplikacja stworzona przez kierowcę dla kierowców."] = "Uma app criada por um motorista para motoristas.",
+    ["Kontakt i zgłaszanie błędów:"] = "Contacto e relato de erros:",
+    ["Twoje dane są zapisane tylko w tym telefonie."] = "Os seus dados ficam guardados só neste telefone.",
 }

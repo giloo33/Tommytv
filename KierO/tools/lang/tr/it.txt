@@ -711,3 +711,8 @@
 711|Paga totale
 712|DA PAGARE
 713|in parte
+714|Informazioni
+715|Versione
+716|Un'app creata da un autista per gli autisti.
+717|Contatti e segnalazione errori:
+718|I tuoi dati sono salvati solo su questo telefono.

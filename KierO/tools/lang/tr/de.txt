@@ -711,3 +711,8 @@
 711|Gesamtlohn
 712|NOCH AUSZUZAHLEN
 713|teilweise
+714|Über die App
+715|Version
+716|Eine App von einem Fahrer für Fahrer.
+717|Kontakt und Fehlermeldungen:
+718|Deine Daten werden nur auf diesem Telefon gespeichert.

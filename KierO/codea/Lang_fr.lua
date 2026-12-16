@@ -716,4 +716,9 @@ TR.fr = {
     ["Wypłata łączna"] = "Paie totale",
     ["ZOSTAŁO DO WYPŁATY"] = "RESTE À PAYER",
     ["częściowo"] = "partiellement",
+    ["O aplikacji"] = "À propos",
+    ["Wersja"] = "Version",
+    ["Aplikacja stworzona przez kierowcę dla kierowców."] = "Une application créée par un chauffeur pour les chauffeurs.",
+    ["Kontakt i zgłaszanie błędów:"] = "Contact et signalement de bugs :",
+    ["Twoje dane są zapisane tylko w tym telefonie."] = "Vos données sont enregistrées uniquement sur ce téléphone.",
 }

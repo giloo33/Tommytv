@@ -716,4 +716,9 @@ TR.lt = {
     ["Wypłata łączna"] = "Bendras atlyginimas",
     ["ZOSTAŁO DO WYPŁATY"] = "LIKO IŠMOKĖTI",
     ["częściowo"] = "iš dalies",
+    ["O aplikacji"] = "Apie programėlę",
+    ["Wersja"] = "Versija",
+    ["Aplikacja stworzona przez kierowcę dla kierowców."] = "Programėlė, sukurta vairuotojo vairuotojams.",
+    ["Kontakt i zgłaszanie błędów:"] = "Kontaktai ir klaidų pranešimai:",
+    ["Twoje dane są zapisane tylko w tym telefonie."] = "Jūsų duomenys saugomi tik šiame telefone.",
 }

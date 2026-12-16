@@ -711,3 +711,8 @@
 711|Plată totală
 712|RĂMAS DE PLATĂ
 713|parțial
+714|Despre aplicație
+715|Versiune
+716|O aplicație creată de un șofer pentru șoferi.
+717|Contact și raportare erori:
+718|Datele tale sunt salvate doar pe acest telefon.

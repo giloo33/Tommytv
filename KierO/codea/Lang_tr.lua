@@ -716,4 +716,9 @@ TR.tr = {
     ["Wypłata łączna"] = "Toplam ödeme",
     ["ZOSTAŁO DO WYPŁATY"] = "ÖDENECEK KALAN",
     ["częściowo"] = "kısmen",
+    ["O aplikacji"] = "Hakkında",
+    ["Wersja"] = "Sürüm",
+    ["Aplikacja stworzona przez kierowcę dla kierowców."] = "Bir şoför tarafından şoförler için yapıldı.",
+    ["Kontakt i zgłaszanie błędów:"] = "İletişim ve hata bildirimi:",
+    ["Twoje dane są zapisane tylko w tym telefonie."] = "Verilerin yalnızca bu telefonda saklanır.",
 }

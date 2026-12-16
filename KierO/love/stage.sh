@@ -14,4 +14,10 @@ cp "$SRC"/*.lua "$OUT/project/"
 for ext in png jpg; do
   ls "$SRC"/*.$ext >/dev/null 2>&1 && cp "$SRC"/*.$ext "$OUT/project/"
 done
+# Wersja do stopki w Profilu (z android/gradle.properties).
+PROPS="$HERE/../android/gradle.properties"
+if [ -f "$PROPS" ]; then
+  VN=$(grep '^app.version_name=' "$PROPS" | cut -d= -f2); VC=$(grep '^app.version_code=' "$PROPS" | cut -d= -f2)
+  echo "$VN ($VC)" > "$OUT/version.txt"
+fi
 echo "OK: $OUT"

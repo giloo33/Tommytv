@@ -711,3 +711,8 @@
 711|Wypłata łączna
 712|ZOSTAŁO DO WYPŁATY
 713|częściowo
+714|O aplikacji
+715|Wersja
+716|Aplikacja stworzona przez kierowcę dla kierowców.
+717|Kontakt i zgłaszanie błędów:
+718|Twoje dane są zapisane tylko w tym telefonie.
