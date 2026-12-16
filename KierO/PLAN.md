@@ -167,3 +167,15 @@
   („Czy trasa trwa nadal?” → „Nie, wybierz koniec trasy”) nigdy nie pyta „Coś na następną trasę?”.
   Zmiana: pytamy, gdy koniec trasy jest dziś lub do 3 dni wstecz (ta sama reguła co przy starcie)
   i nie ma późniejszej trasy.
+
+## I. Poprawki po v11 (16.12.2026) – czekają na „wprowadź”
+- **Dokumenty (kierowca)**: pole dokumentu z kończącą się / minioną ważnością – czerwona obwódka (jak w kartach / wyborze auta).
+- **Auta (kierowca, lista kafelków)**: auto z kończącym się / minionym przeglądem – czerwona obwódka
+  + napis obok rejestracji „Kończy się przegląd za X dni” / „BRAK PRZEGLĄDU!” (dolny wiersz „2 trasy · w trasie” zostaje).
+- **Pracodawca – lista kierowców**: przy zielonym „● W trasie” dopisać liczbę dni: „W trasie · X dni”.
+- **Nazwa „Karty paliwowe” → „Karty”** (paliwowe i inne): menu FIRMA, ekran, formularz kierowcy, ramka z informacją.
+- **Pracodawca – pulpit „Kierowcy”**: w czerwonych paskach ostrzeżeń (obecnie tylko przegląd aut) także karty
+  z kończącą się ważnością: nazwa karty + „ważność za X dni” + kierowca.
+- **Pracodawca – pulpit kierowcy**: pod paskiem KARTY czerwony napis jak pod AUTO, gdy karta kierowcy traci ważność
+  („UWAGA! KARTA DKV – WAŻNOŚĆ ZA X DNI”; przy kilku kartach ta, która kończy się najszybciej). Zasada: data ważności
+  widoczna wszędzie, gdzie pojawia się karta / auto, jeśli się kończy.
