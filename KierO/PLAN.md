@@ -524,3 +524,12 @@ Pytania:
 - Na samej górze tego ekranu, przed rejestracją / startem / dniami w trasie: imię i nazwisko kierowcy, którego rozliczenie jest pokazane (np. „Adam Kowalski”).
 - Na samym dole dochodzi duży przycisk „Wróć” (powrót do listy Rozliczeń).
 - Przycisk w prawym górnym narożniku znika (zastępuje go „Wróć” na dole).
+
+## AR. Raport jednego kierowcy (Podsumowanie miesiąc / kwartał / rok) – wypłacone i zostało (16.12.2026) – czeka na „wprowadź”
+- Droga: FIRMA → Raporty → klik w kierowcę → Podsumowanie (miesięczne / kwartalne / roczne).
+- Problem: duży niebieski box „Łącznie do wypłaty” pokazuje całą kwotę, bez informacji, ile już wypłacono (np. Adam Nowak: 4680 zł, choć w Raportach „Zostało do wypłaty: 0”).
+- Zmiana na dole podsumowania – trzy linie zamiast jednej:
+  - „Wypłata łączna: X” (zamiast „Łącznie do wypłaty”),
+  - „Wypłacono: Y” (trasy oznaczone Wypłacono),
+  - „Zostało do wypłaty: Z”.
+- Kwoty zgodne z Raportami (to samo liczenie co AP). Dotyczy też Podsumowania u kierowcy.
