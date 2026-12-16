@@ -318,3 +318,10 @@ Pytania:
 2. **Usunąć pole „Temat”** przy dodawaniu/edycji notatki (przy wpisywaniu coś się zawiesza; pole niepotrzebne). Zostaje sama treść notatki.
    - Na listach (Przegląd notatek, okno dnia, przypomnienia w kalendarzu) zamiast tematu pokazujemy początek treści: ok. 12 znaków + „…”.
    - Stare notatki z tematem: temat dopisujemy na początek treści (nic nie ginie).
+
+## V. Start trasy bez dat w przyszłości (16.12.2026) – czeka na „wprowadź”
+- Błąd logiczny: trasę można zacząć w przyszłości (np. pojutrze), ale nie można jej zakończyć (kalendarz końca nie pozwala wybrać daty).
+- Poprawka: w kalendarzu „Start trasy” dni po dzisiejszym są zablokowane (wyszarzone). Domyślnie dziś.
+- Zostaje: start dziś i koniec dziś (trasa 1-dniowa); start w przeszłości (uzupełnianie starych tras) – do potwierdzenia.
+- Pracodawca: ta sama reguła przy starcie trasy kierowcy.
+- Istniejące „zaplanowane” trasy z datą w przyszłości: nadal działają (zaczną się same w swoim dniu).
