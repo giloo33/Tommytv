@@ -272,3 +272,17 @@ Przyciski (od góry):
 - Kolejność zawsze: trwająca trasa na górze, potem od najnowszej do najstarszej na dole.
 - Długa lista: przewijanie palcem + widoczny suwak po prawej.
 - Dotknięcie → rozliczenie tej trasy (z „Szczegółowo”); Wróć → z powrotem do listy Rozliczeń. Na dole duży „Wróć” do Pulpitu firmy.
+
+## S. Pierwszy start od nowa + „Resetuj” (16.12.2026) – czeka na „wprowadź”
+**Resetuj** (Profil, na dole, u kierowcy i pracodawcy): przywraca aplikację do pierwszego startu. Dwa potwierdzenia (jak usuwanie kierowcy). Do ustalenia: kasuje wszystko (trasy, notatki, auta, dokumenty, karty) czy tylko ustawienia.
+
+**Pierwszy start:**
+0. Language (wybór języka) – zostaje jako pierwszy krok? (do ustalenia)
+1. Okno informacyjne (jedno, mieści się na ekranie) + przycisk **OK**. Projekt tekstu:
+   - **Drogi kierowco!** KierO zrobił kierowca dla kierowców. Z moich lat za kierownicą zebrałem tu sprawy, które w trasie zawsze trzeba mieć pod ręką: dniówki, bonusy, zaliczki, koszty, notatki, auta, dokumenty i zdjęcia CMR. Traktuj KierO jak swój notatnik trasy.
+   - **Drogi pracodawco!** KierO pomoże Ci pilnować podstawowych spraw Twoich kierowców: tras, dniówek, zaliczek, wypłat, aut i kart.
+   - **Twoje dane są tylko Twoje.** Aplikacja nikogo nie śledzi i nigdzie nie wysyła danych bez Twojej zgody – wychodzi tylko to, co sam udostępnisz (np. zdjęcia CMR, załadunku i rozładunku).
+2. Wybór roli: dwa osobne duże „batony” – **KIEROWCA** (jasnoniebieski) i **PRACODAWCA** (jasnożółty), czarne napisy, drukowane litery.
+3. Jeden formularz na jednym ekranie (bez kroków jeden po drugim):
+   - kierowca: Imię, pod spodem Nazwisko, przycisk Dalej / Rozpocznij,
+   - pracodawca: Nazwa firmy (+ ewentualnie imię i nazwisko – do ustalenia).
