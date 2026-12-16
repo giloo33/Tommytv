@@ -211,3 +211,17 @@
   przeglądów aut i kart z kończącą się ważnością (rejestracja / nazwa karty, „za X dni” / minął, kierowca).
   Dotknięcie pozycji → okno edycji (przegląd: Edytuj / Ignoruj / Przypominaj; karta: Edytuj datę ważności / Usuń / Ignoruj),
   potem powrót do listy; „Wróć” → pulpit firmy.
+
+## L. Pracodawca – kierowcy, raporty, nowe „Trasy” (16.12.2026) – czeka na „wprowadź”
+- **Kierowcy (lista)**: pod listą przycisk „Usuń kierowcę” → zaznaczanie kółkami (jak w Notatkach/Autach) → „Usuń (N)”
+  → pytanie „Usunąć też historię tras z raportów?”:
+  - „Nie, zostaw w raportach” – kierowca znika z listy i kafelków (nie da się go wybrać ani zacząć trasy),
+    jego trasy, sumy i dane zostają w raportach (oznaczony „(usunięty)”);
+  - „Tak, usuń wszystko” – kierowca i wszystkie jego trasy/wpisy znikają na stałe.
+- **Raporty / Podsumowanie**: pod przyciskami eksportu (PDF, CSV/Excel) dodatkowy przycisk „Wróć” (domek bywa mylący).
+- **Nowa pozycja menu FIRMA „Trasy”**: wszystkie trasy wszystkich kierowców na kafelkach.
+  - Na górze trwające trasy („● W trasie”), niżej zakończone od najnowszej do najstarszej.
+  - Kafelek: nazwisko i imię (+ „● W trasie”), pod spodem rejestracja (+ notatka auta), po prawej daty trasy
+    (start – koniec / start – teraz) i liczba dni. Bez kwot (kwoty są w raportach).
+  - Dotknięcie → rozliczenie tej trasy (jak w Historii tras), „Wróć” → Trasy.
+  - Sortowanie: Data / Kierowca / Rejestracja (jak w Raportach, drugie dotknięcie odwraca kolejność).
