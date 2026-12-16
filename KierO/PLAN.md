@@ -518,3 +518,9 @@ Pytania:
 - W wierszu kierowcy na liście: „Do wypłaty” → „Zostało do wypłaty” (tylko niewypłacone).
 - Po oznaczeniu trasy jako Wypłacono kwota „Zostało do wypłaty” w Raportach od razu maleje.
 - CSV/PDF raportu: kolumna „Do wypłaty” → „Zostało do wypłaty” + kolumna „Wypłacono”.
+
+## AQ. Firma → Rozliczenia → szczegóły rozliczenia (16.12.2026) – czeka na „wprowadź”
+- Po kliknięciu rozliczenia z listy (menu FIRMA → Rozliczenia) otwiera się ekran „Rozliczenie”.
+- Na samej górze tego ekranu, przed rejestracją / startem / dniami w trasie: imię i nazwisko kierowcy, którego rozliczenie jest pokazane (np. „Adam Kowalski”).
+- Na samym dole dochodzi duży przycisk „Wróć” (powrót do listy Rozliczeń).
+- Przycisk w prawym górnym narożniku znika (zastępuje go „Wróć” na dole).
