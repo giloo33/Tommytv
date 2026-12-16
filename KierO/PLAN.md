@@ -179,3 +179,5 @@
 - **Pracodawca – pulpit kierowcy**: pod paskiem KARTY czerwony napis jak pod AUTO, gdy karta kierowcy traci ważność
   („UWAGA! KARTA DKV – WAŻNOŚĆ ZA X DNI”; przy kilku kartach ta, która kończy się najszybciej). Zasada: data ważności
   widoczna wszędzie, gdzie pojawia się karta / auto, jeśli się kończy.
+- **Raporty (pracodawca) – wybór kierowców** (rozwijana lista „Kierowcy 2 z 2”): przy kierowcach tylko imię i nazwisko,
+  usunąć szare rejestracje (wychodzą poza ramkę i są zbędne). Reszta raportów bez zmian.
