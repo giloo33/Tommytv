@@ -274,10 +274,14 @@ Przyciski (od góry):
 - Dotknięcie → rozliczenie tej trasy (z „Szczegółowo”); Wróć → z powrotem do listy Rozliczeń. Na dole duży „Wróć” do Pulpitu firmy.
 
 ## S. Pierwszy start od nowa + „Resetuj” (16.12.2026) – czeka na „wprowadź”
-**Resetuj** (Profil, na dole, u kierowcy i pracodawcy): przywraca aplikację do pierwszego startu. Dwa potwierdzenia (jak usuwanie kierowcy). Do ustalenia: kasuje wszystko (trasy, notatki, auta, dokumenty, karty) czy tylko ustawienia.
+**Resetuj** (Profil, na dole, u kierowcy i pracodawcy): kasuje WSZYSTKO i uruchamia aplikację od pierwszego startu. Po wciśnięciu ostrzeżenie (zwykłym językiem):
+   - **Zacząć od nowa?** Wszystko, co zapisałeś w KierO, zostanie usunięte z telefonu: trasy i rozliczenia, notatki, auta, dokumenty, karty i kierowcy, a także Twoje ustawienia. Tego nie da się cofnąć. Jeśli chcesz zachować dane, najpierw zrób kopię zapasową w Profilu.
+   - Przyciski: **Wróć** · **Usuń wszystko i zacznij od nowa** (+ drugie potwierdzenie „Na pewno?”).
+   - Zakup pełnej wersji zostaje (jest w Google Play, nie w danych aplikacji).
+
+**Język przy pierwszym starcie**: bez wyboru – aplikacja czyta język telefonu (Android przekazuje ustawienia regionalne do aplikacji). Jeśli tego języka nie ma wśród 14 tłumaczeń → angielski. Zmiana później w Profilu (Language). Waluta domyślnie z kraju telefonu (jak dotąd w Profilu).
 
 **Pierwszy start:**
-0. Language (wybór języka) – zostaje jako pierwszy krok? (do ustalenia)
 1. Okno informacyjne (jedno, mieści się na ekranie) + przycisk **OK**. Projekt tekstu:
    - **Drogi kierowco!** KierO zrobił kierowca dla kierowców. Z moich lat za kierownicą zebrałem tu sprawy, które w trasie zawsze trzeba mieć pod ręką: dniówki, bonusy, zaliczki, koszty, notatki, auta, dokumenty i zdjęcia CMR. Traktuj KierO jak swój notatnik trasy.
    - **Drogi pracodawco!** KierO pomoże Ci pilnować podstawowych spraw Twoich kierowców: tras, dniówek, zaliczek, wypłat, aut i kart.
