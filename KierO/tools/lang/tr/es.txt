@@ -699,3 +699,14 @@
 699|+ Añadir documento
 700|Pendiente de pago
 701|Añadir un viaje anterior
+702|¿Recordar esta nota la próxima vez que abras la app?
+703|Sí, recordar
+704|✓ Te lo recordaremos al abrir
+705|Recordatorios
+706|Quitar recordatorio
+707|La nota se queda en Notas.
+708|%d nota
+709|%d notas
+710|%d notas
+711|Pago total
+712|PENDIENTE DE PAGO

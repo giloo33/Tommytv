@@ -699,3 +699,14 @@
 699|+ Adaugă document
 700|Rămas de plată
 701|Adaugă o cursă anterioară
+702|Amintim această notă la următoarea pornire?
+703|Da, amintește
+704|✓ Îți amintim la pornire
+705|Mementouri
+706|Șterge mementoul
+707|Nota rămâne în Notițe.
+708|%d notă
+709|%d note
+710|%d note
+711|Plată totală
+712|RĂMAS DE PLATĂ

@@ -699,3 +699,14 @@
 699|+ Dokument hinzufügen
 700|Noch auszuzahlen
 701|Frühere Tour hinzufügen
+702|Diese Notiz beim nächsten App-Start anzeigen?
+703|Ja, erinnern
+704|✓ Erinnerung beim nächsten Start
+705|Erinnerungen
+706|Erinnerung entfernen
+707|Die Notiz bleibt in Notizen.
+708|%d Notiz
+709|%d Notizen
+710|%d Notizen
+711|Gesamtlohn
+712|NOCH AUSZUZAHLEN

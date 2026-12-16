@@ -699,3 +699,14 @@
 699|+ Dodaj dokument
 700|Zostało do wypłaty
 701|Dodaj starszą trasę
+702|Przypomnieć tę notatkę przy następnym uruchomieniu?
+703|Tak, przypomnij
+704|✓ Przypomnimy przy uruchomieniu
+705|Przypomnienia
+706|Usuń przypomnienie
+707|Notatka zostaje w Notatkach.
+708|%d notatka
+709|%d notatki
+710|%d notatek
+711|Wypłata łączna
+712|ZOSTAŁO DO WYPŁATY

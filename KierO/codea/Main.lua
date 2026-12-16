@@ -1896,7 +1896,7 @@ end
 
 local function receiptRates(trip)
     if trip.summary then
-        return {{"Liczba tras",tostring(trip.trips)},{"Rozliczone",money(trip.paid)},{"Nierozliczone",money(trip.unpaid)}}
+        return {{"Liczba tras",tostring(trip.trips)}}
     end
     local rows={{"Stawka dzienna",trip.rate}}
     local single=trip.finish==trip.start
@@ -1961,11 +1961,17 @@ local function drawReceipt(x,top,w,trip,closing)
     box(x,top-361,w,361,ink)
     local rates=receiptRates(trip)
     local regs=not trip.summary and K.tripRegs(trip) or ""
-    local extra=regs~="" and 1 or 0
+    -- AQ: pracodawca widzi na górze rozliczenia imię i nazwisko kierowcy.
+    local who=K.isEmployer() and K.driver and not K.driver.firm and K.driverLabel(K.driver) or nil
+    local extra=(regs~="" and 1 or 0)+(who and 1 or 0)
     local step=math.floor(108/(3+extra+#rates))
     local fs=step<16 and 12 or 13
     local y=top-21
-    if extra==1 then
+    if who then
+        fitLabel(who,x+16,y-1,fs+2,lime,true,w-32)
+        y=y-step
+    end
+    if regs~="" then
         label("Rejestracja",x+16,y,fs,muted,true)
         local value=shortenedNote(regs,w-150,fs,true)
         style.font("HelveticaNeue-Bold")
@@ -2021,7 +2027,19 @@ local function drawReceipt(x,top,w,trip,closing)
         label(amount,x+w-22-textSize(amount),top-341,20,white,true)
         return
     end
-    label(trip.summary and "ŁĄCZNIE DO WYPŁATY" or "SUMA DO WYPŁATY",x+22,top-298,13,white,true)
+    if trip.summary then
+        -- AR: Wypłata łączna · Wypłacono · Zostało do wypłaty.
+        local lines={{"Wypłata łączna",money(netPay(trip,earned)),13},{"Wypłacono",money(trip.paid or 0),13},
+            {"Zostało do wypłaty",money(trip.unpaid or 0),16}}
+        for i,l in ipairs(lines) do
+            local ly=top-296-(i-1)*21
+            label(l[1],x+22,ly,l[3],white,true)
+            style.font("HelveticaNeue-Bold") style.fontSize(l[3])
+            label(l[2],x+w-22-textSize(l[2]),ly,l[3],white,true)
+        end
+        return
+    end
+    label("SUMA DO WYPŁATY",x+22,top-298,13,white,true)
     local payout = money(netPay(trip,earned))
     local available = w-44
     if trip.finish and not closing and not trip.summary then
@@ -3875,8 +3893,15 @@ local function receiptPDF(trip,asOf)
         write(101,165,"POZOSTAŁO",14,"F2","1 1 1")
         right(165,money(total-trip.received),22,"1 1 1")
     else
-    write(101,215,trip.summary and "ŁĄCZNIE DO WYPŁATY" or "SUMA DO WYPŁATY",13,"F2","1 1 1")
+    if trip.summary then
+        row(222,"Wypłata łączna",money(netPay(trip,earned)),"1 1 1")
+        row(199,"Wypłacono",money(trip.paid or 0),"1 1 1")
+        write(101,165,"ZOSTAŁO DO WYPŁATY",14,"F2","1 1 1")
+        right(165,money(trip.unpaid or 0),22,"1 1 1")
+    else
+    write(101,215,"SUMA DO WYPŁATY",13,"F2","1 1 1")
     right(169,money(netPay(trip,earned)),26,"1 1 1")
+    end
     end
     rule(121)
     write(101,91,TD("Data eksportu  %d.%m.%Y"),10,"F1",grey)
@@ -4040,7 +4065,8 @@ local function drawSettlement(top,trip)
         centeredButton(258,top-472,114,"Szczegółowo",settingsShade,function() K.openTripDetail(trip) end)
     end
     local advances = trip.advances or {}
-    if #advances==0 then return end
+    -- Zakończona trasa: zaliczki są w „Szczegółowo” (miejsce na „Wróć” na dole).
+    if #advances==0 or trip.finish then return end
     local pages = math.ceil(#advances/2)
     settlementPage = math.min(settlementPage,pages)
     box(18,top-606,354,126,card)
@@ -4392,6 +4418,7 @@ local function drawProfile(top)
                     LOVE_LICENSE.open()
                 end)
             end
+            centeredButton(18,K.footerY(),354,"Wróć",card,K.goHome)
         end
     end
     for i,key in ipairs({"first","last"}) do
@@ -4762,6 +4789,94 @@ function K.drawBeforeAsk(top)
     end)
     K.overlayEnd(no)
 end
+-- AS: przypomnienia notatek firmy (pokazywane przy uruchomieniu w trybie pracodawcy).
+function K.firmRemindIds()
+    local ids=storage.project["kiero-firm-remind"]
+    return type(ids)=="table" and ids or {}
+end
+function K.setFirmRemind(ids)
+    storage.project["kiero-firm-remind"]=ids
+    storage.project:flush()
+end
+function K.drawFirmAsk(top)
+    hits={}
+    local function no() K.firmAsk=nil end
+    K.overlayBegin()
+    style.fill(0,0,0,155)
+    rect(0,0,390,designHeight)
+    local py=top-400
+    box(18,py,354,166,ink)
+    label("Przypomnienie",34,py+130,19,white,true)
+    K.noticeBox(30,py+118,330,T("Przypomnieć tę notatkę przy następnym uruchomieniu?"))
+    local half=(330-10)/2
+    centeredButton(30,py+15,half,"Nie",card,no)
+    centeredButton(40+half,py+15,half,"Tak, przypomnij",blue,function()
+        local ids=K.firmRemindIds()
+        local has=false
+        for _,id in ipairs(ids) do if id==K.firmAsk then has=true end end
+        if not has then ids[#ids+1]=K.firmAsk end
+        K.setFirmRemind(ids)
+        K.firmAsk=nil
+        K.toast={text="✓ Przypomnimy przy uruchomieniu"}
+    end)
+    K.overlayEnd(no)
+end
+function K.openFirmRemind()
+    flow=nil
+    local saved=storage.project["emp-firm-memos"]
+    local byId={}
+    for _,item in ipairs(type(saved)=="table" and saved or {}) do if item.id then byId[item.id]=item end end
+    local list,keep={},{}
+    for _,id in ipairs(K.firmRemindIds()) do
+        if byId[id] then list[#list+1]=byId[id] keep[#keep+1]=id end
+    end
+    -- Usunięte notatki znikają też z przypomnień.
+    if #keep~=#K.firmRemindIds() then K.setFirmRemind(keep) end
+    if #list==0 then return end
+    K.firmRem={list=list,sel=#list==1 and list[1] or nil,scroll={offset=0}}
+    flow="firmRemind"
+end
+function K.firmRemDone(item,remove)
+    local r=K.firmRem
+    for i,it in ipairs(r.list) do if it==item then table.remove(r.list,i) break end end
+    if remove then
+        local ids={}
+        for _,id in ipairs(K.firmRemindIds()) do if id~=item.id then ids[#ids+1]=id end end
+        K.setFirmRemind(ids)
+    end
+    r.sel=#r.list==1 and r.list[1] or nil
+    if #r.list==0 then flow,K.firmRem=nil,nil end
+end
+function K.drawFirmRemind(x,top,w)
+    local r=K.firmRem
+    if not r then flow=nil return end
+    label("Przypomnienia",x+16,top-40,20,white,true)
+    local item=r.sel
+    if item then
+        label(os.date("%d.%m.%Y",item.date or os.time()),x+16,top-70,13,memoColor(item),true)
+        local lines=K.wrapText(item.body or "",w-32,15,16)
+        for i,l in ipairs(lines) do label(l,x+16,top-80-i*20,15,white) end
+        centeredButton(x+10,K.flowBottom+64,w-20,"Usuń przypomnienie",{187,35,57},function() K.firmRemDone(item,true) end)
+        label("Notatka zostaje w Notatkach.",x+16,K.flowBottom+112,11,muted)
+        centeredButton(x+10,K.flowBottom+12,w-20,"Ignoruj",card,function() K.firmRemDone(item,false) end)
+        return
+    end
+    label(TP(#r.list,"%d notatka","%d notatki","%d notatek"),x+16,top-64,13,muted,true)
+    local high=top-76
+    local visible=K.listScroll(r.scroll,#r.list,58,high,K.flowBottom+64)
+    for i=1,math.min(visible,#r.list-r.scroll.offset) do
+        local it=r.list[r.scroll.offset+i]
+        local y=high-i*58
+        box(x+10,y+4,w-20,52,card,9)
+        dot(x+30,y+30,memoColor(it),12)
+        label(os.date("%d.%m",it.date or os.time()),x+44,y+33,13,white,true)
+        label(shortenedNote(it.body or "",w-80,13),x+44,y+13,13,muted)
+        label("›",x+w-28,y+20,20,white,true)
+        target(x+10,y+4,w-20,52,function() r.sel=it end)
+    end
+    centeredButton(x+10,K.flowBottom+12,w-20,"Ignoruj",card,function() flow,K.firmRem=nil,nil end)
+end
+K.wideFlows.firmRemind=function(x,top,w) K.drawFirmRemind(x,top,w) end
 function K.closeMemoForm()
     local m=memo
     if not m then return end
@@ -4807,6 +4922,11 @@ function K.saveMemoDraft()
     m.scroll.offset=0
     -- Nowa notatka (kierowca): zapytaj, czy dodać ją do „Przed wyjazdem”.
     if not m.original and not m.onSaved and not K.isEmployer() then K.beforeAsk=K.memoId(item) end
+    -- AS: notatka firmy – zapytaj o przypomnienie przy następnym uruchomieniu.
+    if not m.original and not m.onSaved and K.isEmployer() and K.driver and K.driver.firm then
+        K.firmAsk=K.memoId(item)
+        saveMemos()
+    end
     if m.onSaved then m.onSaved(item) end
     K.closeMemoForm()
     if remind then calendarReminder(item) end
@@ -5398,6 +5518,11 @@ drawDocuments=function(top)
     end
     local s=d.scroll
     s.high=top-210
+    -- AT: „Wróć” na dole, „Zaznacz” nad nim.
+    if not d.selecting then
+        centeredButton(18,footer,354,"Wróć",card,K.goHome)
+        footer=footer+52
+    end
     local visible=math.min(#list,math.floor((s.high-footer-54)/s.step))
     s.low=s.high-visible*s.step
     s.limit=#list-visible
@@ -5690,6 +5815,10 @@ function K.drawSend(top)
         label("›",346,y+24,26,white,true)
         target(18,y,354,76,function() K.sendKind=kind end)
     end
+    centeredButton(18,K.footerY(),354,"Wróć",card,K.goHome)
+end
+function K.footerY()
+    return math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
 end
 
 -- Nagłówek Pulpitu: menu, logo i nazwisko (rysowany też ponownie przy animacji panelu).
@@ -7001,6 +7130,7 @@ function K.drawEmployerProfile(top)
     for i,b in ipairs(buttons) do
         centeredButton(18+((i-1)%2)*182,top-260-math.floor((i-1)/2)*51,172,b[1],b[3] or settingsShade,b[2])
     end
+    centeredButton(18,K.footerY(),354,"Wróć",card,K.goHome)
 end
 -- ===== Pierwszy start: język → informacja → rola → formularz =====
 -- Język telefonu (Android); gdy nie ma tłumaczenia – angielski.
@@ -7703,9 +7833,7 @@ function draw()
     else
         box(18,top-46,46,44,ink)
         for i=0,2 do dot(33+i*8,top-24,white,4) end
-        local homeSpace=(screen=="Rozliczenia") and 100 or 54
-        if K.isEmployer() and screen=="Pulpit" then homeSpace=54 end
-        titleWidth=fitLabel(K.screenTitle(),77,top-34,24,white,true,372-77-homeSpace)
+        titleWidth=fitLabel(K.screenTitle(),77,top-34,24,white,true,372-77-8)
     end
     if screen=="Profil" then
         if K.isEmployer() then K.drawEmployerProfile(top) else drawProfile(top) end
@@ -7723,7 +7851,9 @@ function draw()
         if screen=="Pulpit firmy" then K.drawFirm(top) else drawDashboard(top) end
     elseif screen=="Rozliczenia" then
         drawSettlement(top,receiptTrip)
-        button(281,top-46,91,44,"‹ Wróć",ink,function()
+        -- AQ/AT: „Wróć” na dole zamiast przycisku w rogu.
+        local footer=math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
+        centeredButton(18,footer,354,"Wróć",card,function()
             screen,receiptTrip=K.settleBack or "Historia tras",nil
             K.settleBack=nil
         end)
@@ -7753,7 +7883,7 @@ function draw()
     if K.idLaunch and (screen=="Pulpit" or screen=="Pulpit firmy") and not flow and not welcome and not menu and not profile.helloPending then
         K.idLaunch=nil
         if not K.isEmployer() then K.idWarnChain({},function() K.carWarnChain({},function() end) end)
-        else K.cardWarnChain({},function() end) end
+        else K.cardWarnChain({},K.openFirmRemind) end
     end
     -- Przy uruchomieniu między trasami: notatki „Przed wyjazdem”.
     if K.showBefore and screen=="Pulpit" and not flow and not activeTrip and not K.isEmployer() then
@@ -7783,19 +7913,13 @@ function draw()
         removal=nil
         menu=not menu
     end)
-    -- Domek: powrót na Pulpit z każdego ekranu poza Pulpitem i Rozliczeniami.
-    local homeScreen=K.isEmployer() and "Pulpit firmy" or "Pulpit"
-    if screen~=homeScreen and screen~="Rozliczenia" then
-        box(326,top-46,46,44,ink)
-        K.homeIcon(349,top-24,white)
-        local blocked=(docs and docs.confirm) or (screen==memoScreen and memo and memo.confirm)
-        if not blocked then target(326,top-46,46,44,K.goHome) end
-    end
+    -- AT: bez domku w rogu – każdy ekran ma „Wróć” na dole.
     if removal and removal.confirm then drawRemovalPrompt(top) end
     if flow then drawTripFlow(top) end
     if picker then drawPicker(top) end
     if K.leavePrompt then K.drawLeavePrompt(top) end
     if K.beforeAsk then K.drawBeforeAsk(top) end
+    if K.firmAsk then K.drawFirmAsk(top) end
     if profile.helloPending and (screen=="Pulpit" or screen=="Pulpit firmy") and not welcome then K.drawHello(top) end
     if K.toast then
         K.toast.at=K.toast.at or os.time()

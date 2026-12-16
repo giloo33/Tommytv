@@ -699,3 +699,14 @@
 699|+ Ajouter un document
 700|Reste à payer
 701|Ajouter un trajet antérieur
+702|Rappeler cette note au prochain lancement ?
+703|Oui, rappeler
+704|✓ Rappel au prochain lancement
+705|Rappels
+706|Supprimer le rappel
+707|La note reste dans Notes.
+708|%d note
+709|%d notes
+710|%d notes
+711|Paie totale
+712|RESTE À PAYER

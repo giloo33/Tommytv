@@ -699,3 +699,14 @@
 699|+ Adicionar documento
 700|Falta pagar
 701|Adicionar viagem anterior
+702|Lembrar esta nota na próxima abertura da app?
+703|Sim, lembrar
+704|✓ Lembraremos na próxima abertura
+705|Lembretes
+706|Remover lembrete
+707|A nota fica em Notas.
+708|%d nota
+709|%d notas
+710|%d notas
+711|Pagamento total
+712|FALTA PAGAR

@@ -699,3 +699,14 @@
 699|+ Add document
 700|Left to pay
 701|Add an earlier trip
+702|Remind you of this note the next time the app starts?
+703|Yes, remind me
+704|✓ We'll remind you at next start
+705|Reminders
+706|Remove reminder
+707|The note stays in Notes.
+708|%d note
+709|%d notes
+710|%d notes
+711|Total pay
+712|LEFT TO PAY

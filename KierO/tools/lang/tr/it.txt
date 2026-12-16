@@ -699,3 +699,14 @@
 699|+ Aggiungi documento
 700|Da pagare
 701|Aggiungi un viaggio precedente
+702|Ricordare questa nota al prossimo avvio?
+703|Sì, ricorda
+704|✓ Te lo ricorderemo all'avvio
+705|Promemoria
+706|Rimuovi promemoria
+707|La nota resta nelle Note.
+708|%d nota
+709|%d note
+710|%d note
+711|Paga totale
+712|DA PAGARE

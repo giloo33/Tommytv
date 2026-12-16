@@ -699,3 +699,14 @@
 699|+ Pridėti dokumentą
 700|Liko išmokėti
 701|Pridėti ankstesnį reisą
+702|Priminti šią pastabą kitą kartą paleidus programėlę?
+703|Taip, priminti
+704|✓ Priminsime paleidus
+705|Priminimai
+706|Pašalinti priminimą
+707|Pastaba lieka Pastabose.
+708|%d pastaba
+709|%d pastabos
+710|%d pastabų
+711|Bendras atlyginimas
+712|LIKO IŠMOKĖTI

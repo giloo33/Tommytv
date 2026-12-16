@@ -699,3 +699,14 @@
 699|+ Pievienot dokumentu
 700|Atlicis izmaksāt
 701|Pievienot agrāku reisu
+702|Atgādināt šo piezīmi nākamajā palaišanas reizē?
+703|Jā, atgādināt
+704|✓ Atgādināsim palaižot
+705|Atgādinājumi
+706|Noņemt atgādinājumu
+707|Piezīme paliek Piezīmēs.
+708|%d piezīme
+709|%d piezīmes
+710|%d piezīmes
+711|Kopējā izmaksa
+712|ATLICIS IZMAKSĀT

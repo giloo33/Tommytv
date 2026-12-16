@@ -699,3 +699,14 @@
 699|+ Belge ekle
 700|Ödenecek kalan
 701|Önceki sefer ekle
+702|Bu not uygulama bir sonraki açılışta hatırlatılsın mı?
+703|Evet, hatırlat
+704|✓ Açılışta hatırlatacağız
+705|Hatırlatıcılar
+706|Hatırlatıcıyı kaldır
+707|Not, Notlar'da kalır.
+708|%d not
+709|%d not
+710|%d not
+711|Toplam ödeme
+712|ÖDENECEK KALAN

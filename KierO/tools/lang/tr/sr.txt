@@ -699,3 +699,14 @@
 699|+ Dodaj dokument
 700|Preostalo za isplatu
 701|Dodaj raniju turu
+702|Podsetiti na ovu belešku pri sledećem pokretanju?
+703|Da, podseti
+704|✓ Podsetićemo pri pokretanju
+705|Podsetnici
+706|Ukloni podsetnik
+707|Beleška ostaje u Beleškama.
+708|%d beleška
+709|%d beleške
+710|%d beleški
+711|Ukupna isplata
+712|PREOSTALO ZA ISPLATU

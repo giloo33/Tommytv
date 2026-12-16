@@ -527,13 +527,13 @@ Pytania:
 - Po oznaczeniu trasy jako Wypłacono kwota „Zostało do wypłaty” w Raportach od razu maleje.
 - CSV/PDF raportu: kolumna „Do wypłaty” → „Zostało do wypłaty” + kolumna „Wypłacono”.
 
-## AQ. Firma → Rozliczenia → szczegóły rozliczenia (16.12.2026) – czeka na „wprowadź”
+## AQ. Firma → Rozliczenia → szczegóły rozliczenia (16.12.2026) – WPROWADZONE (v22)
 - Po kliknięciu rozliczenia z listy (menu FIRMA → Rozliczenia) otwiera się ekran „Rozliczenie”.
 - Na samej górze tego ekranu, przed rejestracją / startem / dniami w trasie: imię i nazwisko kierowcy, którego rozliczenie jest pokazane (np. „Adam Kowalski”).
 - Na samym dole dochodzi duży przycisk „Wróć” (powrót do listy Rozliczeń).
 - Przycisk w prawym górnym narożniku znika (zastępuje go „Wróć” na dole).
 
-## AR. Raport jednego kierowcy (Podsumowanie miesiąc / kwartał / rok) – wypłacone i zostało (16.12.2026) – czeka na „wprowadź”
+## AR. Raport jednego kierowcy (Podsumowanie miesiąc / kwartał / rok) – wypłacone i zostało (16.12.2026) – WPROWADZONE (v22)
 - Droga: FIRMA → Raporty → klik w kierowcę → Podsumowanie (miesięczne / kwartalne / roczne).
 - Problem: duży niebieski box „Łącznie do wypłaty” pokazuje całą kwotę, bez informacji, ile już wypłacono (np. Adam Nowak: 4680 zł, choć w Raportach „Zostało do wypłaty: 0”).
 - Zmiana na dole podsumowania – trzy linie zamiast jednej:
@@ -542,7 +542,7 @@ Pytania:
   - „Zostało do wypłaty: Z”.
 - Kwoty zgodne z Raportami (to samo liczenie co AP). Dotyczy też Podsumowania u kierowcy.
 
-## AS. Notatki firmy – przypomnienie przy następnym uruchomieniu (16.12.2026) – czeka na „wprowadź”
+## AS. Notatki firmy – przypomnienie przy następnym uruchomieniu (16.12.2026) – WPROWADZONE (v22)
 - Profil firmy → Notatki (kalendarz firmy): po wpisaniu notatki i „Zapisz” pytanie:
   „Przypomnieć tę notatkę przy następnym uruchomieniu?” – Tak / Nie (jak pytanie o listę „Przed wyjazdem” u kierowcy).
 - Tak → notatka trafia na listę przypomnień firmy.
@@ -554,7 +554,7 @@ Pytania:
   - jedna notatka → od razu pełny tekst z tymi dwoma przyciskami.
 - Lista znika, gdy wszystkie przypomnienia są usunięte lub zignorowane w tym uruchomieniu.
 
-## AT. Profil – „Wróć” na dole zamiast domku (16.12.2026) – czeka na „wprowadź”
+## AT. Profil – „Wróć” na dole zamiast domku (16.12.2026) – WPROWADZONE (v22)
 - Ekran Profil (ustawienia: język, nazwa firmy / imię i nazwisko itd.), w trybie kierowcy i pracodawcy.
 - Usuwamy ikonę domku w prawym górnym rogu.
 - Na samym dole duży przycisk „Wróć” (powrót do pulpitu), jak na pozostałych ekranach.
