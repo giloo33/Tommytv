@@ -363,3 +363,16 @@ Pytania:
 - Nad nagłówkiem „Trasa trwa” / „Trasa zakończona” / „Dzień wolny” dodać imię i nazwisko kierowcy
   (WIELKIE, pogrubione, limonkowe), żeby było pewne, do kogo dopisujemy wpis.
 - Długie nazwisko zmniejsza się do szerokości okna. Tylko w trybie pracodawcy (kierowca u siebie tego nie widzi).
+
+## AA. „Wróć” pod każdym „Usuń” + kolejność menu pracodawcy (16.12.2026) – czeka na „wprowadź”
+- Zasada: na każdym ekranie, który ma na dole przycisk usuwania, pod nim (na samym dole) duży przycisk „Wróć”
+  → wraca do Pulpitu (kierowca: Pulpit; pracodawca w kierowcy: Pulpit tego kierowcy).
+  Chroni przed przypadkowym usunięciem „z rozpędu”.
+- Sprawdzone ekrany, którym brakuje „Wróć”:
+  - Historia tras (kierowca i pracodawca w kierowcy) – na dole tylko „Usuń trasę z historii”.
+  - Notatki → Przegląd (kierowca i pracodawca w kierowcy) – na dole tylko „Dodaj” / „Usuń”.
+  - Auta (tryb kierowcy) – na dole „Usuń auta” i „+ Dodaj auto”, „Wróć” jest tylko u pracodawcy.
+- Mają już „Wróć”: Podsumowanie, Raporty, Rozliczenia firmy, Trasy, Kierowcy, Auta i Karty (pracodawca),
+  podgląd zdjęcia w CMR i fotki, tryby zaznaczania do usuwania (Anuluj / Wróć).
+- Menu pracodawcy (•••) gdy otwarty jest kierowca: grupa FIRMA (z „Pulpit firmy”) na samą górę,
+  pod nią grupa kierowcy (Pulpit, Start/Koniec trasy, Historia tras, Podsumowanie), potem Notatki, Ustawienia.
