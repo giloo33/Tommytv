@@ -225,3 +225,13 @@
     (start – koniec / start – teraz) i liczba dni. Bez kwot (kwoty są w raportach).
   - Dotknięcie → rozliczenie tej trasy (jak w Historii tras), „Wróć” → Trasy.
   - Sortowanie: Data / Kierowca / Rejestracja (jak w Raportach, drugie dotknięcie odwraca kolejność).
+
+## M. Jedno okno ostrzeżenia ważności dla wszystkiego (16.12.2026) – czeka na „wprowadź”
+Dotyczy kart, dokumentów kierowcy i przeglądów aut, u kierowcy i u pracodawcy. Okno jest takie samo przy uruchomieniu aplikacji i z listy „Ostrzeżenia”.
+Przyciski (od góry):
+1. **Edytuj datę ważności**: kalendarz, nowa data przedłuża ważność (ostrzeżenie znika, jeśli data jest dalej niż próg).
+2. **Ignoruj**: nic nie zmienia, ostrzeżenie dalej wisi (na liście i przy następnym uruchomieniu). Przy uruchomieniu przechodzi do następnego okna.
+3. **Usuń ostrzeżenie**: karta, dokument lub auto zostaje razem z datą, znika tylko ostrzeżenie (właściciel/kierowca wie i nic z tym nie robi). Ostrzeżenie wraca dopiero po zmianie daty ważności.
+4. **Wróć**: nic nie robi, wraca do listy „Ostrzeżenia” (przy uruchomieniu działa jak Ignoruj).
+- Usunięcie karty / auta / dokumentu już nie w tym oknie, tylko w ich ekranach (z pytaniem „Na pewno?”).
+- Pierwsza zmiana w menu pracodawcy.
