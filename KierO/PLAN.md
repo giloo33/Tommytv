@@ -337,15 +337,15 @@ Pytania:
 - Wygląd jak okno informacyjne: nagłówek drukowanymi (limonkowy), tekst wyśrodkowany, przycisk „Dalej”.
 - Kierowca:
   - WITAJ, {IMIĘ}!
-  - Na dobry początek uzupełnij w menu zakładki Auta i Dokumenty – razem z datami ważności
+  - Na dobry początek sugerujemy uzupełnić w menu zakładki Auta i Dokumenty (nie jest to obowiązkowe) – razem z datami ważności
     (przegląd auta, prawo jazdy, karty). KierO przypomni Ci, zanim coś się skończy,
     a do każdej trasy wybierzesz auto i kartę jednym dotknięciem.
   - Trasy możesz też uzupełniać wstecz – nawet z całego roku – i mieć pełną rozpiskę zarobków.
   - Wszystko znajdziesz w menu pod trzema kropkami •••.
 - Pracodawca:
   - WITAJ, PREZESIE FIRMY {NAZWA FIRMY}!
-  - Na początek uzupełnij w menu zakładki Auta i Karty – z datami przeglądów i ważności.
+  - Na początek sugerujemy uzupełnić w menu zakładki Auta i Karty (nie jest to obowiązkowe) – z datami przeglądów i ważności.
     KierO będzie pilnował terminów za Ciebie.
-  - Potem dodaj kierowców i przypisz im auta i karty – przy każdej kolejnej trasie wszystko będzie pod ręką.
+  - Potem możesz dodać kierowców i przypisać im auta i karty – przy każdej kolejnej trasie wszystko będzie pod ręką.
   - Wszystko znajdziesz w menu pod trzema kropkami •••.
 - Teksty do tłumaczenia na 13 języków.
