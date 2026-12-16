@@ -657,3 +657,22 @@
 657|Détails
 658|Détails du trajet
 659|Supprimer l'alerte
+660|14 jours gratuits, puis %s une seule fois
+661|7 jours gratuits, puis %s une seule fois
+662|19,99 €
+663|Cher chauffeur !
+664|Cher employeur !
+665|Vos données n'appartiennent qu'à vous.
+666|KierO a été créé par un chauffeur pour les chauffeurs. De mes années au volant, j'ai réuni ici tout ce qu'il faut toujours avoir sous la main en route : indemnités journalières, primes, avances, frais, notes, véhicules, documents et photos CMR. Utilisez KierO comme votre carnet de route.
+667|KierO vous aide à suivre l'essentiel de vos chauffeurs : trajets, indemnités, avances, paiements, véhicules et cartes.
+668|L'application ne suit personne et n'envoie aucune donnée sans votre accord. Seul ce que vous partagez vous-même quitte le téléphone (ex. photos CMR, chargement et déchargement).
+669|Pour garder vos données, faites d'abord une sauvegarde dans le Profil.
+670|Vous pourrez changer la langue plus tard dans le Profil.
+671|Le nom de l'entreprise apparaîtra sur le tableau de bord.
+672|Profil employeur
+673|Réinitialiser
+674|Tout supprimer et recommencer
+675|Toutes les données seront supprimées définitivement. L'achat de la version complète reste.
+676|Tout ce que vous avez enregistré dans KierO sera supprimé du téléphone : trajets et décomptes, notes, véhicules, documents, cartes et chauffeurs, ainsi que vos réglages. Action irréversible.
+677|Choisissez un mode
+678|Recommencer ?

@@ -657,3 +657,22 @@
 657|Ayrıntılar
 658|Sefer ayrıntıları
 659|Uyarıyı kaldır
+660|14 gün ücretsiz, sonra tek seferlik %s
+661|7 gün ücretsiz, sonra tek seferlik %s
+662|19,99 €
+663|Sevgili sürücü!
+664|Sevgili işveren!
+665|Verilerin yalnızca senindir.
+666|KierO'yu bir sürücü sürücüler için yaptı. Direksiyon başındaki yıllarımdan, yolda hep elinin altında olması gerekenleri burada topladım: yevmiyeler, primler, avanslar, masraflar, notlar, araçlar, belgeler ve CMR fotoğrafları. KierO'yu sefer defterin olarak kullan.
+667|KierO, sürücülerinin temel işlerini takip etmene yardım eder: seferler, yevmiyeler, avanslar, ödemeler, araçlar ve kartlar.
+668|Uygulama kimseyi izlemez ve iznin olmadan hiçbir yere veri göndermez. Telefondan yalnızca kendi paylaştıkların çıkar (ör. CMR, yükleme ve boşaltma fotoğrafları).
+669|Verilerini saklamak istiyorsan önce Profil'de yedek al.
+670|Dili daha sonra Profil'den değiştirebilirsin.
+671|Şirket adı şirket panosunda görünecek.
+672|İşveren profili
+673|Sıfırla
+674|Hepsini sil ve baştan başla
+675|Tüm veriler kalıcı olarak silinecek. Tam sürüm satın alımın kalır.
+676|KierO'da kaydettiğin her şey telefondan silinecek: seferler ve hesaplar, notlar, araçlar, belgeler, kartlar ve sürücüler ile ayarların. Geri alınamaz.
+677|Bir mod seç
+678|Baştan başlansın mı?

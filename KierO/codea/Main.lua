@@ -4123,9 +4123,13 @@ local function drawProfile(top)
                     if K.empData().company:find("%S") then K.switchRole("employer")
                     else welcome,screen="employer","Witaj" end
                 end},
+                {"Resetuj",function()
+                    leaveProfile()
+                    K.openReset()
+                end,{187,35,57}},
             }
             for i,b in ipairs(buttons) do
-                centeredButton(18+((i-1)%2)*182,top-472-math.floor((i-1)/2)*51,172,b[1],settingsShade,b[2])
+                centeredButton(18+((i-1)%2)*182,top-472-math.floor((i-1)/2)*51,172,b[1],b[3] or settingsShade,b[2])
             end
             -- Android (LÖVE): okres próbny i zakup pełnej wersji.
             if LOVE_LICENSE and not LOVE_LICENSE.owned() then
@@ -4177,34 +4181,18 @@ end
 
 local function drawWelcome(top)
     if welcome=="driver" then drawProfile(top) return end
-    if welcome=="lang" then
+    if welcome=="employer" then K.drawEmployerWelcome(top) return end
+    if welcome=="langList" then
         if entryIcons.logo then
             style.spriteMode(CENTER)
             sprite(entryIcons.logo,195,top-30,52*239/69,52)
         end
-        drawChoices("Language",languageChoices(function() welcome="role" end),2,top-70,true)
+        drawChoices("Language",languageChoices(function() K.langChosen=true welcome=K.langBack or "lang" end),2,top-70,true)
         return
     end
-    local y=designHeight/2-136
-    box(18,y,354,272,ink)
-    local function center(title,dy,size,c)
-        style.font("HelveticaNeue-Bold")
-        style.fontSize(size)
-        label(title,195-textSize(title)/2,y+dy,size,c,true)
-    end
-    if entryIcons.logo then
-        style.spriteMode(CENTER)
-        sprite(entryIcons.logo,195,y+272+56,52*239/69,52)
-    end
-    center("Witaj w aplikacji KierO",218,23,white)
-    if welcome=="employer" then
-        K.drawEmployerWelcome(top)
-    else
-        center("Jesteś kierowcą czy pracodawcą?",171,15,muted)
-        centeredButton(36,y+96,318,"Kierowca",blue,function() welcome="driver" end)
-        centeredButton(36,y+39,318,"Pracodawca",settingsShade,function() welcome="employer" end)
-        K.languageButton(65,y-60,260,function() welcome="lang" end)
-    end
+    if welcome=="lang" then return K.drawWelcomeLang(top) end
+    if welcome=="info" then return K.drawWelcomeInfo(top) end
+    K.drawWelcomeRole(top)
 end
 
 local report
@@ -4972,6 +4960,17 @@ local function docKey(doc,name)
     return docFolder(doc.kind,false)..name
 end
 
+-- Resetuj: usuwa pliki zdjęć i PDF zapisanych dokumentów.
+function K.wipeDocFiles()
+    for _,doc in ipairs(documents or {}) do
+        for _,name in ipairs(doc.files or {}) do
+            pcall(function()
+                local key=docKey(doc,name)
+                if file.exists(key) then file.remove(key) end
+            end)
+        end
+    end
+end
 storeDocs=function()
     storage.project["kiero-documents"]=documents
     storage.project:flush()
@@ -6565,11 +6564,109 @@ function K.drawEmployerProfile(top)
         {"Kopia zapasowa",function() K.openBackup() end},
         {"Tryb: Kierowca",function() K.switchRole("driver") end},
         {"Ekran powitalny",function() welcome,screen="role","Witaj" end},
+        {"Resetuj",function() K.openReset() end,{187,35,57}},
     }
     for i,b in ipairs(buttons) do
-        centeredButton(18+((i-1)%2)*182,top-260-math.floor((i-1)/2)*51,172,b[1],settingsShade,b[2])
+        centeredButton(18+((i-1)%2)*182,top-260-math.floor((i-1)/2)*51,172,b[1],b[3] or settingsShade,b[2])
     end
 end
+-- ===== Pierwszy start: język → informacja → rola → formularz =====
+-- Język telefonu (Android); gdy nie ma tłumaczenia – angielski.
+function K.autoLanguage()
+    local sys=LOVE_LICENSE and LOVE_LICENSE.systemLanguage and LOVE_LICENSE.systemLanguage()
+    for _,l in ipairs(LANGS) do if l.code==sys then return sys end end
+    return "en"
+end
+function K.welcomeLogo(y)
+    if entryIcons.logo then
+        style.spriteMode(CENTER)
+        sprite(entryIcons.logo,195,y,52*239/69,52)
+    end
+end
+function K.drawWelcomeLang(top)
+    -- Bez zapisanego wyboru: na bieżąco język telefonu.
+    if not settings and not K.langChosen then
+        local code=K.autoLanguage()
+        if LANG~=code then setLanguage(code) end
+    end
+    local y=designHeight/2-110
+    K.welcomeLogo(y+220+60)
+    box(18,y,354,220,ink)
+    local name=LANG
+    for _,l in ipairs(LANGS) do if l.code==LANG then name=l.name end end
+    style.font("HelveticaNeue-Bold") style.fontSize(13)
+    local t="Language"
+    label(t,195-textSize(t)/2,y+184,13,muted,true)
+    style.fontSize(26)
+    label(name,195-textSize(name)/2,y+146,26,white,true)
+    K.languageButton(36,y+82,318,function() K.langBack="lang" welcome="langList" end)
+    centeredButton(36,y+24,318,"Dalej",blue,function()
+        saveSettings(LANG,(settings and settings.currency) or defaultCurrency(LANG))
+        welcome="info"
+    end)
+    local lines=K.wrapText(T("Język zmienisz później w Profilu."),330,12,2)
+    for i,line in ipairs(lines) do
+        style.font("HelveticaNeue") style.fontSize(12)
+        label(line,195-textSize(line)/2,y-24-(i-1)*16,12,muted)
+    end
+end
+K.welcomeTexts={
+    {"Drogi kierowco!","KierO zrobił kierowca dla kierowców. Z moich lat za kierownicą zebrałem tu sprawy, które w trasie zawsze trzeba mieć pod ręką: dniówki, bonusy, zaliczki, koszty, notatki, auta, dokumenty i zdjęcia CMR. Traktuj KierO jak swój notatnik trasy."},
+    {"Drogi pracodawco!","KierO pomoże Ci pilnować podstawowych spraw Twoich kierowców: tras, dniówek, zaliczek, wypłat, aut i kart."},
+    {"Twoje dane są tylko Twoje.","Aplikacja nikogo nie śledzi i nigdzie nie wysyła danych bez Twojej zgody. Wychodzi tylko to, co sam udostępnisz (np. zdjęcia CMR, załadunku i rozładunku)."},
+}
+function K.drawWelcomeInfo(top)
+    -- Wysokość tekstu liczona przed rysowaniem, żeby całość zmieściła się na ekranie.
+    local blocks,h={},0
+    local size=14
+    for _,b in ipairs(K.welcomeTexts) do
+        local lines=K.wrapText(T(b[2]),318,size,12)
+        blocks[#blocks+1]={title=T(b[1]),lines=lines}
+        h=h+26+#lines*19+14
+    end
+    local boxH=h+90
+    local y=math.max(20,designHeight/2-boxH/2-20)
+    K.welcomeLogo(math.min(top-30,y+boxH+50))
+    box(18,y,354,boxH,ink)
+    local ty=y+boxH-36
+    for _,b in ipairs(blocks) do
+        fitLabel(b.title,36,ty,17,lime,true,318)
+        ty=ty-26
+        for _,line in ipairs(b.lines) do label(line,36,ty,size,white) ty=ty-19 end
+        ty=ty-14
+    end
+    centeredButton(36,y+18,318,"OK",blue,function() welcome="role" end)
+end
+function K.drawWelcomeRole(top)
+    local y=designHeight/2-170
+    K.welcomeLogo(y+340+50)
+    box(18,y+24,354,316,ink)
+    style.font("HelveticaNeue-Bold") style.fontSize(21)
+    local t=T("Witaj w aplikacji KierO")
+    label(t,195-textSize(t)/2,y+300,21,white,true)
+    style.fontSize(14)
+    t=T("Wybierz tryb")
+    label(t,195-textSize(t)/2,y+272,14,muted,true)
+    local price=LOVE_LICENSE and LOVE_LICENSE.price and LOVE_LICENSE.price() or ""
+    if price=="" then price="9,99 zł" end
+    local roles={
+        {"Kierowca",{150,205,255},TF("14 dni za darmo, potem %s jednorazowo",price),function() welcome="driver" end},
+        {"Pracodawca",{255,226,120},TF("7 dni za darmo, potem %s jednorazowo","19,99 zł"),function() welcome="employer" end},
+    }
+    for i,r in ipairs(roles) do
+        local by=y+158-(i-1)*112
+        box(36,by,318,96,r[2],16)
+        style.font("HelveticaNeue-Bold") style.fontSize(24)
+        local title=K.upperText(T(r[1]))
+        label(title,195-textSize(title)/2,by+52,24,{20,24,32},true)
+        style.fontSize(12)
+        local sub=r[3]
+        label(sub,195-textSize(sub)/2,by+22,12,{40,46,60},true)
+        target(36,by,318,96,r[4])
+    end
+    K.languageButton(65,y-60,260,function() K.langBack="role" welcome="langList" end)
+end
+
 -- Przełączenie trybu (Profil): dane obu trybów zostają.
 function K.switchRole(role)
     profile.role=role
@@ -6579,28 +6676,82 @@ function K.switchRole(role)
     setup()
 end
 
--- Ekran powitalny pracodawcy: nazwa firmy.
+-- Ekran powitalny pracodawcy: imię, nazwisko i nazwa firmy na jednym ekranie.
 function K.drawEmployerWelcome(top)
     K.flowX,K.flowW=18,354
     if K.drawInput(18,top-50,354) then return end
     local data=K.empData()
-    local y=designHeight/2+120
-    box(18,y-230,354,230,ink)
-    label("Pracodawca",34,y-40,20,white,true)
-    label("Nazwa firmy",34,y-74,13,muted,true)
-    box(32,y-128,326,44,card,9)
-    label(data.company~="" and shortenedNote(data.company,300,15,true) or T("Wpisz nazwę firmy"),44,y-114,15,data.company~="" and white or muted,true)
-    target(32,y-128,326,44,function()
-        K.ask("Nazwa firmy",data.company,function(text) data.company=text end)
-    end)
-    label("Prowadzisz rozliczenia swoich kierowców.",34,y-152,12,muted)
-    local ok=data.company:find("%S")
-    centeredButton(32,y-214,108,"Wróć",card,function() welcome="role" end)
-    centeredButton(150,y-214,208,"Rozpocznij",ok and blue or card,function()
+    K.empForm=K.empForm or {first=profile.first or "",last=profile.last or ""}
+    local f=K.empForm
+    local y=designHeight/2+190
+    box(18,y-380,354,380,ink)
+    label("Profil pracodawcy",34,y-40,20,white,true)
+    local fields={
+        {"Imię",f.first,"Wpisz imię",function(text) f.first=text end},
+        {"Nazwisko",f.last,"Wpisz nazwisko",function(text) f.last=text end},
+        {"Nazwa firmy",data.company,"Wpisz nazwę firmy",function(text) data.company=text end},
+    }
+    for i,fd in ipairs(fields) do
+        local fy=y-74-(i-1)*78
+        label(fd[1],34,fy,13,muted,true)
+        box(32,fy-54,326,44,card,9)
+        local v=fd[2] or ""
+        label(v~="" and shortenedNote(v,300,15,true) or T(fd[3]),44,fy-40,15,v~="" and white or muted,true)
+        target(32,fy-54,326,44,function() K.ask(fd[1],v,fd[4]) end)
+    end
+    label("Nazwa firmy pojawi się na Pulpicie firmy.",34,y-318,12,muted)
+    local ok=data.company:find("%S") and f.first:find("%S") and f.last:find("%S")
+    centeredButton(32,y-366,108,"Wróć",card,function() welcome="role" end)
+    centeredButton(150,y-366,208,"Rozpocznij",ok and blue or card,function()
         if not ok then return end
+        profile.first,profile.last=f.first,f.last
+        K.empForm=nil
         K.saveEmp()
         K.switchRole("employer")
     end)
+end
+
+-- ===== Resetuj: wszystko od nowa =====
+function K.openReset()
+    K.resetStep=1
+    flow="reset"
+end
+function K.drawReset(x,top,w)
+    local red={187,35,57}
+    local y=top-40
+    if K.resetStep==1 then
+        label("Zacząć od nowa?",x+16,y,20,white,true)
+        y=y-36
+        for _,line in ipairs(K.wrapText(T("Wszystko, co zapisałeś w KierO, zostanie usunięte z telefonu: trasy i rozliczenia, notatki, auta, dokumenty, karty i kierowcy, a także Twoje ustawienia. Tego nie da się cofnąć."),w-40,14,8)) do
+            label(line,x+16,y,14,white) y=y-20
+        end
+        y=y-12
+        for _,line in ipairs(K.wrapText(T("Jeśli chcesz zachować dane, najpierw zrób kopię zapasową w Profilu."),w-40,13,4)) do
+            label(line,x+16,y,13,muted) y=y-18
+        end
+        centeredButton(x+10,K.flowBottom+116,w-20,"Kopia zapasowa",settingsShade,function() flow=nil K.openBackup() end)
+        centeredButton(x+10,K.flowBottom+64,w-20,"Usuń wszystko i zacznij od nowa",red,function() K.resetStep=2 end)
+        centeredButton(x+10,K.flowBottom+12,w-20,"Wróć",card,function() flow=nil end)
+    else
+        label("Na pewno?",x+16,y,20,white,true)
+        y=y-34
+        for _,line in ipairs(K.wrapText(T("Wszystkie dane zostaną usunięte na zawsze. Zakup pełnej wersji zostaje."),w-56,14,4)) do
+            label(line,x+16,y,14,{255,120,120},true) y=y-20
+        end
+        centeredButton(x+10,K.flowBottom+64,w-20,"Usuń wszystko",red,K.resetAll)
+        centeredButton(x+10,K.flowBottom+12,w-20,"Wróć",card,function() K.resetStep=1 end)
+    end
+end
+K.wideFlows.reset=function(x,top,w) K.drawReset(x,top,w) end
+function K.resetAll()
+    if K.wipeDocFiles then pcall(K.wipeDocFiles) end
+    for _,key in ipairs(storage.project:keys()) do storage.project[key]=nil end
+    -- Dwa zapisy: drugi nadpisuje też kopię .bak (stare dane nie zostają w telefonie).
+    storage.project:flush()
+    storage.project:flush()
+    flow,menu,picker,K.resetStep=nil,false,nil,nil
+    K.langChosen,K.langBack,K.empForm,K.firmSel,K.firmPage=nil,nil,nil,nil,nil
+    setup()
 end
 
 -- ===== Raporty pracodawcy =====

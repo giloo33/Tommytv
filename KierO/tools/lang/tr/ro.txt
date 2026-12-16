@@ -657,3 +657,22 @@
 657|Detalii
 658|Detaliile cursei
 659|Elimină avertismentul
+660|14 zile gratuit, apoi %s o singură dată
+661|7 zile gratuit, apoi %s o singură dată
+662|19,99 €
+663|Dragă șofer!
+664|Dragă angajator!
+665|Datele tale sunt doar ale tale.
+666|KierO a fost făcut de un șofer pentru șoferi. Din anii mei la volan am adunat aici tot ce trebuie mereu la îndemână pe drum: diurne, bonusuri, avansuri, costuri, notițe, mașini, documente și poze CMR. Folosește KierO ca agenda ta de cursă.
+667|KierO te ajută să urmărești lucrurile de bază ale șoferilor tăi: curse, diurne, avansuri, plăți, mașini și carduri.
+668|Aplicația nu urmărește pe nimeni și nu trimite date fără acordul tău. Iese din telefon doar ce trimiți tu (ex. poze CMR, încărcare și descărcare).
+669|Dacă vrei să păstrezi datele, fă mai întâi o copie de siguranță în Profil.
+670|Poți schimba limba mai târziu în Profil.
+671|Numele firmei va apărea pe panoul firmei.
+672|Profil angajator
+673|Resetează
+674|Șterge tot și începe din nou
+675|Toate datele vor fi șterse definitiv. Achiziția versiunii complete rămâne.
+676|Tot ce ai salvat în KierO va fi șters din telefon: curse și decontări, notițe, mașini, documente, carduri și șoferi, plus setările tale. Acțiunea nu poate fi anulată.
+677|Alege modul
+678|Începi din nou?

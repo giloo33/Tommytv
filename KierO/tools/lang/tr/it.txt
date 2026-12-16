@@ -657,3 +657,22 @@
 657|Dettagli
 658|Dettagli del viaggio
 659|Rimuovi avviso
+660|14 giorni gratis, poi %s una tantum
+661|7 giorni gratis, poi %s una tantum
+662|19,99 €
+663|Caro autista!
+664|Caro datore di lavoro!
+665|I tuoi dati sono solo tuoi.
+666|KierO l'ha creato un autista per gli autisti. Dai miei anni al volante ho raccolto qui tutto ciò che in viaggio serve sempre a portata di mano: giornate, bonus, anticipi, costi, note, mezzi, documenti e foto CMR. Usa KierO come il tuo taccuino di viaggio.
+667|KierO ti aiuta a tenere sotto controllo l'essenziale dei tuoi autisti: viaggi, giornate, anticipi, pagamenti, mezzi e carte.
+668|L'app non traccia nessuno e non invia dati senza il tuo consenso. Esce dal telefono solo ciò che condividi tu (es. foto CMR, carico e scarico).
+669|Se vuoi conservare i dati, fai prima un backup nel Profilo.
+670|Potrai cambiare la lingua più tardi nel Profilo.
+671|Il nome dell'azienda apparirà nella bacheca aziendale.
+672|Profilo datore di lavoro
+673|Reimposta
+674|Elimina tutto e ricomincia
+675|Tutti i dati verranno eliminati per sempre. L'acquisto della versione completa resta.
+676|Tutto ciò che hai salvato in KierO verrà eliminato dal telefono: viaggi e conteggi, note, mezzi, documenti, carte e autisti, oltre alle tue impostazioni. Non si può annullare.
+677|Scegli una modalità
+678|Ricominciare?

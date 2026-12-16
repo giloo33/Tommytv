@@ -105,6 +105,8 @@ local function poll()
     billing.seq = seq
     billing.status = text:match("status=([%w_]+)") or billing.status
     billing.price = text:match("price=([^\n]*)") or billing.price
+    billing.lang = text:match("lang=([%a]+)") or billing.lang
+    billing.country = text:match("country=([%a]+)") or billing.country
     if text:match("owned=1") and not state.owned then
         state.owned = true
         save()
@@ -124,6 +126,14 @@ function L.update(dt)
     if L.expired() then L.visible = true L.closable = false end
 end
 
+-- Język telefonu (z Javy przez billing.txt); test na komputerze: KIERO_SYS_LANG=de
+function L.systemLanguage()
+    local env = os.getenv("KIERO_SYS_LANG")
+    if env and env ~= "" then return env:lower() end
+    if not billing.lang then poll() end
+    return billing.lang and billing.lang:lower() or nil
+end
+function L.price() return billing.price or "" end
 function L.blocking() return L.visible end
 function L.editing() return L.visible and L.codeEntry end
 

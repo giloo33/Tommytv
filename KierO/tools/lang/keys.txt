@@ -657,3 +657,22 @@
 657|Szczegółowo
 658|Szczegóły trasy
 659|Usuń ostrzeżenie
+660|14 dni za darmo, potem %s jednorazowo
+661|7 dni za darmo, potem %s jednorazowo
+662|19,99 zł
+663|Drogi kierowco!
+664|Drogi pracodawco!
+665|Twoje dane są tylko Twoje.
+666|KierO zrobił kierowca dla kierowców. Z moich lat za kierownicą zebrałem tu sprawy, które w trasie zawsze trzeba mieć pod ręką: dniówki, bonusy, zaliczki, koszty, notatki, auta, dokumenty i zdjęcia CMR. Traktuj KierO jak swój notatnik trasy.
+667|KierO pomoże Ci pilnować podstawowych spraw Twoich kierowców: tras, dniówek, zaliczek, wypłat, aut i kart.
+668|Aplikacja nikogo nie śledzi i nigdzie nie wysyła danych bez Twojej zgody. Wychodzi tylko to, co sam udostępnisz (np. zdjęcia CMR, załadunku i rozładunku).
+669|Jeśli chcesz zachować dane, najpierw zrób kopię zapasową w Profilu.
+670|Język zmienisz później w Profilu.
+671|Nazwa firmy pojawi się na Pulpicie firmy.
+672|Profil pracodawcy
+673|Resetuj
+674|Usuń wszystko i zacznij od nowa
+675|Wszystkie dane zostaną usunięte na zawsze. Zakup pełnej wersji zostaje.
+676|Wszystko, co zapisałeś w KierO, zostanie usunięte z telefonu: trasy i rozliczenia, notatki, auta, dokumenty, karty i kierowcy, a także Twoje ustawienia. Tego nie da się cofnąć.
+677|Wybierz tryb
+678|Zacząć od nowa?

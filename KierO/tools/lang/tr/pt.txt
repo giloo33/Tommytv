@@ -657,3 +657,22 @@
 657|Detalhes
 658|Detalhes da viagem
 659|Remover aviso
+660|14 dias grátis, depois %s pagamento único
+661|7 dias grátis, depois %s pagamento único
+662|19,99 €
+663|Caro motorista!
+664|Caro empregador!
+665|Os teus dados são só teus.
+666|O KierO foi feito por um motorista para motoristas. Dos meus anos ao volante reuni aqui tudo o que é preciso ter sempre à mão na estrada: diárias, bónus, adiantamentos, custos, notas, veículos, documentos e fotos do CMR. Usa o KierO como o teu caderno de viagem.
+667|O KierO ajuda-te a acompanhar o essencial dos teus motoristas: viagens, diárias, adiantamentos, pagamentos, veículos e cartões.
+668|A app não segue ninguém nem envia dados sem a tua autorização. Só sai do telemóvel o que tu partilhas (ex. fotos do CMR, carga e descarga).
+669|Se quiseres manter os dados, faz primeiro uma cópia de segurança no Perfil.
+670|Podes mudar o idioma mais tarde no Perfil.
+671|O nome da empresa aparecerá no painel da empresa.
+672|Perfil do empregador
+673|Repor
+674|Apagar tudo e recomeçar
+675|Todos os dados serão apagados para sempre. A compra da versão completa mantém-se.
+676|Tudo o que guardaste no KierO será apagado do telemóvel: viagens e acertos, notas, veículos, documentos, cartões e motoristas, e também as tuas definições. Não pode ser desfeito.
+677|Escolhe um modo
+678|Recomeçar?

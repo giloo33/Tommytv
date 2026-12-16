@@ -657,3 +657,22 @@
 657|Detaljno
 658|Detalji ture
 659|Ukloni upozorenje
+660|14 dana besplatno, zatim %s jednokratno
+661|7 dana besplatno, zatim %s jednokratno
+662|19,99 €
+663|Dragi vozaču!
+664|Dragi poslodavče!
+665|Tvoji podaci su samo tvoji.
+666|KierO je napravio vozač za vozače. Iz svojih godina za volanom ovde sam skupio sve što na turi uvek treba imati pri ruci: dnevnice, bonuse, akontacije, troškove, beleške, vozila, dokumente i CMR fotografije. Koristi KierO kao svoju svesku za ture.
+667|KierO ti pomaže da pratiš osnovne stvari svojih vozača: ture, dnevnice, akontacije, isplate, vozila i kartice.
+668|Aplikacija nikoga ne prati i ne šalje podatke bez tvoje saglasnosti. Iz telefona izlazi samo ono što sam podeliš (npr. CMR fotografije, utovar i istovar).
+669|Ako želiš da sačuvaš podatke, prvo napravi rezervnu kopiju u Profilu.
+670|Jezik možeš kasnije promeniti u Profilu.
+671|Naziv firme pojaviće se na kontrolnoj tabli firme.
+672|Profil poslodavca
+673|Resetuj
+674|Obriši sve i počni ispočetka
+675|Svi podaci biće trajno obrisani. Kupovina pune verzije ostaje.
+676|Sve što si sačuvao u KierO biće obrisano sa telefona: ture i obračuni, beleške, vozila, dokumenti, kartice i vozači, kao i tvoja podešavanja. Ovo se ne može poništiti.
+677|Izaberi režim
+678|Početi ispočetka?

@@ -254,7 +254,7 @@ Przyciski (od góry):
   3. Na dole podsumowanie szczegółowe: dniówki, bonusy razem, potrącenia razem, suma zarobiona, zaliczki, koszty do zwrotu, do wypłaty.
   4. Długa lista się przewija; na dole „Wróć”.
 
-## P. Stała reguła ramek po „Usuń ostrzeżenie” (16.12.2026) – wprowadzone (do v15)
+## P. Stała reguła ramek po „Usuń ostrzeżenie” (16.12.2026) – wprowadzone w v15
 - „Usuń ostrzeżenie” zdejmuje tylko wyskakujące okna, pasek „UWAGA!” i pozycję na liście „Ostrzeżenia”.
 - Czerwona ramka z napisem dalej świeci w spisach: Auta (lista i widok auta), Karty, Dokumenty – dopóki termin jest bliski lub minął. Gaśnie dopiero po zmianie daty na poprawną.
 - Jedna wspólna reguła dla aut, kart i dokumentów.
@@ -273,7 +273,7 @@ Przyciski (od góry):
 - Długa lista: przewijanie palcem + widoczny suwak po prawej.
 - Dotknięcie → rozliczenie tej trasy (z „Szczegółowo”); Wróć → z powrotem do listy Rozliczeń. Na dole duży „Wróć” do Pulpitu firmy.
 
-## S. Pierwszy start od nowa + „Resetuj” (16.12.2026) – czeka na „wprowadź”
+## S. Pierwszy start od nowa + „Resetuj” (16.12.2026) – wprowadzone w v15 (próbnie)
 **Resetuj** (Profil, na dole, u kierowcy i pracodawcy): kasuje WSZYSTKO i uruchamia aplikację od pierwszego startu. Po wciśnięciu ostrzeżenie (zwykłym językiem):
    - **Zacząć od nowa?** Wszystko, co zapisałeś w KierO, zostanie usunięte z telefonu: trasy i rozliczenia, notatki, auta, dokumenty, karty i kierowcy, a także Twoje ustawienia. Tego nie da się cofnąć. Jeśli chcesz zachować dane, najpierw zrób kopię zapasową w Profilu.
    - Przyciski: **Wróć** · **Usuń wszystko i zacznij od nowa** (+ drugie potwierdzenie „Na pewno?”).
@@ -311,3 +311,4 @@ Pytania:
   - **KIEROWCA** – „14 dni za darmo, potem 9,99 jednorazowo”,
   - **PRACODAWCA** – „7 dni za darmo, potem 19,99 jednorazowo”.
   Ceny z Google Play (waluta kraju). Ten sam opis w Profilu przy przełączniku trybu. Czeka na decyzję.
+- T: w v15 tylko ekran wyboru roli z cenami (14 dni / 9,99 i 7 dni / 19,99). Rozdział licencji i 7 dni pracodawcy – jeszcze nie (cena 19,99 na razie wpisana na stałe, produkt employer_version trzeba utworzyć w Play Console).

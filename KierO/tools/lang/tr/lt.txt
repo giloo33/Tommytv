@@ -657,3 +657,22 @@
 657|Išsamiau
 658|Reiso informacija
 659|Pašalinti įspėjimą
+660|14 dienų nemokamai, vėliau %s vienkartinai
+661|7 dienos nemokamai, vėliau %s vienkartinai
+662|19,99 €
+663|Mielas vairuotojau!
+664|Mielas darbdavy!
+665|Tavo duomenys priklauso tik tau.
+666|KierO sukūrė vairuotojas vairuotojams. Iš savo metų prie vairo surinkau čia viską, ko kelyje visada reikia po ranka: dienpinigius, premijas, avansus, išlaidas, užrašus, automobilius, dokumentus ir CMR nuotraukas. Naudok KierO kaip savo reiso užrašų knygelę.
+667|KierO padės sekti svarbiausius tavo vairuotojų reikalus: reisus, dienpinigius, avansus, išmokas, automobilius ir korteles.
+668|Programėlė nieko neseka ir be tavo sutikimo niekur nesiunčia duomenų. Iš telefono išeina tik tai, ką pats pasidalini (pvz., CMR, pakrovimo ir iškrovimo nuotraukos).
+669|Jei nori išsaugoti duomenis, pirmiausia padaryk atsarginę kopiją Profilyje.
+670|Kalbą vėliau pakeisi Profilyje.
+671|Įmonės pavadinimas bus rodomas įmonės skydelyje.
+672|Darbdavio profilis
+673|Atstatyti
+674|Ištrinti viską ir pradėti iš naujo
+675|Visi duomenys bus ištrinti visam laikui. Pilnos versijos pirkinys lieka.
+676|Viskas, ką išsaugojai KierO, bus ištrinta iš telefono: reisai ir atsiskaitymai, užrašai, automobiliai, dokumentai, kortelės ir vairuotojai, taip pat tavo nustatymai. To negalima atšaukti.
+677|Pasirink režimą
+678|Pradėti iš naujo?

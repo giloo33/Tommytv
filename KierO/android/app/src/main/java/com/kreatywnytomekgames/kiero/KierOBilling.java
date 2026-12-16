@@ -62,6 +62,7 @@ public class KierOBilling implements PurchasesUpdatedListener {
                 if (instance == null) instance = new KierOBilling(activity);
                 if (dir != null && dir.length() > 0) instance.saveDir = dir;
                 if ("init".equals(cmd)) {
+                    instance.write();
                     instance.connect();
                 } else if ("buy".equals(cmd)) {
                     instance.buy();
@@ -252,7 +253,10 @@ public class KierOBilling implements PurchasesUpdatedListener {
         String text = "owned=" + (owned ? "1" : "0") + "\n"
             + "status=" + status + "\n"
             + "price=" + (price == null ? "" : price) + "\n"
-            + "seq=" + seq + "\n";
+            + "seq=" + seq + "\n"
+            // KierO: jezyk i kraj telefonu (pierwszy start: jezyk aplikacji = jezyk telefonu)
+            + "lang=" + java.util.Locale.getDefault().getLanguage() + "\n"
+            + "country=" + java.util.Locale.getDefault().getCountry() + "\n";
         try {
             File dir = new File(saveDir);
             if (!dir.exists()) dir.mkdirs();

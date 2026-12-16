@@ -657,3 +657,22 @@
 657|Sīkāk
 658|Brauciena detaļas
 659|Noņemt brīdinājumu
+660|14 dienas bez maksas, pēc tam %s vienreiz
+661|7 dienas bez maksas, pēc tam %s vienreiz
+662|19,99 €
+663|Dārgais vadītāj!
+664|Dārgais darba devēj!
+665|Tavi dati pieder tikai tev.
+666|KierO izveidoja vadītājs vadītājiem. No saviem gadiem pie stūres šeit apkopoju visu, kas ceļā vienmēr jābūt pie rokas: dienas naudu, prēmijas, avansus, izdevumus, piezīmes, auto, dokumentus un CMR fotoattēlus. Lieto KierO kā savu brauciena piezīmju grāmatiņu.
+667|KierO palīdzēs sekot līdzi tavu vadītāju pamatlietām: braucieniem, dienas naudai, avansiem, izmaksām, auto un kartēm.
+668|Lietotne nevienu neizseko un bez tavas piekrišanas nekur nesūta datus. No telefona aiziet tikai tas, ko pats kopīgo (piem., CMR, iekraušanas un izkraušanas foto).
+669|Ja vēlies saglabāt datus, vispirms izveido rezerves kopiju Profilā.
+670|Valodu vēlāk varēsi mainīt Profilā.
+671|Uzņēmuma nosaukums parādīsies uzņēmuma panelī.
+672|Darba devēja profils
+673|Atiestatīt
+674|Dzēst visu un sākt no jauna
+675|Visi dati tiks dzēsti uz visiem laikiem. Pilnās versijas pirkums paliek.
+676|Viss, ko saglabāji KierO, tiks dzēsts no telefona: braucieni un norēķini, piezīmes, auto, dokumenti, kartes un vadītāji, kā arī tavi iestatījumi. To nevar atsaukt.
+677|Izvēlies režīmu
+678|Sākt no jauna?

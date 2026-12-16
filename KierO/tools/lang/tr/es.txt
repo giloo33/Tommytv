@@ -657,3 +657,22 @@
 657|Detalles
 658|Detalles de la ruta
 659|Quitar aviso
+660|14 días gratis, luego %s pago único
+661|7 días gratis, luego %s pago único
+662|19,99 €
+663|¡Querido conductor!
+664|¡Querido empleador!
+665|Tus datos son solo tuyos.
+666|KierO lo hizo un conductor para conductores. De mis años al volante reuní aquí todo lo que siempre hace falta tener a mano en ruta: dietas, bonos, anticipos, gastos, notas, vehículos, documentos y fotos del CMR. Usa KierO como tu cuaderno de ruta.
+667|KierO te ayuda a controlar lo básico de tus conductores: rutas, dietas, anticipos, pagos, vehículos y tarjetas.
+668|La app no rastrea a nadie ni envía datos sin tu permiso. Solo sale del teléfono lo que tú compartes (p. ej. fotos del CMR, carga y descarga).
+669|Si quieres conservar tus datos, haz primero una copia de seguridad en el Perfil.
+670|Podrás cambiar el idioma más tarde en el Perfil.
+671|El nombre de la empresa aparecerá en el panel de la empresa.
+672|Perfil de empleador
+673|Restablecer
+674|Borrar todo y empezar de nuevo
+675|Todos los datos se borrarán para siempre. La compra de la versión completa se mantiene.
+676|Todo lo que guardaste en KierO se borrará del teléfono: rutas y liquidaciones, notas, vehículos, documentos, tarjetas y conductores, además de tus ajustes. No se puede deshacer.
+677|Elige un modo
+678|¿Empezar de nuevo?

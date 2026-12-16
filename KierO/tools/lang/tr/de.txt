@@ -657,3 +657,22 @@
 657|Details
 658|Tourdetails
 659|Warnung entfernen
+660|14 Tage gratis, dann einmalig %s
+661|7 Tage gratis, dann einmalig %s
+662|19,99 €
+663|Lieber Fahrer!
+664|Lieber Arbeitgeber!
+665|Deine Daten gehören nur dir.
+666|KierO hat ein Fahrer für Fahrer gemacht. Aus meinen Jahren hinter dem Steuer habe ich hier alles gesammelt, was man auf Tour immer griffbereit braucht: Tagessätze, Prämien, Vorschüsse, Kosten, Notizen, Fahrzeuge, Dokumente und CMR-Fotos. Nutze KierO als dein Tourenbuch.
+667|KierO hilft dir, die wichtigsten Dinge deiner Fahrer im Blick zu behalten: Touren, Tagessätze, Vorschüsse, Auszahlungen, Fahrzeuge und Karten.
+668|Die App verfolgt niemanden und sendet ohne deine Zustimmung keine Daten. Nur was du selbst teilst, verlässt das Handy (z. B. Fotos von CMR, Be- und Entladung).
+669|Wenn du deine Daten behalten willst, erstelle zuerst im Profil eine Sicherung.
+670|Die Sprache kannst du später im Profil ändern.
+671|Der Firmenname erscheint auf der Firmenübersicht.
+672|Arbeitgeberprofil
+673|Zurücksetzen
+674|Alles löschen und neu beginnen
+675|Alle Daten werden endgültig gelöscht. Der Kauf der Vollversion bleibt.
+676|Alles, was du in KierO gespeichert hast, wird vom Handy gelöscht: Touren und Abrechnungen, Notizen, Fahrzeuge, Dokumente, Karten und Fahrer sowie deine Einstellungen. Das kann nicht rückgängig gemacht werden.
+677|Modus wählen
+678|Neu beginnen?
