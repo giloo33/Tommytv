@@ -447,3 +447,20 @@ Pytania:
   „Kiedy wypłacono?”, wyborze daty notatki, Od/Do w raportach.
   Widoczny zostaje tylko dzisiejszy dzień (niebieski) i wybrany dzień.
 - Trasy zostają tam, gdzie mają sens: Start trasy, Koniec trasy, kalendarz na Pulpicie, dodawanie bonusu/zaliczki.
+
+## AI. Zmiana auta u pracodawcy: zamiana, „Brak auta”, błąd przypisania, info o karcie (16.12.2026) – czeka na „wprowadź”
+- BŁĄD (sprawdzone w kodzie): kierowca w domu → AUTO „Zmień” → wybór wolnego auta zapisywał się do
+  ogólnego „ostatnio wybranego auta”, a nie do kierowcy – dlatego wracało stare auto.
+  Poprawka: wybrane auto zapisuje się u tego kierowcy (i zdejmuje się z innego kierowcy w domu, jeśli tam było).
+- Nowa pozycja na górze listy aut (Zmień auto): „Brak auta”.
+  - kierowca w domu → zdejmuje przypisane auto;
+  - kierowca w trasie → od wybranego dnia jedzie bez auta (auto się zwalnia dla innych).
+- Wybór auta, którym INNY kierowca jest w trasie:
+  - obaj w trasie i ten kierowca ma auto → pytanie „Zamienić kierowców autami?” + kalendarz „Od kiedy?”
+    → obu trasom od tego dnia wpisuje się zamienione auto (każdy raport auta liczy swoje odcinki);
+  - w pozostałych przypadkach blokada z tekstem:
+    „Najpierw zakończ jego trasę, zmień mu auto lub ustaw auto na „Brak auta”.”
+- Auto tylko przypisane innemu kierowcy (w domu) → jak dotąd „Przenieś do tego kierowcy”,
+  a po przeniesieniu krótka informacja: „Jan Kowalski zostaje bez auta.”
+- Karty: po „Przenieś do tego kierowcy” informacja: „Jan Kowalski zostaje bez przypisanej karty.”
+  (gdy nie ma już żadnej innej karty); u niego w polu KARTY widać „Bez karty”.
