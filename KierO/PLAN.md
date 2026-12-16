@@ -155,8 +155,14 @@
   (jak w Dokumentach): „Dodać tę notatkę do listy „Przed wyjazdem”? Przypomnimy Ci o niej przed następną trasą.”
   Przyciski „Nie, tylko notatka” / „Tak, dodaj”. Tak → notatka od razu trafia na listę „Przed wyjazdem”;
   przy końcu trasy („Coś na następną trasę?”) jest już na liście, można dołożyć inne notatki. Notatka zostaje też w kalendarzu.
-- **Ważność dokumentów – jedno okno**: gdy kończy się ważność kilku dokumentów (przy uruchomieniu i przy Start trasy),
-  zamiast okien jeden po drugim jedno okno „Kończy się ważność (N)” z listą: nazwa + „za X dni” / „Ważność minęła!”.
-  Dotknięcie pozycji → Edytuj datę ważności / Usuń (po zmianie wraca do listy). Na dole „Ignoruj wszystkie” i „Dalej”.
-  Przy jednym dokumencie zostaje obecne okno. Kolejność reszty bez zmian: dokumenty → data → Przed wyjazdem → lista
-  kontrolna → auto (przegląd) → stawka.
+- **Okna przy uruchomieniu aplikacji** (zmiana decyzji: zostają osobne okna, bez wspólnej listy), kolejność:
+  1. dokumenty z kończącą się ważnością – każdy osobne okno (Edytuj datę ważności / Usuń / Ignoruj) – jak teraz;
+  2. NOWE: przegląd aut – osobne okno dla KAŻDEGO auta z listy z kończącym się / minionym przeglądem
+     (10 dni przed), także auta nieużywanego teraz; te same przyciski w tym stylu;
+  3. notatki „Przed wyjazdem” (tylko między trasami) – zaznaczanie i usuwanie, jak teraz.
+- **Wybór auta przy Start trasy**: auto z ostrzeżeniem o przeglądzie ma czerwoną ramkę wokół pola
+  (jak zielona ramka dnia w kalendarzu).
+- **Notatki na następną trasę przy dopisywaniu trasy wstecz**: teraz trasa dodana z datą startu w przeszłości
+  („Czy trasa trwa nadal?” → „Nie, wybierz koniec trasy”) nigdy nie pyta „Coś na następną trasę?”.
+  Zmiana: pytamy, gdy koniec trasy jest dziś lub do 3 dni wstecz (ta sama reguła co przy starcie)
+  i nie ma późniejszej trasy.
