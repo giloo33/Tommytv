@@ -168,7 +168,7 @@
   Zmiana: pytamy, gdy koniec trasy jest dziś lub do 3 dni wstecz (ta sama reguła co przy starcie)
   i nie ma późniejszej trasy.
 
-## I. Poprawki po v11 (16.12.2026) – czekają na „wprowadź”
+## I. Poprawki po v11 (16.12.2026) – wprowadzone w v13
 - **Dokumenty (kierowca)**: pole dokumentu z kończącą się / minioną ważnością – czerwona obwódka (jak w kartach / wyborze auta);
   napis „Ważny do …” + „Ważność kończy się za X dni” zostaje.
 - **Auta (kierowca, lista kafelków)**: auto z kończącym się / minionym przeglądem – czerwona obwódka
@@ -197,7 +197,7 @@
   pasek stanu, „W trasie · X dni”); pasek „UWAGA! Przeglądy i ważność: N” → lista Kierowcy; dotknięcie liczników
   → lista Kierowcy; ponad 15 kierowców → napis „+N – pełna lista w Kierowcy”.
 
-## K. Pulpit firmy – strony po 9 kierowców (16.12.2026) – czeka na „wprowadź”
+## K. Pulpit firmy – strony po 9 kierowców (16.12.2026) – wprowadzone w v13
 - Kafelki 3 × 3 (9 kierowców) zamiast 3 × 5 – więcej miejsca na kalendarz i pasek wpisów pod nim.
 - Gdy jest 9 kierowców, pojawia się druga strona (9 nowych pustych miejsc); kolejne strony analogicznie.
 - Przewijanie palcem w lewo / prawo między stronami; pod kafelkami małe kółko ze strzałką (w prawo / w lewo)
@@ -212,7 +212,7 @@
   Dotknięcie pozycji → okno edycji (przegląd: Edytuj / Ignoruj / Przypominaj; karta: Edytuj datę ważności / Usuń / Ignoruj),
   potem powrót do listy; „Wróć” → pulpit firmy.
 
-## L. Pracodawca – kierowcy, raporty, nowe „Trasy” (16.12.2026) – czeka na „wprowadź”
+## L. Pracodawca – kierowcy, raporty, nowe „Trasy” (16.12.2026) – wprowadzone w v13
 - **Kierowcy (lista)**: pod listą przycisk „Usuń kierowcę” → zaznaczanie kółkami (jak w Notatkach/Autach) → „Usuń (N)”
   → pytanie „Usunąć też historię tras z raportów?”:
   - „Nie, zostaw w raportach” – kierowca znika z listy i kafelków (nie da się go wybrać ani zacząć trasy),

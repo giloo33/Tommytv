@@ -2540,6 +2540,12 @@ function K.warningText(state,days)
     if days==0 then return T("UWAGA! PRZEGLĄD KOŃCZY SIĘ DZIŚ!") end
     return TP(days,"UWAGA! KONIECZNY PRZEGLĄD ZA %d DZIEŃ","UWAGA! KONIECZNY PRZEGLĄD ZA %d DNI","UWAGA! KONIECZNY PRZEGLĄD ZA %d DNI")
 end
+-- Krótki napis (listy aut): „Przegląd za X dni” / „Przegląd dziś!” / „BRAK PRZEGLĄDU!”.
+function K.warningShort(state,days)
+    if state=="expired" then return T("BRAK PRZEGLĄDU!") end
+    if days==0 then return T("Przegląd kończy się dziś!") end
+    return TP(days,"Przegląd kończy się za %d dzień","Przegląd kończy się za %d dni","Przegląd kończy się za %d dni")
+end
 function K.inspectReminder(car)
     if not K.calendarReminder or not car.inspection then return end
     local t=os.date("*t",math.max(todayNoon(),car.inspection-10*86400))
@@ -2913,6 +2919,8 @@ function K.drawCarsScreen(top)
         local c=list[K.carsScroll.offset+i]
         local y=high-i*64
         local isCurrent=K.carKey(c.reg)==current
+        local state,days=K.carWarning(c)
+        if state then box(15,y+1,360,64,{235,64,64},16) end
         box(18,y+4,354,58,isCurrent and blue or ink)
         local lx=32
         if bulk then
@@ -2924,12 +2932,13 @@ function K.drawCarsScreen(top)
         local info=TP(#segments,"%d trasa","%d trasy","%d tras")
         if isCurrent then info=info.." · "..T("w trasie") end
         label(info,lx,y+13,12,isCurrent and white or muted,true)
-        local state,days=K.carWarning(c)
         if state then
-            local text=shortenedNote(K.warningText(state,days),180,10,true)
+            -- Ostrzeżenie o przeglądzie obok rejestracji.
             style.font("HelveticaNeue-Bold")
-            style.fontSize(10)
-            label(text,358-textSize(text),y+15,10,isCurrent and white or {255,120,120},true)
+            style.fontSize(18)
+            local rx=lx+textSize(c.reg)+10
+            local text=shortenedNote(K.warningShort(state,days),340-rx,11,true)
+            label(text,rx,y+36,11,isCurrent and white or {255,120,120},true)
         end
         if not bulk then label("›",352,y+32,22,white,true) end
         target(18,y+4,354,58,function()
@@ -3239,10 +3248,11 @@ function K.drawIdDocs(top)
     for i=1,math.min(visible,#list-K.idScroll.offset) do
         local doc=list[K.idScroll.offset+i]
         local y=high-i*58
+        local state,days=K.idWarning(doc)
+        if state then box(15,y+1,360,58,{235,64,64},16) end
         box(18,y+4,354,52,ink)
         local name=K.idName(doc)
         label(shortenedNote(name,200,15,true),32,y+30,15,white,true)
-        local state,days=K.idWarning(doc)
         if doc.expiry then
             label(TD("Ważny do %d.%m.%Y",doc.expiry),32,y+11,12,state and {255,120,120} or muted,true)
         else label("Bez daty ważności",32,y+11,12,muted) end
@@ -4254,6 +4264,11 @@ local function drawSummary(top)
     drawReceipt(18,top-225,354,data,false)
     centeredButton(18,top-642,232,"Eksportuj PDF",blue,function() exportReceipt(data) end)
     centeredButton(258,top-642,114,"CSV / Excel",green,function() K.exportCSV(data) end)
+    centeredButton(18,top-694,354,"Wróć",card,function()
+        local back=K.summaryBack
+        K.summaryBack=nil
+        if back=="Raporty" then K.leaveDriver("Raporty") else screen="Pulpit" end
+    end)
 end
 
 -- CSV dla Excela: po jednej trasie w wierszu, kwoty bez symbolu waluty.
@@ -5594,15 +5609,13 @@ function K.drawFirm(top)
     label(v,358-textSize(v),y-48,17,lime,true)
     target(18,y-62,354,62,function() K.leaveDriver("Kierowcy") end)
     y=y-68
-    -- Ostrzeżenia (przeglądy aut, ważność kart): jeden pasek, szczegóły na liście „Kierowcy”.
-    local warn=0
-    for _,car in ipairs(K.carData().list) do if K.carWarning(car) then warn=warn+1 end end
-    for _,c in ipairs(K.cards()) do if K.idWarning(c) then warn=warn+1 end end
+    -- Ostrzeżenia (przeglądy aut, ważność kart): jeden pasek → okno „Ostrzeżenia”.
+    local warn=#K.firmWarnings()
     if warn>0 then
         box(18,y-28,354,28,{60,24,40},9)
         fitLabel("⚠ "..TF("UWAGA! Przeglądy i ważność: %d",warn),30,y-20,12,{255,120,120},true,320)
         label("›",352,y-22,18,{255,120,120},true)
-        target(18,y-28,354,28,function() K.leaveDriver("Kierowcy") end)
+        target(18,y-28,354,28,function() K.firmWarnScroll={offset=0} flow="firmWarn" end)
         y=y-34
     end
     -- Zaznaczony kierowca: wczytany (kalendarz rysuje jego trasy).
@@ -5610,18 +5623,30 @@ function K.drawFirm(top)
     for _,d in ipairs(list) do if d.id==K.firmSel then sel=d end end
     if not sel then
         for _,d in ipairs(list) do if info[d].on and d.state=="active" then sel=d break end end
+        sel=sel or list[1]
         if sel then K.firmSel=sel.id end
     end
-    if K.driver~=sel then K.loadDriver(sel) end
-    local cols,rows,gap,th=3,5,6,38
+    if K.driver~=sel then
+        K.loadDriver(sel)
+        -- Widok kalendarza (tydzień / miesiąc) wspólny dla wszystkich kierowców na pulpicie firmy.
+        if K.firmMonth~=nil then monthView=K.firmMonth end
+    end
+    -- Kafelki: strony po 9 (3 × 3); pełna strona → następna z pustymi miejscami.
+    local cols,rows,gap,th=3,3,6,38
+    local per=cols*rows
+    local pages=math.floor(#list/per)+1
+    K.firmPages=pages
+    K.firmPage=math.max(0,math.min(K.firmPage or 0,pages-1))
     local tw=(354-(cols-1)*8)/cols
-    for i=1,cols*rows do
+    K.firmTilesHigh=y
+    for i=1,per do
         local x=18+((i-1)%cols)*(tw+8)
         local ty=y-math.floor((i-1)/cols)*(th+gap)-th
-        local d=list[i]
+        local d=list[K.firmPage*per+i]
         if not d then
             style.fill(255,255,255,22)
             rect(x,ty,tw,th,10)
+            target(x,ty,tw,th,function() K.editDriver(nil) end)
         else
             local off=d.state~="active"
             local on=info[d].on and not off
@@ -5630,28 +5655,99 @@ function K.drawFirm(top)
             box(x,ty,5,th,on and lime or {90,100,120},3)
             -- Imię + pierwsza litera nazwiska (cały znak UTF-8).
             local initial=(d.last or ""):match("^[%z\1-\127\194-\244][\128-\191]*")
-            name=((d.first or "")..(initial and " "..K.upperText(initial).."." or "")):match("^%s*(.-)%s*$")
+            local name=((d.first or "")..(initial and " "..K.upperText(initial).."." or "")):match("^%s*(.-)%s*$")
             if name=="" then name="?" end
             fitLabel(name,x+12,ty+18,13,off and muted or white,true,tw-18)
             local sub=off and T("Wygaszony") or (on and TP(info[d].days,"W trasie · %d dzień","W trasie · %d dni","W trasie · %d dni") or T("W domu"))
             fitLabel(sub,x+12,ty+5,10,on and lime or muted,true,tw-18)
             target(x,ty,tw,th,function()
                 if K.firmSel==d.id then K.openDriver(d)
-                else K.firmSel=d.id K.loadDriver(d) end
+                else K.firmSel=d.id K.loadDriver(d) if K.firmMonth~=nil then monthView=K.firmMonth end end
             end)
         end
     end
-    y=y-rows*(th+gap)-2
-    if #list>cols*rows then
-        fitLabel(TF("+ %d kierowców – pełna lista w „Kierowcy”",#list-cols*rows),18,y-12,11,muted,true,354)
-        y=y-14
+    y=y-rows*(th+gap)
+    K.firmTilesLow=y-20
+    -- Strzałki stron (małe kółka) nad kropkowaną linią.
+    local arrows={}
+    if K.firmPage>0 then arrows[#arrows+1]=-1 end
+    if K.firmPage<pages-1 then arrows[#arrows+1]=1 end
+    for k,dir in ipairs(arrows) do
+        local cx=#arrows==1 and 195 or (k==1 and 175 or 215)
+        dot(cx,y-8,ink,18)
+        K.strokeLine(cx-2*dir,y-8+5,cx+3*dir,y-8,2.2,white)
+        K.strokeLine(cx+3*dir,y-8,cx-2*dir,y-8-5,2.2,white)
+        target(cx-16,y-24,32,32,function() K.firmPage=K.firmPage+dir end)
     end
+    if pages>1 then
+        local t=(K.firmPage+1).."/"..pages
+        style.font("HelveticaNeue-Bold") style.fontSize(10)
+        label(t,354-textSize(t)+18,y-13,10,muted,true)
+    end
+    y=y-20
+    style.fill(table.unpack(ink))
+    for x=18,366,12 do rect(x,y-1,6,3) end
+    y=y-4
     -- Kalendarz: nagłówek ok. 243 pod `top` (jak na Pulpicie).
-    if sel then K.dashCalendar(y+235)
+    if sel then
+        K.dashCalendar(y+235)
+        K.firmMonth=monthView
     else
         label("Dodaj kierowcę w menu → Kierowcy.",18,y-30,14,muted,true)
     end
 end
+-- Wszystkie ostrzeżenia firmy: przeglądy aut i ważność kart.
+function K.firmWarnings()
+    local list={}
+    for _,car in ipairs(K.carData().list) do
+        local st,days=K.carWarning(car)
+        if st then list[#list+1]={car=car,state=st,days=days} end
+    end
+    for _,c in ipairs(K.cards()) do
+        local st,days=K.idWarning(c)
+        if st then list[#list+1]={card=c,state=st,days=days} end
+    end
+    table.sort(list,function(a,b) return (a.state=="expired" and -1 or a.days)<(b.state=="expired" and -1 or b.days) end)
+    return list
+end
+function K.drawFirmWarn(x,top,w)
+    label("Ostrzeżenia",x+16,top-40,20,white,true)
+    local list=K.firmWarnings()
+    local back=function() flow="firmWarn" end
+    K.firmWarnScroll=K.firmWarnScroll or {offset=0}
+    local high=top-56
+    if #list==0 then label("Brak ostrzeżeń.",x+16,high-30,14,muted) end
+    local visible=K.listScroll(K.firmWarnScroll,#list,60,high,K.flowBottom+64)
+    for i=1,math.min(visible,#list-K.firmWarnScroll.offset) do
+        local it=list[K.firmWarnScroll.offset+i]
+        local y=high-i*60
+        box(x+7,y+1,w-14,58,{235,64,64},12)
+        box(x+10,y+4,w-20,52,card,10)
+        local title,sub,who
+        if it.car then
+            title=it.car.reg
+            sub=K.warningShort(it.state,it.days)
+            local names={}
+            for _,d in ipairs(K.sortedDrivers(false)) do
+                if K.carKey(d.reg)==K.carKey(it.car.reg) then names[#names+1]=K.driverLabel(d) end
+            end
+            who=table.concat(names,", ")
+        else
+            title=T("Karta").." · "..it.card.name
+            sub=it.state=="expired" and T("Ważność minęła!") or K.idWarnText(it.card,it.state,it.days)
+            local o=K.cardOwner(it.card)
+            who=o and K.driverLabel(o) or ""
+        end
+        label(shortenedNote(title,w-60,15,true),x+24,y+31,15,white,true)
+        label(shortenedNote(sub..(who~="" and " · "..who or ""),w-60,11,true),x+24,y+12,11,{255,120,120},true)
+        label("›",x+w-28,y+20,20,white,true)
+        target(x+10,y+4,w-20,52,function()
+            if it.car then K.openCarWarn(it.car,back) else K.openCardWarn(it.card,back) end
+        end)
+    end
+    centeredButton(x+10,K.flowBottom+12,w-20,"Wróć",card,function() flow=nil end)
+end
+K.wideFlows.firmWarn=function(x,top,w) K.drawFirmWarn(x,top,w) end
 
 -- Lista „Kierowcy”.
 function K.drawDrivers(top)
@@ -5660,8 +5756,8 @@ function K.drawDrivers(top)
     local list=K.sortedDrivers(false)
     local inTrip,activeCount,dueAll,info=0,0,0,{}
     for _,d in ipairs(list) do
-        local on,due=K.driverState(d)
-        info[d]={on=on,due=due}
+        local on,due,st=K.driverState(d)
+        info[d]={on=on,due=due,days=K.tripDays(st)}
         if d.state=="active" then
             activeCount=activeCount+1
             if on then inTrip=inTrip+1 end
@@ -5701,6 +5797,18 @@ function K.drawDrivers(top)
             y=y-46
         end
     end
+    -- Karty z kończącą się ważnością.
+    for _,c in ipairs(K.cards()) do
+        local state,days=K.idWarning(c)
+        if state and shown<4 then
+            shown=shown+1
+            local owner=K.cardOwner(c)
+            box(18,y-40,354,40,{60,24,40})
+            fitLabel(K.cardWarnText(c,state,days)..(owner and " · "..K.driverLabel(owner) or ""),30,y-25,11,{255,120,120},true,330)
+            target(18,y-40,354,40,function() K.openCardWarn(c) end)
+            y=y-46
+        end
+    end
     if #list==0 then
         label("Brak kierowców.",18,y-30,17,white,true)
         label("Dodaj pierwszego kierowcę przyciskiem poniżej.",18,y-54,13,muted)
@@ -5712,28 +5820,138 @@ function K.drawDrivers(top)
         local d=list[K.drvScroll.offset+i]
         local ry=high-i*72
         local off=d.state~="active"
+        if K.drvBulk and K.drvBulk[d] then box(15,ry+1,360,72,credit,18) end
         box(18,ry+4,354,66,off and {48,52,62} or ink)
         label(shortenedNote(K.driverLabel(d),190,16,true),32,ry+42,16,off and muted or white,true)
         local sub={}
         if (d.reg or "")~="" then sub[#sub+1]=d.reg end
         if (d.note or "")~="" then sub[#sub+1]=d.note end
         label(shortenedNote(table.concat(sub," · "),190,12),32,ry+18,12,muted)
-        local st=off and T("Wygaszony") or (info[d].on and "● "..T("W trasie") or T("W domu"))
+        local st=off and T("Wygaszony") or (info[d].on and "● "..TP(info[d].days,"W trasie · %d dzień","W trasie · %d dni","W trasie · %d dni") or T("W domu"))
         style.font("HelveticaNeue-Bold")
         style.fontSize(12)
         label(st,316-textSize(st),ry+44,12,(not off and info[d].on) and lime or muted,true)
         local v=money(info[d].due)
         style.fontSize(14)
         label(v,316-textSize(v),ry+18,14,off and muted or white,true)
-        target(18,ry+4,300,66,function() K.openDriver(d) end)
-        -- Edycja kierowcy: przycisk z kropkami po prawej.
-        box(326,ry+14,38,46,card,9)
-        for k=0,2 do dot(345,ry+27+k*10,white,3) end
-        target(322,ry+4,50,66,function() K.editDriver(d) end)
+        if K.drvBulk then
+            K.checkCircle(345,ry+37,K.drvBulk[d])
+            target(18,ry+4,354,66,function() K.drvBulk[d]=not K.drvBulk[d] or nil end)
+        else
+            target(18,ry+4,300,66,function() K.openDriver(d) end)
+            -- Edycja kierowcy: przycisk z kropkami po prawej.
+            box(326,ry+14,38,46,card,9)
+            for k=0,2 do dot(345,ry+27+k*10,white,3) end
+            target(322,ry+4,50,66,function() K.editDriver(d) end)
+        end
     end
-    centeredButton(18,footer,354,"+ Dodaj kierowcę",blue,function() K.editDriver(nil) end)
+    if K.drvBulk then
+        local chosen={}
+        for _,d in ipairs(list) do if K.drvBulk[d] then chosen[#chosen+1]=d end end
+        local all=#list>0 and #chosen==#list
+        centeredButton(18,footer,100,"Anuluj",ink,function() K.drvBulk=nil end)
+        centeredButton(126,footer,122,all and "Odznacz" or "Zaznacz wszystkie",card,function()
+            if all then K.drvBulk={} else for _,d in ipairs(list) do K.drvBulk[d]=true end end
+        end)
+        centeredButton(256,footer,116,TF("Usuń (%d)",#chosen),#chosen>0 and {187,35,57} or card,function()
+            if #chosen>0 then K.askDeleteDrivers(chosen,function() K.drvBulk=nil K.drvScroll.offset=0 end) end
+        end)
+    else
+        centeredButton(18,footer,173,"+ Dodaj kierowcę",blue,function() K.editDriver(nil) end)
+        centeredButton(199,footer,173,"Usuń kierowcę",#list>0 and {187,35,57} or card,function()
+            if #list>0 then K.drvBulk={} end
+        end)
+    end
 end
 
+
+-- Ekran „Trasy” (pracodawca): wszystkie trasy kierowców; najpierw trwające, potem od najnowszej.
+function K.firmTrips()
+    local list={}
+    local today=todayNoon()
+    for _,d in ipairs(K.sortedDrivers(true)) do
+        local st=storage.project[K.tripsKey(d)]
+        if type(st)=="table" then
+            if st.active and st.active.start then list[#list+1]={d=d,trip=st.active,active=true,to=today} end
+            for _,t in ipairs(st.history or {}) do
+                if t.start then list[#list+1]={d=d,trip=t,to=t.finish or today} end
+            end
+        end
+    end
+    local regOf=function(r) return K.carKey(K.tripRegs(r.trip)) end
+    local nameOf=function(r) return K.upperText((r.d.last or "").." "..(r.d.first or "")) end
+    local mode,rev=K.tripSort or "date",K.tripSortRev
+    table.sort(list,function(a,b)
+        if a.active~=b.active then return a.active==true end
+        local ka,kb
+        if mode=="driver" then ka,kb=nameOf(a),nameOf(b)
+        elseif mode=="reg" then ka,kb=regOf(a),regOf(b) end
+        if ka and ka~=kb then if rev then return ka>kb end return ka<kb end
+        if rev and mode=="date" then return a.trip.start<b.trip.start end
+        return a.trip.start>b.trip.start
+    end)
+    return list
+end
+function K.drawFirmTrips(top)
+    if K.driver and not flow then K.loadDriver(nil) end
+    local footer=math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
+    local list=K.firmTrips()
+    local y=top-58
+    -- Sortowanie: Data / Kierowca / Rejestracja; drugie dotknięcie odwraca kolejność.
+    local sorts={{"date","Data"},{"driver","Kierowca"},{"reg","Rejestracja"}}
+    local bw=(354-16)/3
+    for i,sdef in ipairs(sorts) do
+        local on=(K.tripSort or "date")==sdef[1]
+        local title=T(sdef[2])..(on and (K.tripSortRev and " ↑" or " ↓") or "")
+        centeredButton(18+(i-1)*(bw+8),y-36,bw,title,on and blue or card,function()
+            if (K.tripSort or "date")==sdef[1] then K.tripSortRev=not K.tripSortRev else K.tripSort,K.tripSortRev=sdef[1],false end
+            K.firmTripScroll.offset=0
+        end)
+    end
+    y=y-44
+    if #list==0 then label("Brak tras.",18,y-30,17,white,true) end
+    K.firmTripScroll=K.firmTripScroll or {offset=0}
+    local high=y
+    local visible=K.listScroll(K.firmTripScroll,#list,66,high,footer+8)
+    for i=1,math.min(visible,#list-K.firmTripScroll.offset) do
+        local r=list[K.firmTripScroll.offset+i]
+        local ry=high-i*66
+        local gone=r.d.state=="deleted"
+        box(18,ry+4,354,60,r.active and {30,58,52} or ink)
+        local name=K.upperText(r.d.last or "").." "..(r.d.first or "")
+        name=name:match("^%s*(.-)%s*$")
+        if gone then name=name.." ("..T("usunięty")..")" end
+        local right="– "..(r.active and T("teraz") or os.date("%d.%m.%Y",r.to))
+        local dates=os.date("%d.%m.%Y",r.trip.start)
+        local days=K.tripDays({active=r.active and r.trip or nil})
+        if not r.active then days=math.floor((r.to-r.trip.start)/86400+0.5)+1 end
+        style.font("HelveticaNeue-Bold") style.fontSize(13)
+        local dw=math.max(textSize(dates),textSize(right))
+        fitLabel(name..(r.active and "  ● "..T("W trasie") or ""),32,ry+40,15,gone and muted or white,true,330-dw-32)
+        local regs=K.tripRegs(r.trip)
+        local sub=regs
+        if regs~="" then
+            for _,car in ipairs(K.carData().list) do
+                if K.carKey(car.reg)==K.carKey(regs) and (car.note or "")~="" then sub=regs.." · "..car.note end
+            end
+        else sub=T("Bez auta") end
+        fitLabel(sub,32,ry+16,12,muted,true,330-dw-32)
+        style.font("HelveticaNeue-Bold") style.fontSize(13)
+        label(dates,358-textSize(dates),ry+42,13,white,true)
+        label(right,358-textSize(right),ry+26,13,r.active and lime or white,true)
+        local dt=TP(days,"%d dzień","%d dni","%d dni")
+        style.fontSize(11)
+        label(dt,358-textSize(dt),ry+10,11,muted,true)
+        target(18,ry+4,354,60,function()
+            K.loadDriver(r.d)
+            local trip=r.active and activeTrip or nil
+            if not trip then for _,t in ipairs(tripHistory) do if t.start==r.trip.start then trip=t end end end
+            if not trip then K.loadDriver(nil) return end
+            K.settleBack="Trasy"
+            receiptTrip,settlementPage,screen=trip,1,"Rozliczenia"
+        end)
+    end
+end
 
 -- Karty paliwowe (pracodawca): własne nazwy (bez numerów), przypisanie do kierowcy, ważność.
 K.cardNotice="Nazwij kartę po swojemu, np. „DKV – Jan” albo „Orlen 3”. Nie wpisuj numeru karty ani PIN-u – telefon może się zgubić, a te dane mogłyby trafić w niepowołane ręce."
@@ -5799,6 +6017,14 @@ function K.cardWarnChain(skip,continue)
     flow=nil
     continue()
 end
+-- Okno ważności jednej karty (z paska KARTY lub z listy Ostrzeżeń).
+function K.openCardWarn(c,next)
+    next=next or function() flow=nil end
+    local owner=K.cardOwner(c)
+    K.idCtx={doc=c,skip={},title="Ważność karty",name=c.name,sub=owner and K.driverLabel(owner),valid="Ważna do %d.%m.%Y",
+        next=next,remove=K.removeCard,edit=function() K.cardDateFor(c,next) end}
+    flow="idWarn"
+end
 -- Opis kart kierowcy: nazwa jednej karty albo „Liczba kart: ×N”.
 function K.cardsText(list)
     if #list==0 then return nil end
@@ -5852,7 +6078,7 @@ function K.drawCardEdit(x,top,w)
     local e=K.cardDraft
     if K.drawInput(x,top,w) then return end
     if e.pickDriver then return K.drawCardDriver(x,top,w) end
-    label(e.card and "Karta paliwowa" or "Nowa karta",x+16,top-40,20,white,true)
+    label(e.card and "Karta" or "Nowa karta",x+16,top-40,20,white,true)
     local y=top-60
     label("Nazwa karty",x+16,y-16,12,muted,true)
     box(x+10,y-62,w-20,42,card,9)
@@ -5877,7 +6103,7 @@ function K.drawCardEdit(x,top,w)
     label(e.expiry and os.date("%d.%m.%Y",e.expiry) or T("Bez daty"),x+24,y-48,15,e.expiry and white or muted,true)
     label("›",x+w-28,y-49,20,white,true)
     target(x+10,y-62,w-20,42,function()
-        K.cardDateFor({name=e.name~="" and e.name or T("Karta paliwowa"),expiry=e.expiry},function() flow="cardEdit" end,function() end)
+        K.cardDateFor({name=e.name~="" and e.name or T("Karta"),expiry=e.expiry},function() flow="cardEdit" end,function() end)
         local ctx=K.idCtx
         local doc=ctx.doc
         local next=ctx.next
@@ -5904,7 +6130,7 @@ function K.drawCardEdit(x,top,w)
 end
 function K.drawCardDriver(x,top,w)
     local e=K.cardDraft
-    label(e.name~="" and e.name or T("Karta paliwowa"),x+16,top-40,20,white,true)
+    label(e.name~="" and e.name or T("Karta"),x+16,top-40,20,white,true)
     label("Przypisz kierowcę",x+16,top-66,13,muted,true)
     local rows={{none=true}}
     for _,d in ipairs(K.sortedDrivers(false)) do rows[#rows+1]={d=d} end
@@ -5930,7 +6156,7 @@ K.wideFlows.cardEdit=function(x,top,w) K.drawCardEdit(x,top,w) end
 function K.drawDriverCards(x,top,w)
     local s=K.cardSel
     if K.drawInput(x,top,w) then return end
-    label("Karty paliwowe",x+16,top-40,20,white,true)
+    label("Karty",x+16,top-40,20,white,true)
     local name=s.driver and K.driverLabel(s.driver) or T("Nowy kierowca")
     label(shortenedNote(name,w-32,13,true),x+16,top-64,13,muted,true)
     local list=K.cardsSorted()
@@ -6005,9 +6231,24 @@ function K.openDriverCards(d)
     flow="drvCards"
 end
 -- Pasek KARTY na pulpicie kierowcy (pracodawca), pod paskiem AUTO.
+-- Karta kierowcy, której ważność kończy się najszybciej (z ostrzeżeniem).
+function K.cardSoonest(list)
+    local best,bs,bd
+    for _,c in ipairs(list) do
+        local st,days=K.idWarning(c)
+        if st and (not best or days<bd) then best,bs,bd=c,st,days end
+    end
+    return best,bs,bd
+end
+function K.cardWarnText(c,state,days)
+    if state=="expired" then return TF("UWAGA! KARTA %s – WAŻNOŚĆ MINĘŁA!",K.upperText(c.name)) end
+    if days==0 then return TF("UWAGA! KARTA %s – WAŻNOŚĆ KOŃCZY SIĘ DZIŚ!",K.upperText(c.name)) end
+    return TF("UWAGA! KARTA %s – WAŻNOŚĆ ZA %d DNI",K.upperText(c.name),days)
+end
 function K.drawCardBar(top)
     local d=K.driver
-    local h=38
+    local warnCard,wst,wdays=K.cardSoonest(K.driverCards(d))
+    local h=warnCard and 54 or 38
     local y=top-65-h
     box(18,y,354,h,ink)
     local row=y+h-27
@@ -6020,7 +6261,12 @@ function K.drawCardBar(top)
         style.fontSize(13)
         local change=T(text and "Zmień" or "Dodaj").."  ›"
         label(change,358-textSize(change),row+1,13,muted,true)
-        target(18,y,354,h,function() K.openDriverCards(d) end)
+        target(18,y+(warnCard and 22 or 0),354,h-(warnCard and 22 or 0),function() K.openDriverCards(d) end)
+    end
+    if warnCard then
+        label(shortenedNote(K.cardWarnText(warnCard,wst,wdays),326,12,true),32,y+8,12,{255,104,104},true)
+        local c=warnCard
+        target(18,y,354,24,function() K.openCardWarn(c) end)
     end
     return h+4
 end
@@ -6106,7 +6352,7 @@ function K.drawDriverEdit(x,top,w)
     local e=K.drvDraft
     if K.drawInput(x,top,w) then return end
     label(e.driver and "Kierowca" or "Nowy kierowca",x+16,top-40,20,white,true)
-    local fields={{"first","Imię"},{"last","Nazwisko"},{"reg","Auto"},{"cards","Karty paliwowe"},{"note","Notatka"}}
+    local fields={{"first","Imię"},{"last","Nazwisko"},{"reg","Auto"},{"cards","Karty"},{"note","Notatka"}}
     for i,f in ipairs(fields) do
         local y=top-60-(i-1)*64
         label(f[2],x+16,y-16,12,muted,true)
@@ -6148,27 +6394,67 @@ function K.drawDriverEdit(x,top,w)
             K.saveEmp()
             flow,K.drvDraft=nil,nil
         end)
-        centeredButton(x+20+half,K.flowBottom+64,half,"Usuń kierowcę",{187,35,57},function() e.confirm=true end)
+        centeredButton(x+20+half,K.flowBottom+64,half,"Usuń kierowcę",{187,35,57},function()
+            K.drvDraft=nil
+            K.askDeleteDrivers({d})
+        end)
     end
     local ok=e.first:find("%S") or e.last:find("%S")
     centeredButton(x+10,K.flowBottom+12,half,"Anuluj",card,function() flow,K.drvDraft=nil,nil end)
     centeredButton(x+20+half,K.flowBottom+12,half,"Zapisz",ok and blue or card,K.saveDriver)
-    if e.confirm then
-        hits={}
-        local by=K.flowBottom+130
-        box(x+10,by,w-20,170,{40,48,66})
-        label(TF("Usunąć kierowcę %s?",K.driverLabel(d)),x+24,by+136,16,white,true)
-        local lines=K.wrapText(T("Kierowca zniknie z listy. Jego trasy zostaną w raportach."),w-48,13,3)
-        for i,line in ipairs(lines) do label(line,x+24,by+110-(i-1)*18,13,muted) end
-        centeredButton(x+22,by+12,110,"Anuluj",card,function() e.confirm=nil end)
-        centeredButton(x+140,by+12,w-162,"Usuń kierowcę",{187,35,57},function()
-            d.state="deleted"
-            K.saveEmp()
-            flow,K.drvDraft=nil,nil
-        end)
-    end
 end
 K.wideFlows.drvEdit=function(x,top,w) K.drawDriverEdit(x,top,w) end
+
+-- Usuwanie kierowców: 1) czy usunąć też historię z raportów, 2) drugie potwierdzenie dla „usuń wszystko”.
+function K.askDeleteDrivers(list,done)
+    K.drvDelete={list=list,step=1,done=done}
+    flow="drvDelete"
+end
+function K.deleteDrivers(list,purge)
+    local data=K.empData()
+    for _,d in ipairs(list) do
+        for _,c in ipairs(K.cards()) do if c.driver==d.id then c.driver=nil end end
+        if purge then
+            for i=#data.drivers,1,-1 do if data.drivers[i]==d then table.remove(data.drivers,i) end end
+            storage.project["emp-"..d.id.."-trips"]=nil
+            storage.project["emp-"..d.id.."-memos"]=nil
+        else
+            d.state="deleted"
+        end
+        if K.firmSel==d.id then K.firmSel=nil end
+        if K.driver==d then K.loadDriver(nil) end
+    end
+    K.saveEmp()
+end
+function K.drawDriverDelete(x,top,w)
+    local c=K.drvDelete
+    local n=#c.list
+    local red={187,35,57}
+    local finish=function(purge)
+        K.deleteDrivers(c.list,purge)
+        K.drvDelete,flow=nil,nil
+        if c.done then c.done() end
+    end
+    local title=n==1 and TF("Usunąć kierowcę %s?",K.driverLabel(c.list[1])) or TP(n,"Usunąć %d kierowcę?","Usunąć %d kierowców?","Usunąć %d kierowców?")
+    local y=top-40
+    if c.step==1 then
+        for i,line in ipairs(K.wrapText(title,w-32,18,2)) do label(line,x+16,y-(i-1)*24,18,white,true) end
+        y=y-70
+        for i,line in ipairs(K.wrapText(T("Usunąć też historię tras z raportów?"),w-32,15,2)) do label(line,x+16,y-(i-1)*20,15,white,true) y=y-20 end
+        y=y-10
+        for _,line in ipairs(K.wrapText(T("„Nie” – kierowca zniknie z listy i pulpitu, a jego trasy zostaną w raportach z dopiskiem „(usunięty)”."),w-32,13,4)) do label(line,x+16,y,13,muted) y=y-18 end
+        centeredButton(x+10,K.flowBottom+116,w-20,"Nie, zostaw w raportach",blue,function() finish(false) end)
+        centeredButton(x+10,K.flowBottom+64,w-20,"Tak, usuń wszystko",red,function() c.step=2 end)
+        centeredButton(x+10,K.flowBottom+12,w-20,"Wróć",card,function() K.drvDelete,flow=nil,nil end)
+    else
+        label("Na pewno?",x+16,y,20,white,true)
+        y=y-34
+        for _,line in ipairs(K.wrapText(T("Trasy, rozliczenia i notatki tych kierowców zostaną usunięte na zawsze. Raporty nie będą ich zawierać. Tego nie można cofnąć."),w-56,14,5)) do label(line,x+16,y,14,{255,120,120},true) y=y-20 end
+        centeredButton(x+10,K.flowBottom+64,w-20,"Usuń wszystko",red,function() finish(true) end)
+        centeredButton(x+10,K.flowBottom+12,w-20,"Wróć",card,function() c.step=1 end)
+    end
+end
+K.wideFlows.drvDelete=function(x,top,w) K.drawDriverDelete(x,top,w) end
 
 -- Wybór kierowcy dla auta firmy (ekran auta).
 function K.drawCarDriver(x,top,w)
@@ -6427,7 +6713,7 @@ function K.drawReports(top)
     if #rows==0 then label("Zaznacz kierowców do raportu.",18,y-24,14,muted,true) end
     r.scroll=r.scroll or {offset=0}
     local high=y
-    local visible=K.listScroll(r.scroll,#rows,58,high,footer+56)
+    local visible=K.listScroll(r.scroll,#rows,58,high,footer+108)
     for i=1,math.min(visible,#rows-r.scroll.offset) do
         local row=rows[r.scroll.offset+i]
         local ry=high-i*58
@@ -6447,10 +6733,11 @@ function K.drawReports(top)
             -- Raport tego kierowcy za ten sam okres.
             K.openDriver(d)
             report={mode=r.mode,anchor=r.anchor,first=r.first,last=r.last}
-            screen="Podsumowanie"
+            screen,K.summaryBack="Podsumowanie","Raporty"
         end)
     end
-    centeredButton(18,footer,354,"CSV / Excel",green,function() K.exportReportCSV(rows,tot,first,last,title) end)
+    centeredButton(18,footer+52,354,"CSV / Excel",green,function() K.exportReportCSV(rows,tot,first,last,title) end)
+    centeredButton(18,footer,354,"Wróć",card,function() K.leaveDriver() end)
 end
 function K.exportReportCSV(rows,tot,first,last,title)
     local english=LANG=="en"
@@ -6529,9 +6816,7 @@ function K.drawRepPick(x,top,w)
             local d=row.d
             box(x+10,y+3,w-20,40,card,9)
             K.checkCircle(x+32,y+23,r.sel[d.id])
-            local sub=(d.reg or "")..((d.note or "")~="" and " · "..d.note or "")
-            label(shortenedNote(K.driverLabel(d),150,14,true),x+50,y+16,14,d.state=="active" and white or muted,true)
-            label(shortenedNote(sub,w-230,11),x+w-24-math.min(w-230,textSize(sub)),y+17,11,muted)
+            label(shortenedNote(K.driverLabel(d),w-80,14,true),x+50,y+16,14,d.state=="active" and white or muted,true)
             target(x+10,y+3,w-20,40,function()
                 r.sel[d.id]=not r.sel[d.id] or nil
                 K.saveRep()
@@ -6556,7 +6841,7 @@ local function drawMenu(top)
         {title="USTAWIENIA",shade=settingsShade,items={"Profil"}}
     }
     if K.isEmployer() then
-        groups={{title="FIRMA",shade=documentShade,items={"Pulpit firmy","Kierowcy","Raporty","Auta","Karty paliwowe"}}}
+        groups={{title="FIRMA",shade=documentShade,items={"Pulpit firmy","Kierowcy","Trasy","Raporty","Auta","Karty"}}}
         if K.driver and screen~="Pulpit firmy" then
             local items={"Pulpit","Historia tras","Podsumowanie"}
             if not K.readOnly() then table.insert(items,2,activeTrip and "Koniec trasy" or "Start trasy") end
@@ -6595,11 +6880,12 @@ local function drawMenu(top)
                 else
                     if item=="CMR i fotki" then resetDocs() else docs=nil end
                     if item==memoScreen then memo={scroll={limit=0,offset=0,step=108}} end
-                    if item=="Podsumowanie" then report=nil end
+                    if item=="Podsumowanie" then report,K.summaryBack=nil,nil end
                     if item=="Auta" then K.carView,K.carsScroll,K.carBulk,K.carBulkConfirm=nil,nil,nil,nil end
-                    if item=="Karty paliwowe" then K.cardsScroll=nil end
+                    if item=="Karty" then K.cardsScroll=nil end
                     if item=="Dokumenty" then K.idScroll=nil end
-                    if item=="Kierowcy" then K.leaveDriver("Kierowcy") return end
+                    if item=="Kierowcy" then K.drvBulk=nil K.leaveDriver("Kierowcy") return end
+                    if item=="Trasy" then K.firmTripScroll=nil K.leaveDriver("Trasy") return end
                     if item=="Pulpit firmy" then K.leaveDriver() return end
                     -- Z pulpitu firmy (podgląd kierowcy w kalendarzu) do innych ekranów firmy: bez kierowcy.
                     if screen=="Pulpit firmy" then K.loadDriver(nil) end
@@ -6660,6 +6946,8 @@ function draw()
         K.drawReports(top)
     elseif screen=="Kierowcy" then
         K.drawDrivers(top)
+    elseif screen=="Trasy" then
+        K.drawFirmTrips(top)
     elseif screen=="Pulpit" or screen=="Pulpit firmy" then
         if screen=="Pulpit" and not K.isEmployer() then K.headerTop,K.headerTitleW=top,titleWidth end
         K.drawHeaderName(top,titleWidth)
@@ -6685,7 +6973,7 @@ function draw()
         K.drawChecklistEditor(top)
     elseif screen=="Auta" then
         K.drawCarsScreen(top)
-    elseif screen=="Karty paliwowe" then
+    elseif screen=="Karty" then
         K.drawCardsScreen(top)
     elseif screen=="Dokumenty" then
         K.drawIdDocs(top)
@@ -6761,6 +7049,24 @@ function touched(touch)
     local inDocs=screen=="CMR i fotki" and docs and not docs.confirm and not docs.doc
     local scroll = K.dragScroll or inDocs and docs.scroll or inMemos and memo.scroll or (screen=="Historia tras" and historyScroll or noteScroll)
     local free=(inDocs or inMemos or screen=="Pulpit" or screen=="Historia tras") and not menu and not flow and not (removal and removal.confirm)
+    -- Pulpit firmy: przesunięcie w lewo/prawo po kafelkach zmienia stronę kierowców.
+    if screen=="Pulpit firmy" and not menu and not flow and not picker and (K.firmPages or 1)>1 and K.firmTilesHigh then
+        local sw=K.firmSwipe
+        if touch.state==BEGAN and y<=K.firmTilesHigh and y>=K.firmTilesLow then
+            K.firmSwipe={id=touch.id,x=x,y=y}
+        elseif sw and sw.id==touch.id then
+            local dx,dy=x-sw.x,y-sw.y
+            if math.abs(dx)>24 and math.abs(dx)>math.abs(dy) then sw.moved=true end
+            if touch.state==ENDED or touch.state==CANCELLED then
+                K.firmSwipe=nil
+                if sw.moved then
+                    if dx<-50 then K.firmPage=math.min((K.firmPage or 0)+1,K.firmPages-1)
+                    elseif dx>50 then K.firmPage=math.max((K.firmPage or 0)-1,0) end
+                    return
+                end
+            elseif sw.moved then return end
+        end
+    end
     -- Pulpit: przesunięcie palcem w górę/dół pod kafelkami przełącza kalendarz i szybkie zdjęcia.
     if screen=="Pulpit" and free and not K.isEmployer() and K.quickSplit and not picker and not K.leavePrompt then
         local sw=K.swipe

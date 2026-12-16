@@ -626,3 +626,25 @@
 626|In viaggio · %d giorni
 627|+ %d autisti – elenco completo in «Autisti»
 628|Aggiungi un autista in Menu → Autisti.
+629|Carta
+630|Carte
+631|Data
+632|REVISIONE SCADUTA!
+633|La revisione scade oggi!
+634|La revisione scade tra %d giorno
+635|La revisione scade tra %d giorni
+636|ATTENZIONE! CARTA %s – SCADUTA!
+637|ATTENZIONE! CARTA %s – SCADE OGGI!
+638|ATTENZIONE! CARTA %s – SCADE TRA %d GIORNI
+639|Avvisi
+640|Nessun avviso.
+641|Nessun viaggio.
+642|Sei sicuro?
+643|No, tieni nei report
+644|Sì, elimina tutto
+645|Elimina tutto
+646|Eliminare %d autista?
+647|Eliminare %d autisti?
+648|Eliminare anche lo storico viaggi dai report?
+649|«No» – l'autista sparisce dall'elenco e dalla bacheca; i suoi viaggi restano nei report con la nota «(eliminato)».
+650|Viaggi, conteggi e note di questi autisti verranno eliminati per sempre. I report non li includeranno. Non si può annullare.

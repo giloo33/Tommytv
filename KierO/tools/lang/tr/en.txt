@@ -626,3 +626,25 @@
 626|On trip · %d days
 627|+ %d drivers – full list in “Drivers”
 628|Add a driver in Menu → Drivers.
+629|Card
+630|Cards
+631|Date
+632|NO INSPECTION!
+633|Inspection ends today!
+634|Inspection ends in %d day
+635|Inspection ends in %d days
+636|WARNING! CARD %s – EXPIRED!
+637|WARNING! CARD %s – EXPIRES TODAY!
+638|WARNING! CARD %s – EXPIRES IN %d DAYS
+639|Warnings
+640|No warnings.
+641|No trips.
+642|Are you sure?
+643|No, keep in reports
+644|Yes, delete everything
+645|Delete everything
+646|Delete %d driver?
+647|Delete %d drivers?
+648|Also delete trip history from reports?
+649|“No” – the driver disappears from the list and dashboard; their trips stay in reports marked “(deleted)”.
+650|Trips, settlements and notes of these drivers will be deleted forever. Reports will not include them. This cannot be undone.

@@ -626,3 +626,25 @@
 626|Reisā · %d d.
 627|+ %d vadītāji – pilns saraksts “Vadītāji”
 628|Pievieno vadītāju: Izvēlne → Vadītāji.
+629|Karte
+630|Kartes
+631|Datums
+632|NAV TEHNISKĀS APSKATES!
+633|Apskate beidzas šodien!
+634|Apskate beidzas pēc %d dienas
+635|Apskate beidzas pēc %d dienām
+636|UZMANĪBU! KARTE %s – DERĪGUMS BEIDZIES!
+637|UZMANĪBU! KARTE %s – DERĪGUMS BEIDZAS ŠODIEN!
+638|UZMANĪBU! KARTE %s – DERĪGA VĒL %d DIENAS
+639|Brīdinājumi
+640|Brīdinājumu nav.
+641|Braucienu nav.
+642|Vai tiešām?
+643|Nē, atstāt pārskatos
+644|Jā, dzēst visu
+645|Dzēst visu
+646|Dzēst %d vadītāju?
+647|Dzēst %d vadītājus?
+648|Dzēst arī braucienu vēsturi no pārskatiem?
+649|“Nē” – vadītājs pazudīs no saraksta un paneļa, bet viņa braucieni paliks pārskatos ar atzīmi “(dzēsts)”.
+650|Šo vadītāju braucieni, norēķini un piezīmes tiks dzēsti uz visiem laikiem. Pārskatos to vairs nebūs. To nevar atsaukt.

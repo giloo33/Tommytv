@@ -626,3 +626,25 @@
 626|En route · %d jours
 627|+ %d chauffeurs – liste complète dans « Chauffeurs »
 628|Ajoutez un chauffeur dans Menu → Chauffeurs.
+629|Carte
+630|Cartes
+631|Date
+632|PAS DE CONTRÔLE TECHNIQUE !
+633|Le contrôle expire aujourd'hui !
+634|Le contrôle expire dans %d jour
+635|Le contrôle expire dans %d jours
+636|ATTENTION ! CARTE %s – EXPIRÉE !
+637|ATTENTION ! CARTE %s – EXPIRE AUJOURD'HUI !
+638|ATTENTION ! CARTE %s – EXPIRE DANS %d JOURS
+639|Alertes
+640|Aucune alerte.
+641|Aucun trajet.
+642|Êtes-vous sûr ?
+643|Non, garder dans les rapports
+644|Oui, tout supprimer
+645|Tout supprimer
+646|Supprimer %d chauffeur ?
+647|Supprimer %d chauffeurs ?
+648|Supprimer aussi l'historique des trajets des rapports ?
+649|« Non » – le chauffeur disparaît de la liste et du tableau de bord ; ses trajets restent dans les rapports avec la mention « (supprimé) ».
+650|Les trajets, décomptes et notes de ces chauffeurs seront supprimés définitivement. Les rapports ne les contiendront plus. Action irréversible.

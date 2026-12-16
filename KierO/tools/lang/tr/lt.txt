@@ -626,3 +626,25 @@
 626|Reise · %d d.
 627|+ %d vairuotojai – visas sąrašas „Vairuotojai“
 628|Pridėk vairuotoją: Meniu → Vairuotojai.
+629|Kortelė
+630|Kortelės
+631|Data
+632|NĖRA TECHNINĖS APŽIŪROS!
+633|Apžiūra baigiasi šiandien!
+634|Apžiūra baigiasi po %d dienos
+635|Apžiūra baigiasi po %d dienų
+636|DĖMESIO! KORTELĖ %s – GALIOJIMAS BAIGĖSI!
+637|DĖMESIO! KORTELĖ %s – GALIOJA IKI ŠIANDIEN!
+638|DĖMESIO! KORTELĖ %s – GALIOJA DAR %d D.
+639|Įspėjimai
+640|Įspėjimų nėra.
+641|Reisų nėra.
+642|Ar tikrai?
+643|Ne, palikti ataskaitose
+644|Taip, ištrinti viską
+645|Ištrinti viską
+646|Ištrinti %d vairuotoją?
+647|Ištrinti %d vairuotojus?
+648|Ištrinti ir reisų istoriją iš ataskaitų?
+649|„Ne“ – vairuotojas dings iš sąrašo ir skydelio, o jo reisai liks ataskaitose su žyma „(ištrintas)“.
+650|Šių vairuotojų reisai, atsiskaitymai ir užrašai bus ištrinti visam laikui. Ataskaitose jų nebeliks. To negalima atšaukti.

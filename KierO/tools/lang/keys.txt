@@ -626,3 +626,25 @@
 626|W trasie · %d dni
 627|+ %d kierowców – pełna lista w „Kierowcy”
 628|Dodaj kierowcę w menu → Kierowcy.
+629|Karta
+630|Karty
+631|Data
+632|BRAK PRZEGLĄDU!
+633|Przegląd kończy się dziś!
+634|Przegląd kończy się za %d dzień
+635|Przegląd kończy się za %d dni
+636|UWAGA! KARTA %s – WAŻNOŚĆ MINĘŁA!
+637|UWAGA! KARTA %s – WAŻNOŚĆ KOŃCZY SIĘ DZIŚ!
+638|UWAGA! KARTA %s – WAŻNOŚĆ ZA %d DNI
+639|Ostrzeżenia
+640|Brak ostrzeżeń.
+641|Brak tras.
+642|Na pewno?
+643|Nie, zostaw w raportach
+644|Tak, usuń wszystko
+645|Usuń wszystko
+646|Usunąć %d kierowcę?
+647|Usunąć %d kierowców?
+648|Usunąć też historię tras z raportów?
+649|„Nie” – kierowca zniknie z listy i pulpitu, a jego trasy zostaną w raportach z dopiskiem „(usunięty)”.
+650|Trasy, rozliczenia i notatki tych kierowców zostaną usunięte na zawsze. Raporty nie będą ich zawierać. Tego nie można cofnąć.

@@ -626,3 +626,25 @@
 626|En ruta · %d días
 627|+ %d conductores – lista completa en «Conductores»
 628|Añade un conductor en Menú → Conductores.
+629|Tarjeta
+630|Tarjetas
+631|Fecha
+632|¡SIN ITV!
+633|¡La ITV vence hoy!
+634|La ITV vence en %d día
+635|La ITV vence en %d días
+636|¡ATENCIÓN! TARJETA %s – CADUCADA!
+637|¡ATENCIÓN! TARJETA %s – CADUCA HOY!
+638|¡ATENCIÓN! TARJETA %s – CADUCA EN %d DÍAS
+639|Avisos
+640|Sin avisos.
+641|Sin rutas.
+642|¿Seguro?
+643|No, mantener en informes
+644|Sí, borrar todo
+645|Borrar todo
+646|¿Eliminar %d conductor?
+647|¿Eliminar %d conductores?
+648|¿Borrar también el historial de rutas de los informes?
+649|«No»: el conductor desaparece de la lista y del panel; sus rutas quedan en los informes con la nota «(eliminado)».
+650|Las rutas, liquidaciones y notas de estos conductores se borrarán para siempre. Los informes no las incluirán. No se puede deshacer.

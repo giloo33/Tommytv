@@ -626,3 +626,25 @@
 626|Unterwegs · %d Tage
 627|+ %d Fahrer – vollständige Liste unter „Fahrer“
 628|Fahrer hinzufügen unter Menü → Fahrer.
+629|Karte
+630|Karten
+631|Datum
+632|KEINE HAUPTUNTERSUCHUNG!
+633|HU läuft heute ab!
+634|HU läuft in %d Tag ab
+635|HU läuft in %d Tagen ab
+636|ACHTUNG! KARTE %s – ABGELAUFEN!
+637|ACHTUNG! KARTE %s – LÄUFT HEUTE AB!
+638|ACHTUNG! KARTE %s – LÄUFT IN %d TAGEN AB
+639|Warnungen
+640|Keine Warnungen.
+641|Keine Touren.
+642|Bist du sicher?
+643|Nein, in Berichten behalten
+644|Ja, alles löschen
+645|Alles löschen
+646|%d Fahrer löschen?
+647|%d Fahrer löschen?
+648|Auch den Tourenverlauf aus den Berichten löschen?
+649|„Nein“ – der Fahrer verschwindet aus Liste und Übersicht, seine Touren bleiben in den Berichten mit dem Vermerk „(gelöscht)“.
+650|Touren, Abrechnungen und Notizen dieser Fahrer werden endgültig gelöscht. Berichte enthalten sie nicht mehr. Das kann nicht rückgängig gemacht werden.

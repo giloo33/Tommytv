@@ -36,6 +36,19 @@ function T.step()
         local ex, ey = toScreen(x, y2)
         love.touchreleased("t", ex, ey)
         waitFrames = 3
+    elseif op == "hswipe" then
+        -- hswipe y x1 x2: przesuniecie palcem w poziomie
+        local y, x1, x2 = rest:match("([%d%.%-]+)%s+([%d%.%-]+)%s+([%d%.%-]+)")
+        y, x1, x2 = tonumber(y), tonumber(x1), tonumber(x2)
+        local sx, sy = toScreen(x1, y)
+        love.touchpressed("t", sx, sy)
+        for k = 1, 6 do
+            local mx, my = toScreen(x1 + (x2 - x1) * k / 6, y)
+            love.touchmoved("t", mx, my)
+        end
+        local ex, ey = toScreen(x2, y)
+        love.touchreleased("t", ex, ey)
+        waitFrames = 3
     elseif op == "wait" then waitFrames = tonumber(rest) or 10
     elseif op == "shot" then love.graphics.captureScreenshot(rest) waitFrames = 3
     elseif op == "type" then love.textinput(rest)

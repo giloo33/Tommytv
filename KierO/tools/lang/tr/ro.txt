@@ -626,3 +626,25 @@
 626|În cursă · %d zile
 627|+ %d șoferi – lista completă în „Șoferi”
 628|Adaugă un șofer în Meniu → Șoferi.
+629|Card
+630|Carduri
+631|Dată
+632|FĂRĂ ITP!
+633|ITP expiră azi!
+634|ITP expiră în %d zi
+635|ITP expiră în %d zile
+636|ATENȚIE! CARDUL %s – EXPIRAT!
+637|ATENȚIE! CARDUL %s – EXPIRĂ AZI!
+638|ATENȚIE! CARDUL %s – EXPIRĂ ÎN %d ZILE
+639|Avertismente
+640|Niciun avertisment.
+641|Nicio cursă.
+642|Ești sigur?
+643|Nu, păstrează în rapoarte
+644|Da, șterge tot
+645|Șterge tot
+646|Ștergi %d șofer?
+647|Ștergi %d șoferi?
+648|Ștergi și istoricul curselor din rapoarte?
+649|„Nu” – șoferul dispare din listă și din panou, iar cursele rămân în rapoarte cu mențiunea „(șters)”.
+650|Cursele, decontările și notițele acestor șoferi vor fi șterse definitiv. Rapoartele nu le vor include. Acțiunea nu poate fi anulată.

@@ -626,3 +626,25 @@
 626|Seferde · %d gün
 627|+ %d sürücü – tam liste “Sürücüler”de
 628|Menü → Sürücüler’den sürücü ekle.
+629|Kart
+630|Kartlar
+631|Tarih
+632|MUAYENE YOK!
+633|Muayene bugün bitiyor!
+634|Muayene %d gün içinde bitiyor
+635|Muayene %d gün içinde bitiyor
+636|DİKKAT! KART %s – SÜRESİ DOLDU!
+637|DİKKAT! KART %s – BUGÜN SONA ERİYOR!
+638|DİKKAT! KART %s – %d GÜN İÇİNDE SONA ERİYOR
+639|Uyarılar
+640|Uyarı yok.
+641|Sefer yok.
+642|Emin misin?
+643|Hayır, raporlarda kalsın
+644|Evet, hepsini sil
+645|Hepsini sil
+646|%d sürücü silinsin mi?
+647|%d sürücü silinsin mi?
+648|Sefer geçmişi raporlardan da silinsin mi?
+649|“Hayır” – sürücü listeden ve panodan kalkar, seferleri raporlarda “(silindi)” notuyla kalır.
+650|Bu sürücülerin seferleri, hesapları ve notları kalıcı olarak silinecek. Raporlarda yer almayacak. Geri alınamaz.

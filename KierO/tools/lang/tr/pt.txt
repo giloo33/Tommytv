@@ -626,3 +626,25 @@
 626|Em viagem · %d dias
 627|+ %d motoristas – lista completa em «Motoristas»
 628|Adiciona um motorista em Menu → Motoristas.
+629|Cartão
+630|Cartões
+631|Data
+632|SEM INSPEÇÃO!
+633|A inspeção termina hoje!
+634|A inspeção termina em %d dia
+635|A inspeção termina em %d dias
+636|ATENÇÃO! CARTÃO %s – EXPIRADO!
+637|ATENÇÃO! CARTÃO %s – EXPIRA HOJE!
+638|ATENÇÃO! CARTÃO %s – EXPIRA EM %d DIAS
+639|Avisos
+640|Sem avisos.
+641|Sem viagens.
+642|Tem certeza?
+643|Não, manter nos relatórios
+644|Sim, apagar tudo
+645|Apagar tudo
+646|Excluir %d motorista?
+647|Excluir %d motoristas?
+648|Apagar também o histórico de viagens dos relatórios?
+649|“Não” – o motorista sai da lista e do painel; as viagens ficam nos relatórios com a nota “(excluído)”.
+650|Viagens, acertos e notas destes motoristas serão apagados para sempre. Os relatórios não os incluirão. Não pode ser desfeito.

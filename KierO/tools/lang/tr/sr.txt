@@ -626,3 +626,25 @@
 626|Na turi · %d dana
 627|+ %d vozača – cela lista u „Vozači”
 628|Dodaj vozača u Meni → Vozači.
+629|Kartica
+630|Kartice
+631|Datum
+632|NEMA TEHNIČKOG PREGLEDA!
+633|Tehnički pregled ističe danas!
+634|Tehnički pregled ističe za %d dan
+635|Tehnički pregled ističe za %d dana
+636|PAŽNJA! KARTICA %s – ISTEKLA!
+637|PAŽNJA! KARTICA %s – ISTIČE DANAS!
+638|PAŽNJA! KARTICA %s – ISTIČE ZA %d DANA
+639|Upozorenja
+640|Nema upozorenja.
+641|Nema tura.
+642|Da li ste sigurni?
+643|Ne, zadrži u izveštajima
+644|Da, obriši sve
+645|Obriši sve
+646|Obrisati %d vozača?
+647|Obrisati %d vozača?
+648|Obrisati i istoriju tura iz izveštaja?
+649|„Ne” – vozač nestaje sa liste i kontrolne table, a njegove ture ostaju u izveštajima sa oznakom „(obrisan)”.
+650|Ture, obračuni i beleške ovih vozača biće trajno obrisani. Izveštaji ih neće sadržati. Ovo se ne može poništiti.
