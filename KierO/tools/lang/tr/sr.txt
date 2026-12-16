@@ -718,3 +718,22 @@
 718|Tvoji podaci su sačuvani samo na ovom telefonu.
 719|NE ZARAĐUJE
 720|Politika privatnosti
+721|Režim poslodavca
+722|Kupi režim poslodavca
+723|Režim poslodavca · proba: %d dan
+724|Režim poslodavca · proba: %d dana
+725|kupljeno
+726|nije započeto
+727|proba istekla
+728|%d dan probe
+729|%d dana probe
+730|Probni period režima poslodavca je istekao
+731|KierO režim poslodavca
+732|Kupi režim poslodavca da bi ga i dalje koristio.
+733|Imaš još %d dan besplatnog režima poslodavca.
+734|Imaš još %d dana besplatnog režima poslodavca.
+735|Pređi na režim vozača
+736|Pređi na režim poslodavca
+737|Dobijaš 7 dana besplatnog režima poslodavca. Nakon toga režim će biti zaključan – možeš ga kupiti za %s.
+738|Započni 7 dana
+739|Licenca

@@ -718,3 +718,22 @@
 718|Datele tale sunt salvate doar pe acest telefon.
 719|NU CÂȘTIGĂ
 720|Politica de confidențialitate
+721|Mod angajator
+722|Cumpără modul angajator
+723|Mod angajator · probă: %d zi
+724|Mod angajator · probă: %d zile
+725|cumpărat
+726|neînceput
+727|probă încheiată
+728|%d zi de probă
+729|%d zile de probă
+730|Perioada de probă a modului angajator s-a încheiat
+731|Modul angajator KierO
+732|Cumpără modul angajator pentru a-l folosi în continuare.
+733|Mai ai %d zi gratuită a modului angajator.
+734|Mai ai %d zile gratuite ale modului angajator.
+735|Treci la modul șofer
+736|Treci la modul angajator
+737|Primești 7 zile gratuite ale modului angajator. Apoi modul va fi blocat – îl poți cumpăra cu %s.
+738|Începe 7 zile
+739|Licență

@@ -718,3 +718,22 @@
 718|Your data is stored only on this phone.
 719|NOT EARNING
 720|Privacy policy
+721|Employer mode
+722|Buy employer mode
+723|Employer mode · trial: %d day
+724|Employer mode · trial: %d days
+725|purchased
+726|not started
+727|trial ended
+728|%d trial day
+729|%d trial days
+730|Employer mode trial has ended
+731|KierO employer mode
+732|Buy employer mode to keep using it.
+733|You have %d more day of employer mode for free.
+734|You have %d more days of employer mode for free.
+735|Go to driver mode
+736|Go to employer mode
+737|You get 7 days of employer mode for free. After that the mode will be locked – you can buy it for %s.
+738|Start 7 days
+739|License

@@ -718,3 +718,22 @@
 718|Verilerin yalnızca bu telefonda saklanır.
 719|KAZANMIYOR
 720|Gizlilik politikası
+721|İşveren modu
+722|İşveren modunu satın al
+723|İşveren modu · deneme: %d gün
+724|İşveren modu · deneme: %d gün
+725|satın alındı
+726|başlamadı
+727|deneme bitti
+728|%d deneme günü
+729|%d deneme günü
+730|İşveren modu deneme süresi bitti
+731|KierO işveren modu
+732|Kullanmaya devam etmek için işveren modunu satın alın.
+733|%d gün daha ücretsiz işveren modunuz var.
+734|%d gün daha ücretsiz işveren modunuz var.
+735|Sürücü moduna geç
+736|İşveren moduna geç
+737|7 gün ücretsiz işveren modu kazanırsınız. Sonra mod kilitlenir – %s karşılığında satın alabilirsiniz.
+738|7 günü başlat
+739|Lisans

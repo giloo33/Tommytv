@@ -1,6 +1,7 @@
-// KierOBilling.java | 2026-12-14
+// KierOBilling.java | 2026-12-16
 // KierO by Tomasz Ortyl
-// ANDROID | Google Play Billing: jednorazowy zakup "full_version" (pelna wersja po 14 dniach proby).
+// ANDROID | Google Play Billing: dwa jednorazowe zakupy: "full_version" (tryb kierowcy, 14 dni proby)
+// i "employer_version" (tryb pracodawcy, 7 dni proby; odblokowuje tez tryb kierowcy).
 // Na bazie KierOBilling (Hooligan). Lua (license.lua) wysyla love.system.openURL("kiero://billing/init|buy|restore?dir=..."),
 // GameActivity przekazuje adres tutaj (przez refleksje), wynik trafia do billing.txt w katalogu zapisu.
 package com.kreatywnytomekgames.kiero;
@@ -30,17 +31,22 @@ import java.util.List;
 public class KierOBilling implements PurchasesUpdatedListener {
     private static final String TAG = "KierOBilling";
     public static final String PRODUCT_ID = "full_version";
+    public static final String EMPLOYER_ID = "employer_version";
 
     private static KierOBilling instance;
 
     private final Activity activity;
     private BillingClient client;
     private ProductDetails product;
+    private ProductDetails employerProduct;
+    private String buyId = PRODUCT_ID;
     private String saveDir;
 
     // Stan zapisywany do pliku dla gry.
     private boolean owned = false;
+    private boolean employer = false;
     private String price = "";
+    private String price2 = "";
     private String status = "idle";   // idle, ready, buying, ok, cancel, pending, error, unavailable
     private int seq = 0;
     private boolean buyWhenReady = false;
@@ -56,6 +62,7 @@ public class KierOBilling implements PurchasesUpdatedListener {
         final Uri uri = Uri.parse(url);
         final String cmd = uri.getLastPathSegment();
         final String dir = uri.getQueryParameter("dir");
+        final String prod = uri.getQueryParameter("product");
         activity.runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -65,6 +72,7 @@ public class KierOBilling implements PurchasesUpdatedListener {
                     instance.write();
                     instance.connect();
                 } else if ("buy".equals(cmd)) {
+                    instance.buyId = EMPLOYER_ID.equals(prod) ? EMPLOYER_ID : PRODUCT_ID;
                     instance.buy();
                 } else if ("restore".equals(cmd)) {
                     instance.connectAndRefresh();
@@ -114,22 +122,28 @@ public class KierOBilling implements PurchasesUpdatedListener {
         connect();
     }
 
+    private static QueryProductDetailsParams.Product inapp(String id) {
+        return QueryProductDetailsParams.Product.newBuilder()
+            .setProductId(id)
+            .setProductType(BillingClient.ProductType.INAPP)
+            .build();
+    }
+
     private void queryProduct() {
         QueryProductDetailsParams params = QueryProductDetailsParams.newBuilder()
-            .setProductList(Collections.singletonList(
-                QueryProductDetailsParams.Product.newBuilder()
-                    .setProductId(PRODUCT_ID)
-                    .setProductType(BillingClient.ProductType.INAPP)
-                    .build()))
+            .setProductList(java.util.Arrays.asList(inapp(PRODUCT_ID), inapp(EMPLOYER_ID)))
             .build();
         client.queryProductDetailsAsync(params, (result, details) -> {
             List<ProductDetails> list = details != null ? details.getProductDetailsList() : null;
-            if (result.getResponseCode() == BillingClient.BillingResponseCode.OK && list != null && !list.isEmpty()) {
-                product = list.get(0);
-                ProductDetails.OneTimePurchaseOfferDetails offer = product.getOneTimePurchaseOfferDetails();
-                if (offer != null) price = offer.getFormattedPrice();
+            if (result.getResponseCode() == BillingClient.BillingResponseCode.OK && list != null) {
+                for (ProductDetails d : list) {
+                    ProductDetails.OneTimePurchaseOfferDetails offer = d.getOneTimePurchaseOfferDetails();
+                    String fp = offer != null ? offer.getFormattedPrice() : "";
+                    if (PRODUCT_ID.equals(d.getProductId())) { product = d; price = fp; }
+                    else if (EMPLOYER_ID.equals(d.getProductId())) { employerProduct = d; price2 = fp; }
+                }
             } else {
-                Log.w(TAG, "product not found: " + result.getDebugMessage());
+                Log.w(TAG, "products not found: " + result.getDebugMessage());
             }
             write();
             if (buyWhenReady) {
@@ -144,19 +158,15 @@ public class KierOBilling implements PurchasesUpdatedListener {
             QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build(),
             (result, purchases) -> {
                 if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) {
-                    boolean found = false;
                     for (Purchase p : purchases) {
-                        if (p.getProducts().contains(PRODUCT_ID)
-                            && p.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
-                            found = true;
-                            acknowledge(p);
-                        }
+                        if (p.getPurchaseState() != Purchase.PurchaseState.PURCHASED) continue;
+                        // Zakup raz potwierdzony nie jest cofany przez chwilowy brak danych.
+                        if (p.getProducts().contains(PRODUCT_ID)) { owned = true; acknowledge(p); }
+                        if (p.getProducts().contains(EMPLOYER_ID)) { employer = true; acknowledge(p); }
                     }
-                    // Zakup raz potwierdzony nie jest cofany przez chwilowy brak danych.
-                    if (found) owned = true;
                     if (restoreRequested) {
                         restoreRequested = false;
-                        status = owned ? "ok" : "notfound";
+                        status = (owned || employer) ? "ok" : "notfound";
                     }
                 } else if (restoreRequested) {
                     restoreRequested = false;
@@ -166,15 +176,23 @@ public class KierOBilling implements PurchasesUpdatedListener {
             });
     }
 
+    private boolean ownsWanted() {
+        return EMPLOYER_ID.equals(buyId) ? employer : owned;
+    }
+
+    private ProductDetails wanted() {
+        return EMPLOYER_ID.equals(buyId) ? employerProduct : product;
+    }
+
     private void buy() {
-        if (owned) {
+        if (ownsWanted()) {
             status = "ok";
             write();
             return;
         }
         status = "buying";
         write();
-        if (client == null || !client.isReady() || product == null) {
+        if (client == null || !client.isReady() || wanted() == null) {
             buyWhenReady = true;
             connect();
             return;
@@ -183,6 +201,7 @@ public class KierOBilling implements PurchasesUpdatedListener {
     }
 
     private void launchFlow() {
+        ProductDetails product = wanted();
         if (product == null) {
             status = "error";
             write();
@@ -197,9 +216,8 @@ public class KierOBilling implements PurchasesUpdatedListener {
         BillingResult result = client.launchBillingFlow(activity, params);
         int code = result.getResponseCode();
         if (code == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
-            owned = true;
             status = "ok";
-            write();
+            refreshPurchases();
         } else if (code != BillingClient.BillingResponseCode.OK) {
             Log.w(TAG, "launch failed: " + result.getDebugMessage());
             status = "error";
@@ -212,9 +230,12 @@ public class KierOBilling implements PurchasesUpdatedListener {
         int code = result.getResponseCode();
         if (code == BillingClient.BillingResponseCode.OK && purchases != null) {
             for (Purchase p : purchases) {
-                if (!p.getProducts().contains(PRODUCT_ID)) continue;
+                boolean isDriver = p.getProducts().contains(PRODUCT_ID);
+                boolean isEmployer = p.getProducts().contains(EMPLOYER_ID);
+                if (!isDriver && !isEmployer) continue;
                 if (p.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
-                    owned = true;
+                    if (isDriver) owned = true;
+                    if (isEmployer) employer = true;
                     status = "ok";
                     acknowledge(p);
                 } else if (p.getPurchaseState() == Purchase.PurchaseState.PENDING) {
@@ -224,7 +245,6 @@ public class KierOBilling implements PurchasesUpdatedListener {
         } else if (code == BillingClient.BillingResponseCode.USER_CANCELED) {
             status = "cancel";
         } else if (code == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
-            owned = true;
             status = "ok";
             refreshPurchases();
         } else {
@@ -252,7 +272,9 @@ public class KierOBilling implements PurchasesUpdatedListener {
         seq++;
         String text = "owned=" + (owned ? "1" : "0") + "\n"
             + "status=" + status + "\n"
+            + "employer=" + (employer ? "1" : "0") + "\n"
             + "price=" + (price == null ? "" : price) + "\n"
+            + "price2=" + (price2 == null ? "" : price2) + "\n"
             + "seq=" + seq + "\n"
             // KierO: jezyk i kraj telefonu (pierwszy start: jezyk aplikacji = jezyk telefonu)
             + "lang=" + java.util.Locale.getDefault().getLanguage() + "\n"

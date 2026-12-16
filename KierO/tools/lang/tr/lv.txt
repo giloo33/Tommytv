@@ -718,3 +718,22 @@
 718|Tavi dati tiek glabāti tikai šajā tālrunī.
 719|NEPELNA
 720|Privātuma politika
+721|Darba devēja režīms
+722|Pirkt darba devēja režīmu
+723|Darba devēja režīms · izmēģinājums: %d d.
+724|Darba devēja režīms · izmēģinājums: %d d.
+725|nopirkts
+726|nav sākts
+727|izmēģinājums beidzies
+728|%d izmēģinājuma d.
+729|%d izmēģinājuma d.
+730|Darba devēja režīma izmēģinājums ir beidzies
+731|KierO darba devēja režīms
+732|Iegādājieties darba devēja režīmu, lai to turpinātu lietot.
+733|Jums vēl ir %d d. bezmaksas darba devēja režīma.
+734|Jums vēl ir %d d. bezmaksas darba devēja režīma.
+735|Pāriet uz vadītāja režīmu
+736|Pāriet uz darba devēja režīmu
+737|Jūs saņemat 7 dienas bezmaksas darba devēja režīma. Pēc tam režīms tiks bloķēts – to varēsiet iegādāties par %s.
+738|Sākt 7 dienas
+739|Licence

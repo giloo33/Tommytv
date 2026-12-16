@@ -180,6 +180,19 @@ function setup()
         welcome=settings and "role" or "lang"
         screen="Witaj"
     end
+    -- T: licencja liczy próbę trybu, w którym jesteśmy; z ekranu zakupu można przejść do drugiego trybu.
+    if LOVE_LICENSE and LOVE_LICENSE.setMode then
+        LOVE_LICENSE.setMode(profile.role)
+        LOVE_LICENSE.onSwitch=function(role)
+            if role=="employer" and not K.empData().company:find("%S") then
+                profile.role="driver" welcome,screen="employer","Witaj"
+            else
+                K.switchRole(role)
+                -- bez imienia kierowcy: od razu formularz kierowcy, nie wybór trybu
+                if role=="driver" and welcome=="role" then welcome="driver" end
+            end
+        end
+    end
 end
 
 local function box(x,y,w,h,c,r)
@@ -4432,6 +4445,11 @@ local function drawProfile(top)
                 end},
                 {"Tryb: Pracodawca",function()
                     leaveProfile()
+                    -- T: przed pierwszym wejściem okno o 7 dniach za darmo.
+                    if LOVE_LICENSE and LOVE_LICENSE.empStarted and not LOVE_LICENSE.empStarted() then
+                        K.empTrialAsk=true
+                        return
+                    end
                     if K.empData().company:find("%S") then K.switchRole("employer")
                     else welcome,screen="employer","Witaj" end
                 end},
@@ -4444,12 +4462,7 @@ local function drawProfile(top)
                 centeredButton(18+((i-1)%2)*182,top-472-math.floor((i-1)/2)*51,172,b[1],b[3] or settingsShade,b[2])
             end
             -- Android (LÖVE): okres próbny i zakup pełnej wersji.
-            if LOVE_LICENSE and not LOVE_LICENSE.owned() then
-                centeredButton(18,top-625,354,LOVE_LICENSE.label(),blue,function()
-                    leaveProfile()
-                    LOVE_LICENSE.open()
-                end)
-            end
+            K.drawLicenseRow(top-625,leaveProfile)
             centeredButton(18,K.footerY(),354,"Wróć",card,K.goHome)
         end
     end
@@ -4878,6 +4891,52 @@ end
 function K.setFirmRemind(ids)
     storage.project["kiero-firm-remind"]=ids
     storage.project:flush()
+end
+-- T: licencja w Profilu – przycisk zakupu bieżącego trybu i oba liczniki pod nim.
+function K.drawLicenseRow(y,before)
+    local L=LOVE_LICENSE
+    if not (L and L.counters) then return end
+    -- jeden baton 43 px: u góry zakup bieżącego trybu, pod spodem oba liczniki
+    local a,b=L.counters()
+    local t=a.."  ·  "..b
+    local buy=not L.owned()
+    box(18,y,354,43,buy and blue or settingsShade,9)
+    local title=buy and L.label() or T("Licencja")
+    style.font("HelveticaNeue-Bold") style.fontSize(13)
+    label(title,195-textSize(title)/2,y+23,13,white,true)
+    style.font("HelveticaNeue") style.fontSize(10.5)
+    label(t,195-textSize(t)/2,y+7,10.5,white)
+    if buy then
+        target(18,y,354,43,function()
+            if before then before() end
+            L.open()
+        end)
+    end
+end
+-- T: pierwsze dotknięcie „Tryb: Pracodawca” – 7 dni za darmo.
+function K.drawEmpTrialAsk(top)
+    hits={}
+    local function no() K.empTrialAsk=nil end
+    K.overlayBegin()
+    style.fill(0,0,0,155)
+    rect(0,0,390,designHeight)
+    local py=top-430
+    box(18,py,354,196,ink)
+    label("Tryb pracodawcy",34,py+160,19,white,true)
+    local price=LOVE_LICENSE.price("employer")
+    if price=="" then price="19,99 zł" end
+    K.noticeBox(30,py+148,330,TF("Dostajesz 7 dni trybu pracodawcy za darmo. Potem tryb zostanie zablokowany – możesz go kupić za %s.",price))
+    local half=(330-10)/2
+    centeredButton(30,py+15,half,"Wróć",card,no)
+    centeredButton(40+half,py+15,half,"Rozpocznij 7 dni",blue,function()
+        K.empTrialAsk=nil
+        if K.empData().company:find("%S") then K.switchRole("employer")
+        else
+            LOVE_LICENSE.startEmployer()
+            welcome,screen="employer","Witaj"
+        end
+    end)
+    K.overlayEnd(no)
 end
 function K.drawFirmAsk(top)
     hits={}
@@ -7223,6 +7282,7 @@ function K.drawEmployerProfile(top)
     for i,b in ipairs(buttons) do
         centeredButton(18+((i-1)%2)*182,top-260-math.floor((i-1)/2)*51,172,b[1],b[3] or settingsShade,b[2])
     end
+    K.drawLicenseRow(top-440)
     centeredButton(18,K.footerY(),354,"Wróć",card,K.goHome)
 end
 -- ===== Pierwszy start: język → informacja → rola → formularz =====
@@ -7300,6 +7360,10 @@ function K.drawWelcomeInfo(top)
     end
     centeredButton(36,y+18,318,"OK",blue,function() welcome="role" end)
 end
+function K.empPrice()
+    local p=LOVE_LICENSE and LOVE_LICENSE.price and LOVE_LICENSE.price("employer") or ""
+    return p~="" and p or "19,99 zł"
+end
 function K.drawWelcomeRole(top)
     local y=designHeight/2-170
     K.welcomeLogo(y+340+50)
@@ -7314,7 +7378,7 @@ function K.drawWelcomeRole(top)
     if price=="" then price="9,99 zł" end
     local roles={
         {"Kierowca",blue,TF("14 dni za darmo, potem %s jednorazowo",price),function() welcome="driver" end},
-        {"Pracodawca",{255,226,120},TF("7 dni za darmo, potem %s jednorazowo","19,99 zł"),function() welcome="employer" end},
+        {"Pracodawca",{255,226,120},TF("7 dni za darmo, potem %s jednorazowo",K.empPrice()),function() welcome="employer" end},
     }
     for i,r in ipairs(roles) do
         local by=y+158-(i-1)*112
@@ -7333,6 +7397,8 @@ end
 
 -- Przełączenie trybu (Profil): dane obu trybów zostają.
 function K.switchRole(role)
+    -- T: pierwsze wejście w tryb pracodawcy uruchamia jego 7 dni próby.
+    if role=="employer" and LOVE_LICENSE and LOVE_LICENSE.startEmployer then LOVE_LICENSE.startEmployer() end
     profile.role=role
     profile.welcomeDone=true
     storage.project["driver-profile"]=profile
@@ -8015,6 +8081,7 @@ function draw()
     if K.beforeAsk then K.drawBeforeAsk(top) end
     if K.firmAsk then K.drawFirmAsk(top) end
     if K.aboutOpen then K.drawAbout(top) end
+    if K.empTrialAsk then K.drawEmpTrialAsk(top) end
     if profile.helloPending and (screen=="Pulpit" or screen=="Pulpit firmy") and not welcome then K.drawHello(top) end
     if K.toast then
         K.toast.at=K.toast.at or os.time()

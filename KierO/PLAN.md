@@ -292,7 +292,7 @@ Przyciski (od góry):
    - kierowca: Imię, pod spodem Nazwisko, przycisk Dalej / Rozpocznij,
    - pracodawca: Imię, Nazwisko i Nazwa firmy na jednym ekranie; nazwa firmy wyświetla się na Pulpicie firmy (jak teraz).
 
-## T. Rozdzielenie trybów Kierowca / Pracodawca – dwie licencje (16.12.2026) – projekt, do ustalenia
+## T. Rozdzielenie trybów Kierowca / Pracodawca – dwie licencje (16.12.2026) – WPROWADZONE v27
 Dziś: jedna licencja `full_version` (9,99, 14 dni próby) i wolne przełączanie trybu w Profilu („Tryb: Pracodawca / Kierowca”).
 Propozycja:
 1. Dwa produkty w Google Play (Zarabianie → Produkty w aplikacji):
@@ -320,6 +320,10 @@ Pytania:
     ekran zakupu z dodatkowym przyciskiem „Przejdź do trybu kierowcy / pracodawcy” (żeby nie utknąć).
   - USTALONE: w Profilu oba liczniki, np. „Kierowca: 12 dni próby · Pracodawca: 7 dni próby” / „kupione”.
 - T: w v15 tylko ekran wyboru roli z cenami (14 dni / 9,99 i 7 dni / 19,99). Rozdział licencji i 7 dni pracodawcy – jeszcze nie (cena 19,99 na razie wpisana na stałe, produkt employer_version trzeba utworzyć w Play Console).
+- v27 WPROWADZONE: KierOBilling.java obsługuje `full_version` i `employer_version` (ceny obu z Google Play),
+  osobne 7 dni pracodawcy w license.json (empFirst), okno „Rozpocznij 7 dni”, ekran zakupu trybu pracodawcy,
+  przycisk „Przejdź do trybu kierowcy/pracodawcy”, w Profilu baton z oboma licznikami (obie role),
+  kod dostępu odblokowuje oba tryby. W Play Console trzeba utworzyć produkt `employer_version` (19,99 zł).
 
 ## U. Notatki – poprawki (16.12.2026) – WPROWADZONE v16
 1. **Okno „Przed wyjazdem”** (przy starcie aplikacji i przy starcie trasy): dziś dotknięcie notatki od razu ją odhacza i notatka znika z listy (łatwo przypadkiem). Ma być: dotknięcie tylko zaznacza (ptaszek, można odznaczyć), notatka zostaje na liście. Dopiero po **Dalej / OK** zaznaczone znikają (zrobione) i już się nie pokazują; niezaznaczone zostają na następny raz.

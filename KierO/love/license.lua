@@ -1,10 +1,13 @@
--- license.lua | 2026-12-14
+-- license.lua | 2026-12-16
 -- KierO by Tomasz Ortyl
 -- LOVE PORT | 14 dni pelnej wersji od pierwszego uruchomienia, potem jednorazowy zakup
 -- "full_version" w Google Play (KierOBilling.java). Dane uzytkownika zostaja zawsze.
 -- Stan: license.json w katalogu zapisu (first = pierwsze uruchomienie, last = najpozniejsza
 -- widziana data, zeby cofniecie zegara nie wydluzalo proby, owned = kupione).
--- Java zapisuje wynik platnosci do billing.txt (owned, status, price, seq).
+-- Java zapisuje wynik platnosci do billing.txt (owned, employer, status, price, price2, seq).
+-- T: dwa tryby. Kierowca: 14 dni od pierwszego uruchomienia, potem "full_version".
+-- Pracodawca: osobne 7 dni od pierwszego wejscia (empFirst), potem "employer_version"
+-- (zakup pracodawcy odblokowuje tez tryb kierowcy). Kod dostepu odblokowuje oba.
 
 local json = require("json")
 local lg = love.graphics
@@ -12,11 +15,14 @@ local lfs = love.filesystem
 
 local L = {}
 local TRIAL_DAYS = 14
+local EMP_DAYS = 7
 local FILE = "license.json"
 local android = love.system.getOS() == "Android"
 
 local state = { first = nil, last = nil, owned = false }
-local billing = { status = "idle", price = "", seq = -1 }
+local billing = { status = "idle", price = "", price2 = "", seq = -1 }
+local mode = "driver"   -- tryb, ktorego dotyczy ekran zakupu
+L.onSwitch = nil       -- function(role): przejscie do drugiego trybu (ustawia Main.lua)
 local pollClock = 0
 L.visible = false      -- ekran zakupu na wierzchu
 L.closable = true      -- w okresie probnym mozna zamknac
@@ -35,10 +41,12 @@ local function save()
     lfs.write(FILE, json.encode(state))
 end
 
-local function request(cmd)
+local function request(cmd, product)
     if not android then return false end
     local dir = lfs.getSaveDirectory()
-    local ok = pcall(love.system.openURL, "kiero://billing/" .. cmd .. "?dir=" .. dir)
+    local url = "kiero://billing/" .. cmd .. "?dir=" .. dir
+    if product then url = url .. "&product=" .. product end
+    local ok = pcall(love.system.openURL, url)
     return ok
 end
 
@@ -52,21 +60,46 @@ function L.load()
     -- test na komputerze: KIERO_TRIAL_USED=15 (tyle dni proby juz minelo)
     local used = tonumber(os.getenv("KIERO_TRIAL_USED") or "")
     if used then state = { first = now - used * 86400, last = now, owned = false } end
+    -- KIERO_EMP_USED=8 (tyle dni proby pracodawcy juz minelo)
+    local eu = tonumber(os.getenv("KIERO_EMP_USED") or "")
+    if eu then state.empFirst = now - eu * 86400 state.employer = false end
     if not state.first then state.first = now end
     state.last = math.max(state.last or now, now)
     save()
     request("init")
 end
 
-function L.owned() return state.owned == true end
+function L.setMode(m) mode = (m == "employer") and "employer" or "driver" end
+function L.mode() return mode end
 
-function L.daysLeft()
+-- kupione dla trybu m (domyslnie biezacego)
+function L.ownedMode(m)
+    m = m or mode
+    if m == "employer" then return state.employer == true end
+    return state.owned == true or state.employer == true
+end
+function L.owned() return L.ownedMode(mode) end
+
+function L.empStarted() return state.empFirst ~= nil or state.employer == true end
+function L.startEmployer()
+    if state.empFirst then return end
+    state.empFirst = math.max(os.time(), state.last or 0)
+    save()
+end
+
+function L.daysLeft(m)
+    m = m or mode
     local now = math.max(os.time(), state.last or 0)
+    if m == "employer" then
+        if not state.empFirst then return EMP_DAYS end
+        return math.max(0, EMP_DAYS - math.floor((now - state.empFirst) / 86400))
+    end
     local used = math.floor((now - state.first) / 86400)
     return math.max(0, TRIAL_DAYS - used)
 end
 
-function L.expired() return not L.owned() and L.daysLeft() <= 0 end
+function L.expiredMode(m) return not L.ownedMode(m) and L.daysLeft(m) <= 0 end
+function L.expired() return L.expiredMode(mode) end
 
 -- tłumaczenia z Lang.lua (projekt Codea); przed jego wczytaniem po polsku
 local function tr(s) return T and T(s) or s end
@@ -78,8 +111,25 @@ end
 -- napis na przycisku w Profilu
 function L.label()
     local n = L.daysLeft()
+    if mode == "employer" then
+        if n <= 0 then return tr("Kup tryb pracodawcy") end
+        return trp(n, "Tryb pracodawcy · próba: %d dzień", "Tryb pracodawcy · próba: %d dni", "Tryb pracodawcy · próba: %d dni")
+    end
     if n <= 0 then return tr("Kup pełną wersję") end
     return trp(n, "Pełna wersja · próba: %d dzień", "Pełna wersja · próba: %d dni", "Pełna wersja · próba: %d dni")
+end
+
+-- stan jednego trybu do Profilu: "kupione" / "12 dni próby" / "próba minęła"
+local function counter(m)
+    if L.ownedMode(m) then return tr("kupione") end
+    if m == "employer" and not L.empStarted() then return tr("nie rozpoczęta") end
+    local n = L.daysLeft(m)
+    if n <= 0 then return tr("próba minęła") end
+    return trp(n, "%d dzień próby", "%d dni próby", "%d dni próby")
+end
+-- dwa liczniki do Profilu
+function L.counters()
+    return tr("Kierowca") .. ": " .. counter("driver"), tr("Pracodawca") .. ": " .. counter("employer")
 end
 
 -- tekst pod logo na ekranie startowym
@@ -90,7 +140,8 @@ function L.splashNote()
     return trp(n, "Wersja próbna · został %d dzień", "Wersja próbna · zostały %d dni", "Wersja próbna · zostało %d dni")
 end
 
-function L.open()
+function L.open(m)
+    if m then L.setMode(m) end
     L.visible = true
     L.closable = not L.expired()
     request("init")
@@ -104,11 +155,16 @@ local function poll()
     if seq == billing.seq then return end
     billing.seq = seq
     billing.status = text:match("status=([%w_]+)") or billing.status
-    billing.price = text:match("price=([^\n]*)") or billing.price
+    billing.price = text:match("\nprice=([^\n]*)") or billing.price
+    billing.price2 = text:match("price2=([^\n]*)") or billing.price2
     billing.lang = text:match("lang=([%a]+)") or billing.lang
     billing.country = text:match("country=([%a]+)") or billing.country
     if text:match("owned=1") and not state.owned then
         state.owned = true
+        save()
+    end
+    if text:match("employer=1") and not state.employer then
+        state.employer = true
         save()
     end
 end
@@ -122,7 +178,7 @@ function L.update(dt)
         local now = os.time()
         if now > (state.last or 0) + 60 then state.last = now save() end
     end
-    if state.owned then L.visible = false end
+    if L.owned() then L.visible = false end
     if L.expired() then L.visible = true L.closable = false end
 end
 
@@ -133,7 +189,10 @@ function L.systemLanguage()
     if not billing.lang then poll() end
     return billing.lang and billing.lang:lower() or nil
 end
-function L.price() return billing.price or "" end
+function L.price(m)
+    if m == "employer" then return billing.price2 or "" end
+    return billing.price or ""
+end
 function L.blocking() return L.visible end
 function L.editing() return L.visible and L.codeEntry end
 
@@ -204,16 +263,22 @@ function L.draw(W, H, safeTop, safeBottom)
     y = y + logo:getHeight() * sc + 44 * u
 
     local expired = L.expired()
-    local title = tr(expired and "Okres próbny minął" or "Pełna wersja KierO")
+    local emp = mode == "employer"
+    local title = tr(expired and (emp and "Okres próbny trybu pracodawcy minął" or "Okres próbny minął")
+        or (emp and "Tryb pracodawcy KierO" or "Pełna wersja KierO"))
     y = y + wrapCenter(font("bold", 24 * u), title, cx, y, cw, { 1, 1, 1, 1 }) + 14 * u
     local body
     if expired then
         body = tr("Twoje trasy, rozliczenia, notatki i dokumenty są bezpiecznie zapisane.") .. " "
-            .. tr("Kup pełną wersję, aby dalej korzystać z KierO.")
+            .. tr(emp and "Kup tryb pracodawcy, aby dalej z niego korzystać." or "Kup pełną wersję, aby dalej korzystać z KierO.")
     else
         local d = L.daysLeft()
-        body = trp(d, "Masz jeszcze %d dzień pełnej wersji za darmo.", "Masz jeszcze %d dni pełnej wersji za darmo.", "Masz jeszcze %d dni pełnej wersji za darmo.")
-            .. " " .. tr("Jednorazowy zakup – bez abonamentu, na zawsze.")
+        if emp then
+            body = trp(d, "Masz jeszcze %d dzień trybu pracodawcy za darmo.", "Masz jeszcze %d dni trybu pracodawcy za darmo.", "Masz jeszcze %d dni trybu pracodawcy za darmo.")
+        else
+            body = trp(d, "Masz jeszcze %d dzień pełnej wersji za darmo.", "Masz jeszcze %d dni pełnej wersji za darmo.", "Masz jeszcze %d dni pełnej wersji za darmo.")
+        end
+        body = body .. " " .. tr("Jednorazowy zakup – bez abonamentu, na zawsze.")
     end
     y = y + wrapCenter(font("regular", 15 * u), body, cx + 8 * u, y, cw - 16 * u, { 0.92, 0.9, 1, 0.92 }) + 34 * u
 
@@ -249,6 +314,7 @@ function L.draw(W, H, safeTop, safeBottom)
         buttons[#buttons + 1] = { x = cx + half + 10 * u, y = y, w = half, h = bh2, action = function()
             if checkCode(keyboard.text) then
                 state.owned = true
+                state.employer = true
                 save()
                 L.codeEntry = false codeError = nil
                 keyboard.hide()
@@ -265,17 +331,18 @@ function L.draw(W, H, safeTop, safeBottom)
 
     -- przycisk Kup
     local bh = 54 * u
-    local price = billing.price ~= "" and (" · " .. billing.price) or ""
+    local pr = L.price(mode)
+    local price = pr ~= "" and (" · " .. pr) or ""
     lg.setColor(21 / 255, 142 / 255, 242 / 255, 1)
     lg.rectangle("fill", cx, y, cw, bh, 12 * u, 12 * u, 24)
     local f = font("bold", 17 * u)
     lg.setFont(f)
     lg.setColor(1, 1, 1, 1)
-    local t = tr("Kup pełną wersję") .. price
+    local t = tr(emp and "Kup tryb pracodawcy" or "Kup pełną wersję") .. price
     lg.print(t, math.floor(cx + (cw - f:getWidth(t)) / 2 + 0.5), math.floor(y + (bh - f:getHeight()) / 2 + 0.5))
     buttons[#buttons + 1] = { x = cx, y = y, w = cw, h = bh, action = function()
         billing.status = "buying"
-        if not request("buy") then billing.status = "error" end
+        if not request("buy", emp and "employer_version" or nil) then billing.status = "error" end
     end }
     y = y + bh + 12 * u
 
@@ -296,6 +363,24 @@ function L.draw(W, H, safeTop, safeBottom)
 
     local st = statusText()
     if st then y = y + wrapCenter(font("regular", 13 * u), st, cx, y, cw, { 1, 1, 1, 0.8 }) + 10 * u end
+
+    -- przejscie do drugiego trybu, gdy ten jest zablokowany, a drugi dziala
+    local other = emp and "driver" or "employer"
+    if expired and L.onSwitch and not L.expiredMode(other) and (other == "driver" or L.empStarted()) then
+        local sh = 44 * u
+        lg.setColor(1, 1, 1, 0.16)
+        lg.rectangle("fill", cx, y, cw, sh, 12 * u, 12 * u, 24)
+        f = font("bold", 14 * u)
+        lg.setFont(f)
+        lg.setColor(1, 1, 1, 1)
+        t = tr(emp and "Przejdź do trybu kierowcy" or "Przejdź do trybu pracodawcy")
+        lg.print(t, math.floor(cx + (cw - f:getWidth(t)) / 2 + 0.5), math.floor(y + (sh - f:getHeight()) / 2 + 0.5))
+        buttons[#buttons + 1] = { x = cx, y = y, w = cw, h = sh, action = function()
+            L.visible = false
+            L.onSwitch(other)
+        end }
+        y = y + sh + 18 * u
+    end
 
     -- kod dostepu (np. dla recenzentow Google Play)
     f = font("regular", 14 * u)

@@ -718,3 +718,22 @@
 718|Os seus dados ficam guardados só neste telefone.
 719|NÃO GANHA
 720|Política de privacidade
+721|Modo empregador
+722|Comprar modo empregador
+723|Modo empregador · teste: %d dia
+724|Modo empregador · teste: %d dias
+725|comprado
+726|não iniciado
+727|teste terminado
+728|%d dia de teste
+729|%d dias de teste
+730|O teste do modo empregador terminou
+731|Modo empregador KierO
+732|Compre o modo empregador para continuar a usá-lo.
+733|Ainda tem %d dia grátis do modo empregador.
+734|Ainda tem %d dias grátis do modo empregador.
+735|Ir para o modo motorista
+736|Ir para o modo empregador
+737|Recebe 7 dias grátis do modo empregador. Depois o modo será bloqueado – pode comprá-lo por %s.
+738|Começar 7 dias
+739|Licença

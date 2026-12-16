@@ -718,3 +718,22 @@
 718|I tuoi dati sono salvati solo su questo telefono.
 719|NON GUADAGNA
 720|Informativa sulla privacy
+721|Modalità datore di lavoro
+722|Acquista modalità datore
+723|Modalità datore · prova: %d giorno
+724|Modalità datore · prova: %d giorni
+725|acquistato
+726|non iniziato
+727|prova terminata
+728|%d giorno di prova
+729|%d giorni di prova
+730|La prova della modalità datore è terminata
+731|Modalità datore KierO
+732|Acquista la modalità datore per continuare a usarla.
+733|Hai ancora %d giorno gratuito della modalità datore.
+734|Hai ancora %d giorni gratuiti della modalità datore.
+735|Passa alla modalità autista
+736|Passa alla modalità datore
+737|Ricevi 7 giorni gratuiti della modalità datore. Poi la modalità verrà bloccata – puoi acquistarla per %s.
+738|Inizia 7 giorni
+739|Licenza

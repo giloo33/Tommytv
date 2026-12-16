@@ -718,3 +718,22 @@
 718|Jūsų duomenys saugomi tik šiame telefone.
 719|NEUŽDIRBA
 720|Privatumo politika
+721|Darbdavio režimas
+722|Pirkti darbdavio režimą
+723|Darbdavio režimas · bandymas: %d d.
+724|Darbdavio režimas · bandymas: %d d.
+725|nupirkta
+726|nepradėta
+727|bandymas baigėsi
+728|%d bandymo d.
+729|%d bandymo d.
+730|Darbdavio režimo bandomasis laikotarpis baigėsi
+731|KierO darbdavio režimas
+732|Nusipirkite darbdavio režimą, kad galėtumėte toliau juo naudotis.
+733|Dar turite %d d. nemokamo darbdavio režimo.
+734|Dar turite %d d. nemokamo darbdavio režimo.
+735|Pereiti į vairuotojo režimą
+736|Pereiti į darbdavio režimą
+737|Gaunate 7 dienas nemokamo darbdavio režimo. Vėliau režimas bus užblokuotas – galėsite jį nusipirkti už %s.
+738|Pradėti 7 dienas
+739|Licencija

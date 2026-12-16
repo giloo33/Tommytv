@@ -718,3 +718,22 @@
 718|Deine Daten werden nur auf diesem Telefon gespeichert.
 719|VERDIENT NICHT
 720|Datenschutzerklärung
+721|Arbeitgebermodus
+722|Arbeitgebermodus kaufen
+723|Arbeitgebermodus · Test: %d Tag
+724|Arbeitgebermodus · Test: %d Tage
+725|gekauft
+726|nicht gestartet
+727|Test beendet
+728|%d Testtag
+729|%d Testtage
+730|Testzeitraum des Arbeitgebermodus ist abgelaufen
+731|KierO Arbeitgebermodus
+732|Kaufe den Arbeitgebermodus, um ihn weiter zu nutzen.
+733|Du hast noch %d Tag Arbeitgebermodus gratis.
+734|Du hast noch %d Tage Arbeitgebermodus gratis.
+735|Zum Fahrermodus
+736|Zum Arbeitgebermodus
+737|Du bekommst 7 Tage Arbeitgebermodus gratis. Danach wird der Modus gesperrt – du kannst ihn für %s kaufen.
+738|7 Tage starten
+739|Lizenz
