@@ -452,6 +452,8 @@ Pytania:
 - BŁĄD (sprawdzone w kodzie): kierowca w domu → AUTO „Zmień” → wybór wolnego auta zapisywał się do
   ogólnego „ostatnio wybranego auta”, a nie do kierowcy – dlatego wracało stare auto.
   Poprawka: wybrane auto zapisuje się u tego kierowcy (i zdejmuje się z innego kierowcy w domu, jeśli tam było).
+  Dotyczy też nowego kierowcy bez auta (AUTO „Wybierz auto” → dotknięcie auta nic nie robi – potwierdzone przez użytkownika)
+  oraz auta dodanego przyciskiem „+ Dodaj auto” w tym oknie.
 - Nowa pozycja na górze listy aut (Zmień auto): „Brak auta”.
   - kierowca w domu → zdejmuje przypisane auto;
   - kierowca w trasie → od wybranego dnia jedzie bez auta (auto się zwalnia dla innych).
