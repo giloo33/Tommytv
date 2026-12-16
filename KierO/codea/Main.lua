@@ -2543,9 +2543,10 @@ function K.carsSorted()
     for _,car in ipairs(K.carData().list) do list[#list+1]=car end
     local current=K.carKey(K.tripCar(activeTrip) or "")
     table.sort(list,function(a,b)
+        -- Auto bieżącej trasy na górze, reszta alfabetycznie po rejestracji.
         local ca,cb=K.carKey(a.reg)==current,K.carKey(b.reg)==current
         if ca~=cb then return ca end
-        return (a.used or 0)>(b.used or 0)
+        return K.carKey(a.reg)<K.carKey(b.reg)
     end)
     return list
 end
@@ -5735,6 +5736,7 @@ function K.loadDriver(d)
     historyScroll.offset,historyScroll.drag=0,nil
 end
 function K.openDriver(d)
+    K.firmMenuOpen=nil
     K.loadDriver(d)
     menu,K.carView,K.settleBack=false,nil,nil
     screen="Pulpit"
@@ -6161,12 +6163,13 @@ end
 function K.firmTrips()
     local list={}
     local today=todayNoon()
-    for _,d in ipairs(K.sortedDrivers(true)) do
+    -- rank: kolejność kierowców z kafelków (ten sam dzień startu → wyżej ten, kto wyżej na kafelkach).
+    for rank,d in ipairs(K.sortedDrivers(true)) do
         local st=storage.project[K.tripsKey(d)]
         if type(st)=="table" then
-            if st.active and st.active.start then list[#list+1]={d=d,trip=st.active,active=true,to=today} end
+            if st.active and st.active.start then list[#list+1]={d=d,trip=st.active,active=true,to=today,rank=rank} end
             for _,t in ipairs(st.history or {}) do
-                if t.start then list[#list+1]={d=d,trip=t,to=t.finish or today} end
+                if t.start then list[#list+1]={d=d,trip=t,to=t.finish or today,rank=rank} end
             end
         end
     end
@@ -6179,6 +6182,7 @@ function K.firmTrips()
         if mode=="driver" then ka,kb=nameOf(a),nameOf(b)
         elseif mode=="reg" then ka,kb=regOf(a),regOf(b) end
         if ka and ka~=kb then if rev then return ka>kb end return ka<kb end
+        if a.trip.start==b.trip.start then return a.rank<b.rank end
         if rev and mode=="date" then return a.trip.start<b.trip.start end
         return a.trip.start>b.trip.start
     end)
@@ -6253,6 +6257,7 @@ function K.drawFirmSettlements(top)
     for _,r in ipairs(K.firmTrips()) do list[#list+1]=r end
     table.sort(list,function(a,b)
         if a.active~=b.active then return a.active==true end
+        if a.trip.start==b.trip.start then return a.rank<b.rank end
         return a.trip.start>b.trip.start
     end)
     local today=todayNoon()
@@ -7423,13 +7428,18 @@ local function drawMenu(top)
     }
     if K.isEmployer() then
         -- AC: grupa FIRMA na czerwono (nagłówek jaśniejszy), zawsze na samej górze (AA).
-        groups={{title="FIRMA",shade=routeRed,head={240,128,128},headInk=white,
-            items={"Pulpit firmy","Kierowcy","Trasy","Rozliczenia","Raporty","Auta","Karty","Notatki"}}}
+        local firmGroup={title="FIRMA",shade=routeRed,head={240,128,128},headInk=white,
+            items={"Pulpit firmy","Kierowcy","Trasy","Rozliczenia","Raporty","Auta","Karty","Notatki"}}
+        groups={firmGroup}
         if K.driver and not K.driver.firm and screen~="Pulpit firmy" then
+            -- W kierowcy: jego menu na górze, FIRMA na dole zwinięta (rozwija się dotknięciem nagłówka).
             local items={"Pulpit","Historia tras","Podsumowanie"}
             if not K.readOnly() then table.insert(items,2,activeTrip and "Koniec trasy" or "Start trasy") end
-            groups[#groups+1]={title=K.upperText(K.driverLabel(K.driver)),shade=ink,items=items}
-            groups[#groups+1]={title="NOTATKI",shade={35,45,68},items={memoScreen}}
+            groups={{title=K.upperText(K.driverLabel(K.driver)),shade=ink,items=items},
+                {title="NOTATKI",shade={35,45,68},items={memoScreen}}}
+            firmGroup.fold=true
+            if not K.firmMenuOpen then firmGroup.items={} end
+            groups[#groups+1]=firmGroup
         end
         groups[#groups+1]={title="USTAWIENIA",shade=settingsShade,items={"Profil"}}
     end
@@ -7440,6 +7450,16 @@ local function drawMenu(top)
     for _,group in ipairs(groups) do
         box(18,y-27,246,27,group.head or group.shade,8)
         label(group.title,29,y-20,10,group.headInk or muted,true)
+        if group.fold then
+            -- Zwinięta FIRMA: strzałka i dotknięcie nagłówka.
+            local open=#group.items>0
+            if open then
+                K.strokeLine(238,y-11,244,y-17,2.2,white) K.strokeLine(244,y-17,250,y-11,2.2,white)
+            else
+                K.strokeLine(242,y-8,248,y-14,2.2,white) K.strokeLine(248,y-14,242,y-20,2.2,white)
+            end
+            target(18,y-27,246,27,function() K.firmMenuOpen=not K.firmMenuOpen end)
+        end
         y = y-31
         for _,item in ipairs(group.items) do
             local firmNotes=K.driver and K.driver.firm and screen==memoScreen

@@ -422,3 +422,10 @@ Pytania:
 - Kolejność zapisana w danych firmy (przetrwa restart, jest w kopii zapasowej).
 - Nowy kierowca trafia na koniec. Na start (bez ręcznej kolejności) – alfabetycznie po nazwisku.
 - Ta sama kolejność obowiązuje na liście „Kierowcy” w menu (ustalone).
+
+## AF. Kolejność list i menu w kierowcy (16.12.2026) – WPROWADZONE v19
+- Trasy i Rozliczenia firmy: przy tym samym dniu startu wyżej ten kierowca, który jest wyżej na kafelkach.
+- Auta (kierowca i pracodawca): alfabetycznie po rejestracji; auto bieżącej trasy zostaje na górze.
+- Karty: alfabetycznie (było). Notatki: wg daty (było).
+- Menu pracodawcy w otwartym kierowcy: na górze menu kierowcy (nazwisko), potem Notatki,
+  niżej FIRMA zwinięta – dotknięcie nagłówka FIRMA rozwija/zwija jej pozycje. Na Pulpicie firmy FIRMA rozwinięta na górze.
