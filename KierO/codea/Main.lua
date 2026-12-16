@@ -2590,9 +2590,10 @@ function K.deleteCar(car)
 end
 
 -- Przegląd: ostrzeżenie 10 dni wcześniej i po terminie.
-function K.carWarning(car)
+-- raw=true: spisy (Auta, Karty, Dokumenty) – ramka świeci też po „Usuń ostrzeżenie”, aż do zmiany daty.
+function K.carWarning(car,raw)
     if not car or not car.inspection then return nil end
-    if car.ignored==car.inspection or car.snooze==os.date("%Y-%m-%d") then return nil end
+    if not raw and (car.ignored==car.inspection or car.snooze==os.date("%Y-%m-%d")) then return nil end
     local days=math.floor((car.inspection-todayNoon())/86400+0.5)
     if days<0 then return "expired",days end
     if days<=10 then return "soon",days end
@@ -2981,7 +2982,7 @@ function K.drawCarsScreen(top)
         local c=list[K.carsScroll.offset+i]
         local y=high-i*64
         local isCurrent=K.carKey(c.reg)==current
-        local state,days=K.carWarning(c)
+        local state,days=K.carWarning(c,true)
         if state then box(15,y+1,360,64,{235,64,64},16) end
         box(18,y+4,354,58,isCurrent and blue or ink)
         local lx=32
@@ -3108,7 +3109,7 @@ function K.drawCarView(top,car,footer)
         y=y-52
     end
     -- Przegląd.
-    local state,days=K.carWarning(car)
+    local state,days=K.carWarning(car,true)
     local h=state and 62 or 44
     box(18,y-h,354,h,ink)
     label(car.inspection and TF("Przegląd do %s",os.date("%d.%m.%Y",car.inspection)) or T("Przegląd: brak daty"),32,y-28,14,white,true)
@@ -3206,8 +3207,8 @@ function K.idAdd(kind)
     K.saveIds()
     return doc
 end
-function K.idWarning(doc)
-    if not doc.expiry or doc.ignored==doc.expiry then return nil end
+function K.idWarning(doc,raw)
+    if not doc.expiry or (not raw and doc.ignored==doc.expiry) then return nil end
     local days=math.floor((doc.expiry-todayNoon())/86400+0.5)
     if days<0 then return "expired",days end
     if days<=30 then return "soon",days end
@@ -3314,7 +3315,7 @@ function K.drawIdDocs(top)
     for i=1,math.min(visible,#list-K.idScroll.offset) do
         local doc=list[K.idScroll.offset+i]
         local y=high-i*58
-        local state,days=K.idWarning(doc)
+        local state,days=K.idWarning(doc,true)
         if state then box(15,y+1,360,58,{235,64,64},16) end
         box(18,y+4,354,52,ink)
         local name=K.idName(doc)
@@ -6101,7 +6102,7 @@ function K.drawCardsScreen(top)
     for i=1,math.min(visible,#list-K.cardsScroll.offset) do
         local c=list[K.cardsScroll.offset+i]
         local y=high-i*64
-        local state,days=K.idWarning(c)
+        local state,days=K.idWarning(c,true)
         if state then box(15,y+1,360,64,{235,64,64},16) end
         box(18,y+4,354,58,ink)
         label(shortenedNote(c.name,300,17,true),32,y+33,17,white,true)

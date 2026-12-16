@@ -253,3 +253,8 @@ Przyciski (od góry):
   2. Lista wszystkich wpisów trasy jeden pod drugim, po kolei według daty: data · kolorowa kropka (bonus, zaliczka, koszt do zwrotu, twój koszt, potrącenie – kolory jak w kalendarzu) · nazwa/opis · kwota (+ / –). Np. 5 bonusów, 3 zaliczki i potrącenia – każdy osobno.
   3. Na dole podsumowanie szczegółowe: dniówki, bonusy razem, potrącenia razem, suma zarobiona, zaliczki, koszty do zwrotu, do wypłaty.
   4. Długa lista się przewija; na dole „Wróć”.
+
+## P. Stała reguła ramek po „Usuń ostrzeżenie” (16.12.2026) – wprowadzone (do v15)
+- „Usuń ostrzeżenie” zdejmuje tylko wyskakujące okna, pasek „UWAGA!” i pozycję na liście „Ostrzeżenia”.
+- Czerwona ramka z napisem dalej świeci w spisach: Auta (lista i widok auta), Karty, Dokumenty – dopóki termin jest bliski lub minął. Gaśnie dopiero po zmianie daty na poprawną.
+- Jedna wspólna reguła dla aut, kart i dokumentów.
