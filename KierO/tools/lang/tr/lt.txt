@@ -591,3 +591,32 @@
 591|PAKROVIMO FOTO
 592|IŠKROVIMO FOTO
 593|✓ Išsaugota
+594|Ištrinti automobilius
+595|Ištrinti %d automobilį?
+596|Ištrinti %d automobilius?
+597|Ištrinti %d automobilių?
+598|Automobiliai dings iš sąrašo. Reisų atsiskaitymai išsaugos numerį.
+599|Pridėti šią pastabą į sąrašą „Prieš išvykstant“? Priminsime prieš kitą reisą.
+600|Ne, tik pastaba
+601|Taip, pridėti
+602|✓ Pridėta į „Prieš išvykstant“
+603|Pavadink kortelę savaip, pvz., „DKV – Jonas“ ar „Circle K 3“. Neįrašyk kortelės numerio ar PIN – telefoną galima pamesti, o duomenys gali patekti į netinkamas rankas.
+604|Kortelės galiojimas
+605|Galioja iki %d.%m.%Y
+606|Galioja iki
+607|Kortelių: ×%d
+608|Kortelių nėra.
+609|Be vairuotojo
+610|+ Pridėti kortelę
+611|Kuro kortelė
+612|Nauja kortelė
+613|Kortelės pavadinimas
+614|Pvz. DKV – Jonas
+615|Be kortelės numerio ir PIN – tik tavo pavadinimas.
+616|Ištrinti kortelę
+617|Kortelių nėra – pridėk pirmą.
+618|KORTELĖ PRISKIRTA KITAM VAIRUOTOJUI
+619|Perkelti šiam vairuotojui
+620|KORTELĖS
+621|Be kortelės
+622|Be automobilio

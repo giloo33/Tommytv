@@ -591,3 +591,32 @@
 591|LOADING PHOTO
 592|UNLOADING PHOTO
 593|✓ Saved
+594|Delete vehicles
+595|Delete %d vehicle?
+596|Delete %d vehicles?
+597|Delete %d vehicles?
+598|The vehicles will be removed from the list. Trip settlements keep the registration.
+599|Add this note to the “Before departure” list? We’ll remind you before your next trip.
+600|No, just a note
+601|Yes, add
+602|✓ Added to “Before departure”
+603|Name the card your own way, e.g. “DKV – John” or “Shell 3”. Don’t enter the card number or PIN – a phone can get lost and this data could fall into the wrong hands.
+604|Card expiry
+605|Valid until %d.%m.%Y
+606|Valid until
+607|Cards: ×%d
+608|No cards.
+609|No driver
+610|+ Add card
+611|Fuel card
+612|New card
+613|Card name
+614|E.g. DKV – John
+615|No card number or PIN – just your own name.
+616|Delete card
+617|No cards – add the first one.
+618|CARD ASSIGNED TO ANOTHER DRIVER
+619|Move to this driver
+620|CARDS
+621|No card
+622|No vehicle

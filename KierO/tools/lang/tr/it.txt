@@ -591,3 +591,32 @@
 591|FOTO CARICO
 592|FOTO SCARICO
 593|✓ Salvato
+594|Elimina veicoli
+595|Eliminare %d veicolo?
+596|Eliminare %d veicoli?
+597|Eliminare %d veicoli?
+598|I veicoli spariranno dalla lista. I conteggi dei viaggi mantengono la targa.
+599|Aggiungere questa nota alla lista «Prima della partenza»? Te la ricorderemo prima del prossimo viaggio.
+600|No, solo nota
+601|Sì, aggiungi
+602|✓ Aggiunto a «Prima della partenza»
+603|Dai alla carta un nome tuo, ad es. «DKV – Gianni» o «Eni 3». Non inserire numero della carta né PIN: il telefono può andare perso e questi dati finire in mani sbagliate.
+604|Scadenza della carta
+605|Valida fino al %d.%m.%Y
+606|Valida fino al
+607|Carte: ×%d
+608|Nessuna carta.
+609|Nessun autista
+610|+ Aggiungi carta
+611|Carta carburante
+612|Nuova carta
+613|Nome della carta
+614|Es. DKV – Gianni
+615|Senza numero né PIN – solo il tuo nome.
+616|Elimina carta
+617|Nessuna carta – aggiungi la prima.
+618|CARTA ASSEGNATA A UN ALTRO AUTISTA
+619|Sposta a questo autista
+620|CARTE
+621|Nessuna carta
+622|Nessun veicolo

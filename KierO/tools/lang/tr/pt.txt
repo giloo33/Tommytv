@@ -591,3 +591,32 @@
 591|FOTO CARGA
 592|FOTO DESCARGA
 593|✓ Guardado
+594|Eliminar veículos
+595|Eliminar %d veículo?
+596|Eliminar %d veículos?
+597|Eliminar %d veículos?
+598|Os veículos saem da lista. As liquidações das viagens mantêm a matrícula.
+599|Adicionar esta nota à lista «Antes da partida»? Vamos lembrar-te antes da próxima viagem.
+600|Não, só nota
+601|Sim, adicionar
+602|✓ Adicionado a «Antes da partida»
+603|Dá à cartão o teu próprio nome, p. ex. «DKV – João» ou «Galp 3». Não escrevas o número nem o PIN – o telemóvel pode perder-se e esses dados cair em mãos erradas.
+604|Validade do cartão
+605|Válido até %d.%m.%Y
+606|Válido até
+607|Cartões: ×%d
+608|Sem cartões.
+609|Sem motorista
+610|+ Adicionar cartão
+611|Cartão de combustível
+612|Novo cartão
+613|Nome do cartão
+614|P. ex. DKV – João
+615|Sem número nem PIN – só o teu nome.
+616|Eliminar cartão
+617|Sem cartões – adiciona o primeiro.
+618|CARTÃO ATRIBUÍDO A OUTRO MOTORISTA
+619|Passar para este motorista
+620|CARTÕES
+621|Sem cartão
+622|Sem veículo

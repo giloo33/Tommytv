@@ -591,3 +591,32 @@
 591|YÜKLEME FOTOĞRAFI
 592|BOŞALTMA FOTOĞRAFI
 593|✓ Kaydedildi
+594|Araçları sil
+595|%d araç silinsin mi?
+596|%d araç silinsin mi?
+597|%d araç silinsin mi?
+598|Araçlar listeden kalkar. Sefer hesapları plakayı korur.
+599|Bu not “Yola çıkmadan önce” listesine eklensin mi? Sonraki seferden önce hatırlatacağız.
+600|Hayır, sadece not
+601|Evet, ekle
+602|✓ “Yola çıkmadan önce”ye eklendi
+603|Karta kendi adını ver, ör. “DKV – Ali” veya “Opet 3”. Kart numarasını ya da PIN’i yazma – telefon kaybolabilir ve bu veriler yanlış ellere geçebilir.
+604|Kart geçerliliği
+605|Geçerlilik %d.%m.%Y
+606|Geçerlilik
+607|Kart sayısı: ×%d
+608|Kart yok.
+609|Sürücü yok
+610|+ Kart ekle
+611|Yakıt kartı
+612|Yeni kart
+613|Kart adı
+614|Ör. DKV – Ali
+615|Kart numarası ve PIN olmadan – sadece senin adın.
+616|Kartı sil
+617|Kart yok – ilkini ekle.
+618|KART BAŞKA BİR SÜRÜCÜYE ATANMIŞ
+619|Bu sürücüye aktar
+620|KARTLAR
+621|Kart yok
+622|Araç yok

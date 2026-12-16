@@ -591,3 +591,32 @@
 591|FOTO BELADUNG
 592|FOTO ENTLADUNG
 593|✓ Gespeichert
+594|Fahrzeuge löschen
+595|%d Fahrzeug löschen?
+596|%d Fahrzeuge löschen?
+597|%d Fahrzeuge löschen?
+598|Die Fahrzeuge verschwinden aus der Liste. Die Tourabrechnungen behalten das Kennzeichen.
+599|Diese Notiz zur Liste „Vor der Abfahrt“ hinzufügen? Wir erinnern dich vor der nächsten Tour daran.
+600|Nein, nur Notiz
+601|Ja, hinzufügen
+602|✓ Zu „Vor der Abfahrt“ hinzugefügt
+603|Benenne die Karte nach deiner Art, z. B. „DKV – Jan“ oder „Shell 3“. Gib weder Kartennummer noch PIN ein – ein Handy kann verloren gehen und die Daten in falsche Hände geraten.
+604|Ablauf der Karte
+605|Gültig bis %d.%m.%Y
+606|Gültig bis
+607|Karten: ×%d
+608|Keine Karten.
+609|Kein Fahrer
+610|+ Karte hinzufügen
+611|Tankkarte
+612|Neue Karte
+613|Kartenname
+614|Z. B. DKV – Jan
+615|Ohne Kartennummer und PIN – nur dein Name.
+616|Karte löschen
+617|Keine Karten – füge die erste hinzu.
+618|KARTE EINEM ANDEREN FAHRER ZUGEWIESEN
+619|Zu diesem Fahrer verschieben
+620|KARTEN
+621|Keine Karte
+622|Kein Fahrzeug

@@ -591,3 +591,32 @@
 591|SLIKA UTOVARA
 592|SLIKA ISTOVARA
 593|✓ Sačuvano
+594|Obriši vozila
+595|Obrisati %d vozilo?
+596|Obrisati %d vozila?
+597|Obrisati %d vozila?
+598|Vozila nestaju sa liste. Obračuni tura zadržavaju registraciju.
+599|Dodati ovu belešku na listu „Pre polaska”? Podsetićemo te pre sledeće ture.
+600|Ne, samo beleška
+601|Da, dodaj
+602|✓ Dodato u „Pre polaska”
+603|Nazovi karticu po svom, npr. „DKV – Jovan” ili „NIS 3”. Ne upisuj broj kartice ni PIN – telefon može da se izgubi, a podaci da dospeju u pogrešne ruke.
+604|Važenje kartice
+605|Važi do %d.%m.%Y
+606|Važi do
+607|Kartica: ×%d
+608|Nema kartica.
+609|Bez vozača
+610|+ Dodaj karticu
+611|Kartica za gorivo
+612|Nova kartica
+613|Naziv kartice
+614|Npr. DKV – Jovan
+615|Bez broja kartice i PIN-a – samo tvoj naziv.
+616|Obriši karticu
+617|Nema kartica – dodaj prvu.
+618|KARTICA DODELJENA DRUGOM VOZAČU
+619|Prebaci ovom vozaču
+620|KARTICE
+621|Bez kartice
+622|Bez vozila

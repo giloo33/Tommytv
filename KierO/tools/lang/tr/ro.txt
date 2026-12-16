@@ -591,3 +591,32 @@
 591|POZĂ ÎNCĂRCARE
 592|POZĂ DESCĂRCARE
 593|✓ Salvat
+594|Șterge vehicule
+595|Ștergi %d vehicul?
+596|Ștergi %d vehicule?
+597|Ștergi %d vehicule?
+598|Vehiculele dispar din listă. Decontările curselor păstrează numărul.
+599|Adaugi nota în lista „Înainte de plecare”? Îți amintim de ea înainte de următoarea cursă.
+600|Nu, doar notă
+601|Da, adaugă
+602|✓ Adăugat la „Înainte de plecare”
+603|Denumește cardul cum vrei, de ex. „DKV – Ion” sau „OMV 3”. Nu scrie numărul cardului sau PIN-ul – telefonul se poate pierde, iar datele pot ajunge pe mâini greșite.
+604|Valabilitatea cardului
+605|Valabil până la %d.%m.%Y
+606|Valabil până la
+607|Carduri: ×%d
+608|Niciun card.
+609|Fără șofer
+610|+ Adaugă card
+611|Card de combustibil
+612|Card nou
+613|Numele cardului
+614|De ex. DKV – Ion
+615|Fără număr de card și PIN – doar numele tău.
+616|Șterge cardul
+617|Niciun card – adaugă primul.
+618|CARD ATRIBUIT ALTUI ȘOFER
+619|Mută la acest șofer
+620|CARDURI
+621|Fără card
+622|Fără vehicul

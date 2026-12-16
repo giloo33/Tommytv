@@ -123,7 +123,7 @@
 - Pasek pod kalendarzem: notatka z ikoną notatki (PNG), nie niebieska kropka.
 - Pulpit: przesunięcie palcem w górę chowa kalendarz i pokazuje 3 duże kafle: SKAN CMR, FOTKA ZAŁADUNEK, FOTKA ROZŁADUNEK; w dół (lub uchwyt) wraca kalendarz. Start aplikacji zawsze z kalendarzem; po zapisie/wysyłce powrót do kafli.
 
-## G. Pracodawca – zmiany (16.12.2026) – czekają na „wprowadź”
+## G. Pracodawca – zmiany (16.12.2026) – wprowadzone w v11
 - Licencja na razie wspólna (`full_version`), osobny zakup pracodawcy później.
 - **Dodawanie / edycja kierowcy**: usuwamy wpisywanie rejestracji. Zamiast pola – przycisk „Dodaj auto”,
   który otwiera spis aut firmy (ten sam co w menu Auta); wybór auta przypisuje je kierowcy.
@@ -145,7 +145,7 @@
 - Bez zmian: panel kierowcy, bonus / zaliczka / notatka, koszty „Zwrot dla kierowcy” (firma oddaje, dopłacasz)
   i „Potrącenie” (odejmujesz od pensji) – bez „innego” kosztu u pracodawcy. Historia, notatki, przegląd – do sprawdzenia.
 
-## H. Poprawki techniczne (16.12.2026) – czekają na „wprowadź”
+## H. Poprawki techniczne (16.12.2026) – wprowadzone w v11
 - **Raporty (pracodawca)**: usunąć szary napis „Sortuj” – od razu przyciski Nazwisko / Zarobki / Bonusy / Zaliczki / Dni w trasie.
 - **Pulpit – panel szybkich zdjęć**: kropkowaną linię i uchwyt ze strzałką obniżyć o ok. 15 pikseli.
 - **Auta (kierowca) – hurtowe usuwanie**: pod „+ Dodaj auto” przycisk „Usuń auta” → tryb zaznaczania jak w Notatkach

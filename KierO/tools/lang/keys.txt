@@ -591,3 +591,32 @@
 591|FOTKA ZAŁADUNEK
 592|FOTKA ROZŁADUNEK
 593|✓ Zapisano
+594|Usuń auta
+595|Usunąć %d auto?
+596|Usunąć %d auta?
+597|Usunąć %d aut?
+598|Auta znikną z listy. Rozliczenia tras zachowają rejestrację.
+599|Dodać tę notatkę do listy „Przed wyjazdem”? Przypomnimy Ci o niej przed następną trasą.
+600|Nie, tylko notatka
+601|Tak, dodaj
+602|✓ Dodano do „Przed wyjazdem”
+603|Nazwij kartę po swojemu, np. „DKV – Jan” albo „Orlen 3”. Nie wpisuj numeru karty ani PIN-u – telefon może się zgubić, a te dane mogłyby trafić w niepowołane ręce.
+604|Ważność karty
+605|Ważna do %d.%m.%Y
+606|Ważna do
+607|Liczba kart: ×%d
+608|Brak kart.
+609|Bez kierowcy
+610|+ Dodaj kartę
+611|Karta paliwowa
+612|Nowa karta
+613|Nazwa karty
+614|Np. DKV – Jan
+615|Bez numeru karty i PIN-u – tylko Twoja nazwa.
+616|Usuń kartę
+617|Brak kart – dodaj pierwszą.
+618|KARTA PRZYPISANA DO INNEGO KIEROWCY
+619|Przenieś do tego kierowcy
+620|KARTY
+621|Bez karty
+622|Bez auta

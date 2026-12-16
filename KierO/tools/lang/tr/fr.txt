@@ -591,3 +591,32 @@
 591|PHOTO CHARGEMENT
 592|PHOTO DÉCHARGEMENT
 593|✓ Enregistré
+594|Supprimer des véhicules
+595|Supprimer %d véhicule ?
+596|Supprimer %d véhicules ?
+597|Supprimer %d véhicules ?
+598|Les véhicules disparaîtront de la liste. Les décomptes des trajets gardent l’immatriculation.
+599|Ajouter cette note à la liste « Avant le départ » ? Nous vous la rappellerons avant le prochain trajet.
+600|Non, juste une note
+601|Oui, ajouter
+602|✓ Ajouté à « Avant le départ »
+603|Nommez la carte à votre façon, p. ex. « DKV – Jean » ou « Total 3 ». N’entrez ni numéro de carte ni code PIN – un téléphone peut se perdre et ces données tomber entre de mauvaises mains.
+604|Validité de la carte
+605|Valable jusqu’au %d.%m.%Y
+606|Valable jusqu’au
+607|Cartes : ×%d
+608|Aucune carte.
+609|Sans chauffeur
+610|+ Ajouter une carte
+611|Carte carburant
+612|Nouvelle carte
+613|Nom de la carte
+614|P. ex. DKV – Jean
+615|Sans numéro de carte ni PIN – juste votre nom.
+616|Supprimer la carte
+617|Aucune carte – ajoutez la première.
+618|CARTE ATTRIBUÉE À UN AUTRE CHAUFFEUR
+619|Transférer à ce chauffeur
+620|CARTES
+621|Aucune carte
+622|Sans véhicule

@@ -591,3 +591,32 @@
 591|IEKRAUŠANAS FOTO
 592|IZKRAUŠANAS FOTO
 593|✓ Saglabāts
+594|Dzēst auto
+595|Dzēst %d auto?
+596|Dzēst %d auto?
+597|Dzēst %d auto?
+598|Auto pazudīs no saraksta. Reisu norēķini saglabās numuru.
+599|Pievienot šo piezīmi sarakstam “Pirms izbraukšanas”? Atgādināsim pirms nākamā reisa.
+600|Nē, tikai piezīme
+601|Jā, pievienot
+602|✓ Pievienots “Pirms izbraukšanas”
+603|Nosauc karti pa savam, piem., “DKV – Jānis” vai “Neste 3”. Neieraksti kartes numuru vai PIN – telefons var pazust, un dati var nonākt nepareizās rokās.
+604|Kartes derīgums
+605|Derīga līdz %d.%m.%Y
+606|Derīga līdz
+607|Kartes: ×%d
+608|Nav karšu.
+609|Bez vadītāja
+610|+ Pievienot karti
+611|Degvielas karte
+612|Jauna karte
+613|Kartes nosaukums
+614|Piem. DKV – Jānis
+615|Bez kartes numura un PIN – tikai tavs nosaukums.
+616|Dzēst karti
+617|Nav karšu – pievieno pirmo.
+618|KARTE PIEŠĶIRTA CITAM VADĪTĀJAM
+619|Pārcelt šim vadītājam
+620|KARTES
+621|Bez kartes
+622|Bez auto

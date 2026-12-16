@@ -591,3 +591,32 @@
 591|FOTO CARGA
 592|FOTO DESCARGA
 593|✓ Guardado
+594|Eliminar vehículos
+595|¿Eliminar %d vehículo?
+596|¿Eliminar %d vehículos?
+597|¿Eliminar %d vehículos?
+598|Los vehículos desaparecerán de la lista. Las liquidaciones de viajes conservan la matrícula.
+599|¿Añadir esta nota a la lista «Antes de salir»? Te la recordaremos antes del próximo viaje.
+600|No, solo nota
+601|Sí, añadir
+602|✓ Añadido a «Antes de salir»
+603|Pon a la tarjeta tu propio nombre, p. ej. «DKV – Juan» o «Repsol 3». No escribas el número ni el PIN: el teléfono se puede perder y esos datos caer en malas manos.
+604|Validez de la tarjeta
+605|Válida hasta %d.%m.%Y
+606|Válida hasta
+607|Tarjetas: ×%d
+608|Sin tarjetas.
+609|Sin conductor
+610|+ Añadir tarjeta
+611|Tarjeta de combustible
+612|Nueva tarjeta
+613|Nombre de la tarjeta
+614|P. ej. DKV – Juan
+615|Sin número ni PIN: solo tu nombre.
+616|Eliminar tarjeta
+617|Sin tarjetas: añade la primera.
+618|TARJETA ASIGNADA A OTRO CONDUCTOR
+619|Pasar a este conductor
+620|TARJETAS
+621|Sin tarjeta
+622|Sin vehículo
