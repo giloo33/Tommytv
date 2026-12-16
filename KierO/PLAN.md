@@ -151,3 +151,7 @@
 - **Auta (kierowca) – hurtowe usuwanie**: pod „+ Dodaj auto” przycisk „Usuń auta” → tryb zaznaczania jak w Notatkach
   (kółka przy autach, Zaznacz wszystkie / Odznacz, Anuluj, „Usuń (N)”), potwierdzenie „Usunąć N aut?”
   „Auta znikną z listy. Rozliczenia tras zachowają rejestrację.” Pojedyncze „Usuń auto” w widoku auta zostaje.
+- **Notatka → „Przed wyjazdem”**: po „Zapisz” nowej notatki (z kalendarza i z Notatek) okno z pomarańczową ramką
+  (jak w Dokumentach): „Dodać tę notatkę do listy „Przed wyjazdem”? Przypomnimy Ci o niej przed następną trasą.”
+  Przyciski „Nie, tylko notatka” / „Tak, dodaj”. Tak → notatka od razu trafia na listę „Przed wyjazdem”;
+  przy końcu trasy („Coś na następną trasę?”) jest już na liście, można dołożyć inne notatki. Notatka zostaje też w kalendarzu.
