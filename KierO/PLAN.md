@@ -490,3 +490,9 @@ Pytania:
   - WGM 12345: 14.12 – 16.12 (dziś, jeśli trasa trwa; dla zakończonej trasy – do jej końca)
 - Dzień zmiany auta występuje w obu wierszach (jak w kalendarzu).
 - Trasa z jednym autem: jeden wiersz z całym zakresem dat.
+
+## AN. Pulpit kierowcy – kafel „Zarobione”, ujemne „Do wypłaty” (16.12.2026) – czeka na „wprowadź”
+- Na kafelku „Zarobione” na pulpicie: napis „Do wypłaty” zostaje żółty.
+- Kwota do wypłaty: gdy jest ujemna (np. zaliczka wzięta na początku trasy), wyświetla się na czerwono.
+- Gdy jest dodatnia (lub zero), kwota ma ten sam kolor co napis „Do wypłaty” (bez zmian).
+- Okno po kliknięciu kafelka – bez zmian.
