@@ -574,3 +574,10 @@ Pytania:
 - Dopisek (16.12.2026): „Zostało do wypłaty” (zarobione − wypłacone, całość lub częściowo) ma być podstawową,
   czytelną informacją na każdym polu z rozliczeniem – także na kartach list (Historia tras, FIRMA → Rozliczenia):
   wypłacone w całości → „Zostało do wypłaty: 0,00 zł” + „Wypłacono 16.12.2026”.
+
+## AV. Menu FIRMA zwinięte – „Pulpit firmy” zawsze widoczny; nazwisko w Historii tras (16.12.2026) – czeka na „wprowadź”
+1. Pracodawca w otwartym kierowcy: grupa FIRMA na dole jest zwinięta, przez co „Pulpit firmy” znika z menu.
+   Zmiana: przy zwiniętej FIRMIE pozycja „Pulpit firmy” zostaje widoczna (jedyna); reszta (Kierowcy, Trasy, Rozliczenia…) rozwija się po dotknięciu nagłówka FIRMA.
+2. Pracodawca → kierowca → Historia tras: na górze, nad listą tras, czarny pasek z imieniem i nazwiskiem oglądanego kierowcy
+   (jak w nagłówkach innych ekranów), żeby było wiadomo, czyją historię się przegląda.
+   Podsumowanie – bez zmian (nazwisko już jest w spisie).
