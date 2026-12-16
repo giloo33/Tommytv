@@ -625,4 +625,10 @@ TR.fr = {
     ["KARTY"] = "CARTES",
     ["Bez karty"] = "Aucune carte",
     ["Bez auta"] = "Sans véhicule",
+    ["Pulpit firmy"] = "Tableau de bord",
+    ["UWAGA! Przeglądy i ważność: %d"] = "ATTENTION ! Contrôles et validité : %d",
+    ["W trasie · %d dzień"] = "En route · %d jour",
+    ["W trasie · %d dni"] = "En route · %d jours",
+    ["+ %d kierowców – pełna lista w „Kierowcy”"] = "+ %d chauffeurs – liste complète dans « Chauffeurs »",
+    ["Dodaj kierowcę w menu → Kierowcy."] = "Ajoutez un chauffeur dans Menu → Chauffeurs.",
 }

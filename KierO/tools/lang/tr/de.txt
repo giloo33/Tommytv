@@ -620,3 +620,9 @@
 620|KARTEN
 621|Keine Karte
 622|Kein Fahrzeug
+623|Firmen-Übersicht
+624|ACHTUNG! Prüfungen und Ablauf: %d
+625|Unterwegs · %d Tag
+626|Unterwegs · %d Tage
+627|+ %d Fahrer – vollständige Liste unter „Fahrer“
+628|Fahrer hinzufügen unter Menü → Fahrer.

@@ -625,4 +625,10 @@ TR.ru = {
     ["KARTY"] = "КАРТЫ",
     ["Bez karty"] = "Без карты",
     ["Bez auta"] = "Без авто",
+    ["Pulpit firmy"] = "Панель компании",
+    ["UWAGA! Przeglądy i ważność: %d"] = "ВНИМАНИЕ! Техосмотры и сроки: %d",
+    ["W trasie · %d dzień"] = "В рейсе · %d день",
+    ["W trasie · %d dni"] = "В рейсе · %d дн.",
+    ["+ %d kierowców – pełna lista w „Kierowcy”"] = "+ %d водителей – полный список в «Водители»",
+    ["Dodaj kierowcę w menu → Kierowcy."] = "Добавь водителя в Меню → Водители.",
 }

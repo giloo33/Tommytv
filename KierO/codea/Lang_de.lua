@@ -625,4 +625,10 @@ TR.de = {
     ["KARTY"] = "KARTEN",
     ["Bez karty"] = "Keine Karte",
     ["Bez auta"] = "Kein Fahrzeug",
+    ["Pulpit firmy"] = "Firmen-Übersicht",
+    ["UWAGA! Przeglądy i ważność: %d"] = "ACHTUNG! Prüfungen und Ablauf: %d",
+    ["W trasie · %d dzień"] = "Unterwegs · %d Tag",
+    ["W trasie · %d dni"] = "Unterwegs · %d Tage",
+    ["+ %d kierowców – pełna lista w „Kierowcy”"] = "+ %d Fahrer – vollständige Liste unter „Fahrer“",
+    ["Dodaj kierowcę w menu → Kierowcy."] = "Fahrer hinzufügen unter Menü → Fahrer.",
 }

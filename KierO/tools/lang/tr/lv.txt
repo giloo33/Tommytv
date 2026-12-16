@@ -620,3 +620,9 @@
 620|KARTES
 621|Bez kartes
 622|Bez auto
+623|Uzņēmuma panelis
+624|UZMANĪBU! Apskates un derīgums: %d
+625|Reisā · %d diena
+626|Reisā · %d d.
+627|+ %d vadītāji – pilns saraksts “Vadītāji”
+628|Pievieno vadītāju: Izvēlne → Vadītāji.

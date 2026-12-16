@@ -625,4 +625,10 @@ TR.lt = {
     ["KARTY"] = "KORTELĖS",
     ["Bez karty"] = "Be kortelės",
     ["Bez auta"] = "Be automobilio",
+    ["Pulpit firmy"] = "Įmonės skydelis",
+    ["UWAGA! Przeglądy i ważność: %d"] = "DĖMESIO! Apžiūros ir galiojimas: %d",
+    ["W trasie · %d dzień"] = "Reise · %d diena",
+    ["W trasie · %d dni"] = "Reise · %d d.",
+    ["+ %d kierowców – pełna lista w „Kierowcy”"] = "+ %d vairuotojai – visas sąrašas „Vairuotojai“",
+    ["Dodaj kierowcę w menu → Kierowcy."] = "Pridėk vairuotoją: Meniu → Vairuotojai.",
 }

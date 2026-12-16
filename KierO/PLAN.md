@@ -183,7 +183,7 @@
 - **Raporty (pracodawca) – wybór kierowców** (rozwijana lista „Kierowcy 2 z 2”): przy kierowcach tylko imię i nazwisko,
   usunąć szare rejestracje (wychodzą poza ramkę i są zbędne). Reszta raportów bez zmian.
 
-## J. Nowy pulpit pracodawcy (16.12.2026) – projekt, czeka na „wprowadź”
+## J. Nowy pulpit pracodawcy (16.12.2026) – wersja C wprowadzona w v12 (na próbę)
 - Górna połowa: logo + nazwa firmy; pasek „W trasie: X z Y” / „Do wypłaty”; pod nim siatka kafelków kierowców
   5 × 3 (do 15 kierowców), na kafelku inicjały (np. „ŁB”). Puste miejsca – przezroczyste kafelki.
 - Dolna połowa: kalendarz miesiąca (jak wszędzie).
@@ -192,3 +192,6 @@
 - Kolory kafelków: odcienie jednego koloru pasujące do całości (do ustalenia).
 - Menu pracodawcy: pierwsza pozycja „Pulpit” (nowy ekran), potem „Kierowcy” (obecna lista). Domek w prawym górnym rogu
   (u kierowcy w trybie pracodawcy) prowadzi do nowego Pulpitu. Makiety A/B/C: store/mockups/pulpit_pracodawcy_ABC.png.
+- v12: „Pulpit firmy” = pierwszy ekran i pierwsza pozycja menu FIRMA; kafelki C (imię + litera nazwiska,
+  pasek stanu, „W trasie · X dni”); pasek „UWAGA! Przeglądy i ważność: N” → lista Kierowcy; dotknięcie liczników
+  → lista Kierowcy; ponad 15 kierowców → napis „+N – pełna lista w Kierowcy”.

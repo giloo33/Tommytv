@@ -625,4 +625,10 @@ TR.tr = {
     ["KARTY"] = "KARTLAR",
     ["Bez karty"] = "Kart yok",
     ["Bez auta"] = "Araç yok",
+    ["Pulpit firmy"] = "Firma paneli",
+    ["UWAGA! Przeglądy i ważność: %d"] = "DİKKAT! Muayene ve geçerlilik: %d",
+    ["W trasie · %d dzień"] = "Seferde · %d gün",
+    ["W trasie · %d dni"] = "Seferde · %d gün",
+    ["+ %d kierowców – pełna lista w „Kierowcy”"] = "+ %d sürücü – tam liste “Sürücüler”de",
+    ["Dodaj kierowcę w menu → Kierowcy."] = "Menü → Sürücüler’den sürücü ekle.",
 }

@@ -620,3 +620,9 @@
 620|KARTICE
 621|Bez kartice
 622|Bez vozila
+623|Kontrolna tabla firme
+624|PAŽNJA! Pregledi i važenje: %d
+625|Na turi · %d dan
+626|Na turi · %d dana
+627|+ %d vozača – cela lista u „Vozači”
+628|Dodaj vozača u Meni → Vozači.

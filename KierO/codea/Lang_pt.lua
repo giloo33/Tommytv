@@ -625,4 +625,10 @@ TR.pt = {
     ["KARTY"] = "CARTÕES",
     ["Bez karty"] = "Sem cartão",
     ["Bez auta"] = "Sem veículo",
+    ["Pulpit firmy"] = "Painel da empresa",
+    ["UWAGA! Przeglądy i ważność: %d"] = "ATENÇÃO! Inspeções e validade: %d",
+    ["W trasie · %d dzień"] = "Em viagem · %d dia",
+    ["W trasie · %d dni"] = "Em viagem · %d dias",
+    ["+ %d kierowców – pełna lista w „Kierowcy”"] = "+ %d motoristas – lista completa em «Motoristas»",
+    ["Dodaj kierowcę w menu → Kierowcy."] = "Adiciona um motorista em Menu → Motoristas.",
 }

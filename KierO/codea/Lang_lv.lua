@@ -625,4 +625,10 @@ TR.lv = {
     ["KARTY"] = "KARTES",
     ["Bez karty"] = "Bez kartes",
     ["Bez auta"] = "Bez auto",
+    ["Pulpit firmy"] = "Uzņēmuma panelis",
+    ["UWAGA! Przeglądy i ważność: %d"] = "UZMANĪBU! Apskates un derīgums: %d",
+    ["W trasie · %d dzień"] = "Reisā · %d diena",
+    ["W trasie · %d dni"] = "Reisā · %d d.",
+    ["+ %d kierowców – pełna lista w „Kierowcy”"] = "+ %d vadītāji – pilns saraksts “Vadītāji”",
+    ["Dodaj kierowcę w menu → Kierowcy."] = "Pievieno vadītāju: Izvēlne → Vadītāji.",
 }

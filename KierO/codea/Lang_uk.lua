@@ -625,4 +625,10 @@ TR.uk = {
     ["KARTY"] = "КАРТКИ",
     ["Bez karty"] = "Без картки",
     ["Bez auta"] = "Без авто",
+    ["Pulpit firmy"] = "Панель фірми",
+    ["UWAGA! Przeglądy i ważność: %d"] = "УВАГА! Техогляди й терміни: %d",
+    ["W trasie · %d dzień"] = "У рейсі · %d день",
+    ["W trasie · %d dni"] = "У рейсі · %d дн.",
+    ["+ %d kierowców – pełna lista w „Kierowcy”"] = "+ %d водіїв – повний список у «Водії»",
+    ["Dodaj kierowcę w menu → Kierowcy."] = "Додай водія в Меню → Водії.",
 }

@@ -620,3 +620,9 @@
 620|KORTELĖS
 621|Be kortelės
 622|Be automobilio
+623|Įmonės skydelis
+624|DĖMESIO! Apžiūros ir galiojimas: %d
+625|Reise · %d diena
+626|Reise · %d d.
+627|+ %d vairuotojai – visas sąrašas „Vairuotojai“
+628|Pridėk vairuotoją: Meniu → Vairuotojai.

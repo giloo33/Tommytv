@@ -620,3 +620,9 @@
 620|KARTLAR
 621|Kart yok
 622|Araç yok
+623|Firma paneli
+624|DİKKAT! Muayene ve geçerlilik: %d
+625|Seferde · %d gün
+626|Seferde · %d gün
+627|+ %d sürücü – tam liste “Sürücüler”de
+628|Menü → Sürücüler’den sürücü ekle.

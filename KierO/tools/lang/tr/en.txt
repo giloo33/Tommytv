@@ -620,3 +620,9 @@
 620|CARDS
 621|No card
 622|No vehicle
+623|Company dashboard
+624|WARNING! Inspections and expiry: %d
+625|On trip · %d day
+626|On trip · %d days
+627|+ %d drivers – full list in “Drivers”
+628|Add a driver in Menu → Drivers.

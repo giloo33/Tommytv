@@ -620,3 +620,9 @@
 620|CARTE
 621|Nessuna carta
 622|Nessun veicolo
+623|Pannello azienda
+624|ATTENZIONE! Revisioni e scadenze: %d
+625|In viaggio · %d giorno
+626|In viaggio · %d giorni
+627|+ %d autisti – elenco completo in «Autisti»
+628|Aggiungi un autista in Menu → Autisti.

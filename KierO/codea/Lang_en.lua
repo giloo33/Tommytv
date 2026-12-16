@@ -625,4 +625,10 @@ TR.en = {
     ["KARTY"] = "CARDS",
     ["Bez karty"] = "No card",
     ["Bez auta"] = "No vehicle",
+    ["Pulpit firmy"] = "Company dashboard",
+    ["UWAGA! Przeglądy i ważność: %d"] = "WARNING! Inspections and expiry: %d",
+    ["W trasie · %d dzień"] = "On trip · %d day",
+    ["W trasie · %d dni"] = "On trip · %d days",
+    ["+ %d kierowców – pełna lista w „Kierowcy”"] = "+ %d drivers – full list in “Drivers”",
+    ["Dodaj kierowcę w menu → Kierowcy."] = "Add a driver in Menu → Drivers.",
 }

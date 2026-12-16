@@ -620,3 +620,9 @@
 620|TARJETAS
 621|Sin tarjeta
 622|Sin vehículo
+623|Panel de empresa
+624|¡ATENCIÓN! Revisiones y validez: %d
+625|En ruta · %d día
+626|En ruta · %d días
+627|+ %d conductores – lista completa en «Conductores»
+628|Añade un conductor en Menú → Conductores.

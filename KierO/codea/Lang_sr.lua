@@ -625,4 +625,10 @@ TR.sr = {
     ["KARTY"] = "KARTICE",
     ["Bez karty"] = "Bez kartice",
     ["Bez auta"] = "Bez vozila",
+    ["Pulpit firmy"] = "Kontrolna tabla firme",
+    ["UWAGA! Przeglądy i ważność: %d"] = "PAŽNJA! Pregledi i važenje: %d",
+    ["W trasie · %d dzień"] = "Na turi · %d dan",
+    ["W trasie · %d dni"] = "Na turi · %d dana",
+    ["+ %d kierowców – pełna lista w „Kierowcy”"] = "+ %d vozača – cela lista u „Vozači”",
+    ["Dodaj kierowcę w menu → Kierowcy."] = "Dodaj vozača u Meni → Vozači.",
 }

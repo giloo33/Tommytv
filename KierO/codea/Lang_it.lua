@@ -625,4 +625,10 @@ TR.it = {
     ["KARTY"] = "CARTE",
     ["Bez karty"] = "Nessuna carta",
     ["Bez auta"] = "Nessun veicolo",
+    ["Pulpit firmy"] = "Pannello azienda",
+    ["UWAGA! Przeglądy i ważność: %d"] = "ATTENZIONE! Revisioni e scadenze: %d",
+    ["W trasie · %d dzień"] = "In viaggio · %d giorno",
+    ["W trasie · %d dni"] = "In viaggio · %d giorni",
+    ["+ %d kierowców – pełna lista w „Kierowcy”"] = "+ %d autisti – elenco completo in «Autisti»",
+    ["Dodaj kierowcę w menu → Kierowcy."] = "Aggiungi un autista in Menu → Autisti.",
 }

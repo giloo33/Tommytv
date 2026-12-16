@@ -620,3 +620,9 @@
 620|KARTY
 621|Bez karty
 622|Bez auta
+623|Pulpit firmy
+624|UWAGA! Przeglądy i ważność: %d
+625|W trasie · %d dzień
+626|W trasie · %d dni
+627|+ %d kierowców – pełna lista w „Kierowcy”
+628|Dodaj kierowcę w menu → Kierowcy.

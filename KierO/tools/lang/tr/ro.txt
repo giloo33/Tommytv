@@ -620,3 +620,9 @@
 620|CARDURI
 621|Fără card
 622|Fără vehicul
+623|Panou firmă
+624|ATENȚIE! ITP și valabilitate: %d
+625|În cursă · %d zi
+626|În cursă · %d zile
+627|+ %d șoferi – lista completă în „Șoferi”
+628|Adaugă un șofer în Meniu → Șoferi.

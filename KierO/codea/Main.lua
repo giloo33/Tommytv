@@ -157,7 +157,7 @@ function setup()
         if not missing then
             K.loadDriver(nil)
             K.showBefore=false
-            screen="Kierowcy"
+            screen="Pulpit firmy"
         end
     else
         missing=missing or not profile.first:find("%S") or not profile.last:find("%S")
@@ -815,7 +815,33 @@ local function drawDashboard(top)
     return top
   end
   top=topPart(top)
-  local function calendarPart()
+  local function calendarPart() K.dashCalendar(top) end
+  -- Panel szybkich zdjęć: przesunięcie palcem w górę chowa kalendarz (tylko kierowca).
+  if K.isEmployer() then calendarPart() return end
+  local split=top-264
+  top=top-35
+  K.quickSplit=split
+  local anim=K.quickAnim()
+  if anim<=0 then
+      calendarPart()
+  else
+      local mark=#hits
+      local shift=split+60
+      if anim<1 then
+          matrix.push() matrix.translate(0,anim*shift,0) calendarPart() matrix.pop()
+          matrix.push() matrix.translate(0,-(1-anim)*shift,0) K.drawQuick(split) matrix.pop()
+          for i=#hits,mark+1,-1 do hits[i]=nil end
+          K.paintBg(split)
+          if K.headerTop and entryIcons.logo then K.drawHeader(K.headerTop) K.drawHeaderName(K.headerTop,K.headerTitleW) end
+          topPart(K.dashTop)
+      else
+          K.drawQuick(split)
+      end
+  end
+  K.drawDivider(split)
+end
+-- Kalendarz pulpitu (tydzień / miesiąc) dla wczytanego kierowcy; `top` jak na Pulpicie.
+function K.dashCalendar(top)
     local short={"pn.","wt.","śr.","czw.","pt.","sob.","nd."}
     local first=firstWeekday()
     local heading=T(activeTrip and activeTrip.routeWeek and "Tydzień trasy" or "Kalendarz").." "
@@ -924,30 +950,6 @@ local function drawDashboard(top)
     end
 
     drawDailyNotes(top)
-  end
-  -- Panel szybkich zdjęć: przesunięcie palcem w górę chowa kalendarz (tylko kierowca).
-  if K.isEmployer() then calendarPart() return end
-  local split=top-264
-  top=top-35
-  K.quickSplit=split
-  local anim=K.quickAnim()
-  if anim<=0 then
-      calendarPart()
-  else
-      local mark=#hits
-      local shift=split+60
-      if anim<1 then
-          matrix.push() matrix.translate(0,anim*shift,0) calendarPart() matrix.pop()
-          matrix.push() matrix.translate(0,-(1-anim)*shift,0) K.drawQuick(split) matrix.pop()
-          for i=#hits,mark+1,-1 do hits[i]=nil end
-          K.paintBg(split)
-          if K.headerTop and entryIcons.logo then K.drawHeader(K.headerTop) K.drawHeaderName(K.headerTop,K.headerTitleW) end
-          topPart(K.dashTop)
-      else
-          K.drawQuick(split)
-      end
-  end
-  K.drawDivider(split)
 end
 
 local function monthShift(calendar,delta)
@@ -5353,7 +5355,7 @@ function K.drawHeader(top)
 end
 function K.drawHeaderName(top,titleWidth)
     -- Nazwisko WIELKIMI literami, 16 pt; mniejsze tylko gdy nie mieści się obok logo.
-    local name=K.upperText(screen=="Kierowcy" and K.empData().company or driverName())
+    local name=K.upperText(screen=="Pulpit firmy" and K.empData().company or driverName())
     if name=="" then return end
     local available=372-77-titleWidth-14-((K.isEmployer() and screen=="Pulpit") and 54 or 0)
     local size=16
@@ -5511,10 +5513,10 @@ function K.openDriver(d)
     menu,K.carView,K.settleBack=false,nil,nil
     screen="Pulpit"
 end
-function K.leaveDriver()
+function K.leaveDriver(target)
     K.loadDriver(nil)
     menu,K.carView,K.settleBack=false,nil,nil
-    screen="Kierowcy"
+    screen=target or "Pulpit firmy"
 end
 -- Stan kierowcy bez wczytywania: w trasie?, do wypłaty.
 function K.driverState(d)
@@ -5559,7 +5561,99 @@ function K.installWords()
     end
 end
 
--- Pulpit „Kierowcy”.
+-- Pulpit firmy: liczby, kafelki kierowców (3 × 5), kalendarz zaznaczonego kierowcy.
+-- 1. dotknięcie kafelka zaznacza kierowcę (kalendarz pokazuje jego trasy), 2. otwiera jego pulpit.
+function K.tripDays(st)
+    local a=st and st.active
+    if not a or a.start>todayNoon() then return 0 end
+    return math.floor((todayNoon()-a.start)/86400+0.5)+1
+end
+function K.drawFirm(top)
+    K.flowX,K.flowW=18,354
+    local list=K.sortedDrivers(false)
+    local inTrip,activeCount,dueAll,info=0,0,0,{}
+    for _,d in ipairs(list) do
+        local on,due,st=K.driverState(d)
+        info[d]={on=on,due=due,days=K.tripDays(st)}
+        if d.state=="active" then
+            activeCount=activeCount+1
+            if on then inTrip=inTrip+1 end
+        end
+        dueAll=dueAll+due
+    end
+    local y=top-56
+    box(18,y-62,354,62,ink)
+    label("KIEROWCY",32,y-24,11,muted,true)
+    label(TF("W trasie: %d z %d",inTrip,activeCount),32,y-48,17,white,true)
+    style.font("HelveticaNeue-Bold")
+    style.fontSize(11)
+    local t=T("DO WYPŁATY")
+    label(t,358-textSize(t),y-24,11,muted,true)
+    local v=money(dueAll)
+    style.fontSize(17)
+    label(v,358-textSize(v),y-48,17,lime,true)
+    target(18,y-62,354,62,function() K.leaveDriver("Kierowcy") end)
+    y=y-68
+    -- Ostrzeżenia (przeglądy aut, ważność kart): jeden pasek, szczegóły na liście „Kierowcy”.
+    local warn=0
+    for _,car in ipairs(K.carData().list) do if K.carWarning(car) then warn=warn+1 end end
+    for _,c in ipairs(K.cards()) do if K.idWarning(c) then warn=warn+1 end end
+    if warn>0 then
+        box(18,y-28,354,28,{60,24,40},9)
+        fitLabel("⚠ "..TF("UWAGA! Przeglądy i ważność: %d",warn),30,y-20,12,{255,120,120},true,320)
+        label("›",352,y-22,18,{255,120,120},true)
+        target(18,y-28,354,28,function() K.leaveDriver("Kierowcy") end)
+        y=y-34
+    end
+    -- Zaznaczony kierowca: wczytany (kalendarz rysuje jego trasy).
+    local sel
+    for _,d in ipairs(list) do if d.id==K.firmSel then sel=d end end
+    if not sel then
+        for _,d in ipairs(list) do if info[d].on and d.state=="active" then sel=d break end end
+        if sel then K.firmSel=sel.id end
+    end
+    if K.driver~=sel then K.loadDriver(sel) end
+    local cols,rows,gap,th=3,5,6,38
+    local tw=(354-(cols-1)*8)/cols
+    for i=1,cols*rows do
+        local x=18+((i-1)%cols)*(tw+8)
+        local ty=y-math.floor((i-1)/cols)*(th+gap)-th
+        local d=list[i]
+        if not d then
+            style.fill(255,255,255,22)
+            rect(x,ty,tw,th,10)
+        else
+            local off=d.state~="active"
+            local on=info[d].on and not off
+            if d==sel then box(x-3,ty-3,tw+6,th+6,credit,12) end
+            box(x,ty,tw,th,off and {48,52,62} or ink,10)
+            box(x,ty,5,th,on and lime or {90,100,120},3)
+            -- Imię + pierwsza litera nazwiska (cały znak UTF-8).
+            local initial=(d.last or ""):match("^[%z\1-\127\194-\244][\128-\191]*")
+            name=((d.first or "")..(initial and " "..K.upperText(initial).."." or "")):match("^%s*(.-)%s*$")
+            if name=="" then name="?" end
+            fitLabel(name,x+12,ty+18,13,off and muted or white,true,tw-18)
+            local sub=off and T("Wygaszony") or (on and TP(info[d].days,"W trasie · %d dzień","W trasie · %d dni","W trasie · %d dni") or T("W domu"))
+            fitLabel(sub,x+12,ty+5,10,on and lime or muted,true,tw-18)
+            target(x,ty,tw,th,function()
+                if K.firmSel==d.id then K.openDriver(d)
+                else K.firmSel=d.id K.loadDriver(d) end
+            end)
+        end
+    end
+    y=y-rows*(th+gap)-2
+    if #list>cols*rows then
+        fitLabel(TF("+ %d kierowców – pełna lista w „Kierowcy”",#list-cols*rows),18,y-12,11,muted,true,354)
+        y=y-14
+    end
+    -- Kalendarz: nagłówek ok. 243 pod `top` (jak na Pulpicie).
+    if sel then K.dashCalendar(y+235)
+    else
+        label("Dodaj kierowcę w menu → Kierowcy.",18,y-30,14,muted,true)
+    end
+end
+
+-- Lista „Kierowcy”.
 function K.drawDrivers(top)
     K.flowX,K.flowW=18,354
     local footer=math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
@@ -6462,8 +6556,8 @@ local function drawMenu(top)
         {title="USTAWIENIA",shade=settingsShade,items={"Profil"}}
     }
     if K.isEmployer() then
-        groups={{title="FIRMA",shade=documentShade,items={"Kierowcy","Raporty","Auta","Karty paliwowe"}}}
-        if K.driver then
+        groups={{title="FIRMA",shade=documentShade,items={"Pulpit firmy","Kierowcy","Raporty","Auta","Karty paliwowe"}}}
+        if K.driver and screen~="Pulpit firmy" then
             local items={"Pulpit","Historia tras","Podsumowanie"}
             if not K.readOnly() then table.insert(items,2,activeTrip and "Koniec trasy" or "Start trasy") end
             table.insert(groups,1,{title=K.upperText(K.driverLabel(K.driver)),shade=ink,items=items})
@@ -6505,7 +6599,10 @@ local function drawMenu(top)
                     if item=="Auta" then K.carView,K.carsScroll,K.carBulk,K.carBulkConfirm=nil,nil,nil,nil end
                     if item=="Karty paliwowe" then K.cardsScroll=nil end
                     if item=="Dokumenty" then K.idScroll=nil end
-                    if item=="Kierowcy" then K.leaveDriver() return end
+                    if item=="Kierowcy" then K.leaveDriver("Kierowcy") return end
+                    if item=="Pulpit firmy" then K.leaveDriver() return end
+                    -- Z pulpitu firmy (podgląd kierowcy w kalendarzu) do innych ekranów firmy: bez kierowcy.
+                    if screen=="Pulpit firmy" then K.loadDriver(nil) end
                     if item=="Raporty" and K.rep then K.rep.cache=nil end
                     if item=="Historia tras" then historyScroll.offset,historyScroll.drag=0,nil end
                     settlementPage=1
@@ -6548,7 +6645,7 @@ function draw()
         return
     end
     local titleWidth
-    if (screen=="Pulpit" or screen=="Kierowcy") and entryIcons.logo then
+    if (screen=="Pulpit" or screen=="Pulpit firmy") and entryIcons.logo then
         titleWidth=K.drawHeader(top)
     else
         box(18,top-46,46,44,ink)
@@ -6561,10 +6658,12 @@ function draw()
         if K.isEmployer() then K.drawEmployerProfile(top) else drawProfile(top) end
     elseif screen=="Raporty" then
         K.drawReports(top)
-    elseif screen=="Pulpit" or screen=="Kierowcy" then
+    elseif screen=="Kierowcy" then
+        K.drawDrivers(top)
+    elseif screen=="Pulpit" or screen=="Pulpit firmy" then
         if screen=="Pulpit" and not K.isEmployer() then K.headerTop,K.headerTitleW=top,titleWidth end
         K.drawHeaderName(top,titleWidth)
-        if screen=="Kierowcy" then K.drawDrivers(top) else drawDashboard(top) end
+        if screen=="Pulpit firmy" then K.drawFirm(top) else drawDashboard(top) end
     elseif screen=="Rozliczenia" then
         drawSettlement(top,receiptTrip)
         button(281,top-46,91,44,"‹ Wróć",ink,function()
@@ -6594,7 +6693,7 @@ function draw()
         K.drawBackup(top)
     end
     -- Przy uruchomieniu: kończąca się ważność dokumentów kierowcy.
-    if K.idLaunch and (screen=="Pulpit" or screen=="Kierowcy") and not flow and not welcome and not menu then
+    if K.idLaunch and (screen=="Pulpit" or screen=="Pulpit firmy") and not flow and not welcome and not menu then
         K.idLaunch=nil
         if not K.isEmployer() then K.idWarnChain({},function() K.carWarnChain({},function() end) end)
         else K.cardWarnChain({},function() end) end
@@ -6628,7 +6727,7 @@ function draw()
         menu=not menu
     end)
     -- Domek: powrót na Pulpit z każdego ekranu poza Pulpitem i Rozliczeniami.
-    local homeScreen=K.isEmployer() and "Kierowcy" or "Pulpit"
+    local homeScreen=K.isEmployer() and "Pulpit firmy" or "Pulpit"
     if screen~=homeScreen and screen~="Rozliczenia" then
         box(326,top-46,46,44,ink)
         K.homeIcon(349,top-24,white)

@@ -620,3 +620,9 @@
 620|CARTÕES
 621|Sem cartão
 622|Sem veículo
+623|Painel da empresa
+624|ATENÇÃO! Inspeções e validade: %d
+625|Em viagem · %d dia
+626|Em viagem · %d dias
+627|+ %d motoristas – lista completa em «Motoristas»
+628|Adiciona um motorista em Menu → Motoristas.

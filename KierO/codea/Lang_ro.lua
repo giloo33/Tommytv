@@ -625,4 +625,10 @@ TR.ro = {
     ["KARTY"] = "CARDURI",
     ["Bez karty"] = "Fără card",
     ["Bez auta"] = "Fără vehicul",
+    ["Pulpit firmy"] = "Panou firmă",
+    ["UWAGA! Przeglądy i ważność: %d"] = "ATENȚIE! ITP și valabilitate: %d",
+    ["W trasie · %d dzień"] = "În cursă · %d zi",
+    ["W trasie · %d dni"] = "În cursă · %d zile",
+    ["+ %d kierowców – pełna lista w „Kierowcy”"] = "+ %d șoferi – lista completă în „Șoferi”",
+    ["Dodaj kierowcę w menu → Kierowcy."] = "Adaugă un șofer în Meniu → Șoferi.",
 }

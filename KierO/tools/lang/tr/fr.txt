@@ -620,3 +620,9 @@
 620|CARTES
 621|Aucune carte
 622|Sans véhicule
+623|Tableau de bord
+624|ATTENTION ! Contrôles et validité : %d
+625|En route · %d jour
+626|En route · %d jours
+627|+ %d chauffeurs – liste complète dans « Chauffeurs »
+628|Ajoutez un chauffeur dans Menu → Chauffeurs.
