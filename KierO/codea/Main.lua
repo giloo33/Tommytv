@@ -5762,14 +5762,40 @@ function K.driverState(d)
     end
     return a~=nil and a.start<=today,due,st
 end
+-- AE: na kafelku nazwisko + inicjał imienia (np. „Kowalski J.”).
+function K.tileName(d)
+    local initial=(d.first or ""):match("^[%z\1-\127\194-\244][\128-\191]*")
+    local name=((d.last or "")..(initial and " "..K.upperText(initial).."." or "")):match("^%s*(.-)%s*$")
+    return name~="" and name or "?"
+end
+function K.now()
+    if love and love.timer then return love.timer.getTime() end
+    return ElapsedTime or os.clock()
+end
+-- Zapis nowej kolejności po puszczeniu kafelka.
+function K.firmDrop()
+    local drag=K.firmPress
+    K.firmPress=nil
+    if not (drag and drag.preview) then return end
+    local ids={}
+    for _,d in ipairs(drag.preview) do ids[#ids+1]=d.id end
+    K.empData().order=ids
+    K.saveEmp()
+end
 function K.sortedDrivers(includeDeleted)
     local list={}
     for _,d in ipairs(K.empData().drivers) do
         if includeDeleted or d.state~="deleted" then list[#list+1]=d end
     end
     local order={active=1,expired=2,deleted=3}
+    -- AE: ręczna kolejność (przesuwanie kafelków); bez niej alfabetycznie po nazwisku, nowi na końcu.
+    local pos={}
+    for i,id in ipairs(K.empData().order or {}) do pos[id]=i end
     table.sort(list,function(a,b)
-        if a.state~=b.state then return order[a.state]<order[b.state] end
+        if a.state~=b.state then return (order[a.state] or 9)<(order[b.state] or 9) end
+        local pa,pb=pos[a.id],pos[b.id]
+        if pa and pb then return pa<pb end
+        if pa or pb then return pa~=nil end
         local la,lb=K.upperText((a.last or "").." "..(a.first or "")),K.upperText((b.last or "").." "..(b.first or ""))
         return la<lb
     end)
@@ -5866,10 +5892,49 @@ function K.drawFirm(top)
     K.firmPage=math.max(0,math.min(K.firmPage or 0,pages-1))
     local tw=(354-(cols-1)*8)/cols
     K.firmTilesHigh=y
+    -- AE: przesuwanie kafelków – przytrzymanie, przeciąganie, reszta się rozsuwa.
+    local press=K.firmPress
+    local now=K.now()
+    if press and not press.lifted and now-press.t>=0.45 then
+        press.lifted,press.fx,press.fy=true,press.x,press.y
+        K.firmSwipe=nil
+    end
+    K.firmGrid={top=y,tw=tw,th=th,gap=gap,cols=cols}
+    K.firmTileHits={}
+    local drag=press and press.lifted and press or nil
+    if drag then
+        local col=math.max(0,math.min(cols-1,math.floor((drag.fx-18)/(tw+8))))
+        local row=math.max(0,math.min(rows-1,math.floor((y-drag.fy)/(th+gap))))
+        local slot=math.max(2,row*cols+col+1)
+        -- Krawędź pola: po chwili zmiana strony.
+        if (drag.fx<36 or drag.fx>354) and drag.fy<=y and drag.fy>=y-rows*(th+gap) then
+            drag.edgeT=drag.edgeT or now
+            if now-drag.edgeT>0.7 then
+                local dir=drag.fx<36 and -1 or 1
+                K.firmPage=math.max(0,math.min(pages-1,K.firmPage+dir))
+                drag.edgeT=now
+            end
+        else drag.edgeT=nil end
+        local rest={}
+        for _,d in ipairs(list) do if d~=drag.d then rest[#rest+1]=d end end
+        local at=math.max(1,math.min(#rest+1,K.firmPage*per+slot-1))
+        table.insert(rest,at,drag.d)
+        drag.preview=rest
+        list=rest
+    end
     for i=1,per+1 do
         local x=18+((i-1)%cols)*(tw+8)
         local ty=y-math.floor((i-1)/cols)*(th+gap)-th
         local d=i>1 and list[K.firmPage*per+i-1]
+        if d and drag and d==drag.d then
+            -- Miejsce, w które wskoczy przesuwany kafelek.
+            style.noFill() style.stroke(255,255,255,140) style.strokeWidth(2)
+            rect(x+1,ty+1,tw-2,th-2,10)
+            style.noStroke()
+            d=nil
+            if true then goto continue end
+        end
+        if d then K.firmTileHits[#K.firmTileHits+1]={x=x,y=ty,w=tw,h=th,d=d} end
         if i==1 then
             if sel==firm then box(x-3,ty-3,tw+6,th+6,credit,12) end
             box(x,ty,tw,th,routeRed,10)
@@ -5896,10 +5961,7 @@ function K.drawFirm(top)
             if d==sel then box(x-3,ty-3,tw+6,th+6,credit,12) end
             box(x,ty,tw,th,off and {48,52,62} or ink,10)
             box(x,ty,5,th,on and lime or {90,100,120},3)
-            -- Imię + pierwsza litera nazwiska (cały znak UTF-8).
-            local initial=(d.last or ""):match("^[%z\1-\127\194-\244][\128-\191]*")
-            local name=((d.first or "")..(initial and " "..K.upperText(initial).."." or "")):match("^%s*(.-)%s*$")
-            if name=="" then name="?" end
+            local name=K.tileName(d)
             fitLabel(name,x+12,ty+18,13,off and muted or white,true,tw-18)
             local sub=off and T("Wygaszony") or (on and TP(info[d].days,"W trasie · %d dzień","W trasie · %d dni","W trasie · %d dni") or T("W domu"))
             fitLabel(sub,x+12,ty+5,10,on and lime or muted,true,tw-18)
@@ -5908,6 +5970,17 @@ function K.drawFirm(top)
                 else K.firmSel=d.id K.loadDriver(d) if K.firmMonth~=nil then monthView=K.firmMonth end end
             end)
         end
+        ::continue::
+    end
+    if drag then
+        -- Uniesiony kafelek pod palcem (powiększony, z cieniem).
+        local d=drag.d
+        local w2,h2=tw*1.12,th*1.12
+        local x,ty=drag.fx-w2/2,drag.fy-h2/2
+        box(x+3,ty-4,w2,h2,{0,0,0,90},12)
+        box(x-2,ty-2,w2+4,h2+4,credit,13)
+        box(x,ty,w2,h2,ink,11)
+        fitLabel(K.tileName(d),x+12,ty+h2/2-3,14,white,true,w2-18)
     end
     y=y-rows*(th+gap)
     K.firmTilesLow=y-20
@@ -7572,6 +7645,27 @@ function touched(touch)
     local inDocs=screen=="CMR i fotki" and docs and not docs.confirm and not docs.doc
     local scroll = K.dragScroll or inDocs and docs.scroll or inMemos and memo.scroll or (screen=="Historia tras" and historyScroll or noteScroll)
     local free=(inDocs or inMemos or screen=="Pulpit" or screen=="Historia tras") and not menu and not flow and not (removal and removal.confirm)
+    -- AE: przytrzymanie kafelka kierowcy → przesuwanie.
+    if screen=="Pulpit firmy" and not menu and not flow and not picker and not profile.helloPending then
+        local pr=K.firmPress
+        if touch.state==BEGAN then
+            K.firmPress=nil
+            for _,h in ipairs(K.firmTileHits or {}) do
+                if x>=h.x and x<=h.x+h.w and y>=h.y and y<=h.y+h.h then
+                    K.firmPress={id=touch.id,x=x,y=y,t=K.now(),d=h.d}
+                end
+            end
+        elseif pr and pr.id==touch.id then
+            if pr.lifted then
+                pr.fx,pr.fy=x,y
+                if touch.state==ENDED or touch.state==CANCELLED then K.firmDrop() end
+                return
+            end
+            if math.abs(x-pr.x)>12 or math.abs(y-pr.y)>12 or touch.state==ENDED or touch.state==CANCELLED then
+                K.firmPress=nil
+            end
+        end
+    end
     -- Pulpit firmy: przesunięcie w lewo/prawo po kafelkach zmienia stronę kierowców.
     if screen=="Pulpit firmy" and not menu and not flow and not picker and (K.firmPages or 1)>1 and K.firmTilesHigh then
         local sw=K.firmSwipe

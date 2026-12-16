@@ -49,6 +49,14 @@ function T.step()
         local ex, ey = toScreen(x2, y)
         love.touchreleased("t", ex, ey)
         waitFrames = 3
+    elseif op == "down" or op == "move" or op == "up" then
+        -- down/move/up x y: przytrzymanie i przeciaganie palcem (np. przesuwanie kafelkow)
+        local x, y = rest:match("([%d%.%-]+)%s+([%d%.%-]+)")
+        local sx, sy = toScreen(tonumber(x), tonumber(y))
+        if op == "down" then love.touchpressed("t", sx, sy)
+        elseif op == "move" then love.touchmoved("t", sx, sy)
+        else love.touchreleased("t", sx, sy) end
+        waitFrames = 2
     elseif op == "wait" then waitFrames = tonumber(rest) or 10
     elseif op == "shot" then love.graphics.captureScreenshot(rest) waitFrames = 3
     elseif op == "type" then love.textinput(rest)

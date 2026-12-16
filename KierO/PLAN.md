@@ -411,7 +411,7 @@ Pytania:
   kategorie kolorów jak u kierowcy. Te same notatki widać jako ikonki w kalendarzu firmy.
 - Notatki kierowców zostają osobno (grupa NOTATKI pod otwartym kierowcą).
 
-## AE. Kafelki kierowców: nazwisko + inicjał, przesuwanie palcem (16.12.2026) – czeka na „wprowadź”
+## AE. Kafelki kierowców: nazwisko + inicjał, przesuwanie palcem (16.12.2026) – WPROWADZONE v18
 - Napis na kafelku: NAZWISKO + inicjał imienia, np. „Kowalski J.” (dużo Adamów → po imieniu się miesza).
 - Kolejność kafelków ustawiana palcem, jak ikony w telefonie:
   - przytrzymanie kafelka (ok. 0,5 s) → kafelek „unosi się” (powiększony, z cieniem), lekkie drgnięcie;
@@ -421,4 +421,4 @@ Pytania:
   - zwykłe dotknięcie działa jak dotąd (1. zaznacza, 2. otwiera kierowcę); przesunięcie w bok bez przytrzymania = zmiana strony.
 - Kolejność zapisana w danych firmy (przetrwa restart, jest w kopii zapasowej).
 - Nowy kierowca trafia na koniec. Na start (bez ręcznej kolejności) – alfabetycznie po nazwisku.
-- Do ustalenia: czy ta sama kolejność ma obowiązywać na liście „Kierowcy” w menu.
+- Ta sama kolejność obowiązuje na liście „Kierowcy” w menu (ustalone).
