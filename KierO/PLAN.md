@@ -148,3 +148,6 @@
 ## H. Poprawki techniczne (16.12.2026) – czekają na „wprowadź”
 - **Raporty (pracodawca)**: usunąć szary napis „Sortuj” – od razu przyciski Nazwisko / Zarobki / Bonusy / Zaliczki / Dni w trasie.
 - **Pulpit – panel szybkich zdjęć**: kropkowaną linię i uchwyt ze strzałką obniżyć o ok. 15 pikseli.
+- **Auta (kierowca) – hurtowe usuwanie**: pod „+ Dodaj auto” przycisk „Usuń auta” → tryb zaznaczania jak w Notatkach
+  (kółka przy autach, Zaznacz wszystkie / Odznacz, Anuluj, „Usuń (N)”), potwierdzenie „Usunąć N aut?”
+  „Auta znikną z listy. Rozliczenia tras zachowają rejestrację.” Pojedyncze „Usuń auto” w widoku auta zostaje.
