@@ -237,3 +237,11 @@ Przyciski (od góry):
 - Pierwsza zmiana w menu pracodawcy.
 
 **Doprecyzowanie M (16.12.2026):** okno z przyciskami zostaje (Edytuj datę ważności · Ignoruj · Usuń ostrzeżenie · Wróć). „Edytuj datę ważności” otwiera to samo okno, co Auta → auto → „Przegląd do” → Edytuj: kalendarz z datą, kółko „Dodaj przypomnienie do kalendarza”, na dole Pomiń / OK. To samo okno dla kart, dokumentów i aut (u kierowcy i u pracodawcy), po OK powrót do listy „Ostrzeżenia”.
+
+## N. Pracodawca – przyciski Wróć i wspólne ostrzeżenie (16.12.2026) – czeka na „wprowadź”
+1. **Wróć na każdym ekranie menu pracodawcy**: duży przycisk na samym dole (pod pozostałymi), wraca do Pulpitu firmy.
+   - Auta: pod „+ Dodaj auto” (i „Usuń auta”).
+   - Karty: pod „+ Dodaj kartę”.
+   - Trasy: na dole, lista tras nad nim przewijana (przy dużej liczbie tras).
+   - Kierowcy: pod „+ Dodaj kierowcę” / „Usuń kierowcę”, lista kierowców nad nim przewijana.
+2. **Kierowcy – jedno wspólne ostrzeżenie**: zamiast kilku pasków jeden pod drugim (każdy przegląd i każda karta osobno) jeden pasek jak na Pulpicie firmy: „⚠ UWAGA! Przeglądy i ważność: N ›”, który otwiera listę „Ostrzeżenia”.
