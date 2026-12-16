@@ -390,3 +390,12 @@ Pytania:
     - inny kierowca w domu, auto tylko przypisane → „Przenieś do tego kierowcy” / „Wróć”.
   - To samo sprawdzenie, gdy rejestrację wpisze się ręcznie i naciśnie „Dalej”.
 - Tylko tryb pracodawcy (kierowca ma swoje auta tylko dla siebie).
+
+## AC. Kolory menu pracodawcy – grupa FIRMA na czerwono (16.12.2026) – czeka na „wprowadź”
+- Grupa FIRMA (Pulpit firmy, Kierowcy, Trasy, Rozliczenia, Raporty, Auta, Karty):
+  - przyciski w czerwieni dnia startu trasy z kalendarza ({244,77,77}) z białymi napisami;
+  - pasek nagłówka „FIRMA” w jaśniejszym, delikatniejszym odcieniu tej czerwieni, napis ciemny;
+  - aktywna pozycja nadal niebieska (jak wszędzie).
+- Grupa kierowcy (Pulpit, Start/Koniec trasy, Historia tras, Podsumowanie) i Notatki – bez zmian (ciemne).
+- USTAWIENIA / Profil – bez zmian (szary).
+- Razem z AA: FIRMA na samej górze menu, pod nią grupa kierowcy.
