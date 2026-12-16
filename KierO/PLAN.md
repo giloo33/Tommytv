@@ -226,7 +226,7 @@
   - Dotknięcie → rozliczenie tej trasy (jak w Historii tras), „Wróć” → Trasy.
   - Sortowanie: Data / Kierowca / Rejestracja (jak w Raportach, drugie dotknięcie odwraca kolejność).
 
-## M. Jedno okno ostrzeżenia ważności dla wszystkiego (16.12.2026) – czeka na „wprowadź”
+## M. Jedno okno ostrzeżenia ważności dla wszystkiego (16.12.2026) – wprowadzone w v14
 Dotyczy kart, dokumentów kierowcy i przeglądów aut, u kierowcy i u pracodawcy. Okno jest takie samo przy uruchomieniu aplikacji i z listy „Ostrzeżenia”.
 Przyciski (od góry):
 1. **Edytuj datę ważności**: kalendarz, nowa data przedłuża ważność (ostrzeżenie znika, jeśli data jest dalej niż próg).
@@ -238,7 +238,7 @@ Przyciski (od góry):
 
 **Doprecyzowanie M (16.12.2026):** okno z przyciskami zostaje (Edytuj datę ważności · Ignoruj · Usuń ostrzeżenie · Wróć). „Edytuj datę ważności” otwiera to samo okno, co Auta → auto → „Przegląd do” → Edytuj: kalendarz z datą, kółko „Dodaj przypomnienie do kalendarza”, na dole Pomiń / OK. To samo okno dla kart, dokumentów i aut (u kierowcy i u pracodawcy), po OK powrót do listy „Ostrzeżenia”.
 
-## N. Pracodawca – przyciski Wróć i wspólne ostrzeżenie (16.12.2026) – czeka na „wprowadź”
+## N. Pracodawca – przyciski Wróć i wspólne ostrzeżenie (16.12.2026) – wprowadzone w v14
 1. **Wróć na każdym ekranie menu pracodawcy**: duży przycisk na samym dole (pod pozostałymi), wraca do Pulpitu firmy.
    - Auta: pod „+ Dodaj auto” (i „Usuń auta”).
    - Karty: pod „+ Dodaj kartę”.
@@ -246,7 +246,7 @@ Przyciski (od góry):
    - Kierowcy: pod „+ Dodaj kierowcę” / „Usuń kierowcę”, lista kierowców nad nim przewijana.
 2. **Kierowcy – jedno wspólne ostrzeżenie**: zamiast kilku pasków jeden pod drugim (każdy przegląd i każda karta osobno) jeden pasek jak na Pulpicie firmy: „⚠ UWAGA! Przeglądy i ważność: N ›”, który otwiera listę „Ostrzeżenia”.
 
-## O. Szczegóły zarobków trasy (16.12.2026) – czeka na „wprowadź”
+## O. Szczegóły zarobków trasy (16.12.2026) – wprowadzone w v14 (u kierowcy i u pracodawcy)
 - Pulpit firmy → kierowca → dotknięcie kafelka ZAROBIONE: obecne okno z opisem wypłaty zostaje. Obok „Wróć” dochodzi drugi, dłuższy przycisk **Szczegółowo**.
 - „Szczegółowo” otwiera podgląd na cały ekran (tylko do czytania):
   1. Na górze trasa: start – dziś/koniec, dni w trasie, stawka, rejestracja.

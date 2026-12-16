@@ -653,4 +653,13 @@ TR.lv = {
     ["Usunąć też historię tras z raportów?"] = "Dzēst arī braucienu vēsturi no pārskatiem?",
     ["„Nie” – kierowca zniknie z listy i pulpitu, a jego trasy zostaną w raportach z dopiskiem „(usunięty)”."] = "“Nē” – vadītājs pazudīs no saraksta un paneļa, bet viņa braucieni paliks pārskatos ar atzīmi “(dzēsts)”.",
     ["Trasy, rozliczenia i notatki tych kierowców zostaną usunięte na zawsze. Raporty nie będą ich zawierać. Tego nie można cofnąć."] = "Šo vadītāju braucieni, norēķini un piezīmes tiks dzēsti uz visiem laikiem. Pārskatos to vairs nebūs. To nevar atsaukt.",
+    ["Brak wpisów w tej trasie."] = "Šajā braucienā ierakstu nav.",
+    ["Edytuj datę przeglądu"] = "Mainīt apskates datumu",
+    ["Na pewno? Usuń kartę"] = "Tiešām? Dzēst karti",
+    ["Na pewno? Usuń"] = "Tiešām? Dzēst",
+    ["Ostrzeżenie zniknie do zmiany daty ważności."] = "Brīdinājums pazudīs līdz derīguma datuma maiņai.",
+    ["Ostrzeżenie zostaje."] = "Brīdinājums paliek.",
+    ["Szczegółowo"] = "Sīkāk",
+    ["Szczegóły trasy"] = "Brauciena detaļas",
+    ["Usuń ostrzeżenie"] = "Noņemt brīdinājumu",
 }

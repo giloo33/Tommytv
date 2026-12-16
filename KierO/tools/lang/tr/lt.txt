@@ -648,3 +648,12 @@
 648|Ištrinti ir reisų istoriją iš ataskaitų?
 649|„Ne“ – vairuotojas dings iš sąrašo ir skydelio, o jo reisai liks ataskaitose su žyma „(ištrintas)“.
 650|Šių vairuotojų reisai, atsiskaitymai ir užrašai bus ištrinti visam laikui. Ataskaitose jų nebeliks. To negalima atšaukti.
+651|Šiame reise įrašų nėra.
+652|Keisti apžiūros datą
+653|Tikrai? Ištrinti kortelę
+654|Tikrai? Ištrinti
+655|Įspėjimas dings, kol nepasikeis galiojimo data.
+656|Įspėjimas lieka.
+657|Išsamiau
+658|Reiso informacija
+659|Pašalinti įspėjimą

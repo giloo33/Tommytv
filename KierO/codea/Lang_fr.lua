@@ -653,4 +653,13 @@ TR.fr = {
     ["Usunąć też historię tras z raportów?"] = "Supprimer aussi l'historique des trajets des rapports ?",
     ["„Nie” – kierowca zniknie z listy i pulpitu, a jego trasy zostaną w raportach z dopiskiem „(usunięty)”."] = "« Non » – le chauffeur disparaît de la liste et du tableau de bord ; ses trajets restent dans les rapports avec la mention « (supprimé) ».",
     ["Trasy, rozliczenia i notatki tych kierowców zostaną usunięte na zawsze. Raporty nie będą ich zawierać. Tego nie można cofnąć."] = "Les trajets, décomptes et notes de ces chauffeurs seront supprimés définitivement. Les rapports ne les contiendront plus. Action irréversible.",
+    ["Brak wpisów w tej trasie."] = "Aucune entrée pour ce trajet.",
+    ["Edytuj datę przeglądu"] = "Modifier la date du contrôle",
+    ["Na pewno? Usuń kartę"] = "Sûr ? Supprimer la carte",
+    ["Na pewno? Usuń"] = "Sûr ? Supprimer",
+    ["Ostrzeżenie zniknie do zmiany daty ważności."] = "L'alerte disparaît jusqu'au changement de la date d'expiration.",
+    ["Ostrzeżenie zostaje."] = "L'alerte reste.",
+    ["Szczegółowo"] = "Détails",
+    ["Szczegóły trasy"] = "Détails du trajet",
+    ["Usuń ostrzeżenie"] = "Supprimer l'alerte",
 }

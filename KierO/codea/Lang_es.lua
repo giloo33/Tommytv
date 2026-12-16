@@ -653,4 +653,13 @@ TR.es = {
     ["Usunąć też historię tras z raportów?"] = "¿Borrar también el historial de rutas de los informes?",
     ["„Nie” – kierowca zniknie z listy i pulpitu, a jego trasy zostaną w raportach z dopiskiem „(usunięty)”."] = "«No»: el conductor desaparece de la lista y del panel; sus rutas quedan en los informes con la nota «(eliminado)».",
     ["Trasy, rozliczenia i notatki tych kierowców zostaną usunięte na zawsze. Raporty nie będą ich zawierać. Tego nie można cofnąć."] = "Las rutas, liquidaciones y notas de estos conductores se borrarán para siempre. Los informes no las incluirán. No se puede deshacer.",
+    ["Brak wpisów w tej trasie."] = "Sin entradas en esta ruta.",
+    ["Edytuj datę przeglądu"] = "Editar fecha de ITV",
+    ["Na pewno? Usuń kartę"] = "¿Seguro? Eliminar tarjeta",
+    ["Na pewno? Usuń"] = "¿Seguro? Eliminar",
+    ["Ostrzeżenie zniknie do zmiany daty ważności."] = "El aviso desaparece hasta que cambie la fecha de caducidad.",
+    ["Ostrzeżenie zostaje."] = "El aviso se mantiene.",
+    ["Szczegółowo"] = "Detalles",
+    ["Szczegóły trasy"] = "Detalles de la ruta",
+    ["Usuń ostrzeżenie"] = "Quitar aviso",
 }

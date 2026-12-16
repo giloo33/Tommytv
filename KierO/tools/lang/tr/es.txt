@@ -648,3 +648,12 @@
 648|¿Borrar también el historial de rutas de los informes?
 649|«No»: el conductor desaparece de la lista y del panel; sus rutas quedan en los informes con la nota «(eliminado)».
 650|Las rutas, liquidaciones y notas de estos conductores se borrarán para siempre. Los informes no las incluirán. No se puede deshacer.
+651|Sin entradas en esta ruta.
+652|Editar fecha de ITV
+653|¿Seguro? Eliminar tarjeta
+654|¿Seguro? Eliminar
+655|El aviso desaparece hasta que cambie la fecha de caducidad.
+656|El aviso se mantiene.
+657|Detalles
+658|Detalles de la ruta
+659|Quitar aviso

@@ -653,4 +653,13 @@ TR.ro = {
     ["Usunąć też historię tras z raportów?"] = "Ștergi și istoricul curselor din rapoarte?",
     ["„Nie” – kierowca zniknie z listy i pulpitu, a jego trasy zostaną w raportach z dopiskiem „(usunięty)”."] = "„Nu” – șoferul dispare din listă și din panou, iar cursele rămân în rapoarte cu mențiunea „(șters)”.",
     ["Trasy, rozliczenia i notatki tych kierowców zostaną usunięte na zawsze. Raporty nie będą ich zawierać. Tego nie można cofnąć."] = "Cursele, decontările și notițele acestor șoferi vor fi șterse definitiv. Rapoartele nu le vor include. Acțiunea nu poate fi anulată.",
+    ["Brak wpisów w tej trasie."] = "Nicio înregistrare în această cursă.",
+    ["Edytuj datę przeglądu"] = "Editează data ITP",
+    ["Na pewno? Usuń kartę"] = "Sigur? Șterge cardul",
+    ["Na pewno? Usuń"] = "Sigur? Șterge",
+    ["Ostrzeżenie zniknie do zmiany daty ważności."] = "Avertismentul dispare până la schimbarea datei de expirare.",
+    ["Ostrzeżenie zostaje."] = "Avertismentul rămâne.",
+    ["Szczegółowo"] = "Detalii",
+    ["Szczegóły trasy"] = "Detaliile cursei",
+    ["Usuń ostrzeżenie"] = "Elimină avertismentul",
 }

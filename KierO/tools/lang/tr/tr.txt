@@ -648,3 +648,12 @@
 648|Sefer geçmişi raporlardan da silinsin mi?
 649|“Hayır” – sürücü listeden ve panodan kalkar, seferleri raporlarda “(silindi)” notuyla kalır.
 650|Bu sürücülerin seferleri, hesapları ve notları kalıcı olarak silinecek. Raporlarda yer almayacak. Geri alınamaz.
+651|Bu seferde kayıt yok.
+652|Muayene tarihini düzenle
+653|Emin misin? Kartı sil
+654|Emin misin? Sil
+655|Uyarı, son kullanma tarihi değişene kadar kaybolur.
+656|Uyarı kalır.
+657|Ayrıntılar
+658|Sefer ayrıntıları
+659|Uyarıyı kaldır

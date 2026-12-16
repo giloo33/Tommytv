@@ -648,3 +648,12 @@
 648|Usunąć też historię tras z raportów?
 649|„Nie” – kierowca zniknie z listy i pulpitu, a jego trasy zostaną w raportach z dopiskiem „(usunięty)”.
 650|Trasy, rozliczenia i notatki tych kierowców zostaną usunięte na zawsze. Raporty nie będą ich zawierać. Tego nie można cofnąć.
+651|Brak wpisów w tej trasie.
+652|Edytuj datę przeglądu
+653|Na pewno? Usuń kartę
+654|Na pewno? Usuń
+655|Ostrzeżenie zniknie do zmiany daty ważności.
+656|Ostrzeżenie zostaje.
+657|Szczegółowo
+658|Szczegóły trasy
+659|Usuń ostrzeżenie

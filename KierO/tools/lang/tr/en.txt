@@ -648,3 +648,12 @@
 648|Also delete trip history from reports?
 649|“No” – the driver disappears from the list and dashboard; their trips stay in reports marked “(deleted)”.
 650|Trips, settlements and notes of these drivers will be deleted forever. Reports will not include them. This cannot be undone.
+651|No entries in this trip.
+652|Edit inspection date
+653|Sure? Delete card
+654|Sure? Delete
+655|The warning disappears until the expiry date changes.
+656|The warning stays.
+657|Details
+658|Trip details
+659|Remove warning

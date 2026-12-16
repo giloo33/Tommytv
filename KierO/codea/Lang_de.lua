@@ -653,4 +653,13 @@ TR.de = {
     ["Usunąć też historię tras z raportów?"] = "Auch den Tourenverlauf aus den Berichten löschen?",
     ["„Nie” – kierowca zniknie z listy i pulpitu, a jego trasy zostaną w raportach z dopiskiem „(usunięty)”."] = "„Nein“ – der Fahrer verschwindet aus Liste und Übersicht, seine Touren bleiben in den Berichten mit dem Vermerk „(gelöscht)“.",
     ["Trasy, rozliczenia i notatki tych kierowców zostaną usunięte na zawsze. Raporty nie będą ich zawierać. Tego nie można cofnąć."] = "Touren, Abrechnungen und Notizen dieser Fahrer werden endgültig gelöscht. Berichte enthalten sie nicht mehr. Das kann nicht rückgängig gemacht werden.",
+    ["Brak wpisów w tej trasie."] = "Keine Einträge in dieser Tour.",
+    ["Edytuj datę przeglądu"] = "Datum der HU ändern",
+    ["Na pewno? Usuń kartę"] = "Sicher? Karte löschen",
+    ["Na pewno? Usuń"] = "Sicher? Löschen",
+    ["Ostrzeżenie zniknie do zmiany daty ważności."] = "Die Warnung verschwindet, bis sich das Ablaufdatum ändert.",
+    ["Ostrzeżenie zostaje."] = "Die Warnung bleibt.",
+    ["Szczegółowo"] = "Details",
+    ["Szczegóły trasy"] = "Tourdetails",
+    ["Usuń ostrzeżenie"] = "Warnung entfernen",
 }

@@ -653,4 +653,13 @@ TR.it = {
     ["Usunąć też historię tras z raportów?"] = "Eliminare anche lo storico viaggi dai report?",
     ["„Nie” – kierowca zniknie z listy i pulpitu, a jego trasy zostaną w raportach z dopiskiem „(usunięty)”."] = "«No» – l'autista sparisce dall'elenco e dalla bacheca; i suoi viaggi restano nei report con la nota «(eliminato)».",
     ["Trasy, rozliczenia i notatki tych kierowców zostaną usunięte na zawsze. Raporty nie będą ich zawierać. Tego nie można cofnąć."] = "Viaggi, conteggi e note di questi autisti verranno eliminati per sempre. I report non li includeranno. Non si può annullare.",
+    ["Brak wpisów w tej trasie."] = "Nessuna voce in questo viaggio.",
+    ["Edytuj datę przeglądu"] = "Modifica data revisione",
+    ["Na pewno? Usuń kartę"] = "Sicuro? Elimina carta",
+    ["Na pewno? Usuń"] = "Sicuro? Elimina",
+    ["Ostrzeżenie zniknie do zmiany daty ważności."] = "L'avviso sparisce finché non cambia la data di scadenza.",
+    ["Ostrzeżenie zostaje."] = "L'avviso resta.",
+    ["Szczegółowo"] = "Dettagli",
+    ["Szczegóły trasy"] = "Dettagli del viaggio",
+    ["Usuń ostrzeżenie"] = "Rimuovi avviso",
 }

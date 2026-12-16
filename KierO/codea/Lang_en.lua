@@ -653,4 +653,13 @@ TR.en = {
     ["Usunąć też historię tras z raportów?"] = "Also delete trip history from reports?",
     ["„Nie” – kierowca zniknie z listy i pulpitu, a jego trasy zostaną w raportach z dopiskiem „(usunięty)”."] = "“No” – the driver disappears from the list and dashboard; their trips stay in reports marked “(deleted)”.",
     ["Trasy, rozliczenia i notatki tych kierowców zostaną usunięte na zawsze. Raporty nie będą ich zawierać. Tego nie można cofnąć."] = "Trips, settlements and notes of these drivers will be deleted forever. Reports will not include them. This cannot be undone.",
+    ["Brak wpisów w tej trasie."] = "No entries in this trip.",
+    ["Edytuj datę przeglądu"] = "Edit inspection date",
+    ["Na pewno? Usuń kartę"] = "Sure? Delete card",
+    ["Na pewno? Usuń"] = "Sure? Delete",
+    ["Ostrzeżenie zniknie do zmiany daty ważności."] = "The warning disappears until the expiry date changes.",
+    ["Ostrzeżenie zostaje."] = "The warning stays.",
+    ["Szczegółowo"] = "Details",
+    ["Szczegóły trasy"] = "Trip details",
+    ["Usuń ostrzeżenie"] = "Remove warning",
 }

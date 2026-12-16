@@ -648,3 +648,12 @@
 648|Apagar também o histórico de viagens dos relatórios?
 649|“Não” – o motorista sai da lista e do painel; as viagens ficam nos relatórios com a nota “(excluído)”.
 650|Viagens, acertos e notas destes motoristas serão apagados para sempre. Os relatórios não os incluirão. Não pode ser desfeito.
+651|Sem registos nesta viagem.
+652|Editar data da inspeção
+653|Certeza? Apagar cartão
+654|Certeza? Apagar
+655|O aviso desaparece até a data de validade mudar.
+656|O aviso mantém-se.
+657|Detalhes
+658|Detalhes da viagem
+659|Remover aviso

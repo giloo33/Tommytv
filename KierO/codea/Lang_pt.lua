@@ -653,4 +653,13 @@ TR.pt = {
     ["Usunąć też historię tras z raportów?"] = "Apagar também o histórico de viagens dos relatórios?",
     ["„Nie” – kierowca zniknie z listy i pulpitu, a jego trasy zostaną w raportach z dopiskiem „(usunięty)”."] = "“Não” – o motorista sai da lista e do painel; as viagens ficam nos relatórios com a nota “(excluído)”.",
     ["Trasy, rozliczenia i notatki tych kierowców zostaną usunięte na zawsze. Raporty nie będą ich zawierać. Tego nie można cofnąć."] = "Viagens, acertos e notas destes motoristas serão apagados para sempre. Os relatórios não os incluirão. Não pode ser desfeito.",
+    ["Brak wpisów w tej trasie."] = "Sem registos nesta viagem.",
+    ["Edytuj datę przeglądu"] = "Editar data da inspeção",
+    ["Na pewno? Usuń kartę"] = "Certeza? Apagar cartão",
+    ["Na pewno? Usuń"] = "Certeza? Apagar",
+    ["Ostrzeżenie zniknie do zmiany daty ważności."] = "O aviso desaparece até a data de validade mudar.",
+    ["Ostrzeżenie zostaje."] = "O aviso mantém-se.",
+    ["Szczegółowo"] = "Detalhes",
+    ["Szczegóły trasy"] = "Detalhes da viagem",
+    ["Usuń ostrzeżenie"] = "Remover aviso",
 }

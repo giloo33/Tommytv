@@ -1739,6 +1739,68 @@ local function drawEarnings(x,top,w)
         end,item[4])
     end
     button(x+10,top-472,87,42,"Wróć",card,function() flow=nil end)
+    button(x+105,top-472,w-115,42,"Szczegółowo",blue,function() K.detailScroll={offset=0} flow="earnDetail" end)
+end
+
+-- „Szczegółowo”: wszystkie wpisy trasy po kolei (data · kropka koloru · opis · kwota), na dole podsumowanie.
+function K.drawEarnDetail(x,top,w)
+    local trip=activeTrip
+    if not trip then flow=nil return end
+    local count,earned=tripTotals(trip,todayNoon())
+    label("Szczegóły trasy",x+16,top-40,20,white,true)
+    local reg=K.tripRegs(trip)
+    local info=os.date("%d.%m.%Y",trip.start).." – "..T("teraz").." · "..TP(count,"%d dzień","%d dni","%d dni")
+    label(shortenedNote(info,w-32,13,true),x+16,top-64,13,muted,true)
+    label(shortenedNote(T("Stawka dzienna")..": "..money(trip.rate)..(reg~="" and " · "..reg or ""),w-32,13,true),x+16,top-84,13,muted,true)
+    -- Wpisy ze wszystkich rodzajów, posortowane po dacie.
+    local kinds={
+        {bonusKind,"Bonus",1,"★"},
+        {advanceKind,"Zaliczka",-1,"−"},
+        {costPlus,"Koszt do zwrotu",1,nil,costPlus.stripe},
+        {costMinus,"Potrącenie",-1,nil,costMinus.stripe},
+        {K.costOwn,"Twój koszt",0,nil,K.costOwn.stripe},
+    }
+    local rows={}
+    for _,k in ipairs(kinds) do
+        for _,e in ipairs(trip[k[1].key] or {}) do rows[#rows+1]={e=e,k=k} end
+    end
+    table.sort(rows,function(a,b) if a.e.date~=b.e.date then return a.e.date<b.e.date end return false end)
+    local sumH=196
+    local low=K.flowBottom+64+sumH
+    local high=top-100
+    if #rows==0 then label("Brak wpisów w tej trasie.",x+16,high-30,14,muted) end
+    K.detailScroll=K.detailScroll or {offset=0}
+    local visible=K.listScroll(K.detailScroll,#rows,40,high,low)
+    for i=1,math.min(visible,#rows-K.detailScroll.offset) do
+        local r=rows[K.detailScroll.offset+i]
+        local y=high-i*40
+        box(x+10,y+3,w-20,36,card,9)
+        label(os.date("%d.%m",r.e.date),x+20,y+15,13,white,true)
+        if r.k[4] then drawEntryIcon(r.k[4],x+66,y+12,14,white)
+        else dot(x+73,y+19,r.k[5],12) end
+        local amount=money(r.e.amount)
+        if r.k[3]>0 then amount="+"..amount elseif r.k[3]<0 then amount="−"..amount end
+        style.font("HelveticaNeue-Bold") style.fontSize(13)
+        local aw=textSize(amount)
+        local title=T(r.k[2])..((r.e.note or "")~="" and " · "..r.e.note or "")
+        label(shortenedNote(title,w-130-aw,12,true),x+92,y+15,12,white,true)
+        style.font("HelveticaNeue-Bold") style.fontSize(13)
+        label(amount,x+w-20-textSize(amount),y+15,13,r.k[3]<0 and orange or (r.k[3]>0 and lime or muted),true)
+    end
+    -- Podsumowanie szczegółowe.
+    local y=K.flowBottom+64+sumH-12
+    style.fill(table.unpack(contactShade))
+    rect(x+16,y,w-32,1)
+    earningsRow(x,y-20,w,"Z dniówek",earned,white,13)
+    earningsRow(x,y-40,w,"+ Bonusy",entryTotal(trip,"bonuses"),white,13)
+    earningsRow(x,y-60,w,"− Potrącenia",entryTotal(trip,"extrasMinus"),orange,13)
+    earningsRow(x,y-82,w,"= Suma zarobiona",K.earnedTotal(trip,earned),white,14)
+    earningsRow(x,y-104,w,"− Zaliczki",entryTotal(trip,"advances"),orange,13)
+    earningsRow(x,y-124,w,"+ Koszty do zwrotu",entryTotal(trip,"extrasPlus"),credit,13)
+    earningsRow(x,y-144,w,"Twój koszt",entryTotal(trip,"costsOwn"),muted,13)
+    box(x+10,y-186,w-20,34,card,9)
+    earningsRow(x,y-175,w,"Do wypłaty",netPay(trip,earned),lime,15)
+    centeredButton(x+10,K.flowBottom+12,w-20,"Wróć",card,function() flow="earnings" end)
 end
 
 local function receiptRule(x,y,w)
@@ -2779,20 +2841,19 @@ function K.drawCarWarn(x,top,w)
     if c.car.inspection then
         label(TF("Przegląd do %s",os.date("%d.%m.%Y",c.car.inspection)),x+16,top-108,14,white)
     end
-    centeredButton(x+10,top-170,w-20,"Edytuj",blue,function() K.inspectFor(c.car,c.next) end)
-    centeredButton(x+10,top-222,w-20,"Ignoruj",card,function()
-        c.car.ignored=c.car.inspection
-        K.saveCars()
-        c.next()
-    end)
-    label("Ostrzeżenie zniknie do zmiany daty przeglądu.",x+16,top-244,11,muted)
-    centeredButton(x+10,top-300,w-20,"Przypominaj",card,function()
-        c.car.snooze=os.date("%Y-%m-%d")
-        K.saveCars()
-        c.next()
-    end)
-    label("Przypomnę jutro przy pierwszym uruchomieniu.",x+16,top-322,11,muted)
-    centeredButton(x+10,K.flowBottom+12,w-20,"Anuluj",card,function() c.next() end)
+    K.warnButtons(x,top,w,"Edytuj datę przeglądu",function() K.inspectFor(c.car,c.next) end,
+        function() c.next() end,
+        function() c.car.ignored=c.car.inspection K.saveCars() c.next() end,
+        "Ostrzeżenie zniknie do zmiany daty przeglądu.")
+end
+-- Wspólne przyciski okna ostrzeżenia: Edytuj datę · Ignoruj · Usuń ostrzeżenie · Wróć.
+function K.warnButtons(x,top,w,editTitle,edit,ignore,dismiss,dismissNote)
+    centeredButton(x+10,top-170,w-20,editTitle,blue,edit)
+    centeredButton(x+10,top-222,w-20,"Ignoruj",card,ignore)
+    label("Ostrzeżenie zostaje.",x+16,top-244,11,muted)
+    centeredButton(x+10,top-300,w-20,"Usuń ostrzeżenie",{187,35,57},dismiss)
+    label(dismissNote,x+16,top-322,11,muted)
+    centeredButton(x+10,K.flowBottom+12,w-20,"Wróć",card,ignore)
 end
 
 -- Zmiana auta (Pulpit): lista aut, + Dodaj auto, dzień zmiany w trakcie trasy.
@@ -2904,6 +2965,7 @@ function K.drawCarsScreen(top)
     local car=K.carView and K.findCar(K.carView)
     if car then return K.drawCarView(top,car,footer) end
     K.carView=nil
+    footer=K.backFooter(footer)
     local list=K.carsSorted()
     local current=K.carKey(K.tripCar(activeTrip) or "")
     K.carsScroll=K.carsScroll or {offset=0}
@@ -3145,7 +3207,7 @@ function K.idAdd(kind)
     return doc
 end
 function K.idWarning(doc)
-    if not doc.expiry then return nil end
+    if not doc.expiry or doc.ignored==doc.expiry then return nil end
     local days=math.floor((doc.expiry-todayNoon())/86400+0.5)
     if days<0 then return "expired",days end
     if days<=30 then return "soon",days end
@@ -3159,6 +3221,7 @@ end
 function K.idWarnChain(skip,continue)
     for _,doc in ipairs(K.idData().list) do
         if not skip[doc.id] and K.idWarning(doc) then
+            skip[doc.id]=true
             K.idCtx={doc=doc,skip=skip,next=function() K.idWarnChain(skip,continue) end}
             flow="idWarn"
             return
@@ -3179,18 +3242,13 @@ function K.drawIdWarn(x,top,w)
         if c.sub then line=line.." · "..c.sub end
         label(shortenedNote(line,w-32,14),x+16,top-132,14,white)
     end
-    centeredButton(x+10,top-196,w-20,"Edytuj datę ważności",blue,function()
-        if c.edit then c.edit() else K.idDateFor(doc,c.next) end
-    end)
-    centeredButton(x+10,top-248,w-20,"Usuń",{187,35,57},function()
-        if c.remove then c.remove(doc) else K.idRemove(doc) end
-        c.next()
-    end)
-    centeredButton(x+10,top-300,w-20,"Ignoruj",card,function()
-        c.skip[doc.id]=true
-        c.next()
-    end)
-    label("Przypomnę przy następnym uruchomieniu.",x+16,top-322,11,muted)
+    local save=c.save or K.saveIds
+    K.warnButtons(x,top-30,w,"Edytuj datę ważności",function()
+            if c.edit then c.edit() else K.idDateFor(doc,c.next,true) end
+        end,
+        function() if c.skip then c.skip[doc.id or doc]=true end c.next() end,
+        function() doc.ignored=doc.expiry save() c.next() end,
+        "Ostrzeżenie zniknie do zmiany daty ważności.")
 end
 -- Usunięcie: stałe pozycje tracą tylko datę, własne znikają z listy.
 function K.idRemove(doc)
@@ -3200,9 +3258,9 @@ function K.idRemove(doc)
     end
     K.saveIds()
 end
-function K.idDateFor(doc,continue)
+function K.idDateFor(doc,continue,fromWarn)
     local t=os.date("*t",doc.expiry or todayNoon())
-    K.idCtx={doc=doc,next=continue,remind=false,cal={year=t.year,month=t.month,selected=doc.expiry}}
+    K.idCtx={doc=doc,next=continue,remind=false,fromWarn=fromWarn,cal={year=t.year,month=t.month,selected=doc.expiry}}
     flow="idDate"
 end
 function K.drawIdDate(x,top,w)
@@ -3218,15 +3276,23 @@ function K.drawIdDate(x,top,w)
     label("Dodaj przypomnienie do kalendarza",x+50,top-418,14,white,true)
     target(x+10,top-432,w-20,44,function() c.remind=not c.remind end)
     local third=(w-40)/3
-    centeredButton(x+10,K.flowBottom+12,third,"Anuluj",card,function() c.next() end)
-    centeredButton(x+20+third,K.flowBottom+12,third,"Bez daty",card,function()
-        c.doc.expiry=nil
-        save()
-        c.next()
-    end)
-    centeredButton(x+30+2*third,K.flowBottom+12,third,"OK",date and blue or card,function()
+    local okX,okW=x+30+2*third,third
+    if c.fromWarn then
+        -- Z okna ostrzeżenia: jak „Przegląd do” przy aucie – Pomiń / OK.
+        okW=(w-30)/2
+        okX=x+20+okW
+        centeredButton(x+10,K.flowBottom+12,okW,"Pomiń",card,function() c.next() end)
+    else
+        centeredButton(x+10,K.flowBottom+12,third,"Anuluj",card,function() c.next() end)
+        centeredButton(x+20+third,K.flowBottom+12,third,"Bez daty",card,function()
+            c.doc.expiry=nil
+            save()
+            c.next()
+        end)
+    end
+    centeredButton(okX,K.flowBottom+12,okW,"OK",date and blue or card,function()
         if not date then return end
-        c.doc.expiry=date
+        c.doc.expiry,c.doc.ignored=date,nil
         save()
         if c.remind and K.calendarReminder then
             local t=os.date("*t",math.max(todayNoon(),date-30*86400))
@@ -3292,7 +3358,12 @@ function K.drawIdEdit(x,top,w)
             end)
         end)
         y=y-52
-        centeredButton(x+10,y,w-20,"Usuń",{187,35,57},function() K.idRemove(doc) flow=nil end)
+        centeredButton(x+10,y,w-20,K.idDelAsk==doc and "Na pewno? Usuń" or "Usuń",{187,35,57},function()
+            if K.idDelAsk~=doc then K.idDelAsk=doc return end
+            K.idDelAsk=nil
+            K.idRemove(doc)
+            flow=nil
+        end)
     end
     centeredButton(x+10,K.flowBottom+12,w-20,"Wróć",card,function() flow=nil end)
 end
@@ -3302,6 +3373,7 @@ K.wideFlows={
     carInspect=function(x,top,w) K.drawCarInspect(x,top,w) end,
     carExpired=function(x,top,w) K.drawCarExpired(x,top,w) end,
     carWarn=function(x,top,w) K.drawCarWarn(x,top,w) end,
+    earnDetail=function(x,top,w) K.drawEarnDetail(x,top,w) end,
     idWarn=function(x,top,w) K.drawIdWarn(x,top,w) end,
     idDate=function(x,top,w) K.drawIdDate(x,top,w) end,
     idEdit=function(x,top,w) K.drawIdEdit(x,top,w) end,
@@ -5583,6 +5655,12 @@ function K.tripDays(st)
     if not a or a.start>todayNoon() then return 0 end
     return math.floor((todayNoon()-a.start)/86400+0.5)+1
 end
+-- Ekrany menu pracodawcy: duży „Wróć” na samym dole (do Pulpitu firmy); zwraca nowy dół.
+function K.backFooter(footer)
+    if not K.isEmployer() then return footer end
+    centeredButton(18,footer,354,"Wróć",card,function() K.leaveDriver() end)
+    return footer+52
+end
 function K.drawFirm(top)
     K.flowX,K.flowW=18,354
     local list=K.sortedDrivers(false)
@@ -5752,7 +5830,7 @@ K.wideFlows.firmWarn=function(x,top,w) K.drawFirmWarn(x,top,w) end
 -- Lista „Kierowcy”.
 function K.drawDrivers(top)
     K.flowX,K.flowW=18,354
-    local footer=math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
+    local footer=K.backFooter(math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10))
     local list=K.sortedDrivers(false)
     local inTrip,activeCount,dueAll,info=0,0,0,{}
     for _,d in ipairs(list) do
@@ -5776,38 +5854,14 @@ function K.drawDrivers(top)
     style.fontSize(17)
     label(v,358-textSize(v),y-48,17,lime,true)
     y=y-70
-    -- Przeglądy aut firmy: 10 dni przed terminem i po terminie.
-    local shown=0
-    for _,car in ipairs(K.carData().list) do
-        local state,days=K.carWarning(car)
-        if state and shown<3 then
-            shown=shown+1
-            local who={}
-            for _,d in ipairs(list) do
-                if K.carKey(d.reg)==K.carKey(car.reg) then who[#who+1]=K.driverLabel(d) end
-            end
-            box(18,y-40,354,40,{60,24,40})
-            label(car.reg,30,y-26,14,white,true)
-            style.font("HelveticaNeue-Bold")
-            style.fontSize(14)
-            local rx=40+textSize(car.reg)
-            label(shortenedNote(K.warningText(state,days)..(#who>0 and " · "..table.concat(who,", ") or ""),358-rx,11,true),rx,y-25,11,{255,120,120},true)
-            local c=car
-            target(18,y-40,354,40,function() K.openCarWarn(c) end)
-            y=y-46
-        end
-    end
-    -- Karty z kończącą się ważnością.
-    for _,c in ipairs(K.cards()) do
-        local state,days=K.idWarning(c)
-        if state and shown<4 then
-            shown=shown+1
-            local owner=K.cardOwner(c)
-            box(18,y-40,354,40,{60,24,40})
-            fitLabel(K.cardWarnText(c,state,days)..(owner and " · "..K.driverLabel(owner) or ""),30,y-25,11,{255,120,120},true,330)
-            target(18,y-40,354,40,function() K.openCardWarn(c) end)
-            y=y-46
-        end
+    -- Jedno wspólne ostrzeżenie (jak na Pulpicie firmy) → lista „Ostrzeżenia”.
+    local warn=#K.firmWarnings()
+    if warn>0 then
+        box(18,y-28,354,28,{60,24,40},9)
+        fitLabel("⚠ "..TF("UWAGA! Przeglądy i ważność: %d",warn),30,y-20,12,{255,120,120},true,320)
+        label("›",352,y-22,18,{255,120,120},true)
+        target(18,y-28,354,28,function() K.firmWarnScroll={offset=0} flow="firmWarn" end)
+        y=y-34
     end
     if #list==0 then
         label("Brak kierowców.",18,y-30,17,white,true)
@@ -5894,7 +5948,7 @@ function K.firmTrips()
 end
 function K.drawFirmTrips(top)
     if K.driver and not flow then K.loadDriver(nil) end
-    local footer=math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
+    local footer=K.backFooter(math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10))
     local list=K.firmTrips()
     local y=top-58
     -- Sortowanie: Data / Kierowca / Rejestracja; drugie dotknięcie odwraca kolejność.
@@ -5995,9 +6049,9 @@ function K.removeCard(card)
     K.saveEmp()
 end
 -- Data ważności karty: ten sam kalendarz co w Dokumentach.
-function K.cardDateFor(card,continue,save)
+function K.cardDateFor(card,continue,save,fromWarn)
     local t=os.date("*t",card.expiry or todayNoon())
-    K.idCtx={doc=card,next=continue,remind=false,name=card.name,save=save or K.saveEmp,valid="Ważna do %d.%m.%Y",
+    K.idCtx={doc=card,next=continue,remind=false,fromWarn=fromWarn,name=card.name,save=save or K.saveEmp,valid="Ważna do %d.%m.%Y",
         cal={year=t.year,month=t.month,selected=card.expiry}}
     flow="idDate"
 end
@@ -6009,7 +6063,7 @@ function K.cardWarnChain(skip,continue)
             local owner=K.cardOwner(c)
             local function next() K.cardWarnChain(skip,continue) end
             K.idCtx={doc=c,skip={},title="Ważność karty",name=c.name,sub=owner and K.driverLabel(owner),valid="Ważna do %d.%m.%Y",
-                next=next,remove=K.removeCard,edit=function() K.cardDateFor(c,next) end}
+                next=next,edit=function() K.cardDateFor(c,next,nil,true) end}
             flow="idWarn"
             return
         end
@@ -6022,7 +6076,7 @@ function K.openCardWarn(c,next)
     next=next or function() flow=nil end
     local owner=K.cardOwner(c)
     K.idCtx={doc=c,skip={},title="Ważność karty",name=c.name,sub=owner and K.driverLabel(owner),valid="Ważna do %d.%m.%Y",
-        next=next,remove=K.removeCard,edit=function() K.cardDateFor(c,next) end}
+        next=next,edit=function() K.cardDateFor(c,next,nil,true) end}
     flow="idWarn"
 end
 -- Opis kart kierowcy: nazwa jednej karty albo „Liczba kart: ×N”.
@@ -6037,6 +6091,7 @@ function K.drawCardsScreen(top)
     K.flowX,K.flowW=18,354
     if K.drawInput(18,top-50,354) then return end
     local footer=math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
+    footer=K.backFooter(footer)
     local nh=K.noticeBox(18,top-56,354,T(K.cardNotice))
     local list=K.cardsSorted()
     local high=top-56-nh-6
@@ -6114,7 +6169,8 @@ function K.drawCardEdit(x,top,w)
     local half=(w-30)/2
     local ok=e.name:find("%S")
     if e.card then
-        centeredButton(x+10,K.flowBottom+64,w-20,"Usuń kartę",{187,35,57},function()
+        centeredButton(x+10,K.flowBottom+64,w-20,e.confirmDel and "Na pewno? Usuń kartę" or "Usuń kartę",{187,35,57},function()
+            if not e.confirmDel then e.confirmDel=true return end
             K.removeCard(e.card)
             flow,K.cardDraft=nil,nil
         end)
@@ -6123,6 +6179,7 @@ function K.drawCardEdit(x,top,w)
     centeredButton(x+20+half,K.flowBottom+12,half,"Zapisz",ok and blue or card,function()
         if not ok then return end
         local c=e.card or K.addCard(e.name)
+        if c.expiry~=e.expiry then c.ignored=nil end
         c.name,c.driver,c.expiry=e.name,e.driver,e.expiry
         K.saveEmp()
         flow,K.cardDraft=nil,nil

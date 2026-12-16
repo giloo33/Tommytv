@@ -648,3 +648,12 @@
 648|Eliminare anche lo storico viaggi dai report?
 649|«No» – l'autista sparisce dall'elenco e dalla bacheca; i suoi viaggi restano nei report con la nota «(eliminato)».
 650|Viaggi, conteggi e note di questi autisti verranno eliminati per sempre. I report non li includeranno. Non si può annullare.
+651|Nessuna voce in questo viaggio.
+652|Modifica data revisione
+653|Sicuro? Elimina carta
+654|Sicuro? Elimina
+655|L'avviso sparisce finché non cambia la data di scadenza.
+656|L'avviso resta.
+657|Dettagli
+658|Dettagli del viaggio
+659|Rimuovi avviso

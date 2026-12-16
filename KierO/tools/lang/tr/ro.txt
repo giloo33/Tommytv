@@ -648,3 +648,12 @@
 648|Ștergi și istoricul curselor din rapoarte?
 649|„Nu” – șoferul dispare din listă și din panou, iar cursele rămân în rapoarte cu mențiunea „(șters)”.
 650|Cursele, decontările și notițele acestor șoferi vor fi șterse definitiv. Rapoartele nu le vor include. Acțiunea nu poate fi anulată.
+651|Nicio înregistrare în această cursă.
+652|Editează data ITP
+653|Sigur? Șterge cardul
+654|Sigur? Șterge
+655|Avertismentul dispare până la schimbarea datei de expirare.
+656|Avertismentul rămâne.
+657|Detalii
+658|Detaliile cursei
+659|Elimină avertismentul

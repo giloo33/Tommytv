@@ -653,4 +653,13 @@ TR.lt = {
     ["Usunąć też historię tras z raportów?"] = "Ištrinti ir reisų istoriją iš ataskaitų?",
     ["„Nie” – kierowca zniknie z listy i pulpitu, a jego trasy zostaną w raportach z dopiskiem „(usunięty)”."] = "„Ne“ – vairuotojas dings iš sąrašo ir skydelio, o jo reisai liks ataskaitose su žyma „(ištrintas)“.",
     ["Trasy, rozliczenia i notatki tych kierowców zostaną usunięte na zawsze. Raporty nie będą ich zawierać. Tego nie można cofnąć."] = "Šių vairuotojų reisai, atsiskaitymai ir užrašai bus ištrinti visam laikui. Ataskaitose jų nebeliks. To negalima atšaukti.",
+    ["Brak wpisów w tej trasie."] = "Šiame reise įrašų nėra.",
+    ["Edytuj datę przeglądu"] = "Keisti apžiūros datą",
+    ["Na pewno? Usuń kartę"] = "Tikrai? Ištrinti kortelę",
+    ["Na pewno? Usuń"] = "Tikrai? Ištrinti",
+    ["Ostrzeżenie zniknie do zmiany daty ważności."] = "Įspėjimas dings, kol nepasikeis galiojimo data.",
+    ["Ostrzeżenie zostaje."] = "Įspėjimas lieka.",
+    ["Szczegółowo"] = "Išsamiau",
+    ["Szczegóły trasy"] = "Reiso informacija",
+    ["Usuń ostrzeżenie"] = "Pašalinti įspėjimą",
 }

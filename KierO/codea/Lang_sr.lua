@@ -653,4 +653,13 @@ TR.sr = {
     ["Usunąć też historię tras z raportów?"] = "Obrisati i istoriju tura iz izveštaja?",
     ["„Nie” – kierowca zniknie z listy i pulpitu, a jego trasy zostaną w raportach z dopiskiem „(usunięty)”."] = "„Ne” – vozač nestaje sa liste i kontrolne table, a njegove ture ostaju u izveštajima sa oznakom „(obrisan)”.",
     ["Trasy, rozliczenia i notatki tych kierowców zostaną usunięte na zawsze. Raporty nie będą ich zawierać. Tego nie można cofnąć."] = "Ture, obračuni i beleške ovih vozača biće trajno obrisani. Izveštaji ih neće sadržati. Ovo se ne može poništiti.",
+    ["Brak wpisów w tej trasie."] = "Nema unosa u ovoj turi.",
+    ["Edytuj datę przeglądu"] = "Izmeni datum pregleda",
+    ["Na pewno? Usuń kartę"] = "Sigurno? Obriši karticu",
+    ["Na pewno? Usuń"] = "Sigurno? Obriši",
+    ["Ostrzeżenie zniknie do zmiany daty ważności."] = "Upozorenje nestaje dok se ne promeni datum važenja.",
+    ["Ostrzeżenie zostaje."] = "Upozorenje ostaje.",
+    ["Szczegółowo"] = "Detaljno",
+    ["Szczegóły trasy"] = "Detalji ture",
+    ["Usuń ostrzeżenie"] = "Ukloni upozorenje",
 }

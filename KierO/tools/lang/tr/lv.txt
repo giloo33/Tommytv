@@ -648,3 +648,12 @@
 648|Dzēst arī braucienu vēsturi no pārskatiem?
 649|“Nē” – vadītājs pazudīs no saraksta un paneļa, bet viņa braucieni paliks pārskatos ar atzīmi “(dzēsts)”.
 650|Šo vadītāju braucieni, norēķini un piezīmes tiks dzēsti uz visiem laikiem. Pārskatos to vairs nebūs. To nevar atsaukt.
+651|Šajā braucienā ierakstu nav.
+652|Mainīt apskates datumu
+653|Tiešām? Dzēst karti
+654|Tiešām? Dzēst
+655|Brīdinājums pazudīs līdz derīguma datuma maiņai.
+656|Brīdinājums paliek.
+657|Sīkāk
+658|Brauciena detaļas
+659|Noņemt brīdinājumu

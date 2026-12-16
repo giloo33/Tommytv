@@ -648,3 +648,12 @@
 648|Obrisati i istoriju tura iz izveštaja?
 649|„Ne” – vozač nestaje sa liste i kontrolne table, a njegove ture ostaju u izveštajima sa oznakom „(obrisan)”.
 650|Ture, obračuni i beleške ovih vozača biće trajno obrisani. Izveštaji ih neće sadržati. Ovo se ne može poništiti.
+651|Nema unosa u ovoj turi.
+652|Izmeni datum pregleda
+653|Sigurno? Obriši karticu
+654|Sigurno? Obriši
+655|Upozorenje nestaje dok se ne promeni datum važenja.
+656|Upozorenje ostaje.
+657|Detaljno
+658|Detalji ture
+659|Ukloni upozorenje

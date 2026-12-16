@@ -648,3 +648,12 @@
 648|Supprimer aussi l'historique des trajets des rapports ?
 649|« Non » – le chauffeur disparaît de la liste et du tableau de bord ; ses trajets restent dans les rapports avec la mention « (supprimé) ».
 650|Les trajets, décomptes et notes de ces chauffeurs seront supprimés définitivement. Les rapports ne les contiendront plus. Action irréversible.
+651|Aucune entrée pour ce trajet.
+652|Modifier la date du contrôle
+653|Sûr ? Supprimer la carte
+654|Sûr ? Supprimer
+655|L'alerte disparaît jusqu'au changement de la date d'expiration.
+656|L'alerte reste.
+657|Détails
+658|Détails du trajet
+659|Supprimer l'alerte

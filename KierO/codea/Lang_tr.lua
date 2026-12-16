@@ -653,4 +653,13 @@ TR.tr = {
     ["Usunąć też historię tras z raportów?"] = "Sefer geçmişi raporlardan da silinsin mi?",
     ["„Nie” – kierowca zniknie z listy i pulpitu, a jego trasy zostaną w raportach z dopiskiem „(usunięty)”."] = "“Hayır” – sürücü listeden ve panodan kalkar, seferleri raporlarda “(silindi)” notuyla kalır.",
     ["Trasy, rozliczenia i notatki tych kierowców zostaną usunięte na zawsze. Raporty nie będą ich zawierać. Tego nie można cofnąć."] = "Bu sürücülerin seferleri, hesapları ve notları kalıcı olarak silinecek. Raporlarda yer almayacak. Geri alınamaz.",
+    ["Brak wpisów w tej trasie."] = "Bu seferde kayıt yok.",
+    ["Edytuj datę przeglądu"] = "Muayene tarihini düzenle",
+    ["Na pewno? Usuń kartę"] = "Emin misin? Kartı sil",
+    ["Na pewno? Usuń"] = "Emin misin? Sil",
+    ["Ostrzeżenie zniknie do zmiany daty ważności."] = "Uyarı, son kullanma tarihi değişene kadar kaybolur.",
+    ["Ostrzeżenie zostaje."] = "Uyarı kalır.",
+    ["Szczegółowo"] = "Ayrıntılar",
+    ["Szczegóły trasy"] = "Sefer ayrıntıları",
+    ["Usuń ostrzeżenie"] = "Uyarıyı kaldır",
 }

@@ -648,3 +648,12 @@
 648|Auch den Tourenverlauf aus den Berichten löschen?
 649|„Nein“ – der Fahrer verschwindet aus Liste und Übersicht, seine Touren bleiben in den Berichten mit dem Vermerk „(gelöscht)“.
 650|Touren, Abrechnungen und Notizen dieser Fahrer werden endgültig gelöscht. Berichte enthalten sie nicht mehr. Das kann nicht rückgängig gemacht werden.
+651|Keine Einträge in dieser Tour.
+652|Datum der HU ändern
+653|Sicher? Karte löschen
+654|Sicher? Löschen
+655|Die Warnung verschwindet, bis sich das Ablaufdatum ändert.
+656|Die Warnung bleibt.
+657|Details
+658|Tourdetails
+659|Warnung entfernen

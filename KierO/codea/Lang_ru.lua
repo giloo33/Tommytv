@@ -653,4 +653,13 @@ TR.ru = {
     ["Usunąć też historię tras z raportów?"] = "Удалить также историю рейсов из отчётов?",
     ["„Nie” – kierowca zniknie z listy i pulpitu, a jego trasy zostaną w raportach z dopiskiem „(usunięty)”."] = "«Нет» – водитель исчезнет из списка и панели, а его рейсы останутся в отчётах с пометкой «(удалён)».",
     ["Trasy, rozliczenia i notatki tych kierowców zostaną usunięte na zawsze. Raporty nie będą ich zawierać. Tego nie można cofnąć."] = "Рейсы, расчёты и заметки этих водителей будут удалены навсегда. Отчёты не будут их содержать. Это нельзя отменить.",
+    ["Brak wpisów w tej trasie."] = "В этом рейсе нет записей.",
+    ["Edytuj datę przeglądu"] = "Изменить дату техосмотра",
+    ["Na pewno? Usuń kartę"] = "Уверены? Удалить карту",
+    ["Na pewno? Usuń"] = "Уверены? Удалить",
+    ["Ostrzeżenie zniknie do zmiany daty ważności."] = "Предупреждение исчезнет до изменения срока действия.",
+    ["Ostrzeżenie zostaje."] = "Предупреждение остаётся.",
+    ["Szczegółowo"] = "Подробно",
+    ["Szczegóły trasy"] = "Детали рейса",
+    ["Usuń ostrzeżenie"] = "Убрать предупреждение",
 }

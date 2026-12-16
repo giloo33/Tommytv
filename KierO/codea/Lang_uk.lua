@@ -653,4 +653,13 @@ TR.uk = {
     ["Usunąć też historię tras z raportów?"] = "Видалити також історію рейсів зі звітів?",
     ["„Nie” – kierowca zniknie z listy i pulpitu, a jego trasy zostaną w raportach z dopiskiem „(usunięty)”."] = "«Ні» – водій зникне зі списку й панелі, а його рейси залишаться у звітах з позначкою «(видалений)».",
     ["Trasy, rozliczenia i notatki tych kierowców zostaną usunięte na zawsze. Raporty nie będą ich zawierać. Tego nie można cofnąć."] = "Рейси, розрахунки й нотатки цих водіїв буде видалено назавжди. Звіти їх не міститимуть. Це не можна скасувати.",
+    ["Brak wpisów w tej trasie."] = "У цьому рейсі немає записів.",
+    ["Edytuj datę przeglądu"] = "Змінити дату техогляду",
+    ["Na pewno? Usuń kartę"] = "Впевнені? Видалити картку",
+    ["Na pewno? Usuń"] = "Впевнені? Видалити",
+    ["Ostrzeżenie zniknie do zmiany daty ważności."] = "Попередження зникне до зміни дати дійсності.",
+    ["Ostrzeżenie zostaje."] = "Попередження залишається.",
+    ["Szczegółowo"] = "Детально",
+    ["Szczegóły trasy"] = "Деталі рейсу",
+    ["Usuń ostrzeżenie"] = "Прибрати попередження",
 }
