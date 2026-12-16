@@ -264,3 +264,11 @@ Przyciski (od góry):
 - Na dole rozliczenia (pod „Eksport do PDF”) przycisk **Szczegółowo**.
 - Otwiera ten sam podgląd co z ZAROBIONE, ale dla tej trasy: daty start – koniec, dni, stawka, rejestracje; wszystkie bonusy, zaliczki, koszty i potrącenia po kolei według daty (kropka koloru, opis, kwota); na dole pełne podsumowanie do „Do wypłaty” (z kwotą wypłaconą, jeśli była).
 - Ta sama reguła wszędzie, gdzie otwiera się rozliczenie trasy (Historia tras, Trasy u pracodawcy, Auta → trasa).
+
+## R. Historia tras wszystkich kierowców (pracodawca) (16.12.2026) – czeka na „wprowadź”
+- W ogólnym menu FIRMA (bez wybranego kierowcy) łączna historia tras wszystkich kierowców, w tym samym wyglądzie co „Historia tras” kierowcy (kafelek: daty, „Dni w trasie: X”, niebieskie pole SUMA DO WYPŁATY / POZOSTAŁO ze statusem wypłaty).
+- Dodatkowo na kafelku, przed datą: **kierowca** i obok **rejestracja**.
+- Dotknięcie kafelka → „Rozliczenia” tej trasy → na dole „Szczegółowo” (sekcja Q).
+- Wróć z rozliczenia → z powrotem do tej listy.
+- Kolejność: do ustalenia (najstarsze → najnowsze czy odwrotnie; trwające na górze?).
+- Do ustalenia: zastępuje obecny ekran „Trasy” (ten sam spis, tylko z kwotami i statusem, z sortowaniem Data/Kierowca/Rejestracja) czy osobna pozycja menu.
