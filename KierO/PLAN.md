@@ -410,3 +410,15 @@ Pytania:
 - Menu FIRMA: nowa pozycja „Notatki” (po „Karty”) – osobne notatki firmy: lista, Dodaj, Usuń (hurtowo), Edytuj,
   kategorie kolorów jak u kierowcy. Te same notatki widać jako ikonki w kalendarzu firmy.
 - Notatki kierowców zostają osobno (grupa NOTATKI pod otwartym kierowcą).
+
+## AE. Kafelki kierowców: nazwisko + inicjał, przesuwanie palcem (16.12.2026) – czeka na „wprowadź”
+- Napis na kafelku: NAZWISKO + inicjał imienia, np. „Kowalski J.” (dużo Adamów → po imieniu się miesza).
+- Kolejność kafelków ustawiana palcem, jak ikony w telefonie:
+  - przytrzymanie kafelka (ok. 0,5 s) → kafelek „unosi się” (powiększony, z cieniem), lekkie drgnięcie;
+  - przesuwanie → pozostałe kafelki rozsuwają się na bieżąco, puszczenie = nowe miejsce;
+  - przeciągnięcie na lewą/prawą krawędź pola kafelków i przytrzymanie → zmiana strony (dla >8 kierowców);
+  - kafelek FIRMA stoi na stałe w lewym górnym rogu, nie da się go przesunąć ani nic przed niego wstawić;
+  - zwykłe dotknięcie działa jak dotąd (1. zaznacza, 2. otwiera kierowcę); przesunięcie w bok bez przytrzymania = zmiana strony.
+- Kolejność zapisana w danych firmy (przetrwa restart, jest w kopii zapasowej).
+- Nowy kierowca trafia na koniec. Na start (bez ręcznej kolejności) – alfabetycznie po nazwisku.
+- Do ustalenia: czy ta sama kolejność ma obowiązywać na liście „Kierowcy” w menu.
