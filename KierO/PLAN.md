@@ -158,7 +158,8 @@
 - **Okna przy uruchomieniu aplikacji** (zmiana decyzji: zostają osobne okna, bez wspólnej listy), kolejność:
   1. dokumenty z kończącą się ważnością – każdy osobne okno (Edytuj datę ważności / Usuń / Ignoruj) – jak teraz;
   2. NOWE: przegląd aut – osobne okno dla KAŻDEGO auta z listy z kończącym się / minionym przeglądem
-     (10 dni przed), także auta nieużywanego teraz; te same przyciski w tym stylu;
+     (10 dni przed), także auta nieużywanego teraz; przyciski Edytuj przegląd / Ignoruj / Przypominaj
+     (bez „Usuń” – auto usuwa się w Auta → auto → Usuń auto; trasy zostają z rejestracją);
   3. notatki „Przed wyjazdem” (tylko między trasami) – zaznaczanie i usuwanie, jak teraz.
 - **Wybór auta przy Start trasy**: auto z ostrzeżeniem o przeglądzie ma czerwoną ramkę wokół pola
   (jak zielona ramka dnia w kalendarzu).
