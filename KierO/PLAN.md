@@ -394,8 +394,19 @@ Pytania:
 ## AC. Kolory menu pracodawcy – grupa FIRMA na czerwono (16.12.2026) – czeka na „wprowadź”
 - Grupa FIRMA (Pulpit firmy, Kierowcy, Trasy, Rozliczenia, Raporty, Auta, Karty):
   - przyciski w czerwieni dnia startu trasy z kalendarza ({244,77,77}) z białymi napisami;
-  - pasek nagłówka „FIRMA” w jaśniejszym, delikatniejszym odcieniu tej czerwieni, napis ciemny;
+  - pasek nagłówka „FIRMA” (wielkie litery jak teraz) w jaśniejszym, delikatniejszym odcieniu tej czerwieni, napis BIAŁY;
   - aktywna pozycja nadal niebieska (jak wszędzie).
 - Grupa kierowcy (Pulpit, Start/Koniec trasy, Historia tras, Podsumowanie) i Notatki – bez zmian (ciemne).
 - USTAWIENIA / Profil – bez zmian (szary).
 - Razem z AA: FIRMA na samej górze menu, pod nią grupa kierowcy.
+
+## AD. Kalendarz i notatki firmy (właściciela) (16.12.2026) – czeka na „wprowadź”
+- Pulpit firmy, kafelki kierowców: PIERWSZY kafelek = „FIRMA” (nazwa firmy), czerwony {244,77,77}, biały napis.
+  Kierowcy przesuwają się o jedno miejsce (strony po 9 kafelków jak dotąd).
+- Dotknięcie kafelka FIRMA → na dole kalendarz firmy (ten sam co u kierowcy: tydzień / miesiąc).
+  Dotknięcie dnia → to samo okno z wszystkimi opcjami: bonus, zaliczka, koszty (3 rodzaje), notatka.
+  Właściciel wpisuje, co chce – to jego prywatny kalendarz.
+- Wpisy firmy NIE liczą się do wypłat kierowców ani do „Do wypłaty” na pulpicie firmy, nie trafiają do raportów kierowców.
+- Menu FIRMA: nowa pozycja „Notatki” (po „Karty”) – osobne notatki firmy: lista, Dodaj, Usuń (hurtowo), Edytuj,
+  kategorie kolorów jak u kierowcy. Te same notatki widać jako ikonki w kalendarzu firmy.
+- Notatki kierowców zostają osobno (grupa NOTATKI pod otwartym kierowcą).
