@@ -609,4 +609,5 @@ Pytania:
   - w oknie „O aplikacji” przycisk/link „Polityka prywatności” (otwiera stronę w przeglądarce),
   - ten sam adres w Google Play Console (wymagany),
   - treść: dane tylko w telefonie, aplikacja nic nie wysyła, zdjęcia/PDF wysyła tylko użytkownik przez wybraną aplikację, zakupy obsługuje Google Play, kontakt tom.ortyl@icloud.com,
-  - strona: do ustalenia (np. GitHub Pages).
+  - strona: JUŻ ISTNIEJE (od v9, PL + EN): https://giloo33.github.io/Tommytv/kiero-privacy.html (GitHub Pages, plik docs/kiero-privacy.html na gałęzi domyślnej claude/funny-dijkstra-121nwp).
+  - do uzupełnienia w polityce: tryb pracodawcy (dane kierowców firmy, auta, nazwy kart paliwowych bez numerów – też tylko w telefonie), przypomnienia notatek; data aktualizacji.
