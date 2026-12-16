@@ -311,6 +311,14 @@ Pytania:
   - **KIEROWCA** – „14 dni za darmo, potem 9,99 jednorazowo”,
   - **PRACODAWCA** – „7 dni za darmo, potem 19,99 jednorazowo”.
   Ceny z Google Play (waluta kraju). Ten sam opis w Profilu przy przełączniku trybu. Czeka na decyzję.
+- Symulacja (16.12.2026): kierowca w 2. dniu próby (zostało 12 dni) włącza tryb pracodawcy:
+  - okno 7 dni → [Rozpocznij 7 dni]; od tej chwili dwa niezależne liczniki: kierowca 12 dni, pracodawca 7 dni,
+  - dane obu trybów są osobne (trasy kierowcy ≠ kierowcy firmy) – przełączanie niczego nie kasuje,
+  - po 7 dniach bez zakupu pracodawca blokuje się, tryb kierowcy działa do końca swoich 14 dni (i odwrotnie),
+  - zakup 19,99 w czasie próby kierowcy odblokowuje oba tryby; zakup 9,99 nie rusza próby pracodawcy.
+  - DO USTALENIA: aplikacja startuje w ostatnio używanym trybie; gdy ten tryb jest zablokowany, a drugi działa →
+    ekran zakupu z dodatkowym przyciskiem „Przejdź do trybu kierowcy / pracodawcy” (żeby nie utknąć).
+  - DO USTALENIA: w Profilu oba liczniki, np. „Kierowca: 12 dni próby · Pracodawca: 7 dni próby” / „kupione”.
 - T: w v15 tylko ekran wyboru roli z cenami (14 dni / 9,99 i 7 dni / 19,99). Rozdział licencji i 7 dni pracodawcy – jeszcze nie (cena 19,99 na razie wpisana na stałe, produkt employer_version trzeba utworzyć w Play Console).
 
 ## U. Notatki – poprawki (16.12.2026) – WPROWADZONE v16
