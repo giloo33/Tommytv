@@ -349,3 +349,11 @@ Pytania:
   - Potem możesz dodać kierowców i przypisać im auta i karty – przy każdej kolejnej trasie wszystko będzie pod ręką.
   - Wszystko znajdziesz w menu pod trzema kropkami •••.
 - Teksty do tłumaczenia na 13 języków.
+
+## Y. Imię i nazwisko w nagłówku pulpitu – większe i pogrubione (16.12.2026) – czeka na „wprowadź”
+- Teraz: 16 pt, zwykła czcionka, WIELKIE litery, wyrównane do prawej.
+- Zmiana: 20 pt, POGRUBIONE, nadal WIELKIE litery i do prawej, wyśrodkowane w pionie z logo KierO.
+- Granica z lewej: taki sam odstęp od logo KierO, jak logo ma od przycisku ••• (ok. 13 pkt),
+  czyli nazwisko zajmuje maks. ok. połowę szerokości ekranu.
+- Długie nazwisko: czcionka zmniejsza się stopniowo do min. 12 pt; dopiero gdy i to za mało – „…” na końcu.
+- Dotyczy też nazwy firmy na Pulpicie firmy i nazwiska kierowcy podglądanego przez pracodawcę (tam z miejscem na domek).
