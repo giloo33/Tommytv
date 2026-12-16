@@ -325,3 +325,7 @@ Pytania:
 - Zostaje: start dziś i koniec dziś (trasa 1-dniowa); start w przeszłości (uzupełnianie starych tras, np. cały rok wstecz → pełna rozpiska zarobków) – POTWIERDZONE, zostaje.
 - Pracodawca: ta sama reguła przy starcie trasy kierowcy.
 - Istniejące „zaplanowane” trasy z datą w przyszłości: nadal działają (zaczną się same w swoim dniu).
+
+## W. Wygląd okna informacyjnego pierwszego startu (16.12.2026) – czeka na „wprowadź”
+- Okno „Drogi kierowco / Drogi pracodawco / Twoje dane są tylko Twoje”: wszystko wyśrodkowane.
+- Do potwierdzenia: same nagłówki drukowanymi literami (DROGI KIEROWCO!, DROGI PRACODAWCO!, TWOJE DANE SĄ TYLKO TWOJE.) i tekst pod nimi wyśrodkowany zwykłymi literami – czy cały tekst drukowanymi.
