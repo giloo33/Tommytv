@@ -291,3 +291,19 @@ Przyciski (od góry):
 3. Jeden formularz na jednym ekranie (bez kroków jeden po drugim):
    - kierowca: Imię, pod spodem Nazwisko, przycisk Dalej / Rozpocznij,
    - pracodawca: Imię, Nazwisko i Nazwa firmy na jednym ekranie; nazwa firmy wyświetla się na Pulpicie firmy (jak teraz).
+
+## T. Rozdzielenie trybów Kierowca / Pracodawca – dwie licencje (16.12.2026) – projekt, do ustalenia
+Dziś: jedna licencja `full_version` (9,99, 14 dni próby) i wolne przełączanie trybu w Profilu („Tryb: Pracodawca / Kierowca”).
+Propozycja:
+1. Dwa produkty w Google Play (Zarabianie → Produkty w aplikacji):
+   - `full_version` – **KierO Kierowca**, 9,99 (już jest),
+   - `employer_version` – **KierO Pracodawca**, 19,99 (nowy; odblokowuje też tryb kierowcy).
+2. Próba 14 dni dotyczy trybu wybranego przy pierwszym starcie.
+3. Przełącznik w Profilu zostaje, ale drugi tryb jest zablokowany, dopóki nie jest kupiony: dotknięcie → okno „Tryb pracodawcy” – krótki opis co daje (kierowcy, trasy, rozliczenia, raporty, auta, karty) + cena z Google Play (19,99) + przyciski **Kup** / **Wróć**. Po zakupie przełączenie działa od razu.
+4. Kierowca po 14 dniach bez zakupu: jak dziś – ekran zakupu (dane zostają).
+5. Pracodawca po 14 dniach bez zakupu: ekran zakupu 19,99 (dane zostają).
+6. Kod dla recenzentów Google odblokowuje oba tryby.
+Pytania:
+- a) Czy pracodawca też ma 14 dni za darmo (np. kierowca może raz wypróbować tryb pracodawcy przez 14 dni)?
+- b) Kierowca, który kupił 9,99, a chce tryb pracodawcy: płaci pełne 19,99 czy dopłatę 10,00 (trzeci produkt `employer_upgrade`, widoczny tylko dla właścicieli wersji kierowcy)?
+- c) Czy pracodawca po zakupie ma mieć tryb kierowcy w gratisie (wcześniej ustalone: tak)?
