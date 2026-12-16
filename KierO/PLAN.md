@@ -236,9 +236,4 @@ Przyciski (od góry):
 - Usunięcie karty / auta / dokumentu już nie w tym oknie, tylko w ich ekranach (z pytaniem „Na pewno?”).
 - Pierwsza zmiana w menu pracodawcy.
 
-**Poprawka do M (16.12.2026):** bez osobnego okna z przyciskami. Dotknięcie pozycji na liście „Ostrzeżenia” (karta, dokument, auto) od razu otwiera okno edycji daty, takie jak w Auta → auto → przegląd:
-- kalendarz z zaznaczoną datą, napis „Ważna do …” / „Przegląd do …”,
-- kółko „Dodaj przypomnienie do kalendarza”,
-- na dole: **Usuń ostrzeżenie** · **Wróć** · **OK** (OK zapisuje nową datę).
-- „Ignoruj” niepotrzebne – to samo robi Wróć (ostrzeżenie dalej wisi).
-- Do potwierdzenia: to samo okno przy uruchomieniu aplikacji (zamiast obecnych okien Edytuj / Usuń / Ignoruj)?
+**Doprecyzowanie M (16.12.2026):** okno z przyciskami zostaje (Edytuj datę ważności · Ignoruj · Usuń ostrzeżenie · Wróć). „Edytuj datę ważności” otwiera to samo okno, co Auta → auto → „Przegląd do” → Edytuj: kalendarz z datą, kółko „Dodaj przypomnienie do kalendarza”, na dole Pomiń / OK. To samo okno dla kart, dokumentów i aut (u kierowcy i u pracodawcy), po OK powrót do listy „Ostrzeżenia”.
