@@ -182,3 +182,11 @@
   widoczna wszędzie, gdzie pojawia się karta / auto, jeśli się kończy.
 - **Raporty (pracodawca) – wybór kierowców** (rozwijana lista „Kierowcy 2 z 2”): przy kierowcach tylko imię i nazwisko,
   usunąć szare rejestracje (wychodzą poza ramkę i są zbędne). Reszta raportów bez zmian.
+
+## J. Nowy pulpit pracodawcy (16.12.2026) – projekt, czeka na „wprowadź”
+- Górna połowa: logo + nazwa firmy; pasek „W trasie: X z Y” / „Do wypłaty”; pod nim siatka kafelków kierowców
+  5 × 3 (do 15 kierowców), na kafelku inicjały (np. „ŁB”). Puste miejsca – przezroczyste kafelki.
+- Dolna połowa: kalendarz miesiąca (jak wszędzie).
+- 1. dotknięcie kafelka: zaznacza kierowcę, kalendarz pokazuje jego trasy (start/środek/koniec, kolory jak u kierowcy).
+  2. dotknięcie tego samego kafelka: wejście do pulpitu tego kierowcy (jak teraz z listy).
+- Kolory kafelków: odcienie jednego koloru pasujące do całości (do ustalenia).
