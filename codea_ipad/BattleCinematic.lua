@@ -1,5 +1,6 @@
 -- BattleCinematic.lua | 2026-12-17
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- V3.2 | podpiecie kart PixelSplat (pikselowa krew na ekranie) i BloodSteps (slady krwi), gdy laduja sie przed ScreenBlood / GroundBlood
 -- V3.1 | jedna scena na 1,5 min walki (bez limitu 2 na walke)
 -- V3 | scena startuje PRZED ciosem: zabojczy zamach (kij, piesc) albo lot cegly/butelki do ofiary; zwolnienie 25% od razu, duzo krwi w chwili kontaktu, upadek ofiary (przechylenie), oddalenie; tylko w tloku (min. 4 postacie obok)
 -- V2 | zamrozenie klatki ciosu (zastapione w V3); bez linii pedu
@@ -288,6 +289,9 @@ function BC:update(realDt)
         self.battleKey = groundBlood
     end
     self:installBloodHooks()
+    -- pikselowa krew na ekranie (osobna karta PixelSplat), gdyby ladowala sie przed ScreenBlood
+    if PixelSplat and not PixelSplat.installed then PixelSplat:install() end
+    if BloodSteps and not BloodSteps.installed then BloodSteps:install() end
 
     self.clock = self.clock + realDt
     if gameState == "battle" then self.battleTime = (self.battleTime or 0) + realDt end
