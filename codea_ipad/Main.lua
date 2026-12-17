@@ -1,5 +1,6 @@
--- Main.lua | 2026-12-13
+-- Main.lua | 2026-12-17
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- SCENA ZWOLNIENIA | BattleCinematic: zwolnione dt swiata w walce, zoom areny w drawBattleArenaFrame (HUD bez zoomu)
 -- HUD Z ANDROIDA | FREE +3/+5/+8 RESPECT: napis +N RSP leci lukiem z karty do tablicy (V45)
 -- SAMOUCZEK AUTO | raz u kazdego, kto go nie widzial: po intro (tez po GRAJ) przed wyborem druzyny, znacznik hooligans_tutorial_seen (reset w menu TWORCA); FILMIKI: przycisk SAMOUCZEK
 -- SAMOUCZEK | zaczepy GameTutorial (dt w walce, nakladka, dotyk); podglad w menu TWORCA (SAMOUCZEK), TUTORIAL_TEST: tez SCENA FINALOWA w FILMIKACH
@@ -17815,6 +17816,10 @@ function draw()
     if gameState == "battle" and GameTutorial and GameTutorial.active then
         dt = GameTutorial:battleDt(dt or 0)
     end
+    -- SCENA ZWOLNIENIA: swiat gry dostaje zwolnione dt (scena liczy realny czas).
+    if gameState == "battle" and BattleCinematic then
+        dt = BattleCinematic:battleDt(dt or 0)
+    end
 
     if gameState == "battle" and not pendingStageClearData and not stageClearScreen
         and not defeatScreen and not pendingIzzyDefeatHandExit
@@ -17986,6 +17991,8 @@ end
 -- Shared render pass, including the live final-boss victory exit.
 function drawBattleArenaFrame()
     beginGameViewport()
+    -- SCENA ZWOLNIENIA: zoom samej areny (HUD rysowany juz bez zoomu).
+    if BattleCinematic then BattleCinematic:beginWorld() end
 
     if stadiumScene then
         stadiumScene:drawBackground()
@@ -18143,6 +18150,9 @@ function drawBattleArenaFrame()
     if drawTacticalGlobalStunOverlay then
         drawTacticalGlobalStunOverlay()
     end
+
+    -- SCENA ZWOLNIENIA: koniec zoomu + winieta, linie pedu, pasy kinowe (pod HUD).
+    if BattleCinematic then BattleCinematic:endWorld() end
 
     if SHOW_BATTLE_HERO_UI then
         drawBattleUI()
