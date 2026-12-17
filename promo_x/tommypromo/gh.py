@@ -66,6 +66,13 @@ class GitHub:
     def comment(self, number: int, body: str) -> None:
         self._req("POST", f"/issues/{number}/comments", json={"body": body})
 
+    def list_comments(self, number: int) -> list[dict]:
+        resp = self.http.request("GET", f"{API}/repos/{self.repo}/issues/{number}/comments",
+                                 headers=self.headers, params={"per_page": 100}, timeout=30)
+        if resp.status_code >= 400:
+            raise RuntimeError(f"GitHub API comments: HTTP {resp.status_code}")
+        return resp.json()
+
     def set_labels(self, number: int, labels: list[str]) -> None:
         self._req("PUT", f"/issues/{number}/labels", json={"labels": labels})
 

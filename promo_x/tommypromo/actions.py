@@ -47,35 +47,83 @@ def auth_pending_path(cfg: Config):
     return cfg.token_path.parent / "auth_pending.enc"
 
 
-def start_auth(cfg: Config, github: ghmod.GitHub) -> int:
+def start_auth(cfg: Config, github: ghmod.GitHub, owner: str | None = None, wait_seconds: int = 0,
+               poll_seconds: float = 2.0, sleep=None, clock=None) -> int:
+    """Tworzy zgloszenie z linkiem i (gdy wait_seconds > 0) czeka na komentarz z adresem.
+
+    X daje tylko 30 s na wymiane kodu, a start akcji GitHuba po komentarzu trwa dluzej -
+    dlatego ta sama akcja czeka i sprawdza komentarze co kilka sekund.
+    """
+    import time as _time
+    sleep = sleep or _time.sleep
+    clock = clock or _time.monotonic
     if not cfg.state_key:
         raise XAuthError("Brak sekretu STATE_KEY - bez niego token nie bylby zaszyfrowany.")
+    old = read_secret_json(auth_pending_path(cfg), cfg.fernet()) if auth_pending_path(cfg).exists() else None
     url, state, verifier = build_authorize_url(cfg.x_client_id, cfg.x_redirect_uri)
     github.ensure_labels()
+    minutes = max(1, wait_seconds // 60)
     number = github.create_issue(
         "Polacz konto X z programem",
-        "1. Otworz link (bedac zalogowanym jako konto gry na X) i kliknij **Authorize app**:\n\n"
+        f"**Program czeka na Ciebie {minutes} min.** X daje tylko **30 sekund** od klikniecia "
+        "Authorize do wklejenia adresu - przygotuj sie i dzialaj szybko.\n\n"
+        "1. Przytrzymaj palec na linku ponizej i wybierz **Otworz w nowej karcie**:\n\n"
         f"   [Polacz z X]({url})\n\n"
-        f"2. X przekieruje Cie na adres `{cfg.x_redirect_uri}?state=...&code=...`. "
-        "Strona sie nie zaladuje - to normalne.\n"
-        "3. Skopiuj **caly adres z paska** i wklej go jako komentarz pod tym zgloszeniem "
-        "(w ciagu kilku minut - kod szybko wygasa).\n\n"
-        "_Kod jest jednorazowy i bez sekretow programu nie da sie go uzyc._",
+        "2. W nowej karcie kliknij **Authorize app** (jako konto gry). Strona `localhost` sie nie "
+        "zaladuje - to normalne.\n"
+        "3. Od razu skopiuj **caly adres z paska**, wroc do tej karty, wklej go jako komentarz "
+        "i kliknij **Comment**.\n\n"
+        "Nie zdazyles? Po prostu kliknij link jeszcze raz i powtorz (dopoki program czeka).",
         [ghmod.LABEL_AUTH],
     )
     write_secret_json(auth_pending_path(cfg), {"state": state, "verifier": verifier, "issue": number}, cfg.fernet())
+    if old and old.get("issue") and old["issue"] != number:
+        try:
+            github.comment(old["issue"], f"Nieaktualne - zobacz #{number}.")
+            github.close(old["issue"], "not_planned")
+        except RuntimeError:
+            pass
+    if wait_seconds > 0:
+        wait_for_auth_comment(cfg, github, number, owner, wait_seconds, poll_seconds, sleep, clock)
     return number
 
 
-def finish_auth(cfg: Config, github: ghmod.GitHub, issue_number: int, comment: str) -> str:
+def wait_for_auth_comment(cfg, github, number, owner, wait_seconds, poll_seconds, sleep, clock) -> bool:
+    seen: set[int] = set()
+    deadline = clock() + wait_seconds
+    while clock() < deadline:
+        for c in github.list_comments(number):
+            if c["id"] in seen:
+                continue
+            seen.add(c["id"])
+            if owner and c["user"]["login"] != owner:
+                continue
+            body = (c.get("body") or "").strip()
+            if "code=" not in body:
+                continue
+            msg = finish_auth(cfg, github, number, body.split()[0], retry_hint=True)
+            github.comment(number, msg)
+            if msg.startswith("Polaczono"):
+                return True
+        sleep(poll_seconds)
+    github.comment(number, "Czas minal. Uruchom ponownie akcje **Promocja na X -> polacz-z-x**.")
+    github.close(number, "not_planned")
+    auth_pending_path(cfg).unlink(missing_ok=True)
+    return False
+
+
+def finish_auth(cfg: Config, github: ghmod.GitHub, issue_number: int, comment: str,
+                retry_hint: bool = False) -> str:
     pending = read_secret_json(auth_pending_path(cfg), cfg.fernet())
     if not pending or pending.get("issue") != issue_number:
-        return "To zgloszenie jest nieaktualne. Uruchom ponownie akcje **Polacz z X**."
+        return ""  # juz obsluzone (np. przez czekajaca akcje) albo nieaktualne
     try:
         code = parse_redirect(comment, pending["state"])
         cfg.token_store().exchange_code(code, cfg.x_redirect_uri, pending["verifier"])
     except XAuthError as exc:
-        return f"Nie udalo sie: {exc}\n\nUruchom ponownie akcje **Polacz z X**."
+        hint = ("Kliknij link jeszcze raz i wklej nowy adres szybciej (limit X: 30 s)."
+                if retry_hint else "Uruchom ponownie akcje **polacz-z-x**.")
+        return f"Nie udalo sie: {exc}\n\n{hint}"
     auth_pending_path(cfg).unlink(missing_ok=True)
     github.close(issue_number)
     return "Polaczono z kontem X. Token jest zaszyfrowany i bedzie odswiezany automatycznie."
@@ -98,9 +146,11 @@ def handle_comment_event(event: dict, store: Store, cfg: Config, github: ghmod.G
     if ghmod.LABEL_AUTH in labels:
         if "code=" not in body:
             return "brak kodu w komentarzu"
-        msg = finish_auth(cfg, github, number, body.strip().split()[0] if body.strip() else body)
-        github.comment(number, msg)
-        return msg
+        # Zwykle obsluguje to czekajaca akcja polacz-z-x; tu tylko gdy jeszcze nikt tego nie zrobil.
+        msg = finish_auth(cfg, github, number, body.strip().split()[0])
+        if msg:
+            github.comment(number, msg)
+        return msg or "polaczenie juz obsluzone"
 
     post = store.by_issue(number)
     if not post:

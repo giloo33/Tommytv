@@ -126,3 +126,57 @@ def test_auth_flow_encrypts_token(cfg, monkeypatch):
     assert cfg.token_store().access_token() == "AT"
     assert b"RT" not in cfg.token_path.read_bytes()
     assert not actions.auth_pending_path(cfg).exists()
+
+
+class CommentingGitHub(FakeGitHub):
+    """Udaje uzytkownika, ktory wkleja adres po kilku sprawdzeniach."""
+
+    def __init__(self, cfg, author="giloo33", good=True):
+        super().__init__()
+        self.cfg, self.author, self.good, self.polls = cfg, author, good, 0
+
+    def list_comments(self, n):
+        self.polls += 1
+        if self.polls < 3:
+            return []
+        pending = read_secret_json(actions.auth_pending_path(self.cfg), self.cfg.fernet())
+        state = pending["state"] if pending and self.good else "zly"
+        return [{"id": 1, "user": {"login": self.author},
+                 "body": f"localhost:8080/callback?state={state}&code=KOD"}]
+
+
+def fake_clock():
+    t = [0.0]
+    return (lambda s: t.__setitem__(0, t[0] + s)), (lambda: t[0])
+
+
+def test_waiting_auth_exchanges_quickly(cfg, monkeypatch):
+    calls = []
+    monkeypatch.setattr("tommypromo.xauth.TokenStore.exchange_code",
+                        lambda self, code, r, v: calls.append(code) or self.save(
+                            {"access_token": "AT", "refresh_token": "RT", "expires_at": 9e12}))
+    gh = CommentingGitHub(cfg)
+    sleep, clock = fake_clock()
+    n = actions.start_auth(cfg, gh, owner="giloo33", wait_seconds=60, sleep=sleep, clock=clock)
+    assert calls == ["KOD"] and gh.polls == 3
+    assert (n, "completed") in gh.closed and not actions.auth_pending_path(cfg).exists()
+    # pozniejsza akcja od komentarza nie dopisuje mylacego komunikatu
+    out = actions.handle_comment_event(event(n, "localhost:8080/callback?state=x&code=KOD", labels=[LABEL_AUTH]),
+                                       Store(":memory:"), cfg, gh)
+    assert out == "polaczenie juz obsluzone"
+
+
+def test_waiting_auth_ignores_strangers_and_times_out(cfg):
+    gh = CommentingGitHub(cfg, author="obcy")
+    sleep, clock = fake_clock()
+    n = actions.start_auth(cfg, gh, owner="giloo33", wait_seconds=10, sleep=sleep, clock=clock)
+    assert (n, "not_planned") in gh.closed
+    assert any("Czas minal" in c for _, c in gh.comments)
+    assert not actions.auth_pending_path(cfg).exists()
+
+
+def test_new_auth_closes_old_issue(cfg):
+    gh = FakeGitHub()
+    first = actions.start_auth(cfg, gh)
+    second = actions.start_auth(cfg, gh)
+    assert (first, "not_planned") in gh.closed and second != first

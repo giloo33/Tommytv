@@ -76,7 +76,9 @@ co 15 min  GitHub publikuje zatwierdzone posty i zamyka zgłoszenie z linkiem do
 
 Potem:
 1. **Actions → Promocja na X → Run workflow → `polacz-z-x`**. Powstanie zgłoszenie
-   z linkiem. Kliknij, zatwierdź na X i wklej adres `localhost…` z paska jako komentarz.
+   z linkiem, a akcja **czeka 10 minut** na Twój komentarz. Otwórz link w nowej karcie,
+   zatwierdź na X i **w ciągu 30 sekund** wklej adres `localhost…` z paska jako komentarz
+   (tyle X daje na wymianę kodu).
 2. **Run workflow → `propozycje`**. Powstaną zgłoszenia z postami. Odpisz `ok teraz` pod jednym.
    W trybie `DRY_RUN=true` dostaniesz tylko potwierdzenie, bez publikacji.
 3. Gdy wszystko działa, ustaw zmienną `DRY_RUN` na `false`.
