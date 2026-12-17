@@ -1,5 +1,6 @@
 -- KnifeBlood.lua | 2026-12-17
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- V2 | butelka: krew leci dalej po paraboli butelki i laduje na ziemi jako sciezka; kij Kozla: pionowy odprysk w gore za ciosem (jak po postrzale), znika w powietrzu
 -- NOWY | krew od noza (tylko Codea): przy ciosie nozem naszych (Maczeta, Cwaniak) piksele krwi leca dalej w kierunku ciosu, na ok. dlugosc postaci, laduja na ziemi jako sciezka i powoli bledna
 
 ------------------------------------------------
@@ -24,6 +25,9 @@ KnifeBlood = {
     FADE = 2.0,
     MAX_FLY = 140,
     MAX_GROUND = 200,
+    BAT_UNITS = {sasha = true},
+    BOTTLE_COUNT = 16,
+    BAT_COUNT = 22,
 }
 
 local KB = KnifeBlood
@@ -72,6 +76,52 @@ function KB:spawn(gb, x, y, dir, damage)
     end
 end
 
+-- BUTELKA: krew leci dalej torem butelki (ta sama parabola) i laduje na ziemi.
+function KB:spawnBottle(gb, b, tx, ty)
+    local vx = tonumber(b._kbVx) or 0
+    local vy = tonumber(b._kbVy) or 0
+    if vx == 0 and vy == 0 then
+        vx = ((b.targetX or tx) >= (b.startX or tx)) and 420 or -420
+        vy = -250
+    end
+    local dir = (vx >= 0) and 1 or -1
+    local footY = (gb and gb.getUnitFootY) and gb:getUnitFootY({x = tx, y = ty})
+        or (ty - GAME_H * 0.025 - 61)
+    local x0, y0 = b.x or tx, b.y or ty
+    -- grawitacja zgodna z luku butelki (spada coraz szybciej)
+    local g = -1500
+    for i = 1, self.BOTTLE_COUNT do
+        if #self.fly >= self.MAX_FLY then table.remove(self.fly, 1) end
+        local c = KB_COLORS[math.random(1, #KB_COLORS)]
+        local k = 0.45 + math.random() * 0.55
+        self.fly[#self.fly + 1] = {
+            x = x0 + math.random(-6, 6), y = y0 + math.random(-6, 6),
+            vx = vx * k + math.random(-40, 40), vy = vy * k + math.random(-60, 90), g = g,
+            landY = footY + math.random(-10, 12),
+            size = (i <= 3) and math.random(10, 13) or math.random(6, 10), dir = dir,
+            r = c[1], g2 = c[2], b = c[3]
+        }
+    end
+end
+
+-- KIJ KOZLA: pionowy odprysk w gore za ciosem, gasnie w powietrzu (nie spada).
+function KB:spawnBat(x, y, dir)
+    if dir == 0 or not dir then dir = 1 end
+    local y0 = y + GAME_H * 0.045
+    for i = 1, self.BAT_COUNT do
+        if #self.fly >= self.MAX_FLY then table.remove(self.fly, 1) end
+        local c = KB_COLORS[math.random(1, #KB_COLORS)]
+        local life = 0.55 + math.random() * 0.40
+        self.fly[#self.fly + 1] = {
+            x = x + dir * math.random(4, 26), y = y0 + math.random(-8, 12),
+            vx = dir * math.random(30, 140), vy = math.random(480, 900), g = -1250,
+            air = true, life = 0, maxLife = life,
+            size = (i <= 4) and math.random(12, 15) or math.random(7, 11), dir = dir,
+            r = c[1], g2 = c[2], b = c[3]
+        }
+    end
+end
+
 function KB:land(p)
     if #self.ground >= self.MAX_GROUND then table.remove(self.ground, 1) end
     -- na ziemi kropla rozmazuje sie w strone lotu: krotka pozioma kreska
@@ -84,13 +134,17 @@ function KB:land(p)
 end
 
 function KB:update(dt)
+    if not self.bottleHooked then self:installBottle() end
     dt = math.max(0, tonumber(dt) or 0)
     for i = #self.fly, 1, -1 do
         local p = self.fly[i]
         p.vy = p.vy + p.g * dt
         p.x = p.x + p.vx * dt
         p.y = p.y + p.vy * dt
-        if p.vy < 0 and p.y <= p.landY then
+        if p.air then
+            p.life = p.life + dt
+            if p.life >= p.maxLife then table.remove(self.fly, i) end
+        elseif p.vy < 0 and p.y <= p.landY then
             p.y = p.landY
             self:land(p)
             table.remove(self.fly, i)
@@ -127,10 +181,49 @@ function KB:drawFly()
     noStroke()
     rectMode(CENTER)
     for _, p in ipairs(self.fly) do
-        fill(p.r, p.g2, p.b, 245)
-        rect(math.floor(p.x), math.floor(p.y), p.size, p.size)
+        local a = 245
+        local sz = p.size
+        if p.air then
+            local k = p.life / p.maxLife
+            a = 245 * math.max(0, 1 - k * k)
+            sz = math.max(3, math.floor(p.size * (1 - 0.5 * k)))
+        end
+        fill(p.r, p.g2, p.b, a)
+        rect(math.floor(p.x), math.floor(p.y), sz, sz)
     end
     popStyle()
+end
+
+-- Podpiecie pod butelke (osobno: Bottle moze ladowac sie pozniej niz ta karta).
+function KB:installBottle()
+    if self.bottleHooked or type(Bottle) ~= "table" then return end
+    self.bottleHooked = true
+    -- butelka: predkosc z ostatniej klatki lotu + ktora butelka wlasnie trafia
+    do
+        local origFlight = Bottle.updateFlight
+        if type(origFlight) == "function" then
+            Bottle.updateFlight = function(b, dt, ...)
+                local px, py = b.x, b.y
+                local r = origFlight(b, dt, ...)
+                if dt and dt > 0 and px and b.x then
+                    b._kbVx = (b.x - px) / dt
+                    b._kbVy = (b.y - py) / dt
+                end
+                return r
+            end
+        end
+        local origBottleHit = Bottle.hit
+        if type(origBottleHit) == "function" then
+            Bottle.hit = function(b, ...)
+                local prev = KB.currentBottle
+                KB.currentBottle = b
+                local r = origBottleHit(b, ...)
+                KB.currentBottle = prev
+                return r
+            end
+        end
+    end
+
 end
 
 ------------------------------------------------
@@ -153,10 +246,18 @@ function KB:install()
     local origHit = GroundBlood.triggerHitParticles
     GroundBlood.triggerHitParticles = function(gb, x, y, damage, direction, ...)
         if origHit then origHit(gb, x, y, damage, direction, ...) end
-        if KB:isKnifeHit(KB.currentHit) then
+        local hd = KB.currentHit
+        if KB:isKnifeHit(hd) then
             KB:spawn(gb, x, y, direction, damage)
+        elseif type(hd) == "table" and hd.type == "bottle" and KB.currentBottle then
+            KB:spawnBottle(gb, KB.currentBottle, x, y)
+        elseif type(hd) == "table" and type(hd.source) == "table"
+            and KB.BAT_UNITS[hd.source.unitType or ""] and (hd.type == nil or hd.type == "melee") then
+            KB:spawnBat(x, y, direction)
         end
     end
+
+    KB:installBottle()
 
     local origUpdate = GroundBlood.update
     GroundBlood.update = function(gb, dt, ...)

@@ -6,7 +6,7 @@ Wersja na Codea: pliki w `codea_ipad/`. Android: przeniesienie później, po akc
 
 - **BattleCinematic.lua** – scena zwolnienia: start przed zabójczym ciosem (zamach / lot cegły lub butelki), w tłoku (min. 4 postacie), zwolnienie 25%, zoom 1,75x samej areny, krew przy kontakcie, upadek ofiary, winieta i pasy kinowe. Jedna scena na 1,5 min walki.
 - **PixelSplat.lua** – pikselowa krew na ekranie (losowy kształt, smugi, kropelki, ściekające krople, blaknięcie). Stara krew na ekranie (PNG `blood_01`–`04`) wyłączona.
-- **KnifeBlood.lua** – krew od noża: przy ciosie naszych nożowników (Maczeta, Cwaniak) piksele lecą w stronę cięcia i lądują jako pas krwi na ziemi (ok. długość postaci), znika po ok. 6 s.
+- **KnifeBlood.lua** – krew od noża: przy ciosie naszych nożowników (Maczeta, Cwaniak) piksele lecą w stronę cięcia i lądują jako pas krwi na ziemi (ok. długość postaci), znika po ok. 6 s. Butelka: krew leci dalej po paraboli butelki i ląduje jako ścieżka. Kij Kozła: pionowy odprysk w górę (jak po postrzale), znika w powietrzu.
 - **BloodSteps.lua** – krwawe ślady stóp: postać, która stanie na plamie krwi, zostawia 7 śladów, które znikają po ok. 3,6 s.
 
 ## Do zrobienia – zapisane, jeszcze NIE wprowadzone
