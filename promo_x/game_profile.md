@@ -1,7 +1,7 @@
 # Profil gry - kontekst dla generatora postow
 <!-- UZUPELNIJ / POPRAW: AI pisze posty tylko na podstawie tego pliku. -->
 
-**Nazwa:** Hooligan Numer Jeden
+**Nazwa:** Hooligan Numer Jeden (tak po polsku w sklepie; w postach zawsze ta nazwa)
 **Autor / kanal:** TommyTV (Tomasz Ortyl)
 **Platformy:** Android (Google Play), pozniej iPad
 **Model:** darmowe demo (areny 1-2), potem jednorazowy zakup pelnej gry
@@ -12,7 +12,7 @@
 - Mapa swiata z polami: walka, skarb, zdarzenie, leczenie, ELITE, ZOMO, TEAM.
 - Bohaterowie m.in.: Izzy, Anna, Bolo, Franco, Ethan, Pan Andrzej, Big Bertha.
 - Karty postaci do zbierania, ulepszenia druzyny, osiagniecia.
-- Efekty walki: zwolnione ujecia zabojczego ciosu, pikselowa krew, wybuch Berty.
+- Efekty walki: pikselowa krew, krwawe slady, wybuch Berty z odlamkami.
 - Humor: np. Izzy w filmiku konca demo: "Wykup gre... bede mial na kreatyne."
 
 ## Ton i styl postow
@@ -26,4 +26,5 @@
 ## Czego NIE robic
 - Nie nawiazywac do tragedii, wypadkow, smierci prawdziwych ludzi, polityki, religii.
 - Nie nawiazywac do prawdziwej przemocy stadionowej ani prawdziwych klubow/kibicow.
-- Nie obiecywac funkcji, ktorych nie ma w grze.
+- Nie obiecywac funkcji, ktorych nie ma w grze. W grze NIE MA zwolnionego tempa ani
+  przyblizenia kamery przy ciosach - nie wspominac o nich.
