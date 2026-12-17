@@ -19,10 +19,9 @@ def _bool(value: str | None, default: bool) -> bool:
 
 @dataclass(frozen=True)
 class Config:
-    x_api_key: str
-    x_api_secret: str
-    x_access_token: str
-    x_access_token_secret: str
+    x_client_id: str
+    x_client_secret: str
+    x_redirect_uri: str
     x_bearer_token: str
     dry_run: bool
     max_posts_per_day: int
@@ -32,22 +31,22 @@ class Config:
     x_trends_woeid: int
     tz: ZoneInfo
     db_path: Path
+    token_path: Path
     profile_path: Path
     topics_path: Path
 
     @property
     def has_x_write(self) -> bool:
-        return all([self.x_api_key, self.x_api_secret, self.x_access_token, self.x_access_token_secret])
+        return bool(self.x_client_id and self.x_redirect_uri)
 
 
 def load_config() -> Config:
     load_dotenv(PROJECT_DIR / ".env")
     env = os.environ.get
     return Config(
-        x_api_key=env("X_API_KEY", ""),
-        x_api_secret=env("X_API_SECRET", ""),
-        x_access_token=env("X_ACCESS_TOKEN", ""),
-        x_access_token_secret=env("X_ACCESS_TOKEN_SECRET", ""),
+        x_client_id=env("X_CLIENT_ID", ""),
+        x_client_secret=env("X_CLIENT_SECRET", ""),
+        x_redirect_uri=env("X_REDIRECT_URI", ""),
         x_bearer_token=env("X_BEARER_TOKEN", ""),
         dry_run=_bool(env("DRY_RUN"), True),
         max_posts_per_day=int(env("MAX_POSTS_PER_DAY", "3")),
@@ -57,6 +56,7 @@ def load_config() -> Config:
         x_trends_woeid=int(env("X_TRENDS_WOEID", "23424923")),
         tz=ZoneInfo(env("TIMEZONE", "Europe/Warsaw")),
         db_path=PROJECT_DIR / "data" / "promo.db",
+        token_path=PROJECT_DIR / "data" / "x_token.json",
         profile_path=PROJECT_DIR / "game_profile.md",
         topics_path=PROJECT_DIR / "topics.txt",
     )

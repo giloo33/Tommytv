@@ -20,15 +20,20 @@ cp topics.example.txt topics.txt   # opcjonalnie
 ```
 
 1. **Claude:** `ant auth login` (logowanie w przeglądarce) albo `ANTHROPIC_API_KEY` w `.env`.
-2. **X:** konto na developer.x.com → utwórz App → *User authentication settings*:
-   uprawnienia **Read and write** → wygeneruj *Access Token and Secret* (po zmianie
-   uprawnień trzeba je wygenerować ponownie). Wpisz 4 klucze do `.env`.
+2. **X (OAuth 2.0):** console.x.com → *Apps* → Twoja aplikacja → **Settings** →
+   ustawienia uwierzytelniania użytkownika: uprawnienia **Read and write**, typ
+   **Web App, Automated App or Bot** (confidential client), Callback URI
+   `http://localhost:8080/callback`, Website URL = link do Google Play. Potem w
+   *Keys & Tokens → OAuth 2.0 keys* skopiuj **Client ID** i **Client Secret** do `.env`.
+   Następnie jednorazowo: `python -m tommypromo auth` (instrukcja na ekranie).
+   (Nowe aplikacje X nie mają już OAuth 1.0a, a Consumer Key/Access Token nie są potrzebne.)
 3. Uzupełnij **`game_profile.md`**: link do sklepu, opis, ton. AI pisze tylko na jego podstawie.
 
 ## Użycie
 
 | Komenda | Co robi |
 |---|---|
+| `python -m tommypromo auth` | jednorazowe połączenie z kontem X |
 | `python -m tommypromo daily` | pobiera trendy i generuje propozycje (rano) |
 | `python -m tommypromo review` | przeglądasz: akceptuj / edytuj / odrzuć, ustawiasz godzinę i obrazek |
 | `python -m tommypromo publish` | publikuje zatwierdzone posty, których godzina minęła |

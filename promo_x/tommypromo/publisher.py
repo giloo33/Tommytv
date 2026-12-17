@@ -6,10 +6,10 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 import requests
-from requests_oauthlib import OAuth1
 
 from .config import Config
 from .store import Post, Store
+from .xauth import TokenStore
 
 TWEETS_URL = "https://api.x.com/2/tweets"
 MEDIA_UPLOAD_URL = "https://api.x.com/2/media/upload"
@@ -17,10 +17,15 @@ TIMEOUT = 60
 
 
 class XClient:
+    """Wywolania X API v2 w imieniu uzytkownika (OAuth 2.0 user context)."""
+
     def __init__(self, cfg: Config):
         if not cfg.has_x_write:
-            raise RuntimeError("Brak kluczy X_API_* / X_ACCESS_* w .env")
-        self.auth = OAuth1(cfg.x_api_key, cfg.x_api_secret, cfg.x_access_token, cfg.x_access_token_secret)
+            raise RuntimeError("Brak X_CLIENT_ID / X_REDIRECT_URI w .env")
+        self.tokens = TokenStore(cfg.token_path, cfg.x_client_id, cfg.x_client_secret)
+
+    def _headers(self) -> dict:
+        return {"Authorization": f"Bearer {self.tokens.access_token()}"}
 
     def upload_image(self, path: Path) -> str:
         """Prosty upload obrazka (jpg/png/gif/webp). Wideo wymaga uploadu kawalkami - TODO."""
@@ -28,7 +33,7 @@ class XClient:
         if not mime.startswith("image/"):
             raise ValueError(f"Na razie obslugiwane sa tylko obrazki, a nie {mime}")
         with path.open("rb") as fh:
-            resp = requests.post(MEDIA_UPLOAD_URL, auth=self.auth, timeout=TIMEOUT,
+            resp = requests.post(MEDIA_UPLOAD_URL, headers=self._headers(), timeout=TIMEOUT,
                                  files={"media": (path.name, fh, mime)},
                                  data={"media_category": "tweet_image"})
         _raise_for_x(resp)
@@ -38,13 +43,13 @@ class XClient:
         body: dict = {"text": text}
         if media_ids:
             body["media"] = {"media_ids": media_ids}
-        resp = requests.post(TWEETS_URL, auth=self.auth, json=body, timeout=TIMEOUT)
+        resp = requests.post(TWEETS_URL, headers=self._headers(), json=body, timeout=TIMEOUT)
         _raise_for_x(resp)
         return resp.json()["data"]["id"]
 
     def metrics(self, tweet_ids: list[str]) -> dict[str, dict]:
         """public_metrics (wyswietlenia, polubienia...). Wymaga planu API z odczytem."""
-        resp = requests.get(TWEETS_URL, auth=self.auth, timeout=TIMEOUT,
+        resp = requests.get(TWEETS_URL, headers=self._headers(), timeout=TIMEOUT,
                             params={"ids": ",".join(tweet_ids), "tweet.fields": "public_metrics"})
         _raise_for_x(resp)
         return {t["id"]: t.get("public_metrics", {}) for t in resp.json().get("data", [])}

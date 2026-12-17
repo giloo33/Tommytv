@@ -125,6 +125,24 @@ def cmd_stats(cfg: Config, store: Store, args) -> int:
     return cmd_list(cfg, store, argparse.Namespace(status="published", limit=20))
 
 
+def cmd_auth(cfg: Config, store: Store, args) -> int:
+    from .xauth import TokenStore, build_authorize_url, parse_redirect
+    if not cfg.has_x_write:
+        print("Uzupelnij X_CLIENT_ID, X_CLIENT_SECRET i X_REDIRECT_URI w .env")
+        return 1
+    url, state, verifier = build_authorize_url(cfg.x_client_id, cfg.x_redirect_uri)
+    print("1. Otworz ten link w przegladarce (zalogowany jako konto gry) i kliknij Authorize:\n")
+    print(url)
+    print("\n2. X przekieruje Cie na adres zaczynajacy sie od", cfg.x_redirect_uri)
+    print("   Strona moze sie nie zaladowac - to normalne. Skopiuj CALY adres z paska.")
+    redirected = input("\nWklej adres tutaj: ")
+    code = parse_redirect(redirected, state)
+    TokenStore(cfg.token_path, cfg.x_client_id, cfg.x_client_secret).exchange_code(
+        code, cfg.x_redirect_uri, verifier)
+    print(f"Gotowe. Token zapisany w {cfg.token_path} (odswieza sie automatycznie).")
+    return 0
+
+
 def cmd_daily(cfg: Config, store: Store, args) -> int:
     cmd_collect(cfg, store, args)
     return cmd_propose(cfg, store, args)
@@ -133,6 +151,7 @@ def cmd_daily(cfg: Config, store: Store, args) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="tommypromo", description="Promocja TommyTV na X")
     sub = parser.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("auth", help="jednorazowe polaczenie z kontem X (OAuth 2.0)")
     sub.add_parser("collect", help="pobierz tematy dnia")
     p = sub.add_parser("propose", help="wygeneruj propozycje postow (Claude)")
     p.add_argument("--count", type=int)
@@ -149,7 +168,7 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     cfg = load_config()
     store = Store(cfg.db_path)
-    handlers = {"collect": cmd_collect, "propose": cmd_propose, "review": cmd_review,
+    handlers = {"auth": cmd_auth, "collect": cmd_collect, "propose": cmd_propose, "review": cmd_review,
                 "list": cmd_list, "publish": cmd_publish, "stats": cmd_stats, "daily": cmd_daily}
     if cfg.dry_run and args.cmd == "publish":
         print("DRY_RUN=true - nic nie zostanie naprawde opublikowane.", file=sys.stderr)
