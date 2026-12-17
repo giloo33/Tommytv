@@ -1,6 +1,7 @@
 """Publikacja na X przez oficjalne API v2 (OAuth 1.0a, kontekst uzytkownika)."""
 from __future__ import annotations
 
+import base64
 import mimetypes
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -13,6 +14,21 @@ from .store import Post, Store
 TWEETS_URL = "https://api.x.com/2/tweets"
 MEDIA_UPLOAD_URL = "https://api.x.com/2/media/upload"
 TIMEOUT = 60
+MAX_IMAGE_BYTES = 5 * 1024 * 1024
+IMAGE_TYPES = {"image/jpeg", "image/png", "image/gif", "image/webp"}
+
+
+def media_id_from(payload: dict) -> str:
+    data = payload.get("data", payload)
+    for key in ("id", "media_id_string", "media_id"):
+        if data.get(key):
+            return str(data[key])
+    raise RuntimeError(f"X nie zwrocil id obrazka: {str(payload)[:200]}")
+
+
+def resolve_media(cfg: Config, media_path: str) -> Path:
+    p = Path(media_path)
+    return p if p.is_absolute() else cfg.db_path.parent / p
 
 
 class XClient:
@@ -27,16 +43,22 @@ class XClient:
         return {"Authorization": f"Bearer {self.tokens.access_token()}"}
 
     def upload_image(self, path: Path) -> str:
-        """Prosty upload obrazka (jpg/png/gif/webp). Wideo wymaga uploadu kawalkami - TODO."""
+        """Upload obrazka (jpg/png/gif/webp, maks. 5 MB). Wideo wymaga uploadu kawalkami - TODO."""
         mime = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
-        if not mime.startswith("image/"):
-            raise ValueError(f"Na razie obslugiwane sa tylko obrazki, a nie {mime}")
-        with path.open("rb") as fh:
-            resp = requests.post(MEDIA_UPLOAD_URL, headers=self._headers(), timeout=TIMEOUT,
-                                 files={"media": (path.name, fh, mime)},
-                                 data={"media_category": "tweet_image"})
+        if mime not in IMAGE_TYPES:
+            raise ValueError(f"Obslugiwane sa obrazki JPG/PNG/GIF/WEBP, a nie {mime}")
+        raw = path.read_bytes()
+        if len(raw) > MAX_IMAGE_BYTES:
+            raise ValueError(f"Obrazek ma {len(raw) // 1024} KB - limit X to 5 MB")
+        resp = requests.post(MEDIA_UPLOAD_URL, headers=self._headers(), timeout=TIMEOUT,
+                             files={"media": (path.name, raw, mime)},
+                             data={"media_category": "tweet_image"})
+        if resp.status_code in (400, 415, 422):
+            # Druga postac opisana w dokumentacji X: JSON z obrazkiem w base64.
+            resp = requests.post(MEDIA_UPLOAD_URL, headers=self._headers(), timeout=TIMEOUT, json={
+                "media": base64.b64encode(raw).decode(), "media_category": "tweet_image", "media_type": mime})
         _raise_for_x(resp)
-        return resp.json()["data"]["id"]
+        return media_id_from(resp.json())
 
     def post(self, text: str, media_ids: list[str] | None = None) -> str:
         body: dict = {"text": text}
@@ -89,7 +111,7 @@ def publish_due(store: Store, cfg: Config, now: datetime, client: XClient | None
             continue
         try:
             client = client or XClient(cfg)
-            media_ids = [client.upload_image(Path(post.media_path))] if post.media_path else None
+            media_ids = [client.upload_image(resolve_media(cfg, post.media_path))] if post.media_path else None
             tweet_id = client.post(post.text, media_ids)
             store.mark_published(post.id, tweet_id)
             log.append(f"#{post.id} opublikowany: https://x.com/i/status/{tweet_id}")

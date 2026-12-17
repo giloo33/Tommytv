@@ -103,7 +103,8 @@ Uwagi:
 - **Koszt X API:** publikacja działa na najtańszym dostępie, ale trendy z X i statystyki
   wymagają płatnego planu. Bez niego działa Google Trends + `topics.txt`, a `stats` zgłosi błąd.
   Sprawdź aktualny cennik na developer.x.com.
-- Media: tylko obrazki. Filmy (np. nagrania z gry) wymagają uploadu kawałkami, czyli kolejnego kroku.
+- Obrazki: dołącz zdjęcie (JPG/PNG/GIF/WEBP, do 5 MB) w komentarzu pod propozycją, także razem z `ok`.
+  `bez obrazka` usuwa obrazek. Filmy wymagają uploadu kawałkami, czyli kolejnego kroku.
 - Długość posta liczona jest w przybliżeniu (linki = 23 znaki, emoji = 2).
 - Adres RSS Google Trends i endpointy X mogą się zmienić. Wtedy źródło zgłosi ostrzeżenie, a reszta działa dalej.
 

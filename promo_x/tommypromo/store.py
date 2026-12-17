@@ -161,6 +161,10 @@ class Store:
         self.db.execute("UPDATE posts SET text=? WHERE id=?", (text, post_id))
         self.db.commit()
 
+    def set_media(self, post_id: int, media_path: str | None) -> None:
+        self.db.execute("UPDATE posts SET media_path=? WHERE id=?", (media_path, post_id))
+        self.db.commit()
+
     def save_metrics(self, post_id: int, metrics: dict) -> None:
         self.db.execute("UPDATE posts SET metrics=? WHERE id=?", (json.dumps(metrics), post_id))
         self.db.commit()

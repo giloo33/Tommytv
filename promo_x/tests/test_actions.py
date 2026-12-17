@@ -180,3 +180,90 @@ def test_new_auth_closes_old_issue(cfg):
     first = actions.start_auth(cfg, gh)
     second = actions.start_auth(cfg, gh)
     assert (first, "not_planned") in gh.closed and second != first
+
+
+from types import SimpleNamespace as NS
+
+from tommypromo import gh as ghmod
+from tommypromo.publisher import XClient, media_id_from
+
+PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 100
+IMG_URL = "https://github.com/user-attachments/assets/1234-abcd"
+
+
+def test_extract_images_markdown_and_html():
+    body = f"ok 18:30\n\n![IMG_1](  {IMG_URL})\n<img width=300 src=\"{IMG_URL}2\" alt=x>\n![x](https://evil.example/a.png)"
+    body = body.replace("(  ", "(")
+    urls, rest = ghmod.extract_images(body)
+    assert urls == [IMG_URL, IMG_URL + "2"]
+    assert ghmod.parse_command(rest).time == "18:30"
+    assert ghmod.parse_command(ghmod.extract_images(f"![a]({IMG_URL})\nok")[1]).kind == "ok"
+
+
+def fake_download(monkeypatch, content=PNG, ctype="image/png"):
+    monkeypatch.setattr("requests.get", lambda url, **kw: NS(status_code=200, content=content,
+                                                              headers={"Content-Type": ctype}))
+
+
+def test_image_with_ok_attaches_and_approves(cfg, tmp_path, monkeypatch):
+    cfg = replace(cfg, db_path=tmp_path / "promo.db")
+    fake_download(monkeypatch)
+    gh = FakeGitHub(); store = make_store_with_issue(gh)
+    actions.handle_comment_event(event(1, f"![zdj]({IMG_URL})\nok 18:30"), store, cfg, gh)
+    post = store.get(1)
+    assert post.status == "approved" and post.media_path == "media/post_1.png"
+    assert (tmp_path / "media" / "post_1.png").read_bytes() == PNG
+    assert "z obrazkiem" in gh.comments[-1][1]
+
+
+def test_image_only_then_remove(cfg, tmp_path, monkeypatch):
+    cfg = replace(cfg, db_path=tmp_path / "promo.db")
+    fake_download(monkeypatch)
+    gh = FakeGitHub(); store = make_store_with_issue(gh)
+    actions.handle_comment_event(event(1, f"![zdj]({IMG_URL})"), store, cfg, gh)
+    assert store.get(1).status == "pending" and store.get(1).media_path
+    actions.handle_comment_event(event(1, "bez obrazka"), store, cfg, gh)
+    assert store.get(1).media_path is None
+
+
+def test_bad_image_type_is_reported(cfg, tmp_path, monkeypatch):
+    cfg = replace(cfg, db_path=tmp_path / "promo.db")
+    fake_download(monkeypatch, ctype="image/heic")
+    gh = FakeGitHub(); store = make_store_with_issue(gh)
+    actions.handle_comment_event(event(1, f"![zdj]({IMG_URL}) ok"), store, cfg, gh)
+    assert store.get(1).media_path is None and "obrazka" in gh.comments[-1][1]
+
+
+def test_published_post_uploads_image_and_cleans_up(cfg, tmp_path, monkeypatch):
+    cfg = replace(cfg, db_path=tmp_path / "promo.db", dry_run=False)
+    fake_download(monkeypatch)
+    uploaded = []
+
+    class FakeX:
+        def __init__(self, cfg): pass
+        def upload_image(self, p): uploaded.append(p.read_bytes()); return "m1"
+        def post(self, text, media): assert media == ["m1"]; return "777"
+
+    monkeypatch.setattr("tommypromo.publisher.XClient", FakeX)
+    gh = FakeGitHub(); store = make_store_with_issue(gh)
+    actions.handle_comment_event(event(1, f"![zdj]({IMG_URL})\nok teraz"), store, cfg, gh)
+    assert uploaded == [PNG] and store.get(1).status == "published"
+    assert not (tmp_path / "media" / "post_1.png").exists()
+
+
+def test_upload_falls_back_to_json(cfg, tmp_path, monkeypatch):
+    img = tmp_path / "a.png"; img.write_bytes(PNG)
+    calls = []
+
+    def post(url, **kw):
+        calls.append(kw)
+        if "files" in kw:
+            return NS(status_code=400, text="bad", json=lambda: {})
+        return NS(status_code=200, text="", json=lambda: {"data": {"id": "999"}})
+
+    monkeypatch.setattr("tommypromo.publisher.requests.post", post)
+    client = XClient.__new__(XClient)
+    client._headers = lambda: {}
+    assert client.upload_image(img) == "999"
+    assert calls[1]["json"]["media_type"] == "image/png"
+    assert media_id_from({"media_id_string": "5"}) == "5"
