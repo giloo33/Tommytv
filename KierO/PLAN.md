@@ -626,3 +626,7 @@ Pytania:
 - Symulacja (16.12): kierowca z 4 zaliczkami, 2 kosztami, 2 bonusami jednego dnia – pasek dnia na dole („Środa · 16.12 · Dzień trasy”)
   nie wychodzi poza ekran: wpisy są zgrupowane po rodzaju (Bonus · 50 zł + 25 zł; Zaliczka · 200 + 150 + 100 + 50 zł),
   widać 2 wiersze, trzeci (koszty) po przewinięciu palcem w pasku (suwak po prawej). Pełna lista – po dotknięciu dnia.
+
+## BA. Przypomnienie o przeglądzie auta – 30 dni (17.12.2026) – czeka na „wprowadź”
+- Przegląd auta: ostrzeżenie (ramka, napis, okno przy uruchomieniu) i wpis w kalendarzu 30 dni przed terminem zamiast 10.
+- Tak samo w trybie kierowcy i pracodawcy. Dokumenty i karty zostają na 30 dniach (już są).
