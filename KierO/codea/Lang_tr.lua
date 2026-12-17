@@ -742,4 +742,13 @@ TR.tr = {
     ["Dostajesz 7 dni trybu pracodawcy za darmo. Potem tryb zostanie zablokowany – możesz go kupić za %s."] = "7 gün ücretsiz işveren modu kazanırsınız. Sonra mod kilitlenir – %s karşılığında satın alabilirsiniz.",
     ["Rozpocznij 7 dni"] = "7 günü başlat",
     ["Licencja"] = "Lisans",
+    ["Alarm"] = "Alarm",
+    ["Uwaga!"] = "Dikkat!",
+    ["Brak przeglądu"] = "Muayene yok",
+    ["Konieczny przegląd"] = "Muayene gerekli",
+    ["Koniec daty ważności"] = "Geçerlilik sona erdi",
+    ["Kończy się"] = "Yakında bitiyor",
+    ["Termin ważności"] = "Geçerlilik",
+    ["Po terminie"] = "Gecikme",
+    ["Za"] = "Kalan",
 }

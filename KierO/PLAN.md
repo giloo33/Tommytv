@@ -627,11 +627,11 @@ Pytania:
   nie wychodzi poza ekran: wpisy są zgrupowane po rodzaju (Bonus · 50 zł + 25 zł; Zaliczka · 200 + 150 + 100 + 50 zł),
   widać 2 wiersze, trzeci (koszty) po przewinięciu palcem w pasku (suwak po prawej). Pełna lista – po dotknięciu dnia.
 
-## BA. Przypomnienie o przeglądzie auta – 30 dni (17.12.2026) – czeka na „wprowadź”
+## BA. Przypomnienie o przeglądzie auta – 30 dni (17.12.2026) – WPROWADZONE v28
 - Przegląd auta: ostrzeżenie (ramka, napis, okno przy uruchomieniu) i wpis w kalendarzu 30 dni przed terminem zamiast 10.
 - Tak samo w trybie kierowcy i pracodawcy. Dokumenty i karty zostają na 30 dniach (już są).
 
-## BB. Okno ostrzeżenia przy wyborze auta / karty / dokumentu (17.12.2026) – czeka na „wprowadź”
+## BB. Okno ostrzeżenia przy wyborze auta / karty / dokumentu (17.12.2026) – WPROWADZONE v28
 - Dziś: na liście wyboru tylko czerwona obwódka + napis; po wyborze okno tylko gdy przegląd już minął („UWAGA! BRAK PRZEGLĄDU!”).
 - Nowe: po wyborze auta, karty lub dokumentu, któremu kończy się termin (30 dni, BA) – okno:
   - auto: „UWAGA! KONIECZNY PRZEGLĄD ZA X DNI” + „Przegląd do dd.mm.rrrr”,
@@ -642,11 +642,11 @@ Pytania:
   - karta / dokument: „UWAGA! KONIEC DATY WAŻNOŚCI” + pod spodem nazwa dokumentu/karty + „Była ważna do dd.mm.rrrr”.
 - Tryb kierowcy i pracodawcy.
 
-## BC. Dodawanie auta – po ustawieniu daty przeglądu „Zapisz” zamiast „Wróć” (17.12.2026) – czeka na „wprowadź”
+## BC. Dodawanie auta – po ustawieniu daty przeglądu „Zapisz” zamiast „Wróć” (17.12.2026) – WPROWADZONE v28
 - Dziś: Auta → Dodaj auto → rejestracja → Gotowe → data przeglądu → OK → ekran auta (edycja, Usuń, na dole „Wróć”) – wygląda, jakby auto nie było zapisane.
 - Nowe: na tym ekranie po dodaniu nowego auta dolny przycisk „Zapisz” → wraca do listy aut. Kierowca i pracodawca.
 
-## BD. Ostrzeżenie i ALARM – wygląd i zasady (17.12.2026) – czeka na „wprowadź”
+## BD. Ostrzeżenie i ALARM – wygląd i zasady (17.12.2026) – WPROWADZONE v28
 - Dotyczy aut, kart i dokumentów; kierowca i pracodawca.
 - Ostrzeżenie (≤30 dni do terminu, BA): okno ze stałą czerwoną ramką, ikona ⚠ przy napisie
   („⚠ UWAGA! KONIECZNY PRZEGLĄD ZA X DNI” / „⚠ UWAGA! KOŃCZY SIĘ TERMIN WAŻNOŚCI” + nazwa).
@@ -664,3 +664,5 @@ Pytania:
   - Po terminie (ALARM): pasek „⚠ ALARM”, pulsująca ramka; UWAGA! / duży ⚠ / BRAK PRZEGLĄDU (auto) albo
     KONIEC DATY WAŻNOŚCI (dokument) / rejestracja lub nazwa / „PO TERMINIE OD X DNI” (duże) / „BYŁ WAŻNY DO dd.mm.rrrr” /
     zdanie o mandacie / przyciski.
+- v28: bez zdania o mandacie (USTALONE); małym drukiem „Przegląd do / Ważny do dd.mm.rrrr”; wibracja przy ALARMIE;
+  pracodawca przy uruchomieniu dostaje też ostrzeżenia o autach (wcześniej tylko karty).

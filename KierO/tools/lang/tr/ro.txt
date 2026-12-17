@@ -737,3 +737,12 @@
 737|Primești 7 zile gratuite ale modului angajator. Apoi modul va fi blocat – îl poți cumpăra cu %s.
 738|Începe 7 zile
 739|Licență
+740|Alarmă
+741|Atenție!
+742|Fără inspecție tehnică
+743|Inspecție necesară
+744|Valabilitate expirată
+745|Expiră curând
+746|Valabilitate
+747|Expirat de
+748|În

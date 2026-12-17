@@ -737,3 +737,12 @@
 737|Ricevi 7 giorni gratuiti della modalità datore. Poi la modalità verrà bloccata – puoi acquistarla per %s.
 738|Inizia 7 giorni
 739|Licenza
+740|Allarme
+741|Attenzione!
+742|Nessuna revisione
+743|Revisione necessaria
+744|Validità scaduta
+745|Sta per scadere
+746|Validità
+747|Scaduto da
+748|Tra

@@ -742,4 +742,13 @@ TR.sr = {
     ["Dostajesz 7 dni trybu pracodawcy za darmo. Potem tryb zostanie zablokowany – możesz go kupić za %s."] = "Dobijaš 7 dana besplatnog režima poslodavca. Nakon toga režim će biti zaključan – možeš ga kupiti za %s.",
     ["Rozpocznij 7 dni"] = "Započni 7 dana",
     ["Licencja"] = "Licenca",
+    ["Alarm"] = "Alarm",
+    ["Uwaga!"] = "Pažnja!",
+    ["Brak przeglądu"] = "Nema tehničkog pregleda",
+    ["Konieczny przegląd"] = "Potreban tehnički pregled",
+    ["Koniec daty ważności"] = "Važenje isteklo",
+    ["Kończy się"] = "Uskoro ističe",
+    ["Termin ważności"] = "Važenje",
+    ["Po terminie"] = "Isteklo pre",
+    ["Za"] = "Za",
 }

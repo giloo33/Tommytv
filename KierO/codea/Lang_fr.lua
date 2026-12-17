@@ -742,4 +742,13 @@ TR.fr = {
     ["Dostajesz 7 dni trybu pracodawcy za darmo. Potem tryb zostanie zablokowany – możesz go kupić za %s."] = "Vous avez 7 jours de mode employeur gratuits. Ensuite, le mode sera bloqué – vous pourrez l'acheter pour %s.",
     ["Rozpocznij 7 dni"] = "Commencer 7 jours",
     ["Licencja"] = "Licence",
+    ["Alarm"] = "Alarme",
+    ["Uwaga!"] = "Attention !",
+    ["Brak przeglądu"] = "Pas de contrôle technique",
+    ["Konieczny przegląd"] = "Contrôle technique requis",
+    ["Koniec daty ważności"] = "Validité expirée",
+    ["Kończy się"] = "Expire bientôt",
+    ["Termin ważności"] = "Validité",
+    ["Po terminie"] = "En retard de",
+    ["Za"] = "Dans",
 }

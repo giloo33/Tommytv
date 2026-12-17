@@ -737,3 +737,12 @@
 737|Recebe 7 dias grátis do modo empregador. Depois o modo será bloqueado – pode comprá-lo por %s.
 738|Começar 7 dias
 739|Licença
+740|Alarme
+741|Atenção!
+742|Sem inspeção
+743|Inspeção necessária
+744|Validade expirada
+745|Termina em breve
+746|Validade
+747|Expirado há
+748|Em

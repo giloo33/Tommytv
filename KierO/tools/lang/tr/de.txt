@@ -737,3 +737,12 @@
 737|Du bekommst 7 Tage Arbeitgebermodus gratis. Danach wird der Modus gesperrt – du kannst ihn für %s kaufen.
 738|7 Tage starten
 739|Lizenz
+740|Alarm
+741|Achtung!
+742|Keine Hauptuntersuchung
+743|Hauptuntersuchung fällig
+744|Gültigkeit abgelaufen
+745|Läuft bald ab
+746|Gültigkeit
+747|Überfällig seit
+748|In

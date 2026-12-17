@@ -742,4 +742,13 @@ TR.lv = {
     ["Dostajesz 7 dni trybu pracodawcy za darmo. Potem tryb zostanie zablokowany – możesz go kupić za %s."] = "Jūs saņemat 7 dienas bezmaksas darba devēja režīma. Pēc tam režīms tiks bloķēts – to varēsiet iegādāties par %s.",
     ["Rozpocznij 7 dni"] = "Sākt 7 dienas",
     ["Licencja"] = "Licence",
+    ["Alarm"] = "Trauksme",
+    ["Uwaga!"] = "Uzmanību!",
+    ["Brak przeglądu"] = "Nav tehniskās apskates",
+    ["Konieczny przegląd"] = "Nepieciešama tehniskā apskate",
+    ["Koniec daty ważności"] = "Derīgums beidzies",
+    ["Kończy się"] = "Drīz beidzas",
+    ["Termin ważności"] = "Derīgums",
+    ["Po terminie"] = "Nokavēts par",
+    ["Za"] = "Pēc",
 }

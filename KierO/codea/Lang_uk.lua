@@ -742,4 +742,13 @@ TR.uk = {
     ["Dostajesz 7 dni trybu pracodawcy za darmo. Potem tryb zostanie zablokowany – możesz go kupić za %s."] = "Ви отримуєте 7 днів режиму роботодавця безкоштовно. Потім режим буде заблоковано – його можна купити за %s.",
     ["Rozpocznij 7 dni"] = "Почати 7 днів",
     ["Licencja"] = "Ліцензія",
+    ["Alarm"] = "Тривога",
+    ["Uwaga!"] = "Увага!",
+    ["Brak przeglądu"] = "Немає техогляду",
+    ["Konieczny przegląd"] = "Потрібен техогляд",
+    ["Koniec daty ważności"] = "Термін дії закінчився",
+    ["Kończy się"] = "Закінчується",
+    ["Termin ważności"] = "Термін дії",
+    ["Po terminie"] = "Прострочено на",
+    ["Za"] = "Через",
 }

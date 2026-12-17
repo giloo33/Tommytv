@@ -742,4 +742,13 @@ TR.ro = {
     ["Dostajesz 7 dni trybu pracodawcy za darmo. Potem tryb zostanie zablokowany – możesz go kupić za %s."] = "Primești 7 zile gratuite ale modului angajator. Apoi modul va fi blocat – îl poți cumpăra cu %s.",
     ["Rozpocznij 7 dni"] = "Începe 7 zile",
     ["Licencja"] = "Licență",
+    ["Alarm"] = "Alarmă",
+    ["Uwaga!"] = "Atenție!",
+    ["Brak przeglądu"] = "Fără inspecție tehnică",
+    ["Konieczny przegląd"] = "Inspecție necesară",
+    ["Koniec daty ważności"] = "Valabilitate expirată",
+    ["Kończy się"] = "Expiră curând",
+    ["Termin ważności"] = "Valabilitate",
+    ["Po terminie"] = "Expirat de",
+    ["Za"] = "În",
 }

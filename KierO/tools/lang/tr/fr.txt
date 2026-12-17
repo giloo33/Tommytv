@@ -737,3 +737,12 @@
 737|Vous avez 7 jours de mode employeur gratuits. Ensuite, le mode sera bloqué – vous pourrez l'acheter pour %s.
 738|Commencer 7 jours
 739|Licence
+740|Alarme
+741|Attention !
+742|Pas de contrôle technique
+743|Contrôle technique requis
+744|Validité expirée
+745|Expire bientôt
+746|Validité
+747|En retard de
+748|Dans

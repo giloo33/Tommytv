@@ -742,4 +742,13 @@ TR.it = {
     ["Dostajesz 7 dni trybu pracodawcy za darmo. Potem tryb zostanie zablokowany – możesz go kupić za %s."] = "Ricevi 7 giorni gratuiti della modalità datore. Poi la modalità verrà bloccata – puoi acquistarla per %s.",
     ["Rozpocznij 7 dni"] = "Inizia 7 giorni",
     ["Licencja"] = "Licenza",
+    ["Alarm"] = "Allarme",
+    ["Uwaga!"] = "Attenzione!",
+    ["Brak przeglądu"] = "Nessuna revisione",
+    ["Konieczny przegląd"] = "Revisione necessaria",
+    ["Koniec daty ważności"] = "Validità scaduta",
+    ["Kończy się"] = "Sta per scadere",
+    ["Termin ważności"] = "Validità",
+    ["Po terminie"] = "Scaduto da",
+    ["Za"] = "Tra",
 }

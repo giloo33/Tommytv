@@ -742,4 +742,13 @@ TR.pt = {
     ["Dostajesz 7 dni trybu pracodawcy za darmo. Potem tryb zostanie zablokowany – możesz go kupić za %s."] = "Recebe 7 dias grátis do modo empregador. Depois o modo será bloqueado – pode comprá-lo por %s.",
     ["Rozpocznij 7 dni"] = "Começar 7 dias",
     ["Licencja"] = "Licença",
+    ["Alarm"] = "Alarme",
+    ["Uwaga!"] = "Atenção!",
+    ["Brak przeglądu"] = "Sem inspeção",
+    ["Konieczny przegląd"] = "Inspeção necessária",
+    ["Koniec daty ważności"] = "Validade expirada",
+    ["Kończy się"] = "Termina em breve",
+    ["Termin ważności"] = "Validade",
+    ["Po terminie"] = "Expirado há",
+    ["Za"] = "Em",
 }

@@ -742,4 +742,13 @@ TR.lt = {
     ["Dostajesz 7 dni trybu pracodawcy za darmo. Potem tryb zostanie zablokowany – możesz go kupić za %s."] = "Gaunate 7 dienas nemokamo darbdavio režimo. Vėliau režimas bus užblokuotas – galėsite jį nusipirkti už %s.",
     ["Rozpocznij 7 dni"] = "Pradėti 7 dienas",
     ["Licencja"] = "Licencija",
+    ["Alarm"] = "Pavojus",
+    ["Uwaga!"] = "Dėmesio!",
+    ["Brak przeglądu"] = "Nėra techninės apžiūros",
+    ["Konieczny przegląd"] = "Būtina techninė apžiūra",
+    ["Koniec daty ważności"] = "Galiojimas baigėsi",
+    ["Kończy się"] = "Netrukus baigiasi",
+    ["Termin ważności"] = "Galiojimas",
+    ["Po terminie"] = "Pavėluota",
+    ["Za"] = "Po",
 }

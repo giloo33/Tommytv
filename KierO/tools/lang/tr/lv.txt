@@ -737,3 +737,12 @@
 737|Jūs saņemat 7 dienas bezmaksas darba devēja režīma. Pēc tam režīms tiks bloķēts – to varēsiet iegādāties par %s.
 738|Sākt 7 dienas
 739|Licence
+740|Trauksme
+741|Uzmanību!
+742|Nav tehniskās apskates
+743|Nepieciešama tehniskā apskate
+744|Derīgums beidzies
+745|Drīz beidzas
+746|Derīgums
+747|Nokavēts par
+748|Pēc

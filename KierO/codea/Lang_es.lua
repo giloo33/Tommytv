@@ -742,4 +742,13 @@ TR.es = {
     ["Dostajesz 7 dni trybu pracodawcy za darmo. Potem tryb zostanie zablokowany – możesz go kupić za %s."] = "Tienes 7 días gratis del modo empleador. Después el modo se bloqueará – puedes comprarlo por %s.",
     ["Rozpocznij 7 dni"] = "Empezar 7 días",
     ["Licencja"] = "Licencia",
+    ["Alarm"] = "Alarma",
+    ["Uwaga!"] = "¡Atención!",
+    ["Brak przeglądu"] = "Sin inspección técnica",
+    ["Konieczny przegląd"] = "Inspección necesaria",
+    ["Koniec daty ważności"] = "Validez vencida",
+    ["Kończy się"] = "Termina pronto",
+    ["Termin ważności"] = "Validez",
+    ["Po terminie"] = "Vencido hace",
+    ["Za"] = "En",
 }

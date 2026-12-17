@@ -742,4 +742,13 @@ TR.de = {
     ["Dostajesz 7 dni trybu pracodawcy za darmo. Potem tryb zostanie zablokowany – możesz go kupić za %s."] = "Du bekommst 7 Tage Arbeitgebermodus gratis. Danach wird der Modus gesperrt – du kannst ihn für %s kaufen.",
     ["Rozpocznij 7 dni"] = "7 Tage starten",
     ["Licencja"] = "Lizenz",
+    ["Alarm"] = "Alarm",
+    ["Uwaga!"] = "Achtung!",
+    ["Brak przeglądu"] = "Keine Hauptuntersuchung",
+    ["Konieczny przegląd"] = "Hauptuntersuchung fällig",
+    ["Koniec daty ważności"] = "Gültigkeit abgelaufen",
+    ["Kończy się"] = "Läuft bald ab",
+    ["Termin ważności"] = "Gültigkeit",
+    ["Po terminie"] = "Überfällig seit",
+    ["Za"] = "In",
 }

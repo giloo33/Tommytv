@@ -742,4 +742,13 @@ TR.en = {
     ["Dostajesz 7 dni trybu pracodawcy za darmo. Potem tryb zostanie zablokowany – możesz go kupić za %s."] = "You get 7 days of employer mode for free. After that the mode will be locked – you can buy it for %s.",
     ["Rozpocznij 7 dni"] = "Start 7 days",
     ["Licencja"] = "License",
+    ["Alarm"] = "Alarm",
+    ["Uwaga!"] = "Attention!",
+    ["Brak przeglądu"] = "No vehicle inspection",
+    ["Konieczny przegląd"] = "Inspection due",
+    ["Koniec daty ważności"] = "Validity has ended",
+    ["Kończy się"] = "Ending soon",
+    ["Termin ważności"] = "Validity",
+    ["Po terminie"] = "Overdue by",
+    ["Za"] = "In",
 }

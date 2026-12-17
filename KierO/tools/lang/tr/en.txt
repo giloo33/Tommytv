@@ -737,3 +737,12 @@
 737|You get 7 days of employer mode for free. After that the mode will be locked – you can buy it for %s.
 738|Start 7 days
 739|License
+740|Alarm
+741|Attention!
+742|No vehicle inspection
+743|Inspection due
+744|Validity has ended
+745|Ending soon
+746|Validity
+747|Overdue by
+748|In

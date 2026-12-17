@@ -737,3 +737,12 @@
 737|Dobijaš 7 dana besplatnog režima poslodavca. Nakon toga režim će biti zaključan – možeš ga kupiti za %s.
 738|Započni 7 dana
 739|Licenca
+740|Alarm
+741|Pažnja!
+742|Nema tehničkog pregleda
+743|Potreban tehnički pregled
+744|Važenje isteklo
+745|Uskoro ističe
+746|Važenje
+747|Isteklo pre
+748|Za

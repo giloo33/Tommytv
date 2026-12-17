@@ -737,3 +737,12 @@
 737|Dostajesz 7 dni trybu pracodawcy za darmo. Potem tryb zostanie zablokowany – możesz go kupić za %s.
 738|Rozpocznij 7 dni
 739|Licencja
+740|Alarm
+741|Uwaga!
+742|Brak przeglądu
+743|Konieczny przegląd
+744|Koniec daty ważności
+745|Kończy się
+746|Termin ważności
+747|Po terminie
+748|Za

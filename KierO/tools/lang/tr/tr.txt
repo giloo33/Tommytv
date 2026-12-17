@@ -737,3 +737,12 @@
 737|7 gün ücretsiz işveren modu kazanırsınız. Sonra mod kilitlenir – %s karşılığında satın alabilirsiniz.
 738|7 günü başlat
 739|Lisans
+740|Alarm
+741|Dikkat!
+742|Muayene yok
+743|Muayene gerekli
+744|Geçerlilik sona erdi
+745|Yakında bitiyor
+746|Geçerlilik
+747|Gecikme
+748|Kalan

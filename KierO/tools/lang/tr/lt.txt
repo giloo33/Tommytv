@@ -737,3 +737,12 @@
 737|Gaunate 7 dienas nemokamo darbdavio režimo. Vėliau režimas bus užblokuotas – galėsite jį nusipirkti už %s.
 738|Pradėti 7 dienas
 739|Licencija
+740|Pavojus
+741|Dėmesio!
+742|Nėra techninės apžiūros
+743|Būtina techninė apžiūra
+744|Galiojimas baigėsi
+745|Netrukus baigiasi
+746|Galiojimas
+747|Pavėluota
+748|Po

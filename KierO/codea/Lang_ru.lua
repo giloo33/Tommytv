@@ -742,4 +742,13 @@ TR.ru = {
     ["Dostajesz 7 dni trybu pracodawcy za darmo. Potem tryb zostanie zablokowany – możesz go kupić za %s."] = "Вы получаете 7 дней режима работодателя бесплатно. Затем режим будет заблокирован – его можно купить за %s.",
     ["Rozpocznij 7 dni"] = "Начать 7 дней",
     ["Licencja"] = "Лицензия",
+    ["Alarm"] = "Тревога",
+    ["Uwaga!"] = "Внимание!",
+    ["Brak przeglądu"] = "Нет техосмотра",
+    ["Konieczny przegląd"] = "Нужен техосмотр",
+    ["Koniec daty ważności"] = "Срок действия истёк",
+    ["Kończy się"] = "Заканчивается",
+    ["Termin ważności"] = "Срок действия",
+    ["Po terminie"] = "Просрочено на",
+    ["Za"] = "Через",
 }
