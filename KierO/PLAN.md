@@ -666,3 +666,7 @@ Pytania:
     zdanie o mandacie / przyciski.
 - v28: bez zdania o mandacie (USTALONE); małym drukiem „Przegląd do / Ważny do dd.mm.rrrr”; wibracja przy ALARMIE;
   pracodawca przy uruchomieniu dostaje też ostrzeżenia o autach (wcześniej tylko karty).
+
+## BE. Wybór roku w kalendarzu ważności (zgłoszenie testera, 17.12.2026) – czeka na „wprowadź”
+- Problem: przy dacie ważności dokumentów (prawo jazdy, paszport, dowód osobisty, karta kierowcy itd.) terminy bywają bardzo odległe (np. 2041), a kalendarz zmienia tylko miesiąc – trzeba długo klikać „›”.
+- Do zrobienia: szybki wybór roku w kalendarzu dat ważności (dokumenty, karty, przegląd auta – kierowca i pracodawca), np. dotknięcie nazwy „Miesiąc Rok” otwiera siatkę lat do wyboru, albo dodatkowe przyciski « » (± rok).
