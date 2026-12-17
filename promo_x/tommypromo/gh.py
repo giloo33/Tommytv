@@ -33,7 +33,9 @@ HELP = """**Jak odpowiedziec** (komentarz pod tym zgloszeniem):
 - `ok 18:30` - publikuj o wybranej godzinie (dzis, a jesli juz minela - jutro)
 - `ok teraz` - publikuj od razu
 - `tekst: nowa tresc posta` - zmien tresc (potem napisz `ok`)
-- `nie` - odrzuc"""
+- `nie` - odrzuc
+- **obrazek:** dolacz zdjecie do komentarza (ikona spinacza / przeciagnij), mozna razem z `ok`
+- `bez obrazka` - usun dolaczony obrazek"""
 
 
 class GitHub:
@@ -66,6 +68,13 @@ class GitHub:
     def comment(self, number: int, body: str) -> None:
         self._req("POST", f"/issues/{number}/comments", json={"body": body})
 
+    def list_comments(self, number: int) -> list[dict]:
+        resp = self.http.request("GET", f"{API}/repos/{self.repo}/issues/{number}/comments",
+                                 headers=self.headers, params={"per_page": 100}, timeout=30)
+        if resp.status_code >= 400:
+            raise RuntimeError(f"GitHub API comments: HTTP {resp.status_code}")
+        return resp.json()
+
     def set_labels(self, number: int, labels: list[str]) -> None:
         self._req("PUT", f"/issues/{number}/labels", json={"labels": labels})
 
@@ -88,14 +97,27 @@ def issue_body(post: Post) -> str:
         f"**Dlaczego:** {post.rationale}",
     ]
     if post.media_hint:
-        parts.append(f"**Pasujaca grafika:** {post.media_hint} _(obrazki - wkrotce)_")
+        parts.append(f"**Pasujaca grafika:** {post.media_hint} _(dolacz ja w komentarzu)_")
     parts += ["", "---", HELP]
     return "\n".join(parts)
 
 
+IMAGE_MD_RE = re.compile(r"!\[[^\]]*\]\((https://[^)\s]+)\)")
+IMAGE_HTML_RE = re.compile(r"<img[^>]*\ssrc=\"(https://[^\"]+)\"[^>]*>", re.I)
+ALLOWED_IMAGE_PREFIXES = ("https://github.com/user-attachments/", "https://user-images.githubusercontent.com/",
+                          "https://private-user-images.githubusercontent.com/")
+
+
+def extract_images(body: str) -> tuple[list[str], str]:
+    """Zwraca (adresy obrazkow z GitHuba, tresc bez obrazkow)."""
+    urls = IMAGE_MD_RE.findall(body) + IMAGE_HTML_RE.findall(body)
+    rest = IMAGE_HTML_RE.sub("", IMAGE_MD_RE.sub("", body))
+    return [u for u in urls if u.startswith(ALLOWED_IMAGE_PREFIXES)], rest
+
+
 @dataclass
 class Command:
-    kind: str           # ok | text | reject | unknown
+    kind: str           # ok | text | reject | no_image | none | unknown
     time: str | None = None   # "HH:MM", "now" albo None (= proponowana)
     text: str | None = None
 
@@ -105,7 +127,11 @@ TIME_RE = re.compile(r"^(\d{1,2})[:.](\d{2})$")
 
 def parse_command(body: str) -> Command:
     stripped = body.strip()
-    first = stripped.splitlines()[0].strip().lower() if stripped else ""
+    if not stripped:
+        return Command("none")
+    first = stripped.splitlines()[0].strip().lower()
+    if first.startswith("bez obrazka"):
+        return Command("no_image")
     if first.startswith("tekst:"):
         return Command("text", text=stripped.split(":", 1)[1].strip())
     words = first.split()

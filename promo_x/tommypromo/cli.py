@@ -174,9 +174,12 @@ def cmd_gh_comment(cfg: Config, store: Store, args) -> int:
 
 
 def cmd_gh_auth_start(cfg: Config, store: Store, args) -> int:
+    import os
     from .actions import start_auth
     from .gh import GitHub
-    print(f"Utworzono zgloszenie #{start_auth(cfg, GitHub())} z linkiem do polaczenia konta X.")
+    owner = os.environ.get("GITHUB_REPOSITORY_OWNER")
+    wait = int(os.environ.get("AUTH_WAIT_SECONDS", "600"))
+    print(f"Zgloszenie #{start_auth(cfg, GitHub(), owner=owner, wait_seconds=wait)} - koniec czekania.")
     return 0
 
 

@@ -76,7 +76,9 @@ co 15 min  GitHub publikuje zatwierdzone posty i zamyka zgłoszenie z linkiem do
 
 Potem:
 1. **Actions → Promocja na X → Run workflow → `polacz-z-x`**. Powstanie zgłoszenie
-   z linkiem. Kliknij, zatwierdź na X i wklej adres `localhost…` z paska jako komentarz.
+   z linkiem, a akcja **czeka 10 minut** na Twój komentarz. Otwórz link w nowej karcie,
+   zatwierdź na X i **w ciągu 30 sekund** wklej adres `localhost…` z paska jako komentarz
+   (tyle X daje na wymianę kodu).
 2. **Run workflow → `propozycje`**. Powstaną zgłoszenia z postami. Odpisz `ok teraz` pod jednym.
    W trybie `DRY_RUN=true` dostaniesz tylko potwierdzenie, bez publikacji.
 3. Gdy wszystko działa, ustaw zmienną `DRY_RUN` na `false`.
@@ -101,7 +103,8 @@ Uwagi:
 - **Koszt X API:** publikacja działa na najtańszym dostępie, ale trendy z X i statystyki
   wymagają płatnego planu. Bez niego działa Google Trends + `topics.txt`, a `stats` zgłosi błąd.
   Sprawdź aktualny cennik na developer.x.com.
-- Media: tylko obrazki. Filmy (np. nagrania z gry) wymagają uploadu kawałkami, czyli kolejnego kroku.
+- Obrazki: dołącz zdjęcie (JPG/PNG/GIF/WEBP, do 5 MB) w komentarzu pod propozycją, także razem z `ok`.
+  `bez obrazka` usuwa obrazek. Filmy wymagają uploadu kawałkami, czyli kolejnego kroku.
 - Długość posta liczona jest w przybliżeniu (linki = 23 znaki, emoji = 2).
 - Adres RSS Google Trends i endpointy X mogą się zmienić. Wtedy źródło zgłosi ostrzeżenie, a reszta działa dalej.
 
