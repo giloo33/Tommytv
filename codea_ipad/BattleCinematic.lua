@@ -1,5 +1,6 @@
 -- BattleCinematic.lua | 2026-12-17
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- V4 | PRZYBLIZENIE WYLACZONE (ENABLED=false): bez zoomu i zwolnienia; zostaje tylko podpinanie kart krwi, odlamkow i ran
 -- V3.3 | podpiecie kart BerthaBlast (rozrzut wybuchu Berty) i EnemyWounds (rany na przeciwnikach), gdy laduja sie przed GroundBlood / CombatSystem
 -- V3.2 | podpiecie kart PixelSplat (krew na ekranie), BloodSteps (slady krwi) i KnifeBlood (krew od noza), gdy laduja sie przed ScreenBlood / GroundBlood / CombatSystem
 -- V3.1 | jedna scena na 1,5 min walki (bez limitu 2 na walke)
@@ -26,6 +27,7 @@
 ------------------------------------------------
 
 BattleCinematic = {
+    ENABLED = false,      -- przyblizenie wylaczone (nie trafialo w moment); karta zostaje do podpinania efektow krwi
     MAX_PER_BATTLE = 99,  -- bez limitu na walke; o czestotliwosci decyduje COOLDOWN
     COOLDOWN = 90.0,      -- jedna scena na 1.5 min walki (s realnego czasu miedzy scenami)
     MIN_BATTLE_TIME = 4.0,-- nie na samym starcie walki
@@ -75,6 +77,7 @@ function BC:isActive()
 end
 
 function BC:canStart()
+    if not self.ENABLED then return false end
     if gameState ~= "battle" then return false end
     if (self.used or 0) >= self.MAX_PER_BATTLE then return false end
     if (self.cool or 0) > 0 then return false end
