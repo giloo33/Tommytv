@@ -1,0 +1,71 @@
+# promo_x – promocja gry TommyTV na X
+
+Codziennie zbiera tematy dnia, prosi Claude o propozycje postów promujących grę,
+**Ty je akceptujesz**, a aplikacja publikuje je o wybranych godzinach przez oficjalne X API.
+
+```
+collect (trendy) ─► propose (Claude) ─► review (Ty) ─► publish (X API) ─► stats ─┐
+       ▲                                                                         │
+       └──────────── wyniki wcześniejszych postów wracają do generatora ◄────────┘
+```
+
+## Instalacja
+
+```bash
+cd promo_x
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env          # uzupełnij klucze
+cp topics.example.txt topics.txt   # opcjonalnie
+```
+
+1. **Claude:** `ant auth login` (logowanie w przeglądarce) albo `ANTHROPIC_API_KEY` w `.env`.
+2. **X:** konto na developer.x.com → utwórz App → *User authentication settings*:
+   uprawnienia **Read and write** → wygeneruj *Access Token and Secret* (po zmianie
+   uprawnień trzeba je wygenerować ponownie). Wpisz 4 klucze do `.env`.
+3. Uzupełnij **`game_profile.md`**: link do sklepu, opis, ton. AI pisze tylko na jego podstawie.
+
+## Użycie
+
+| Komenda | Co robi |
+|---|---|
+| `python -m tommypromo daily` | pobiera trendy i generuje propozycje (rano) |
+| `python -m tommypromo review` | przeglądasz: akceptuj / edytuj / odrzuć, ustawiasz godzinę i obrazek |
+| `python -m tommypromo publish` | publikuje zatwierdzone posty, których godzina minęła |
+| `python -m tommypromo list [--status approved]` | podgląd kolejki |
+| `python -m tommypromo stats` | pobiera polubienia/wyświetlenia (jeśli plan API pozwala) |
+
+Domyślnie `DRY_RUN=true`: `publish` tylko wypisuje, co by opublikował.
+Gdy wszystko wygląda dobrze, ustaw `DRY_RUN=false`.
+
+### Automat (cron, Linux/macOS)
+
+```cron
+0 8 * * *    cd ~/Tommytv/promo_x && .venv/bin/python -m tommypromo daily   >> data/log.txt 2>&1
+*/15 * * * * cd ~/Tommytv/promo_x && .venv/bin/python -m tommypromo publish >> data/log.txt 2>&1
+0 22 * * *   cd ~/Tommytv/promo_x && .venv/bin/python -m tommypromo stats   >> data/log.txt 2>&1
+```
+
+Rano o 8:00 powstają propozycje. Ty robisz `review` przy kawie, a publikacja dzieje się sama.
+
+## Zabezpieczenia
+
+- Nic nie wychodzi bez Twojej akceptacji.
+- Limit postów na dobę (`MAX_POSTS_PER_DAY`, domyślnie 3) i minimalny odstęp (`MIN_GAP_MINUTES`).
+- Automatyczne odrzucanie postów za długich (>280 wg zasad X) i prawie-duplikatów.
+- Prompt zabrania dopinania trendów „na siłę” (regulamin X) oraz nawiązań do tragedii i polityki.
+
+## Ograniczenia / do zrobienia
+
+- **Koszt X API:** publikacja działa na najtańszym dostępie, ale trendy z X i statystyki
+  wymagają płatnego planu. Bez niego działa Google Trends + `topics.txt`, a `stats` zgłosi błąd.
+  Sprawdź aktualny cennik na developer.x.com.
+- Media: tylko obrazki. Filmy (np. nagrania z gry) wymagają uploadu kawałkami, czyli kolejnego kroku.
+- Długość posta liczona jest w przybliżeniu (linki = 23 znaki, emoji = 2).
+- Adres RSS Google Trends i endpointy X mogą się zmienić. Wtedy źródło zgłosi ostrzeżenie, a reszta działa dalej.
+
+## Testy
+
+```bash
+pip install pytest && python -m pytest -q
+```

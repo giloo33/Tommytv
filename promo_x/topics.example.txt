@@ -1,0 +1,5 @@
+# Twoje wlasne tematy (skopiuj jako topics.txt). Format: temat | opis (opis opcjonalny)
+# Generator traktuje je jak trendy dnia - wpisuj rzeczy, ktore wiesz wczesniej.
+Premiera demo w Google Play | dzien premiery, link do sklepu w poscie
+Mikolajki | swiateczny zart z Izzym
+Nowa postac: Big Bertha | pokazac wybuch Berty
