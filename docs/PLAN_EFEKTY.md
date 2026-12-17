@@ -9,6 +9,16 @@ Wersja na Codea: pliki w `codea_ipad/`. Android: przeniesienie później, po akc
 - **KnifeBlood.lua** – krew od noża: przy ciosie naszych nożowników (Maczeta, Cwaniak) piksele lecą w stronę cięcia i lądują jako pas krwi na ziemi (ok. długość postaci), znika po ok. 6 s. Butelka: krew leci dalej po paraboli butelki i ląduje jako ścieżka. Kij Kozła: pionowy odprysk w górę (jak po postrzale), znika w powietrzu.
 - **BloodSteps.lua** – krwawe ślady stóp: postać, która stanie na plamie krwi, zostawia 7 śladów, które znikają po ok. 3,6 s.
 
+
+### BerthaBlast (zrobione, Codea)
+- Wybuch Berty: ogien rozrzucony w kierunku lotu (zwykle w prawo), gasnie w powietrzu.
+- Odlamki w kolorach plomieni (czerwien, pomarancz, braz) leca dalej druga parabola, laduja na ziemi, stygna i znikaja (ok. 3 s).
+
+### EnemyWounds (zrobione, Codea)
+- Zywy przeciwnik po krwawym trafieniu (35% szans, maks. 3): czerwona kreska + 2-3 kropki krwi pod nia.
+- Po wybuchu Berty / AOE (maks. 3): zoltawe osmalenie z odrobina sadzy.
+- Rany ida razem z postacia, znikaja po smierci. Krwawienie i gaz nie dodaja ran.
+
 ## Do zrobienia – zapisane, jeszcze NIE wprowadzone
 
 ### Krew na ekranie (PixelSplat)

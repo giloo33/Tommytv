@@ -1,5 +1,6 @@
 -- BattleCinematic.lua | 2026-12-17
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- V3.3 | podpiecie kart BerthaBlast (rozrzut wybuchu Berty) i EnemyWounds (rany na przeciwnikach), gdy laduja sie przed GroundBlood / CombatSystem
 -- V3.2 | podpiecie kart PixelSplat (krew na ekranie), BloodSteps (slady krwi) i KnifeBlood (krew od noza), gdy laduja sie przed ScreenBlood / GroundBlood / CombatSystem
 -- V3.1 | jedna scena na 1,5 min walki (bez limitu 2 na walke)
 -- V3 | scena startuje PRZED ciosem: zabojczy zamach (kij, piesc) albo lot cegly/butelki do ofiary; zwolnienie 25% od razu, duzo krwi w chwili kontaktu, upadek ofiary (przechylenie), oddalenie; tylko w tloku (min. 4 postacie obok)
@@ -293,6 +294,8 @@ function BC:update(realDt)
     if PixelSplat and not PixelSplat.installed then PixelSplat:install() end
     if BloodSteps and not BloodSteps.installed then BloodSteps:install() end
     if KnifeBlood and not KnifeBlood.installed then KnifeBlood:install() end
+    if BerthaBlast and not BerthaBlast.installed then BerthaBlast:install() end
+    if EnemyWounds and not EnemyWounds.installed then EnemyWounds:install() end
 
     self.clock = self.clock + realDt
     if gameState == "battle" then self.battleTime = (self.battleTime or 0) + realDt end
