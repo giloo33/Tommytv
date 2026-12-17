@@ -637,7 +637,9 @@ Pytania:
   - auto: „UWAGA! KONIECZNY PRZEGLĄD ZA X DNI” + „Przegląd do dd.mm.rrrr”,
   - karta / dokument: „UWAGA! KOŃCZY SIĘ TERMIN WAŻNOŚCI” + pod spodem nazwa (np. karta DKV) + „Ważna do dd.mm.rrrr”.
   - przyciski: Edytuj datę (to samo okno edycji z „Dodaj przypomnienie do kalendarza”) / Dalej.
-- Minione terminy – jak dziś („BRAK PRZEGLĄDU!” / „Ważność minęła!”).
+- Minione terminy (rozróżnione):
+  - auto: „UWAGA! BRAK PRZEGLĄDU!” + rejestracja (jak dziś),
+  - karta / dokument: „UWAGA! KONIEC DATY WAŻNOŚCI” + pod spodem nazwa dokumentu/karty + „Była ważna do dd.mm.rrrr”.
 - Tryb kierowcy i pracodawcy.
 
 ## BC. Dodawanie auta – po ustawieniu daty przeglądu „Zapisz” zamiast „Wróć” (17.12.2026) – czeka na „wprowadź”
