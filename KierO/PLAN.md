@@ -645,3 +645,16 @@ Pytania:
 ## BC. Dodawanie auta – po ustawieniu daty przeglądu „Zapisz” zamiast „Wróć” (17.12.2026) – czeka na „wprowadź”
 - Dziś: Auta → Dodaj auto → rejestracja → Gotowe → data przeglądu → OK → ekran auta (edycja, Usuń, na dole „Wróć”) – wygląda, jakby auto nie było zapisane.
 - Nowe: na tym ekranie po dodaniu nowego auta dolny przycisk „Zapisz” → wraca do listy aut. Kierowca i pracodawca.
+
+## BD. Ostrzeżenie i ALARM – wygląd i zasady (17.12.2026) – czeka na „wprowadź”
+- Dotyczy aut, kart i dokumentów; kierowca i pracodawca.
+- Ostrzeżenie (≤30 dni do terminu, BA): okno ze stałą czerwoną ramką, ikona ⚠ przy napisie
+  („⚠ UWAGA! KONIECZNY PRZEGLĄD ZA X DNI” / „⚠ UWAGA! KOŃCZY SIĘ TERMIN WAŻNOŚCI” + nazwa).
+  Pokazuje się samo przy każdym uruchomieniu aplikacji i przy wyborze (BB).
+- ALARM (po terminie): pulsująca czerwona ramka (grubieje/jaśnieje ~1 raz na sekundę), u góry czerwony pasek
+  „⚠ ALARM” z białym napisem, tekst „UWAGA! BRAK PRZEGLĄDU!” + rejestracja / „UWAGA! KONIEC DATY WAŻNOŚCI” + nazwa,
+  pod spodem: „Jazda bez ważnego przeglądu grozi mandatem.” / „Jazda z nieważnym dokumentem grozi mandatem.”
+  Pulsująca ramka także na listach (Auta, Karty, Dokumenty) i na Pulpicie przy rejestracji – aż do zmiany daty.
+- Przyciski (oba okna): Edytuj datę (okno z „Dodaj przypomnienie do kalendarza”) · Ignoruj (dalej; wróci przy
+  następnym uruchomieniu) · Usuń ostrzeżenie (okno nie wraca do zmiany daty; ramka na liście zostaje).
+- Do potwierdzenia: krótka wibracja telefonu przy pokazaniu ALARMU.
