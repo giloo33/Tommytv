@@ -15,6 +15,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlparse
 
 import requests
+from cryptography.fernet import Fernet, InvalidToken
 
 AUTHORIZE_URL = "https://x.com/i/oauth2/authorize"
 TOKEN_URL = "https://api.x.com/2/oauth2/token"
@@ -61,14 +62,45 @@ def parse_redirect(redirected_url: str, expected_state: str) -> str:
     return code
 
 
-class TokenStore:
-    """Przechowuje tokeny w pliku JSON (data/x_token.json, poza gitem)."""
+def fernet_from_passphrase(passphrase: str) -> Fernet:
+    """Klucz szyfrujacy z hasla STATE_KEY (sekret GitHuba)."""
+    digest = hashlib.sha256(("tommypromo-v1:" + passphrase).encode()).digest()
+    return Fernet(base64.urlsafe_b64encode(digest))
 
-    def __init__(self, path: Path, client_id: str, client_secret: str, session=requests):
+
+def write_secret_json(path: Path, data: dict, fernet: Fernet | None) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    raw = json.dumps(data).encode()
+    path.write_bytes(fernet.encrypt(raw) if fernet else raw)
+    try:
+        path.chmod(0o600)
+    except OSError:
+        pass
+
+
+def read_secret_json(path: Path, fernet: Fernet | None) -> dict | None:
+    if not path.exists():
+        return None
+    raw = path.read_bytes()
+    if fernet:
+        try:
+            raw = fernet.decrypt(raw)
+        except InvalidToken as exc:
+            raise XAuthError(f"Nie moge odszyfrowac {path.name} - zmienil sie STATE_KEY? "
+                             "Polacz konto X od nowa.") from exc
+    return json.loads(raw)
+
+
+class TokenStore:
+    """Przechowuje tokeny w pliku (lokalnie JSON; w GitHub Actions zaszyfrowany STATE_KEY)."""
+
+    def __init__(self, path: Path, client_id: str, client_secret: str, session=requests,
+                 fernet: Fernet | None = None):
         self.path = path
         self.client_id = client_id
         self.client_secret = client_secret
         self.http = session
+        self.fernet = fernet
 
     def _token_request(self, data: dict) -> dict:
         auth = (self.client_id, self.client_secret) if self.client_secret else None
@@ -90,17 +122,10 @@ class TokenStore:
         })
 
     def load(self) -> dict | None:
-        if not self.path.exists():
-            return None
-        return json.loads(self.path.read_text(encoding="utf-8"))
+        return read_secret_json(self.path, self.fernet)
 
     def save(self, tok: dict) -> None:
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(tok, indent=2), encoding="utf-8")
-        try:
-            self.path.chmod(0o600)
-        except OSError:
-            pass
+        write_secret_json(self.path, tok, self.fernet)
 
     def access_token(self) -> str:
         tok = self.load()

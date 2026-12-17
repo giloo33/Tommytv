@@ -9,7 +9,6 @@ import requests
 
 from .config import Config
 from .store import Post, Store
-from .xauth import TokenStore
 
 TWEETS_URL = "https://api.x.com/2/tweets"
 MEDIA_UPLOAD_URL = "https://api.x.com/2/media/upload"
@@ -22,7 +21,7 @@ class XClient:
     def __init__(self, cfg: Config):
         if not cfg.has_x_write:
             raise RuntimeError("Brak X_CLIENT_ID / X_REDIRECT_URI w .env")
-        self.tokens = TokenStore(cfg.token_path, cfg.x_client_id, cfg.x_client_secret)
+        self.tokens = cfg.token_store()
 
     def _headers(self) -> dict:
         return {"Authorization": f"Bearer {self.tokens.access_token()}"}
@@ -75,7 +74,8 @@ def can_publish_now(store: Store, cfg: Config, now: datetime) -> tuple[bool, str
     return True, ""
 
 
-def publish_due(store: Store, cfg: Config, now: datetime, client: XClient | None = None) -> list[str]:
+def publish_due(store: Store, cfg: Config, now: datetime, client: XClient | None = None,
+                notify=None) -> list[str]:
     """Publikuje zatwierdzone posty, ktorych godzina juz minela. Zwraca log zdarzen."""
     log: list[str] = []
     for post in store.due_posts(now):
@@ -93,9 +93,13 @@ def publish_due(store: Store, cfg: Config, now: datetime, client: XClient | None
             tweet_id = client.post(post.text, media_ids)
             store.mark_published(post.id, tweet_id)
             log.append(f"#{post.id} opublikowany: https://x.com/i/status/{tweet_id}")
+            if notify:
+                notify(post, tweet_id, None)
         except Exception as exc:
             store.set_status(post.id, "failed", str(exc))
             log.append(f"#{post.id} BLAD: {exc}")
+            if notify:
+                notify(post, None, str(exc))
     return log
 
 

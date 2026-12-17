@@ -107,9 +107,22 @@ def cmd_list(cfg: Config, store: Store, args) -> int:
     return 0
 
 
+def _github():
+    import os
+    if os.environ.get("GITHUB_ACTIONS") and os.environ.get("GITHUB_TOKEN"):
+        from .gh import GitHub
+        return GitHub()
+    return None
+
+
 def cmd_publish(cfg: Config, store: Store, args) -> int:
     from .publisher import publish_due
-    events = publish_due(store, cfg, utcnow())
+    github = _github()
+    if github:
+        from .actions import publish_with_issues
+        events = publish_with_issues(store, cfg, github)
+    else:
+        events = publish_due(store, cfg, utcnow())
     print("\n".join(events) or "Nic do opublikowania w tej chwili.")
     return 0
 
@@ -126,7 +139,7 @@ def cmd_stats(cfg: Config, store: Store, args) -> int:
 
 
 def cmd_auth(cfg: Config, store: Store, args) -> int:
-    from .xauth import TokenStore, build_authorize_url, parse_redirect
+    from .xauth import build_authorize_url, parse_redirect
     if not cfg.has_x_write:
         print("Uzupelnij X_CLIENT_ID, X_CLIENT_SECRET i X_REDIRECT_URI w .env")
         return 1
@@ -137,15 +150,34 @@ def cmd_auth(cfg: Config, store: Store, args) -> int:
     print("   Strona moze sie nie zaladowac - to normalne. Skopiuj CALY adres z paska.")
     redirected = input("\nWklej adres tutaj: ")
     code = parse_redirect(redirected, state)
-    TokenStore(cfg.token_path, cfg.x_client_id, cfg.x_client_secret).exchange_code(
-        code, cfg.x_redirect_uri, verifier)
+    cfg.token_store().exchange_code(code, cfg.x_redirect_uri, verifier)
     print(f"Gotowe. Token zapisany w {cfg.token_path} (odswieza sie automatycznie).")
     return 0
 
 
 def cmd_daily(cfg: Config, store: Store, args) -> int:
     cmd_collect(cfg, store, args)
-    return cmd_propose(cfg, store, args)
+    rc = cmd_propose(cfg, store, args)
+    github = _github()
+    if github:
+        from .actions import open_issues_for_new_proposals
+        print(f"Utworzono {open_issues_for_new_proposals(store, github)} zgloszen z propozycjami.")
+    return rc
+
+
+def cmd_gh_comment(cfg: Config, store: Store, args) -> int:
+    import os
+    from .actions import handle_comment_event, load_event
+    from .gh import GitHub
+    print(handle_comment_event(load_event(os.environ["GITHUB_EVENT_PATH"]), store, cfg, GitHub()))
+    return 0
+
+
+def cmd_gh_auth_start(cfg: Config, store: Store, args) -> int:
+    from .actions import start_auth
+    from .gh import GitHub
+    print(f"Utworzono zgloszenie #{start_auth(cfg, GitHub())} z linkiem do polaczenia konta X.")
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -161,6 +193,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--limit", type=int, default=30)
     sub.add_parser("publish", help="opublikuj zatwierdzone posty, ktorych czas minal")
     sub.add_parser("stats", help="pobierz statystyki opublikowanych postow")
+    sub.add_parser("gh-comment", help="(GitHub Actions) obsluz komentarz pod zgloszeniem")
+    sub.add_parser("gh-auth-start", help="(GitHub Actions) zgloszenie z linkiem do polaczenia X")
     p = sub.add_parser("daily", help="collect + propose (do crona, raz rano)")
     p.add_argument("--count", type=int)
     args = parser.parse_args(argv)
@@ -169,7 +203,8 @@ def main(argv: list[str] | None = None) -> int:
     cfg = load_config()
     store = Store(cfg.db_path)
     handlers = {"auth": cmd_auth, "collect": cmd_collect, "propose": cmd_propose, "review": cmd_review,
-                "list": cmd_list, "publish": cmd_publish, "stats": cmd_stats, "daily": cmd_daily}
+                "list": cmd_list, "publish": cmd_publish, "stats": cmd_stats, "daily": cmd_daily,
+                "gh-comment": cmd_gh_comment, "gh-auth-start": cmd_gh_auth_start}
     if cfg.dry_run and args.cmd == "publish":
         print("DRY_RUN=true - nic nie zostanie naprawde opublikowane.", file=sys.stderr)
     return handlers[args.cmd](cfg, store, args)

@@ -53,6 +53,42 @@ Gdy wszystko wygląda dobrze, ustaw `DRY_RUN=false`.
 
 Rano o 8:00 powstają propozycje. Ty robisz `review` przy kawie, a publikacja dzieje się sama.
 
+## iPad + GitHub Actions (bez komputera)
+
+Program działa w chmurze GitHuba. Wszystko robisz w Safari na github.com:
+
+```
+8:07   GitHub tworzy zgłoszenia (Issues) z propozycjami postów
+       ↓ Ty odpisujesz w komentarzu: ok / ok 18:30 / ok teraz / tekst: ... / nie
+co 15 min  GitHub publikuje zatwierdzone posty i zamyka zgłoszenie z linkiem do posta
+21:37  GitHub pobiera statystyki (wracają do generatora)
+```
+
+**Jednorazowa konfiguracja** (repozytorium → **Settings → Secrets and variables → Actions**):
+
+| Zakładka | Nazwa | Wartość |
+|---|---|---|
+| Secrets | `ANTHROPIC_API_KEY` | klucz z platform.claude.com (API keys) |
+| Secrets | `X_CLIENT_ID` | Client ID z konsoli X |
+| Secrets | `X_CLIENT_SECRET` | Client Secret z konsoli X |
+| Secrets | `STATE_KEY` | długie losowe hasło (np. „silne hasło” z aplikacji Hasła); szyfruje token X |
+| Variables | `DRY_RUN` | `true` na próbę, potem `false` |
+
+Potem:
+1. **Actions → Promocja na X → Run workflow → `polacz-z-x`**. Powstanie zgłoszenie
+   z linkiem. Kliknij, zatwierdź na X i wklej adres `localhost…` z paska jako komentarz.
+2. **Run workflow → `propozycje`**. Powstaną zgłoszenia z postami. Odpisz `ok teraz` pod jednym.
+   W trybie `DRY_RUN=true` dostaniesz tylko potwierdzenie, bez publikacji.
+3. Gdy wszystko działa, ustaw zmienną `DRY_RUN` na `false`.
+
+Uwagi:
+- Komendy przyjmowane są **tylko od właściciela repozytorium**. Komentarze innych osób są ignorowane.
+- Stan (baza postów i zaszyfrowany token X) leży na gałęzi `promo-state`. Nie usuwaj jej.
+  Jeśli zmienisz `STATE_KEY`, trzeba ponownie połączyć konto X.
+- Repozytorium jest publiczne, więc **propozycje postów są widoczne publicznie**, zanim wyjdą na X.
+  Jeśli to przeszkadza, przenieś `promo_x/` i workflow do prywatnego repozytorium.
+- GitHub uruchamia zaplanowane akcje z opóźnieniem do kilkunastu minut i tylko z gałęzi domyślnej.
+
 ## Zabezpieczenia
 
 - Nic nie wychodzi bez Twojej akceptacji.

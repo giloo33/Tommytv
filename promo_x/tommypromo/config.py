@@ -32,8 +32,19 @@ class Config:
     tz: ZoneInfo
     db_path: Path
     token_path: Path
+    state_key: str
     profile_path: Path
     topics_path: Path
+
+    def fernet(self):
+        if not self.state_key:
+            return None
+        from .xauth import fernet_from_passphrase
+        return fernet_from_passphrase(self.state_key)
+
+    def token_store(self):
+        from .xauth import TokenStore
+        return TokenStore(self.token_path, self.x_client_id, self.x_client_secret, fernet=self.fernet())
 
     @property
     def has_x_write(self) -> bool:
@@ -56,7 +67,8 @@ def load_config() -> Config:
         x_trends_woeid=int(env("X_TRENDS_WOEID", "23424923")),
         tz=ZoneInfo(env("TIMEZONE", "Europe/Warsaw")),
         db_path=PROJECT_DIR / "data" / "promo.db",
-        token_path=PROJECT_DIR / "data" / "x_token.json",
+        token_path=PROJECT_DIR / "data" / ("x_token.enc" if env("STATE_KEY") else "x_token.json"),
+        state_key=env("STATE_KEY", ""),
         profile_path=PROJECT_DIR / "game_profile.md",
         topics_path=PROJECT_DIR / "topics.txt",
     )

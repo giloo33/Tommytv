@@ -29,7 +29,8 @@ CREATE TABLE IF NOT EXISTS posts (
     published_at TEXT,
     tweet_id TEXT,
     error TEXT,
-    metrics TEXT
+    metrics TEXT,
+    issue_number INTEGER
 );
 """
 
@@ -56,6 +57,7 @@ class Post:
     tweet_id: str | None
     error: str | None
     metrics: dict | None
+    issue_number: int | None = None
 
 
 def _dt(value: str | None) -> datetime | None:
@@ -70,6 +72,7 @@ def _row_to_post(row: sqlite3.Row) -> Post:
         scheduled_at=_dt(row["scheduled_at"]), created_at=_dt(row["created_at"]),
         published_at=_dt(row["published_at"]), tweet_id=row["tweet_id"], error=row["error"],
         metrics=json.loads(row["metrics"]) if row["metrics"] else None,
+        issue_number=row["issue_number"],
     )
 
 
@@ -80,6 +83,10 @@ class Store:
         self.db = sqlite3.connect(str(path))
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
+        cols = {r["name"] for r in self.db.execute("PRAGMA table_info(posts)")}
+        if "issue_number" not in cols:  # starsze bazy
+            self.db.execute("ALTER TABLE posts ADD COLUMN issue_number INTEGER")
+            self.db.commit()
 
     # --- trendy ---
     def add_trends(self, source: str, items: list[tuple[str, str]]) -> int:
@@ -140,6 +147,18 @@ class Store:
             "UPDATE posts SET status='published', tweet_id=?, published_at=?, error=NULL WHERE id=?",
             (tweet_id, utcnow().isoformat(), post_id),
         )
+        self.db.commit()
+
+    def set_issue(self, post_id: int, issue_number: int) -> None:
+        self.db.execute("UPDATE posts SET issue_number=? WHERE id=?", (issue_number, post_id))
+        self.db.commit()
+
+    def by_issue(self, issue_number: int) -> Post | None:
+        row = self.db.execute("SELECT * FROM posts WHERE issue_number = ?", (issue_number,)).fetchone()
+        return _row_to_post(row) if row else None
+
+    def update_text(self, post_id: int, text: str) -> None:
+        self.db.execute("UPDATE posts SET text=? WHERE id=?", (text, post_id))
         self.db.commit()
 
     def save_metrics(self, post_id: int, metrics: dict) -> None:
