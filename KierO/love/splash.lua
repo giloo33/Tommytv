@@ -18,9 +18,16 @@ local function smooth(x)
 end
 
 function S.load()
-    logo = lg.newImage("splash_logo.png", { mipmaps = true })
-    logo:setFilter("linear", "linear")
-    logo:setMipmapFilter("linear")
+    -- Bezpiecznie: niektore telefony nie obsluguja mipmap/formatow – wtedy prostsze ladowanie albo brak logo.
+    local ok, img = pcall(lg.newImage, "splash_logo.png", { mipmaps = true })
+    if ok then
+        logo = img
+        pcall(logo.setMipmapFilter, logo, "linear")
+    else
+        ok, img = pcall(lg.newImage, "splash_logo.png")
+        logo = ok and img or nil
+    end
+    if logo then logo:setFilter("linear", "linear") end
 end
 
 function S.update(dt)
@@ -54,14 +61,14 @@ function S.draw(W, H)
 
     -- logo: 70% szerokosci ekranu, srodek ekranu
     local lw = math.min(W * 0.70, H * 0.9)
-    local sc = lw / logo:getWidth()
-    local lh = logo:getHeight() * sc
+    local sc = logo and lw / logo:getWidth() or 1
+    local lh = logo and logo:getHeight() * sc or H * 0.08
     local ease = smooth(t / FADE_IN)
     local a = ease * out
     local lift = (1 - ease) * H * 0.012
     local lx, ly = (W - lw) / 2, (H - lh) / 2 - H * 0.02 + lift
     lg.setColor(1, 1, 1, a)
-    lg.draw(logo, lx, ly, 0, sc, sc)
+    if logo then lg.draw(logo, lx, ly, 0, sc, sc) end
 
     -- podpis pod logo
     local px = math.max(12, math.floor(W * 0.040 + 0.5))

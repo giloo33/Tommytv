@@ -251,16 +251,20 @@ function L.draw(W, H, safeTop, safeBottom)
     local cx, cw = 18 * u + (W - 390 * u) / 2, 354 * u
     buttons = {}
 
-    if not logo then
-        logo = lg.newImage("splash_logo.png", { mipmaps = true })
-        logo:setMipmapFilter("linear")
+    if logo == nil then
+        local ok, img = pcall(lg.newImage, "splash_logo.png", { mipmaps = true })
+        if ok then pcall(img.setMipmapFilter, img, "linear")
+        else ok, img = pcall(lg.newImage, "splash_logo.png") end
+        logo = ok and img or false
     end
     local lw = cw * 0.62
-    local sc = lw / logo:getWidth()
+    local sc = logo and lw / logo:getWidth() or 1
     local y = (safeTop or 0) + H * 0.16
     lg.setColor(1, 1, 1, 1)
-    lg.draw(logo, (W - lw) / 2, y, 0, sc, sc)
-    y = y + logo:getHeight() * sc + 44 * u
+    if logo then
+        lg.draw(logo, (W - lw) / 2, y, 0, sc, sc)
+        y = y + logo:getHeight() * sc + 44 * u
+    end
 
     local expired = L.expired()
     local emp = mode == "employer"

@@ -670,3 +670,9 @@ Pytania:
 ## BE. Wybór roku w kalendarzu ważności (zgłoszenie testera, 17.12.2026) – czeka na „wprowadź”
 - Problem: przy dacie ważności dokumentów (prawo jazdy, paszport, dowód osobisty, karta kierowcy itd.) terminy bywają bardzo odległe (np. 2041), a kalendarz zmienia tylko miesiąc – trzeba długo klikać „›”.
 - Do zrobienia: szybki wybór roku w kalendarzu dat ważności (dokumenty, karty, przegląd auta – kierowca i pracodawca), np. dotknięcie nazwy „Miesiąc Rok” otwiera siatkę lat do wyboru, albo dodatkowe przyciski « » (± rok).
+
+## BF. Poprawka: aplikacja nie startowała u testera (17.12.2026) – WPROWADZONE v29
+- Błąd: „splash.lua:21: Cannot create image: rgba16 images are not supported on this system” – logo ekranu startowego
+  (splash_logo.png) i ikonki (biala, bonus, inne, notatki, zaliczka) były zapisane jako PNG 16-bit.
+- Naprawa: wszystkie PNG przekonwertowane na 8-bit; ładowanie logo w splash/licencji w pcall (bez mipmap gdy trzeba, a w razie
+  błędu bez logo); obrazki z plików 16-bit w codea_modern są w razie potrzeby kopiowane do rgba8.

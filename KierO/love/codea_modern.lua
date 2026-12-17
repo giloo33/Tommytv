@@ -371,7 +371,16 @@ local function isJpeg(bytes) return bytes:sub(1, 2) == "\255\216" end
 function C.imageFromBytes(bytes, name)
     local fd = lfs.newFileData(bytes, name or "image")
     local data = love.image.newImageData(fd)
-    local gi = lg.newImage(data)
+    local okImg, gi = pcall(lg.newImage, data)
+    if not okImg then
+        -- np. PNG 16-bit (rgba16) na telefonie bez obslugi: kopia do zwyklego rgba8
+        local w, h = data:getDimensions()
+        local d8 = love.image.newImageData(w, h, "rgba8")
+        d8:mapPixel(function(x, y) return data:getPixel(x, y) end)
+        data:release()
+        data = d8
+        gi = lg.newImage(data)
+    end
     data:release() -- piksele sa juz w teksturze; zwalniamy pamiec od razu
     gi:setFilter("linear", "linear")
     local w, h = gi:getDimensions()
