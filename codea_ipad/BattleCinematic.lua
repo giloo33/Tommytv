@@ -1,7 +1,7 @@
 -- BattleCinematic.lua | 2026-12-17
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- V3.1 | jedna scena na 1,5 min walki (bez limitu 2 na walke)
--- V3 | scena startuje PRZED ciosem: zabojczy zamach (kij, piesc) albo lot cegly/butelki do ofiary; zwolnienie 25% od razu, duzo krwi w chwili kontaktu, upadek ofiary (przechylenie), oddalenie; tylko w tloku (min. 4 postacie obok); maks. 2 razy na walke
+-- V3 | scena startuje PRZED ciosem: zabojczy zamach (kij, piesc) albo lot cegly/butelki do ofiary; zwolnienie 25% od razu, duzo krwi w chwili kontaktu, upadek ofiary (przechylenie), oddalenie; tylko w tloku (min. 4 postacie obok)
 -- V2 | zamrozenie klatki ciosu (zastapione w V3); bez linii pedu
 -- NOWY | scena zwolnienia (tylko Codea): zoom samej areny bez HUD, winieta po bokach, pasy kinowe, wiecej krwi
 
