@@ -658,3 +658,9 @@ Pytania:
 - Przyciski (oba okna): Edytuj datę (okno z „Dodaj przypomnienie do kalendarza”) · Ignoruj (dalej; wróci przy
   następnym uruchomieniu) · Usuń ostrzeżenie (okno nie wraca do zmiany daty; ramka na liście zostaje).
 - Do potwierdzenia: krótka wibracja telefonu przy pokazaniu ALARMU.
+- BD – układ okna (USTALONE): wszystko WIELKIMI literami i wyśrodkowane, wibracja przy ALARMIE – TAK.
+  - Auto, przed terminem:   UWAGA! / duży ⚠ / KONIECZNY PRZEGLĄD / rejestracja / ZA / bardzo duże „20 DNI” / przyciski.
+  - Dokument, przed terminem: UWAGA! / duży ⚠ / KOŃCZY SIĘ / TERMIN WAŻNOŚCI / nazwa dokumentu / ZA / duże „20 DNI” / przyciski.
+  - Po terminie (ALARM): pasek „⚠ ALARM”, pulsująca ramka; UWAGA! / duży ⚠ / BRAK PRZEGLĄDU (auto) albo
+    KONIEC DATY WAŻNOŚCI (dokument) / rejestracja lub nazwa / „PO TERMINIE OD X DNI” (duże) / „BYŁ WAŻNY DO dd.mm.rrrr” /
+    zdanie o mandacie / przyciski.
