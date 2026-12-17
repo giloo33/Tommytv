@@ -630,3 +630,16 @@ Pytania:
 ## BA. Przypomnienie o przeglądzie auta – 30 dni (17.12.2026) – czeka na „wprowadź”
 - Przegląd auta: ostrzeżenie (ramka, napis, okno przy uruchomieniu) i wpis w kalendarzu 30 dni przed terminem zamiast 10.
 - Tak samo w trybie kierowcy i pracodawcy. Dokumenty i karty zostają na 30 dniach (już są).
+
+## BB. Okno ostrzeżenia przy wyborze auta / karty / dokumentu (17.12.2026) – czeka na „wprowadź”
+- Dziś: na liście wyboru tylko czerwona obwódka + napis; po wyborze okno tylko gdy przegląd już minął („UWAGA! BRAK PRZEGLĄDU!”).
+- Nowe: po wyborze auta, karty lub dokumentu, któremu kończy się termin (30 dni, BA) – okno:
+  - auto: „UWAGA! KONIECZNY PRZEGLĄD ZA X DNI” + „Przegląd do dd.mm.rrrr”,
+  - karta / dokument: „UWAGA! KOŃCZY SIĘ TERMIN WAŻNOŚCI” + pod spodem nazwa (np. karta DKV) + „Ważna do dd.mm.rrrr”.
+  - przyciski: Edytuj datę (to samo okno edycji z „Dodaj przypomnienie do kalendarza”) / Dalej.
+- Minione terminy – jak dziś („BRAK PRZEGLĄDU!” / „Ważność minęła!”).
+- Tryb kierowcy i pracodawcy.
+
+## BC. Dodawanie auta – po ustawieniu daty przeglądu „Zapisz” zamiast „Wróć” (17.12.2026) – czeka na „wprowadź”
+- Dziś: Auta → Dodaj auto → rejestracja → Gotowe → data przeglądu → OK → ekran auta (edycja, Usuń, na dole „Wróć”) – wygląda, jakby auto nie było zapisane.
+- Nowe: na tym ekranie po dodaniu nowego auta dolny przycisk „Zapisz” → wraca do listy aut. Kierowca i pracodawca.
