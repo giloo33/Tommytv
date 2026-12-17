@@ -1,15 +1,18 @@
 -- BattleCinematic.lua | 2026-12-17
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- NOWY | scena zwolnienia przy masowych zgonach (tylko Codea): zoom samej areny bez HUD, zwolnienie do 30%, winieta po bokach, pasy kinowe, pikselowe linie pedu, wiecej krwi; maks. 2 razy na walke
+-- V2 | start w chwili ciosu: zamrozenie klatki uderzenia na czas najazdu kamery, potem upadki w zwolnieniu; ostrzejszy wybor grupy (zgony + ranni obok trupa); bez linii pedu
+-- NOWY | scena zwolnienia przy masowych zgonach (tylko Codea): zoom samej areny bez HUD, zwolnienie do 30%, winieta po bokach, pasy kinowe, wiecej krwi; maks. 2 razy na walke
 
 ------------------------------------------------
 -- SCENA ZWOLNIENIA ("KILL CAM")
 --
--- Kiedy: w krotkim oknie czasu padaja co najmniej 3 jednostki
--- (dowolna druzyna), albo padly 2 i obok stoi kolejna na resztce zycia.
--- Co: kamera najezdza na grupe (tylko arena, HUD zostaje), gra zwalnia,
--- z bokow wjezdza winieta i linie pedu, z gory i z dolu pasy kinowe,
--- przy kazdym trupie dodatkowy wybuch krwi i drgniecie kamery.
+-- Kiedy: w chwili smiertelnego ciosu, jesli razem z tym trupem
+-- (trupy z ostatnich 0.35 s + ranni na resztce zycia tuz obok) wychodzi
+-- co najmniej 3 padajacych. Dowolna druzyna.
+-- Przebieg: klatka uderzenia ZAMRAZA sie na czas najazdu kamery (krew
+-- wisi w powietrzu), potem gra rusza w zwolnieniu 30% i widac, jak
+-- kolejni dostaja i padaja; na koniec kamera wraca, tempo tez.
+-- Winieta po bokach, pasy kinowe, przy kazdym trupie wiecej krwi i drgniecie.
 -- Czas sceny liczony na realnym czasie: maks. 3 s.
 -- Karty dzialaja normalnie (HUD bez zoomu, zagranie = przeciagniecie w gore).
 ------------------------------------------------
@@ -19,14 +22,14 @@ BattleCinematic = {
     COOLDOWN = 10.0,      -- s realnego czasu miedzy scenami
     ZOOM = 1.6,
     SLOW = 0.30,          -- tempo gry w pelni sceny
-    T_IN = 0.40,
-    T_HOLD = 2.10,
+    T_IN = 0.35,          -- najazd kamery: swiat zamrozony na klatce ciosu
+    T_HOLD = 2.15,
     T_OUT = 0.50,
     T_SKIP = 0.25,        -- szybki powrot po dotknieciu
-    WINDOW = 0.50,        -- okno liczenia zgonow
+    WINDOW = 0.35,        -- okno liczenia zgonow
     NEED = 3,
-    LOWHP_RADIUS = 360,
-    LOWHP_FRAC = 0.20,
+    GROUP_RADIUS = 420,   -- jak daleko od trupa szukamy reszty grupy
+    LOWHP_FRAC = 0.25,
     BAR_H = 0.085,        -- pasy kinowe (czesc wysokosci planszy)
 }
 
@@ -46,8 +49,6 @@ function BC:reset()
     self.scene = nil
     self.a = 0
     self.shake = 0
-    self.lines = nil
-    self.lineTimer = 0
 end
 
 function BC:isActive()
@@ -80,49 +81,51 @@ function BC:scanDeaths(list)
             if bcCountsAsBody(u) then
                 local d = {t = self.clock, x = u.x or GAME_W * 0.5, y = u.y or GAME_H * 0.3, u = u}
                 table.insert(self.deaths, d)
-                if self.scene then self:onSceneDeath(d) end
+                if self.scene then
+                    self:onSceneDeath(d)
+                else
+                    self:tryStartAt(d)
+                end
             end
         end
     end
 end
 
--- Jednostka na resztce zycia w poblizu punktu (zapowiedz kolejnego trupa).
-function BC:findLowHpNear(x, y)
-    local r2 = self.LOWHP_RADIUS * self.LOWHP_RADIUS
+-- Grupa wokol trupa: swieze trupy + ranni na resztce zycia (zaraz padna).
+function BC:tryStartAt(d)
+    if not self:canStart() then return end
+    local r2 = self.GROUP_RADIUS * self.GROUP_RADIUS
+    local pts = {}
+    for _, o in ipairs(self.deaths) do
+        local dx, dy = o.x - d.x, o.y - d.y
+        if self.clock - o.t <= self.WINDOW and dx * dx + dy * dy <= r2 then
+            pts[#pts + 1] = o
+        end
+    end
     for _, list in ipairs({heroes or {}, enemies or {}}) do
         for _, u in ipairs(list) do
             if u and not u.dead and not u.removed and bcCountsAsBody(u)
                 and (u.maxHP or 0) > 0 and (u.hp or 0) > 0
                 and u.hp <= u.maxHP * self.LOWHP_FRAC then
-                local dx, dy = (u.x or 0) - x, (u.y or 0) - y
-                if dx * dx + dy * dy <= r2 then return u end
+                local dx, dy = (u.x or 0) - d.x, (u.y or 0) - d.y
+                if dx * dx + dy * dy <= r2 then
+                    pts[#pts + 1] = {x = u.x, y = u.y}
+                end
             end
         end
     end
-    return nil
+    if #pts < self.NEED then return end
+    local sx, sy = 0, 0
+    for _, p in ipairs(pts) do sx = sx + p.x; sy = sy + p.y end
+    self:start(sx / #pts, sy / #pts)
 end
 
-function BC:checkTrigger()
-    -- wyrzucamy stare zgony z okna
+function BC:pruneDeaths()
     local keep = {}
     for _, d in ipairs(self.deaths) do
-        if self.clock - d.t <= self.WINDOW then table.insert(keep, d) end
+        if self.clock - d.t <= self.WINDOW then keep[#keep + 1] = d end
     end
     self.deaths = keep
-    if self.scene or not self:canStart() then return end
-    local n = #self.deaths
-    if n < 2 then return end
-    local sx, sy = 0, 0
-    for _, d in ipairs(self.deaths) do sx = sx + d.x; sy = sy + d.y end
-    local cx, cy = sx / n, sy / n
-    local extra = nil
-    if n < self.NEED then
-        extra = self:findLowHpNear(cx, cy)
-        if not extra then return end
-        cx = (cx * n + (extra.x or cx)) / (n + 1)
-        cy = (cy * n + (extra.y or cy)) / (n + 1)
-    end
-    self:start(cx, cy)
 end
 
 function BC:start(fx, fy)
@@ -132,14 +135,14 @@ function BC:start(fx, fy)
         fx = fx, fy = fy + 120,   -- punkt na wysokosci tulowia, nie stop
         outFrom = 1, outT = self.T_OUT
     }
-    self.lineTimer = 0
-    self.lines = nil
+    self.shake = 0.20
     -- wieksza pula kropli na czas sceny
     if groundBlood then
         self.savedMaxParticles = groundBlood.maxParticles
         groundBlood.maxParticles = math.max(groundBlood.maxParticles or 180, 380)
     end
     -- trupy, ktore uruchomily scene, tez dostaja mocniejsza krew
+    -- (wybuch zamarza w powietrzu na czas najazdu kamery)
     for _, d in ipairs(self.deaths) do self:bloodBurst(d.x, d.y, true) end
 end
 
@@ -216,9 +219,9 @@ function BC:update(realDt)
     self.clock = self.clock + realDt
     if (self.cool or 0) > 0 then self.cool = math.max(0, self.cool - realDt) end
 
+    self:pruneDeaths()
     self:scanDeaths(heroes)
     self:scanDeaths(enemies)
-    self:checkTrigger()
 
     local sc = self.scene
     if not sc then self.a = 0; return end
@@ -242,18 +245,14 @@ function BC:update(realDt)
     end
 
     if self.shake > 0 then self.shake = math.max(0, self.shake - realDt) end
-
-    -- linie pedu: nowy uklad co ~0.07 s (komiksowe migotanie)
-    self.lineTimer = (self.lineTimer or 0) - realDt
-    if self.lineTimer <= 0 then
-        self.lineTimer = 0.07
-        self:buildLines()
-    end
 end
 
 -- Tempo swiata gry w czasie sceny.
 function BC:battleDt(dt)
-    if not self.scene then return dt end
+    local sc = self.scene
+    if not sc then return dt end
+    -- najazd kamery: klatka ciosu stoi w miejscu
+    if sc.phase == "in" then return 0 end
     local k = 1 + (self.SLOW - 1) * (self.a or 0)
     return (dt or 0) * k
 end
@@ -291,26 +290,6 @@ function BC:beginWorld()
     self.pushed = true
 end
 
-function BC:buildLines()
-    local sc = self.scene
-    if not sc then return end
-    local lines = {}
-    for side = -1, 1, 2 do
-        for i = 1, 9 do
-            local y = GAME_H * (0.12 + 0.76 * math.random())
-            local x0 = (side < 0) and 0 or GAME_W
-            table.insert(lines, {
-                x0 = x0, y0 = y,
-                len = 220 + math.random() * 380,
-                w = (math.random() < 0.35) and 12 or 6,
-                tx = GAME_W * 0.5, ty = GAME_H * 0.45,
-                alpha = 120 + math.random() * 90
-            })
-        end
-    end
-    self.lines = lines
-end
-
 function BC:drawOverlay(a)
     pushStyle()
     noStroke()
@@ -324,23 +303,6 @@ function BC:drawOverlay(a)
         fill(0, 0, 0, al)
         rect((i - 1) * sw, 0, sw, GAME_H)
         rect(GAME_W - i * sw, 0, sw, GAME_H)
-    end
-
-    -- LINIE PEDU z bokow, w strone srodka
-    if self.lines then
-        lineCapMode(SQUARE)
-        for _, l in ipairs(self.lines) do
-            local dx, dy = l.tx - l.x0, l.ty - l.y0
-            local d = math.sqrt(dx * dx + dy * dy)
-            if d > 1 then
-                local len = l.len * a
-                local ex, ey = l.x0 + dx / d * len, l.y0 + dy / d * len
-                stroke(255, 255, 255, l.alpha * a)
-                strokeWidth(l.w)
-                line(l.x0, l.y0, ex, ey)
-            end
-        end
-        noStroke()
     end
 
     -- PASY KINOWE: wjezdzaja z gory i z dolu
