@@ -676,3 +676,25 @@ Pytania:
   (splash_logo.png) i ikonki (biala, bonus, inne, notatki, zaliczka) były zapisane jako PNG 16-bit.
 - Naprawa: wszystkie PNG przekonwertowane na 8-bit; ładowanie logo w splash/licencji w pcall (bez mipmap gdy trzeba, a w razie
   błędu bez logo); obrazki z plików 16-bit w codea_modern są w razie potrzeby kopiowane do rgba8.
+
+## BG. Pauzy tygodniowe w kalendarzu (prośba testerów, 18.12.2026) – czeka na „wprowadź”
+- NIE robimy tachografu (od tego są inne aplikacje) – tylko pauzy tygodniowe 24 h / 45 h i rozliczanie „do oddania”.
+- Przepisy (rozp. WE 561/2006 art. 8, zm. 2020/1054) – do ostatecznego sprawdzenia przed wdrożeniem:
+  - regularna pauza tygodniowa ≥ 45 h; skrócona ≥ 24 h (krótsza niż 24 h nie jest pauzą tygodniową);
+  - tydzień = pn 00:00 – nd 24:00; w 2 kolejnych tygodniach: 2 regularne albo 1 regularna + 1 skrócona;
+  - skrócenie (45 h − faktyczna) trzeba oddać w całości (en bloc) przed końcem 3. tygodnia po tygodniu skróconej pauzy,
+    dołączone do innego odpoczynku ≥ 9 h;
+  - pauza tygodniowa musi się zacząć najpóźniej po 6 okresach 24 h od końca poprzedniej;
+  - transport międzynarodowy: można 2 skrócone z rzędu (za granicą), jeśli w 4 kolejnych tygodniach są 4 pauzy, w tym
+    min. 2 regularne, a oddanie następuje przed kolejną regularną pauzą;
+  - regularnej pauzy i pauzy ≥ 45 h z oddaniem nie wolno spędzać w kabinie (tylko informacja).
+- Propozycja działania:
+  - w kalendarzu (dotknięcie dnia) „Rozpocznij pauzę” / „Zakończ pauzę” z datą i GODZINĄ (też wpis wsteczny);
+  - aplikacja liczy długość: ≥ 45 h = regularna, 24–45 h = skrócona (np. 27 h → do oddania 18 h), < 24 h = ostrzeżenie;
+  - „Do oddania: 18 h – do nd 11.01, 24:00” na pulpicie/w szczegółach; nadwyżka ponad 45 h w kolejnych pauzach
+    (albo osobny wpis „Oddanie pauzy”) automatycznie zmniejsza dług; po terminie – ostrzeżenie (ramka jak przy dokumentach);
+  - przypomnienie „Pauzę tygodniową musisz zacząć do dd.mm gg:mm” (6×24 h od końca ostatniej);
+  - sprawdzanie zasady 2 tygodni (i wariantu międzynarodowego 4 tygodni) – ostrzeżenie, gdy coś się nie zgadza;
+  - oznaczenie w kalendarzu: pasek/kolor dni pauzy (inny niż trasa), ikonka przy dniu startu i końca pauzy;
+  - lista „Pauzy” (historia) z typem, długością i stanem oddania; dostępne też dla pracodawcy przy kierowcy (podgląd);
+  - drobny dopisek: „Orientacyjnie – obowiązują wskazania tachografu i przepisy”.
