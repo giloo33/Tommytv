@@ -98,3 +98,12 @@ def test_generate_parses_structured_output():
     assert out[0].text == "Izzy wita!" and out[0].trend is None
     assert calls["model"] == "claude-opus-5-5"
     assert "mecz" in calls["messages"][0]["content"]
+
+
+def test_daily_if_needed_skips_when_already_proposed(cfg, store):
+    from tommypromo.cli import proposals_already_today
+    assert not proposals_already_today(cfg, store)
+    store.add_proposal("hej", None, "", "", None)
+    assert proposals_already_today(cfg, store)
+    tomorrow = datetime.now(timezone.utc) + timedelta(days=1)
+    assert not proposals_already_today(cfg, store, now=tomorrow)
