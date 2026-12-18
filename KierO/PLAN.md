@@ -725,3 +725,12 @@ Pytania:
   (Oddałem ✓ / Cofnij, Zmień początek/koniec, Usuń), pytanie o zaliczenie nadwyżki ponad 45 h jako oddania.
 - Jeszcze nie: powiadomienia przy uruchomieniu o pauzach, zgranie karty co 28 dni, legalizacja tachografu w Autach, ściągawka.
 - Zgodność z Codea (Lua 5.4): string.format z %d dla liczb niecałkowitych (nakładka na początku Main.lua).
+
+## BI. Kalendarz pauz w menu TACHOGRAF (18.12.2026) – czeka na „wprowadź”
+- TACHOGRAF ma 2 pozycje: „Pauzy tygodniowe” (obecny ekran) i „Kalendarz pauz”.
+- Kalendarz pauz wygląda jak kalendarz na Pulpicie (miesiąc), ale zamiast tras pokazuje pauzy:
+  - dni objęte pauzą – czerwone kafelki (bez tras);
+  - dzień startu pauzy – kółeczko, dzień końca – kreska (te same znaczniki co przy starej trasie), w kolorze ciemnoniebieskim.
+- Dotknięcie dnia w kalendarzu pauz → „Start pauzy” / „Koniec pauzy” (z wyborem godziny) – zapis do pauz tygodniowych.
+- Na głównym Pulpicie w oknie dnia też „Start pauzy” / „Koniec pauzy” – zapis trafia tylko do kalendarza pauz,
+  na głównym kalendarzu pauz nie widać.
