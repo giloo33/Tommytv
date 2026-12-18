@@ -22,6 +22,30 @@
 --     Sprawdzić też anulowanie i udostępnianie bez zainstalowanego WhatsAppa.
 
 -- Pierwszy ekran planera kierowcy dla Codea Modern. Wklej do zakładki Main w Codea.
+-- Zgodność Lua 5.4 (Codea na iPadzie/iPhonie): string.format("%d", 3.5) w Lua 5.4 rzuca błąd,
+-- a w LuaJIT (Android) obcina. Tu w Lua 5.3+ liczby niecałkowite dla %d/%i/%x/%X/%o/%c są zaokrąglane w dół.
+if math.type and not KIERO_FORMAT_SHIM then
+    KIERO_FORMAT_SHIM=true
+    local rawFormat=string.format
+    string.format=function(fmt,...)
+        local n=select("#",...)
+        if n==0 or type(fmt)~="string" or not fmt:find("%%") then return rawFormat(fmt,...) end
+        local args={...}
+        local i=0
+        for spec in fmt:gmatch("%%[-+ #0]*%d*%.?%d*([%a%%])") do
+            if spec~="%" then
+                i=i+1
+                local v=args[i]
+                if (spec=="d" or spec=="i" or spec=="x" or spec=="X" or spec=="o" or spec=="c")
+                    and type(v)=="number" and math.type(v)=="float" then
+                    args[i]=(v==v and v~=math.huge and v~=-math.huge) and math.floor(v) or 0
+                end
+            end
+        end
+        return rawFormat(fmt,table.unpack(args,1,n))
+    end
+end
+
 local ink, card, blue, orange, white, muted, yellow, lime
 local monthView=false
 local hits, selected, weekOffset, menu, screen
