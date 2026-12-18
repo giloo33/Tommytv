@@ -8278,6 +8278,11 @@ function K.drawRestTime(x,top,w)
         okX,okW=x+30+2*third,third
         centeredButton(x+20+third,K.flowBottom+12,third,"Trwa nadal",card,function()
             local list=K.restData().list
+            for _,o in ipairs(list) do
+                if o~=r and o.finish and o.finish>r.start then
+                    flowError="Ta pauza nakłada się na inną zapisaną pauzę." return
+                end
+            end
             list[#list+1]=r
             K.saveRests()
             flow=nil
@@ -8291,6 +8296,8 @@ function K.drawRestTime(x,top,w)
         if c.field=="finish" and ts<=r.start then flowError="Koniec musi być po początku pauzy." return end
         if c.field=="start" and r.finish and ts>=r.finish then flowError="Początek musi być przed końcem pauzy." return end
         local s,f=c.field=="start" and ts or r.start,c.field=="finish" and ts or r.finish
+        -- Nowa pauza, krok „początek”: koniec jeszcze nieznany – sprawdzamy tylko sam początek.
+        if c.isNew and c.field=="start" then f=s+1 end
         for _,o in ipairs(K.restData().list) do
             if o~=r and s<(o.finish or os.time()) and (f or os.time())>o.start then
                 flowError="Ta pauza nakłada się na inną zapisaną pauzę." return
