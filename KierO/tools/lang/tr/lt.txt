@@ -746,3 +746,57 @@
 746|Galiojimas
 747|Pavėluota
 748|Po
+749|TACHOGRAFAS
+750|TRANSPORTAS IR DOKUMENTAI
+751|CMR IR NUOTRAUKOS
+752|Savaitinis poilsis
+753|Įprastas
+754|Sutrumpintas
+755|Per trumpas (< 24 h)
+756|%d h
+757|%d h %d min
+758|Tik orientacinis – galioja tachografo duomenys ir taisyklės.
+759|POILSIS VYKSTA
+760|nuo %s
+761|Iki %d h liko: %s
+762|Įprastas poilsis (≥ 45 h)
+763|Baigti dabar
+764|Kitas laikas
+765|PASKUTINIS POILSIS
+766|Kitą pradėkite ne vėliau kaip:
+767|Turi būti įprastas (≥ 45 h)
+768|SAVAITINIS POILSIS
+769|Pažymėkite savaitinio poilsio pradžią ir pabaigą – KierO apskaičiuos, ar jis buvo įprastas, kiek reikia kompensuoti ir iki kada.
+770|Poilsis dabar
+771|✓ Poilsis pradėtas
+772|Pridėti poilsį
+773|Kompensuoti: %s vienu kartu
+774|iki %s · už %s poilsį
+775|Poilsio istorija
+776|vyksta
+777|Poilsis vyksta
+778|Kompensuota ✓
+779|Kompensuoti %s
+780|Pradžia: %s
+781|Pabaiga: %s
+782|Pabaiga: vyksta
+783|Trukmė: %s
+784|Kompensuota ✓ %s
+785|iki %s
+786|Trumpiau nei 24 h – tai ne savaitinis poilsis.
+787|Atšaukti kompensaciją
+788|Kompensavau ✓
+789|Keisti pradžią
+790|Keisti pabaigą
+791|Baigti
+792|Poilsio pradžia
+793|Poilsio pabaiga
+794|Laikas
+795|Dar vyksta
+796|Šis laikas dar nepraėjo.
+797|Pabaiga turi būti po pradžios.
+798|Pradžia turi būti prieš pabaigą.
+799|Šis poilsis sutampa su kitu išsaugotu.
+800|Poilsio kompensacija
+801|Šis poilsis truko %s – tai %s daugiau nei 45 h. Įskaityti kaip %s kompensaciją už sutrumpintą %s poilsį?
+802|Taip, kompensuota

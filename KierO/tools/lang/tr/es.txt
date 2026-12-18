@@ -746,3 +746,57 @@
 746|Validez
 747|Vencido hace
 748|En
+749|TACÓGRAFO
+750|VEHÍCULOS Y DOCUMENTOS
+751|CMR Y FOTOS
+752|Descansos semanales
+753|Normal
+754|Reducido
+755|Demasiado corto (< 24 h)
+756|%d h
+757|%d h %d min
+758|Solo orientativo: prevalecen el tacógrafo y la normativa.
+759|DESCANSO EN CURSO
+760|desde %s
+761|Para %d h faltan: %s
+762|Descanso normal (≥ 45 h)
+763|Terminar ahora
+764|Otra hora
+765|ÚLTIMO DESCANSO
+766|Empieza el siguiente a más tardar:
+767|Debe ser normal (≥ 45 h)
+768|DESCANSOS SEMANALES
+769|Marca el inicio y el fin del descanso semanal: KierO calcula si fue normal, cuánto compensar y hasta cuándo.
+770|Descanso ahora
+771|✓ Descanso iniciado
+772|Añadir descanso
+773|A compensar: %s de una vez
+774|hasta %s · por el descanso del %s
+775|Historial de descansos
+776|en curso
+777|Descanso en curso
+778|Compensado ✓
+779|Compensar %s
+780|Inicio: %s
+781|Fin: %s
+782|Fin: en curso
+783|Duración: %s
+784|Compensado ✓ %s
+785|hasta %s
+786|Menos de 24 h: no es un descanso semanal.
+787|Deshacer compensación
+788|Compensado ✓
+789|Cambiar inicio
+790|Cambiar fin
+791|Terminar
+792|Inicio del descanso
+793|Fin del descanso
+794|Hora
+795|Sigue en curso
+796|Esa hora aún no ha llegado.
+797|El fin debe ser posterior al inicio.
+798|El inicio debe ser anterior al fin.
+799|Este descanso se solapa con otro guardado.
+800|Compensación del descanso
+801|Este descanso duró %s: %s más de 45 h. ¿Contarlo como compensación de %s por el descanso reducido del %s?
+802|Sí, compensado

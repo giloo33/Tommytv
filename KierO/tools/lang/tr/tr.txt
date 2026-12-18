@@ -746,3 +746,57 @@
 746|Geçerlilik
 747|Gecikme
 748|Kalan
+749|TAKOGRAF
+750|ARAÇLAR VE BELGELER
+751|CMR VE FOTOĞRAFLAR
+752|Haftalık dinlenmeler
+753|Normal
+754|Azaltılmış
+755|Çok kısa (< 24 h)
+756|%d sa
+757|%d sa %d dk
+758|Yalnızca bilgi amaçlıdır – takograf ve mevzuat geçerlidir.
+759|DİNLENME SÜRÜYOR
+760|başlangıç %s
+761|%d sa için kalan: %s
+762|Normal dinlenme (≥ 45 sa)
+763|Şimdi bitir
+764|Başka saat
+765|SON DİNLENME
+766|Bir sonrakine en geç başla:
+767|Normal olmalı (≥ 45 sa)
+768|HAFTALIK DİNLENMELER
+769|Haftalık dinlenmenin başlangıcını ve bitişini işaretle – KierO normal olup olmadığını, ne kadar telafi gerektiğini ve son tarihi hesaplar.
+770|Şimdi dinlenme
+771|✓ Dinlenme başladı
+772|Dinlenme ekle
+773|Telafi: tek seferde %s
+774|%s tarihine kadar · %s dinlenmesi için
+775|Dinlenme geçmişi
+776|sürüyor
+777|Dinlenme sürüyor
+778|Telafi edildi ✓
+779|%s telafi et
+780|Başlangıç: %s
+781|Bitiş: %s
+782|Bitiş: sürüyor
+783|Süre: %s
+784|Telafi edildi ✓ %s
+785|%s tarihine kadar
+786|24 saatten kısa – haftalık dinlenme değil.
+787|Telafiyi geri al
+788|Telafi ettim ✓
+789|Başlangıcı değiştir
+790|Bitişi değiştir
+791|Bitir
+792|Dinlenme başlangıcı
+793|Dinlenme bitişi
+794|Saat
+795|Hâlâ sürüyor
+796|Bu saat henüz gelmedi.
+797|Bitiş, başlangıçtan sonra olmalı.
+798|Başlangıç, bitişten önce olmalı.
+799|Bu dinlenme kayıtlı başka biriyle çakışıyor.
+800|Dinlenme telafisi
+801|Bu dinlenme %s sürdü – 45 saatin %s üzerinde. Bunu %s telafi olarak %s tarihli azaltılmış dinlenmeye sayalım mı?
+802|Evet, telafi edildi

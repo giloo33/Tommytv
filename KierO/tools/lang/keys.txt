@@ -746,3 +746,57 @@
 746|Termin ważności
 747|Po terminie
 748|Za
+749|TACHOGRAF
+750|AUTA I DOKUMENTY
+751|CMR I ZDJĘCIA
+752|Pauzy tygodniowe
+753|Regularna
+754|Skrócona
+755|Za krótka (< 24 h)
+756|%d h
+757|%d h %d min
+758|Orientacyjnie – obowiązują wskazania tachografu i przepisy.
+759|PAUZA TRWA
+760|od %s
+761|Do %d h brakuje: %s
+762|Pauza regularna (≥ 45 h)
+763|Zakończ teraz
+764|Inna godzina
+765|OSTATNIA PAUZA
+766|Następną zacznij najpóźniej:
+767|Musi być regularna (≥ 45 h)
+768|PAUZY TYGODNIOWE
+769|Zaznacz początek i koniec pauzy tygodniowej – KierO policzy, czy była regularna, ile trzeba oddać i do kiedy.
+770|Pauza teraz
+771|✓ Pauza rozpoczęta
+772|Dodaj pauzę
+773|Do oddania: %s jednym ciągiem
+774|do %s · za pauzę z %s
+775|Historia pauz
+776|trwa
+777|Pauza trwa
+778|Oddano ✓
+779|Oddaj %s
+780|Początek: %s
+781|Koniec: %s
+782|Koniec: trwa
+783|Długość: %s
+784|Oddano ✓ %s
+785|do %s
+786|Krótsza niż 24 h – to nie jest pauza tygodniowa.
+787|Cofnij oddanie
+788|Oddałem ✓
+789|Zmień początek
+790|Zmień koniec
+791|Zakończ
+792|Początek pauzy
+793|Koniec pauzy
+794|Godzina
+795|Trwa nadal
+796|Ta godzina jeszcze nie minęła.
+797|Koniec musi być po początku pauzy.
+798|Początek musi być przed końcem pauzy.
+799|Ta pauza nakłada się na inną zapisaną pauzę.
+800|Oddanie pauzy
+801|Ta pauza trwała %s – to %s ponad 45 h. Zaliczyć ją jako oddanie %s za skróconą pauzę z %s?
+802|Tak, oddane

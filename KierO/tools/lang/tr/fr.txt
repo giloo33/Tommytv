@@ -746,3 +746,57 @@
 746|Validité
 747|En retard de
 748|Dans
+749|CHRONOTACHYGRAPHE
+750|VÉHICULES ET DOCUMENTS
+751|CMR ET PHOTOS
+752|Repos hebdomadaires
+753|Normal
+754|Réduit
+755|Trop court (< 24 h)
+756|%d h
+757|%d h %d min
+758|À titre indicatif – le tachygraphe et la réglementation font foi.
+759|REPOS EN COURS
+760|depuis %s
+761|Pour %d h, il manque : %s
+762|Repos normal (≥ 45 h)
+763|Terminer maintenant
+764|Autre heure
+765|DERNIER REPOS
+766|Commencez le suivant au plus tard :
+767|Doit être normal (≥ 45 h)
+768|REPOS HEBDOMADAIRES
+769|Indiquez le début et la fin du repos hebdomadaire – KierO calcule s'il était normal, combien compenser et avant quand.
+770|Repos maintenant
+771|✓ Repos commencé
+772|Ajouter un repos
+773|À compenser : %s en une fois
+774|avant %s · pour le repos du %s
+775|Historique des repos
+776|en cours
+777|Repos en cours
+778|Compensé ✓
+779|Compenser %s
+780|Début : %s
+781|Fin : %s
+782|Fin : en cours
+783|Durée : %s
+784|Compensé ✓ %s
+785|avant %s
+786|Moins de 24 h – ce n'est pas un repos hebdomadaire.
+787|Annuler la compensation
+788|Compensé ✓
+789|Modifier le début
+790|Modifier la fin
+791|Terminer
+792|Début du repos
+793|Fin du repos
+794|Heure
+795|Toujours en cours
+796|Cette heure n'est pas encore passée.
+797|La fin doit être après le début du repos.
+798|Le début doit être avant la fin du repos.
+799|Ce repos chevauche un autre repos enregistré.
+800|Compensation du repos
+801|Ce repos a duré %s – soit %s au-delà de 45 h. Le compter comme compensation de %s pour le repos réduit du %s ?
+802|Oui, compensé

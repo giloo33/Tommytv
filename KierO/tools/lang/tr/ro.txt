@@ -746,3 +746,57 @@
 746|Valabilitate
 747|Expirat de
 748|În
+749|TAHOGRAF
+750|VEHICULE ȘI DOCUMENTE
+751|CMR ȘI FOTOGRAFII
+752|Repausuri săptămânale
+753|Normal
+754|Redus
+755|Prea scurt (< 24 h)
+756|%d h
+757|%d h %d min
+758|Doar orientativ – prevalează tahograful și legislația.
+759|REPAUS ÎN CURS
+760|din %s
+761|Până la %d h mai sunt: %s
+762|Repaus normal (≥ 45 h)
+763|Încheie acum
+764|Altă oră
+765|ULTIMUL REPAUS
+766|Începe următorul cel târziu:
+767|Trebuie să fie normal (≥ 45 h)
+768|REPAUSURI SĂPTĂMÂNALE
+769|Marchează începutul și sfârșitul repausului săptămânal – KierO calculează dacă a fost normal, cât trebuie compensat și până când.
+770|Repaus acum
+771|✓ Repaus început
+772|Adaugă repaus
+773|De compensat: %s dintr-o dată
+774|până %s · pentru repausul din %s
+775|Istoric repausuri
+776|în curs
+777|Repaus în curs
+778|Compensat ✓
+779|Compensează %s
+780|Început: %s
+781|Sfârșit: %s
+782|Sfârșit: în curs
+783|Durată: %s
+784|Compensat ✓ %s
+785|până %s
+786|Sub 24 h – nu este repaus săptămânal.
+787|Anulează compensarea
+788|Compensat ✓
+789|Schimbă începutul
+790|Schimbă sfârșitul
+791|Încheie
+792|Începutul repausului
+793|Sfârșitul repausului
+794|Ora
+795|Încă în curs
+796|Ora aceasta nu a trecut încă.
+797|Sfârșitul trebuie să fie după început.
+798|Începutul trebuie să fie înainte de sfârșit.
+799|Acest repaus se suprapune cu altul salvat.
+800|Compensarea repausului
+801|Acest repaus a durat %s – adică %s peste 45 h. Îl considerăm compensare de %s pentru repausul redus din %s?
+802|Da, compensat

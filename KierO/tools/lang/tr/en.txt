@@ -746,3 +746,57 @@
 746|Validity
 747|Overdue by
 748|In
+749|TACHOGRAPH
+750|VEHICLES & DOCUMENTS
+751|CMR & PHOTOS
+752|Weekly rests
+753|Regular
+754|Reduced
+755|Too short (< 24 h)
+756|%d h
+757|%d h %d min
+758|For guidance only – the tachograph and regulations prevail.
+759|REST IN PROGRESS
+760|since %s
+761|To reach %d h: %s left
+762|Regular rest (≥ 45 h)
+763|End now
+764|Other time
+765|LAST REST
+766|Start the next one by:
+767|Must be regular (≥ 45 h)
+768|WEEKLY RESTS
+769|Mark the start and end of your weekly rest – KierO works out whether it was regular, how much to compensate and by when.
+770|Rest now
+771|✓ Rest started
+772|Add rest
+773|To compensate: %s in one block
+774|by %s · for the rest of %s
+775|Rest history
+776|ongoing
+777|Rest in progress
+778|Compensated ✓
+779|Compensate %s
+780|Start: %s
+781|End: %s
+782|End: ongoing
+783|Duration: %s
+784|Compensated ✓ %s
+785|by %s
+786|Shorter than 24 h – this is not a weekly rest.
+787|Undo compensation
+788|Compensated ✓
+789|Change start
+790|Change end
+791|End
+792|Rest start
+793|Rest end
+794|Time
+795|Still ongoing
+796|That time hasn't come yet.
+797|The end must be after the start of the rest.
+798|The start must be before the end of the rest.
+799|This rest overlaps another saved rest.
+800|Rest compensation
+801|This rest lasted %s – that's %s over 45 h. Count it as compensating %s for the reduced rest of %s?
+802|Yes, compensated

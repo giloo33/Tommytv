@@ -714,3 +714,14 @@ Pytania:
   - przypomnienie o zgraniu karty kierowcy (co 28 dni) z datą ostatniego zgrania;
   - w Autach: data legalizacji/kalibracji tachografu (co 2 lata) z ostrzeżeniem 30 dni jak przegląd;
   - ściągawka zasad: pauza dzienna 11 h (skrócona 9 h, dzielona 3 + 9), przerwa 45 min po 4,5 h jazdy, pauza tygodniowa 45/24 h.
+
+## BH. Zwijane menu kierowcy (18.12.2026) – WPROWADZONE (Codea, do testów na iPadzie)
+- Sekcje: TRASA I ROZLICZENIA, TACHOGRAF, NOTATKI, AUTA I DOKUMENTY, CMR I ZDJĘCIA (akordeon – otwarta jedna, na start ta
+  z bieżącym ekranem); USTAWIENIA/Profil zawsze widoczne. Czerwona kropka przy TACHOGRAF, gdy termin oddania ≤ 7 dni / minął
+  albo do rozpoczęcia pauzy zostało ≤ 24 h.
+- BE wprowadzone: w kalendarzach dat ważności (i innych „czystych”) dotknięcie „Miesiąc Rok” otwiera siatkę 24 lat.
+- BG wprowadzone (wersja uproszczona): ekran „Pauzy tygodniowe” – Pauza teraz / Dodaj pauzę (data + godzina, 5 min),
+  Zakończ teraz / Inna godzina, karta „Do oddania X h jednym ciągiem do … · za pauzę z …”, historia, okno pauzy
+  (Oddałem ✓ / Cofnij, Zmień początek/koniec, Usuń), pytanie o zaliczenie nadwyżki ponad 45 h jako oddania.
+- Jeszcze nie: powiadomienia przy uruchomieniu o pauzach, zgranie karty co 28 dni, legalizacja tachografu w Autach, ściągawka.
+- Zgodność z Codea (Lua 5.4): string.format z %d dla liczb niecałkowitych (nakładka na początku Main.lua).

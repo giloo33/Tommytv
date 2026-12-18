@@ -1045,7 +1045,32 @@ local function drawMonth(x,top,w,calendar,title,selectDay,bonuses,advances,costs
         calendar.year,calendar.month=nowT.year,nowT.month
         if calendar~=entryDraft and selectDay then selectDay(todayNoon()) end
     end)
-    fitLabel(T(months[calendar.month]).." "..calendar.year,x+54,top-79,14,white,true,w-178)
+    local mlabel=T(months[calendar.month]).." "..calendar.year
+    fitLabel(mlabel,x+54,top-79,14,white,true,w-196)
+    if calendar.plain then
+        -- BE: dotknięcie „Miesiąc Rok” – szybki wybór roku (daty ważności bywają za wiele lat).
+        style.font("HelveticaNeue-Bold") style.fontSize(14)
+        local cx=math.min(x+54+textSize(T(mlabel))+10,x+w-130)
+        if calendar.yearPick then
+            K.strokeLine(cx-4,top-75,cx,top-71,2,lime) K.strokeLine(cx,top-71,cx+4,top-75,2,lime)
+        else
+            K.strokeLine(cx-4,top-71,cx,top-75,2,lime) K.strokeLine(cx,top-75,cx+4,top-71,2,lime)
+        end
+        target(x+50,top-90,w-170,37,function() calendar.yearPick=not calendar.yearPick end)
+        if calendar.yearPick then
+            local y0=nowT.year-2
+            local cw=(w-20)/4
+            for i=0,23 do
+                local yr=y0+i
+                local tx,ty=x+10+(i%4)*cw,top-140-math.floor(i/4)*38
+                local cur=yr==calendar.year
+                button(tx,ty,cw-6,32,tostring(yr),cur and blue or (yr==nowT.year and settingsShade or card),function()
+                    calendar.year,calendar.yearPick=yr,nil
+                end)
+            end
+            return
+        end
+    end
 
     local first = noon(calendar.year,calendar.month,1)
     local offset = (tonumber(os.date("%w",first))+6)%7
@@ -2469,6 +2494,7 @@ function K.backupData()
 end
 function K.restoreBackup(data)
     for _,key in ipairs(storage.project:keys()) do storage.project[key]=nil end
+    K.rests=nil
     for key,value in pairs(data) do storage.project[key]=value end
     storage.project:flush()
     K.carsCache,K.checkData,K.backup,K.empCache=nil,nil,nil,nil
@@ -7658,6 +7684,7 @@ K.wideFlows.reset=function(x,top,w) K.drawReset(x,top,w) end
 function K.resetAll()
     if K.wipeDocFiles then pcall(K.wipeDocFiles) end
     for _,key in ipairs(storage.project:keys()) do storage.project[key]=nil end
+    K.rests=nil
     -- Dwa zapisy: drugi nadpisuje też kopię .bak (stare dane nie zostają w telefonie).
     storage.project:flush()
     storage.project:flush()
@@ -7955,6 +7982,360 @@ function K.drawRepPick(x,top,w)
 end
 K.wideFlows.repPick=function(x,top,w) K.drawRepPick(x,top,w) end
 
+-- ===== BG: Tachograf – pauzy tygodniowe (tylko informacyjnie, bez liczenia czasu jazdy) =====
+-- Regularna ≥ 45 h, skrócona ≥ 24 h; brak do 45 h oddaje się jednym ciągiem do końca 3. tygodnia
+-- po tygodniu skróconej pauzy; następna pauza najpóźniej 6×24 h po końcu poprzedniej.
+K.H=3600
+function K.restData()
+    if not K.rests then
+        local d=storage.project["kiero-rests"]
+        K.rests=type(d)=="table" and d or {}
+        K.rests.list=K.rests.list or {}
+    end
+    return K.rests
+end
+function K.saveRests() storage.project["kiero-rests"]=K.restData() end
+function K.restSorted()
+    local l={}
+    for _,r in ipairs(K.restData().list) do l[#l+1]=r end
+    table.sort(l,function(a,b) return a.start>b.start end)
+    return l
+end
+function K.restOngoing()
+    for _,r in ipairs(K.restData().list) do if not r.finish then return r end end
+end
+function K.restKind(r)
+    if not r.finish then return nil end
+    local h=(r.finish-r.start)/K.H
+    if h>=45 then return "regular" elseif h>=24 then return "reduced" end
+    return "short"
+end
+K.restKindName={regular="Regularna",reduced="Skrócona",short="Za krótka (< 24 h)"}
+function K.restDebt(r)
+    if K.restKind(r)~="reduced" then return 0 end
+    return 45*K.H-(r.finish-r.start)
+end
+function K.weekStart(ts)
+    local t=os.date("*t",ts)
+    local wd=(t.wday+5)%7
+    return os.time{year=t.year,month=t.month,day=t.day-wd,hour=0,min=0,sec=0}
+end
+-- Termin oddania: poniedziałek 00:00 po 3. tygodniu (= niedziela 24:00).
+function K.restDeadline(r)
+    local ws=os.date("*t",K.weekStart(r.start))
+    return os.time{year=ws.year,month=ws.month,day=ws.day+28,hour=0,min=0,sec=0}
+end
+function K.restDay(ts)
+    local t=os.date("*t",ts)
+    return T(weekdays[(t.wday+5)%7+1]).." "..os.date("%d.%m",ts)
+end
+function K.restWhen(ts) return K.restDay(ts)..os.date(", %H:%M",ts) end
+function K.restDeadlineText(r) return K.restDay(K.restDeadline(r)-60)..", 24:00" end
+function K.hm(sec)
+    local mins=math.max(0,math.floor(sec/60+0.5))
+    local h,m=math.floor(mins/60),mins%60
+    if m==0 then return TF("%d h",h) end
+    return TF("%d h %d min",h,m)
+end
+function K.restLastWeekly()
+    for _,r in ipairs(K.restSorted()) do
+        local k=K.restKind(r)
+        if k=="regular" or k=="reduced" then return r end
+    end
+end
+function K.restUnpaid()
+    local out={}
+    for _,r in ipairs(K.restSorted()) do
+        if K.restKind(r)=="reduced" and not r.paid then out[#out+1]=r end
+    end
+    return out
+end
+function K.restAlert()
+    local now=os.time()
+    for _,r in ipairs(K.restUnpaid()) do
+        if K.restDeadline(r)-now<=7*86400 then return true end
+    end
+    if not K.restOngoing() then
+        local l=K.restLastWeekly()
+        if l and l.finish+144*K.H-now<=24*K.H then return true end
+    end
+    return false
+end
+function K.restAfterFinish(r)
+    K.saveRests()
+    local excess=(r.finish-r.start)-45*K.H
+    if excess>0 then
+        local list=K.restUnpaid()
+        table.sort(list,function(a,b) return a.start<b.start end)
+        for _,u in ipairs(list) do
+            if u~=r and u.start<r.start and K.restDebt(u)<=excess+59 and r.start<K.restDeadline(u) then
+                K.restCtx={rest=r,pay=u}
+                flow="restPay"
+                return
+            end
+        end
+    end
+    flow=nil
+end
+function K.restOpenTime(r,field,isNew)
+    local ts=r[field] or os.time()
+    local t=os.date("*t",ts)
+    K.restCtx={rest=r,field=field,isNew=isNew,h=t.hour,m=t.min,
+        cal={year=t.year,month=t.month,selected=noon(t.year,t.month,t.day),plain=true}}
+    flowError=nil
+    flow="restTime"
+end
+function K.restStatusColor(r)
+    if r.paid or K.restKind(r)~="reduced" then return nil end
+    local left=K.restDeadline(r)-os.time()
+    if left<=0 then return "expired" elseif left<=7*86400 then return "soon" end
+end
+
+function K.drawRests(top)
+    K.flowX,K.flowW=18,354
+    if K.drawInput(18,top-50,354) then return end
+    local footer=math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
+    footer=K.homeBack(footer)
+    local note=T("Orientacyjnie – obowiązują wskazania tachografu i przepisy.")
+    style.font("HelveticaNeue") style.fontSize(10)
+    local ns=math.min(10,10*350/math.max(1,textSize(note)))
+    style.fontSize(ns)
+    label(note,195-textSize(note)/2,footer,ns,muted)
+    footer=footer+20
+    local now=os.time()
+    local y=top-56
+    local on=K.restOngoing()
+    local h=180
+    box(18,y-h,354,h,ink)
+    local half=(354-30)/2
+    if on then
+        local el=now-on.start
+        label("PAUZA TRWA",32,y-28,12,lime,true)
+        label(K.hm(el),32,y-66,30,white,true)
+        label(TF("od %s",K.restWhen(on.start)),32,y-88,12,muted)
+        if el<45*K.H then
+            local goal=el<24*K.H and 24 or 45
+            label(TF("Do %d h brakuje: %s",goal,K.hm(goal*K.H-el)),32,y-110,13,white,true)
+        else
+            label("Pauza regularna (≥ 45 h)",32,y-110,13,lime,true)
+        end
+        centeredButton(28,y-h+10,half,"Zakończ teraz",blue,function()
+            on.finish=math.max(on.start+60,os.time())
+            K.restAfterFinish(on)
+        end)
+        centeredButton(38+half,y-h+10,half,"Inna godzina",card,function() K.restOpenTime(on,"finish") end)
+    else
+        local last=K.restLastWeekly()
+        if last then
+            label("OSTATNIA PAUZA",32,y-28,12,muted,true)
+            fitLabel(T(K.restKindName[K.restKind(last)]).." · "..K.hm(last.finish-last.start),32,y-56,18,white,true,320)
+            local nxt=last.finish+144*K.H
+            label("Następną zacznij najpóźniej:",32,y-78,12,muted)
+            local late=nxt-now<=24*K.H
+            label(K.restWhen(nxt),32,y-100,16,late and {255,120,120} or lime,true)
+            if K.restKind(last)=="reduced" then
+                fitLabel(T("Musi być regularna (≥ 45 h)"),32,y-120,12,orange,true,320)
+            end
+        else
+            label("PAUZY TYGODNIOWE",32,y-28,12,muted,true)
+            for i,line in ipairs(K.wrapText(T("Zaznacz początek i koniec pauzy tygodniowej – KierO policzy, czy była regularna, ile trzeba oddać i do kiedy."),318,13,4)) do
+                label(line,32,y-36-i*18,13,white)
+            end
+        end
+        centeredButton(28,y-h+10,half,"Pauza teraz",blue,function()
+            local list=K.restData().list
+            list[#list+1]={id=os.time(),start=os.time()}
+            K.saveRests()
+            K.toast={text=T("✓ Pauza rozpoczęta")}
+        end)
+        centeredButton(38+half,y-h+10,half,"Dodaj pauzę",card,function()
+            local r={id=os.time()}
+            K.restOpenTime(r,"start",true)
+        end)
+    end
+    y=y-h-10
+    -- Do oddania (najpilniejsze pierwsze).
+    local unpaid=K.restUnpaid()
+    table.sort(unpaid,function(a,b) return a.start<b.start end)
+    for i=1,math.min(2,#unpaid) do
+        local r=unpaid[i]
+        local st=K.restStatusColor(r)
+        K.alertFrame(15,y-61,360,62,16,st)
+        box(18,y-58,354,56,ink)
+        fitLabel(TF("Do oddania: %s jednym ciągiem",K.hm(K.restDebt(r))),32,y-26,15,st and {255,120,120} or orange,true,320)
+        fitLabel(TF("do %s · za pauzę z %s",K.restDeadlineText(r),os.date("%d.%m",r.start)),32,y-48,12,muted,false,320)
+        local rr=r
+        target(18,y-58,354,56,function() K.restCtx={rest=rr} flow="restEdit" end)
+        y=y-64
+    end
+    -- Historia pauz.
+    local list=K.restSorted()
+    if #list==0 then return end
+    label("Historia pauz",22,y-22,13,muted,true)
+    y=y-30
+    K.restScroll=K.restScroll or {offset=0}
+    local visible=K.listScroll(K.restScroll,#list,52,y,footer)
+    for i=1,math.min(visible,#list-K.restScroll.offset) do
+        local r=list[K.restScroll.offset+i]
+        local ry=y-i*52
+        box(18,ry+4,354,46,card,9)
+        local range=os.date("%d.%m %H:%M",r.start).." – "..(r.finish and os.date("%d.%m %H:%M",r.finish) or T("trwa"))
+        fitLabel(range,30,ry+28,13,white,true,200)
+        local k=K.restKind(r)
+        local sub=k and (T(K.restKindName[k]).." · "..K.hm(r.finish-r.start)) or T("Pauza trwa")
+        fitLabel(sub,30,ry+10,11,k=="short" and {255,120,120} or muted,false,200)
+        local right,rc
+        if k=="reduced" then
+            if r.paid then right,rc=T("Oddano ✓"),lime
+            else right,rc=TF("Oddaj %s",K.hm(K.restDebt(r))),K.restStatusColor(r) and {255,120,120} or orange end
+        elseif k=="regular" then right,rc=T("Regularna"),lime end
+        if right then
+            style.font("HelveticaNeue-Bold") style.fontSize(12)
+            label(right,352-textSize(right),ry+20,12,rc,true)
+        end
+        local rr=r
+        target(18,ry+4,354,46,function() K.restCtx={rest=rr} flow="restEdit" end)
+    end
+end
+
+function K.drawRestEdit(x,top,w)
+    local c=K.restCtx
+    local r=c.rest
+    local k=K.restKind(r)
+    label(k and K.restKindName[k] or "Pauza trwa",x+16,top-40,20,white,true)
+    local y=top-72
+    label(TF("Początek: %s",K.restWhen(r.start)),x+16,y,14,white) y=y-22
+    label(r.finish and TF("Koniec: %s",K.restWhen(r.finish)) or T("Koniec: trwa"),x+16,y,14,white) y=y-22
+    if r.finish then label(TF("Długość: %s",K.hm(r.finish-r.start)),x+16,y,14,white,true) y=y-22 end
+    if k=="reduced" then
+        y=y-6
+        if r.paid then
+            label(TF("Oddano ✓ %s",os.date("%d.%m.%Y",r.paid)),x+16,y,14,lime,true)
+        else
+            fitLabel(TF("Do oddania: %s jednym ciągiem",K.hm(K.restDebt(r))),x+16,y,14,orange,true,w-32) y=y-20
+            fitLabel(TF("do %s",K.restDeadlineText(r)),x+16,y,13,muted,false,w-32)
+        end
+        y=y-12
+    elseif k=="short" then
+        y=y-6
+        for _,line in ipairs(K.wrapText(T("Krótsza niż 24 h – to nie jest pauza tygodniowa."),w-32,13,3)) do
+            label(line,x+16,y,13,{255,120,120}) y=y-18
+        end
+    end
+    y=y-56
+    if k=="reduced" then
+        centeredButton(x+10,y,w-20,r.paid and "Cofnij oddanie" or "Oddałem ✓",r.paid and card or green,function()
+            r.paid=not r.paid and os.time() or nil
+            K.saveRests()
+        end)
+        y=y-52
+    end
+    local half=(w-30)/2
+    centeredButton(x+10,y,half,"Zmień początek",card,function() K.restOpenTime(r,"start") end)
+    centeredButton(x+20+half,y,half,r.finish and "Zmień koniec" or "Zakończ",card,function() K.restOpenTime(r,"finish") end)
+    y=y-52
+    centeredButton(x+10,y,w-20,K.restDelAsk==r and "Na pewno? Usuń" or "Usuń",{187,35,57},function()
+        if K.restDelAsk~=r then K.restDelAsk=r return end
+        K.restDelAsk=nil
+        local list=K.restData().list
+        for i=#list,1,-1 do if list[i]==r then table.remove(list,i) end end
+        K.saveRests()
+        flow=nil
+    end)
+    centeredButton(x+10,K.flowBottom+12,w-20,"Wróć",card,function() K.restDelAsk=nil flow=nil end)
+end
+
+function K.drawRestTime(x,top,w)
+    local c=K.restCtx
+    local r=c.rest
+    drawMonth(x,top,w,c.cal,T(c.field=="start" and "Początek pauzy" or "Koniec pauzy"),function(date)
+        c.cal.selected=date
+    end)
+    if c.cal.yearPick then return end
+    local y=top-410
+    label("Godzina",x+14,y+48,13,muted,true)
+    local function group(gx,value,minus,plus)
+        button(gx,y,40,37,"−",card,minus)
+        box(gx+44,y,52,37,card,8)
+        local s=string.format("%02d",value)
+        style.font("HelveticaNeue-Bold") style.fontSize(18)
+        label(s,gx+70-textSize(s)/2,y+9,18,white,true)
+        button(gx+100,y,40,37,"+",card,plus)
+    end
+    group(x+10,c.h,function() c.h=(c.h+23)%24 end,function() c.h=(c.h+1)%24 end)
+    label(":",x+w/2-3,y+8,20,white,true)
+    group(x+w-150,c.m,function() c.m=(c.m+55)%60 end,function() c.m=(c.m+5)%60 end)
+    if flowError then
+        for i,line in ipairs(K.wrapText(T(flowError),w-28,13,3)) do
+            label(line,x+14,y-14-i*18,13,{255,120,120},true)
+        end
+    end
+    local third=(w-40)/3
+    local canOngoing=c.isNew and c.field=="finish" and not K.restOngoing()
+    local okX,okW=x+20+third,w-30-third
+    centeredButton(x+10,K.flowBottom+12,third,"Anuluj",card,function() flowError=nil flow=c.isNew and nil or "restEdit" end)
+    if canOngoing then
+        okX,okW=x+30+2*third,third
+        centeredButton(x+20+third,K.flowBottom+12,third,"Trwa nadal",card,function()
+            local list=K.restData().list
+            list[#list+1]=r
+            K.saveRests()
+            flow=nil
+        end)
+    end
+    centeredButton(okX,K.flowBottom+12,okW,"OK",c.cal.selected and blue or card,function()
+        if not c.cal.selected then return end
+        local d=os.date("*t",c.cal.selected)
+        local ts=os.time{year=d.year,month=d.month,day=d.day,hour=c.h,min=c.m,sec=0}
+        if ts>os.time()+60 then flowError="Ta godzina jeszcze nie minęła." return end
+        if c.field=="finish" and ts<=r.start then flowError="Koniec musi być po początku pauzy." return end
+        if c.field=="start" and r.finish and ts>=r.finish then flowError="Początek musi być przed końcem pauzy." return end
+        local s,f=c.field=="start" and ts or r.start,c.field=="finish" and ts or r.finish
+        for _,o in ipairs(K.restData().list) do
+            if o~=r and s<(o.finish or os.time()) and (f or os.time())>o.start then
+                flowError="Ta pauza nakłada się na inną zapisaną pauzę." return
+            end
+        end
+        flowError=nil
+        r[c.field]=ts
+        if c.isNew and c.field=="start" then
+            K.restOpenTime(r,"finish",true)
+            local t=os.date("*t",ts+45*K.H)
+            if ts+45*K.H<=os.time() then
+                c=K.restCtx
+                c.h,c.m=t.hour,t.min
+                c.cal.year,c.cal.month,c.cal.selected=t.year,t.month,noon(t.year,t.month,t.day)
+            end
+            return
+        end
+        if c.isNew then
+            local list=K.restData().list
+            list[#list+1]=r
+        end
+        if c.field=="finish" then K.restAfterFinish(r) else K.saveRests() flow="restEdit" end
+    end)
+end
+
+function K.drawRestPay(x,top,w)
+    local c=K.restCtx
+    local r,u=c.rest,c.pay
+    label("Oddanie pauzy",x+16,top-40,20,white,true)
+    local y=top-76
+    local txt=TF("Ta pauza trwała %s – to %s ponad 45 h. Zaliczyć ją jako oddanie %s za skróconą pauzę z %s?",
+        K.hm(r.finish-r.start),K.hm(r.finish-r.start-45*K.H),K.hm(K.restDebt(u)),os.date("%d.%m",u.start))
+    for _,line in ipairs(K.wrapText(txt,w-32,15,8)) do label(line,x+16,y,15,white) y=y-22 end
+    local half=(w-30)/2
+    centeredButton(x+10,K.flowBottom+12,half,"Nie",card,function() flow=nil end)
+    centeredButton(x+20+half,K.flowBottom+12,half,"Tak, oddane",green,function()
+        u.paid,u.paidBy=r.finish,r.id
+        K.saveRests()
+        flow=nil
+    end)
+end
+K.wideFlows.restEdit=function(x,top,w) K.drawRestEdit(x,top,w) end
+K.wideFlows.restTime=function(x,top,w) K.drawRestTime(x,top,w) end
+K.wideFlows.restPay=function(x,top,w) K.drawRestPay(x,top,w) end
+
 local function drawMenu(top)
     hits = {}
     target(0,0,390,designHeight,function() menu=false end)
@@ -7964,11 +8345,28 @@ local function drawMenu(top)
     local groups = {
         {title="TRASA I ROZLICZENIA",shade=ink,items=activeTrip and {"Pulpit","Koniec trasy","Dodaj starszą trasę","Historia tras","Podsumowanie"}
             or {"Pulpit","Start trasy","Historia tras","Podsumowanie"}},
+        {title="TACHOGRAF",shade={35,45,68},items={"Pauzy tygodniowe"}},
         {title="NOTATKI",shade={35,45,68},items={memoScreen}},
-        {title="AUTA",shade={35,45,68},items={"Auta","Dokumenty"}},
-        {title="DZIAŁANIA",shade=documentShade,items={"Wyślij CMR i fotki","CMR i fotki"}},
+        {title="AUTA I DOKUMENTY",shade={35,45,68},items={"Auta","Dokumenty"}},
+        {title="CMR I ZDJĘCIA",shade=documentShade,items={"Wyślij CMR i fotki","CMR i fotki"}},
         {title="USTAWIENIA",shade=settingsShade,items={"Profil"}}
     }
+    -- BH: zwijane sekcje (akordeon) – otwarta jedna; na start ta z bieżącym ekranem. Profil zawsze widoczny.
+    if not K.isEmployer() then
+        if K.menuAccScreen~=screen then
+            K.menuAccScreen=screen
+            K.menuAcc=groups[1].title
+            for _,g in ipairs(groups) do
+                for _,it in ipairs(g.items) do if it==screen then K.menuAcc=g.title end end
+            end
+        end
+        for i=1,#groups-1 do
+            local g=groups[i]
+            g.acc=true
+            if K.menuAcc~=g.title then g.items={} end
+        end
+        if K.restAlert and K.restAlert() then groups[2].dot=true end
+    end
     if K.isEmployer() then
         -- AC: grupa FIRMA na czerwono (nagłówek jaśniejszy), zawsze na samej górze (AA).
         local firmGroup={title="FIRMA",shade=routeRed,head={240,128,128},headInk=white,
@@ -7993,10 +8391,21 @@ local function drawMenu(top)
     local space=math.max(0,y-((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale-10)
     local itemCount=0
     for _,group in ipairs(groups) do itemCount=itemCount+#group.items end
-    local stride=math.min(46,math.floor((space-#groups*39)/itemCount))
+    local stride=math.min(46,math.floor((space-#groups*39)/math.max(1,itemCount)))
     for _,group in ipairs(groups) do
         box(18,y-27,246,27,group.head or group.shade,8)
         label(group.title,29,y-20,10,group.headInk or muted,true)
+        if group.acc then
+            local open=#group.items>0
+            if open then
+                K.strokeLine(238,y-11,244,y-17,2.2,white) K.strokeLine(244,y-17,250,y-11,2.2,white)
+            else
+                K.strokeLine(242,y-8,248,y-14,2.2,white) K.strokeLine(248,y-14,242,y-20,2.2,white)
+            end
+            if group.dot then dot(222,y-13.5,{235,64,52},9) end
+            local title=group.title
+            target(18,y-27,246,27,function() K.menuAcc=(K.menuAcc~=title) and title or nil end)
+        end
         if group.fold then
             -- Zwinięta FIRMA: strzałka i dotknięcie nagłówka.
             local open=K.firmMenuOpen
@@ -8143,6 +8552,8 @@ function draw()
         K.drawCardsScreen(top)
     elseif screen=="Dokumenty" then
         K.drawIdDocs(top)
+    elseif screen=="Pauzy tygodniowe" then
+        K.drawRests(top)
     elseif screen=="Kopia zapasowa" then
         K.drawBackup(top)
     end

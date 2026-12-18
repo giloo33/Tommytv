@@ -746,3 +746,57 @@
 746|Validità
 747|Scaduto da
 748|Tra
+749|CRONOTACHIGRAFO
+750|VEICOLI E DOCUMENTI
+751|CMR E FOTO
+752|Riposi settimanali
+753|Regolare
+754|Ridotto
+755|Troppo breve (< 24 h)
+756|%d h
+757|%d h %d min
+758|Solo indicativo: valgono il tachigrafo e le norme.
+759|RIPOSO IN CORSO
+760|da %s
+761|Per %d h mancano: %s
+762|Riposo regolare (≥ 45 h)
+763|Termina ora
+764|Altro orario
+765|ULTIMO RIPOSO
+766|Inizia il prossimo entro:
+767|Deve essere regolare (≥ 45 h)
+768|RIPOSI SETTIMANALI
+769|Segna inizio e fine del riposo settimanale: KierO calcola se era regolare, quanto recuperare ed entro quando.
+770|Riposo ora
+771|✓ Riposo iniziato
+772|Aggiungi riposo
+773|Da recuperare: %s in un unico blocco
+774|entro %s · per il riposo del %s
+775|Storico riposi
+776|in corso
+777|Riposo in corso
+778|Recuperato ✓
+779|Recupera %s
+780|Inizio: %s
+781|Fine: %s
+782|Fine: in corso
+783|Durata: %s
+784|Recuperato ✓ %s
+785|entro %s
+786|Meno di 24 h: non è un riposo settimanale.
+787|Annulla recupero
+788|Recuperato ✓
+789|Cambia inizio
+790|Cambia fine
+791|Termina
+792|Inizio del riposo
+793|Fine del riposo
+794|Ora
+795|Ancora in corso
+796|Quell'orario non è ancora passato.
+797|La fine deve essere dopo l'inizio.
+798|L'inizio deve essere prima della fine.
+799|Questo riposo si sovrappone a un altro salvato.
+800|Recupero del riposo
+801|Questo riposo è durato %s, cioè %s oltre le 45 h. Contarlo come recupero di %s per il riposo ridotto del %s?
+802|Sì, recuperato

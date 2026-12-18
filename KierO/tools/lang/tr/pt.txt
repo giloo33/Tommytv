@@ -746,3 +746,57 @@
 746|Validade
 747|Expirado há
 748|Em
+749|TACÓGRAFO
+750|VEÍCULOS E DOCUMENTOS
+751|CMR E FOTOS
+752|Repousos semanais
+753|Normal
+754|Reduzido
+755|Muito curto (< 24 h)
+756|%d h
+757|%d h %d min
+758|Apenas indicativo – prevalecem o tacógrafo e a legislação.
+759|REPOUSO EM CURSO
+760|desde %s
+761|Para %d h faltam: %s
+762|Repouso normal (≥ 45 h)
+763|Terminar agora
+764|Outra hora
+765|ÚLTIMO REPOUSO
+766|Comece o próximo até:
+767|Tem de ser normal (≥ 45 h)
+768|REPOUSOS SEMANAIS
+769|Marque o início e o fim do repouso semanal – o KierO calcula se foi normal, quanto compensar e até quando.
+770|Repouso agora
+771|✓ Repouso iniciado
+772|Adicionar repouso
+773|A compensar: %s de uma só vez
+774|até %s · pelo repouso de %s
+775|Histórico de repousos
+776|em curso
+777|Repouso em curso
+778|Compensado ✓
+779|Compensar %s
+780|Início: %s
+781|Fim: %s
+782|Fim: em curso
+783|Duração: %s
+784|Compensado ✓ %s
+785|até %s
+786|Menos de 24 h – não é um repouso semanal.
+787|Desfazer compensação
+788|Compensado ✓
+789|Alterar início
+790|Alterar fim
+791|Terminar
+792|Início do repouso
+793|Fim do repouso
+794|Hora
+795|Ainda em curso
+796|Essa hora ainda não chegou.
+797|O fim tem de ser depois do início.
+798|O início tem de ser antes do fim.
+799|Este repouso sobrepõe-se a outro guardado.
+800|Compensação do repouso
+801|Este repouso durou %s – são %s acima de 45 h. Contar como compensação de %s pelo repouso reduzido de %s?
+802|Sim, compensado

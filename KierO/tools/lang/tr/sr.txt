@@ -746,3 +746,57 @@
 746|Važenje
 747|Isteklo pre
 748|Za
+749|TAHOGRAF
+750|VOZILA I DOKUMENTA
+751|CMR I FOTOGRAFIJE
+752|Nedeljni odmori
+753|Redovni
+754|Skraćeni
+755|Prekratak (< 24 h)
+756|%d h
+757|%d h %d min
+758|Samo okvirno – važe tahograf i propisi.
+759|ODMOR U TOKU
+760|od %s
+761|Do %d h nedostaje: %s
+762|Redovni odmor (≥ 45 h)
+763|Završi sada
+764|Drugo vreme
+765|POSLEDNJI ODMOR
+766|Sledeći započni najkasnije:
+767|Mora biti redovni (≥ 45 h)
+768|NEDELJNI ODMORI
+769|Označi početak i kraj nedeljnog odmora – KierO će izračunati da li je bio redovni, koliko treba nadoknaditi i do kada.
+770|Odmor sada
+771|✓ Odmor započet
+772|Dodaj odmor
+773|Za nadoknadu: %s u komadu
+774|do %s · za odmor od %s
+775|Istorija odmora
+776|u toku
+777|Odmor u toku
+778|Nadoknađeno ✓
+779|Nadoknadi %s
+780|Početak: %s
+781|Kraj: %s
+782|Kraj: u toku
+783|Trajanje: %s
+784|Nadoknađeno ✓ %s
+785|do %s
+786|Kraće od 24 h – to nije nedeljni odmor.
+787|Poništi nadoknadu
+788|Nadoknadio sam ✓
+789|Promeni početak
+790|Promeni kraj
+791|Završi
+792|Početak odmora
+793|Kraj odmora
+794|Vreme
+795|Još traje
+796|To vreme još nije prošlo.
+797|Kraj mora biti posle početka.
+798|Početak mora biti pre kraja.
+799|Ovaj odmor se preklapa sa drugim sačuvanim.
+800|Nadoknada odmora
+801|Ovaj odmor je trajao %s – to je %s preko 45 h. Računati ga kao nadoknadu %s za skraćeni odmor od %s?
+802|Da, nadoknađeno

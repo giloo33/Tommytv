@@ -746,3 +746,57 @@
 746|Gültigkeit
 747|Überfällig seit
 748|In
+749|FAHRTENSCHREIBER
+750|FAHRZEUGE & DOKUMENTE
+751|CMR & FOTOS
+752|Wöchentliche Ruhezeiten
+753|Regelmäßig
+754|Reduziert
+755|Zu kurz (< 24 h)
+756|%d h
+757|%d h %d min
+758|Nur zur Orientierung – maßgeblich sind Fahrtenschreiber und Vorschriften.
+759|RUHEZEIT LÄUFT
+760|seit %s
+761|Bis %d h fehlen: %s
+762|Regelmäßige Ruhezeit (≥ 45 h)
+763|Jetzt beenden
+764|Andere Uhrzeit
+765|LETZTE RUHEZEIT
+766|Nächste spätestens beginnen:
+767|Muss regelmäßig sein (≥ 45 h)
+768|WÖCHENTLICHE RUHEZEITEN
+769|Markiere Beginn und Ende der wöchentlichen Ruhezeit – KierO berechnet, ob sie regelmäßig war, wie viel auszugleichen ist und bis wann.
+770|Ruhezeit jetzt
+771|✓ Ruhezeit begonnen
+772|Ruhezeit hinzufügen
+773|Auszugleichen: %s am Stück
+774|bis %s · für Ruhezeit vom %s
+775|Ruhezeit-Verlauf
+776|läuft
+777|Ruhezeit läuft
+778|Ausgeglichen ✓
+779|%s ausgleichen
+780|Beginn: %s
+781|Ende: %s
+782|Ende: läuft
+783|Dauer: %s
+784|Ausgeglichen ✓ %s
+785|bis %s
+786|Kürzer als 24 h – das ist keine wöchentliche Ruhezeit.
+787|Ausgleich zurücknehmen
+788|Ausgeglichen ✓
+789|Beginn ändern
+790|Ende ändern
+791|Beenden
+792|Beginn der Ruhezeit
+793|Ende der Ruhezeit
+794|Uhrzeit
+795|Läuft noch
+796|Dieser Zeitpunkt liegt in der Zukunft.
+797|Das Ende muss nach dem Beginn liegen.
+798|Der Beginn muss vor dem Ende liegen.
+799|Diese Ruhezeit überschneidet sich mit einer anderen.
+800|Ausgleich der Ruhezeit
+801|Diese Ruhezeit dauerte %s – das sind %s über 45 h. Als Ausgleich von %s für die reduzierte Ruhezeit vom %s zählen?
+802|Ja, ausgeglichen

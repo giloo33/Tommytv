@@ -746,3 +746,57 @@
 746|Derīgums
 747|Nokavēts par
 748|Pēc
+749|TAHOGRĀFS
+750|AUTO UN DOKUMENTI
+751|CMR UN FOTO
+752|Iknedēļas atpūta
+753|Regulāra
+754|Saīsināta
+755|Par īsu (< 24 h)
+756|%d h
+757|%d h %d min
+758|Tikai orientējoši – noteicošs ir tahogrāfs un noteikumi.
+759|ATPŪTA NOTIEK
+760|kopš %s
+761|Līdz %d h atlicis: %s
+762|Regulāra atpūta (≥ 45 h)
+763|Beigt tagad
+764|Cits laiks
+765|PĒDĒJĀ ATPŪTA
+766|Nākamo sāciet vēlākais:
+767|Jābūt regulārai (≥ 45 h)
+768|IKNEDĒĻAS ATPŪTA
+769|Atzīmējiet iknedēļas atpūtas sākumu un beigas – KierO aprēķinās, vai tā bija regulāra, cik jākompensē un līdz kuram laikam.
+770|Atpūta tagad
+771|✓ Atpūta sākta
+772|Pievienot atpūtu
+773|Jākompensē: %s vienā reizē
+774|līdz %s · par %s atpūtu
+775|Atpūtas vēsture
+776|notiek
+777|Atpūta notiek
+778|Kompensēts ✓
+779|Kompensēt %s
+780|Sākums: %s
+781|Beigas: %s
+782|Beigas: notiek
+783|Ilgums: %s
+784|Kompensēts ✓ %s
+785|līdz %s
+786|Īsāka par 24 h – tā nav iknedēļas atpūta.
+787|Atcelt kompensāciju
+788|Kompensēju ✓
+789|Mainīt sākumu
+790|Mainīt beigas
+791|Beigt
+792|Atpūtas sākums
+793|Atpūtas beigas
+794|Laiks
+795|Joprojām notiek
+796|Šis laiks vēl nav pienācis.
+797|Beigām jābūt pēc sākuma.
+798|Sākumam jābūt pirms beigām.
+799|Šī atpūta pārklājas ar citu saglabātu.
+800|Atpūtas kompensācija
+801|Šī atpūta ilga %s – tas ir %s virs 45 h. Ieskaitīt kā %s kompensāciju par saīsināto %s atpūtu?
+802|Jā, kompensēts
