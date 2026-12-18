@@ -812,6 +812,7 @@ Zasada: najpierw test na iPadzie (Codea), dopiero po akceptacji przenosimy na An
    - BP CMR jako JPG albo PDF (pytanie: czy Załadunek/Rozładunek też)
    - BO blokada PIN (zapomniany PIN = reset aplikacji)
    - BS stare pauzy w kalendarzu wyboru + przerywana linia do terminu oddania
+   - BT informacja o pauzie w dolnym polu widoku „Pauzy” na Pulpicie
    - BN zabezpieczenie przed kopiowaniem – przed premierą płatnej wersji
 
 ## BQ. Pulpit – 4. widok kalendarza: pauzy (18.12.2026) – WPROWADZONE w Codea, czeka na test
@@ -850,3 +851,12 @@ Zasada: najpierw test na iPadzie (Codea), dopiero po akceptacji przenosimy na An
   - Włączanie: „Ustaw PIN” → „Powtórz PIN” (różne → „PIN-y się różnią”, od nowa) → „✓ PIN włączony”. Anuluj na dole.
   - Start aplikacji / powrót z tła: „Wpisz PIN”, na dole „Nie pamiętam PIN-u” → reset aplikacji.
 - Podgląd: pin_podglad.png (makieta, nie zrzut z aplikacji).
+
+## BT. Pulpit – widok „Pauzy”: informacja o pauzie w dolnym polu (18.12.2026) – czeka na „wprowadź”
+- W widoku „Pauzy · Miesiąc” po zaznaczeniu dnia z pauzą dolne ciemne pole (tam gdzie notatki dnia) pokazuje:
+  - dzień startu: „Start pauzy: Wt 01.12, 06:01”
+  - dzień końca: „Koniec pauzy: Śr 02.12, 08:01 · razem 26 h (19 h za mało)”
+    – regularna (≥ 45 h): „razem 52 h · regularna”; za krótka (< 24 h): „razem 20 h (za krótka na pauzę tygodniową)”
+  - trwająca pauza: „Pauza trwa od Pt 18.12, 06:00 · 12 h 30 min”
+  - dzień w środku pauzy: „Pauza: 01.12 06:01 – 02.12 08:01”
+- Dni bez pauzy – jak teraz (notatki dnia).
