@@ -796,3 +796,18 @@ Zgłoszenie testera: aplikację wyodrębnioną z telefonu przeniósł przez OTG 
   - PDF: wszystkie strony w jednym pliku, jak teraz na Androidzie.
 - Ostatni wybór zapamiętany i podświetlony jako domyślny (jeden dotyk dla stałych przyzwyczajeń).
 - Dotyczy CMR; Załadunek / Rozładunek zostają jako zdjęcia (do ustalenia, czy też dać wybór).
+
+## KOLEJKA – stan na 18.12.2026
+Zasada: najpierw test na iPadzie (Codea), dopiero po akceptacji przenosimy na Androida (nowy AAB, version_code 30+).
+1. Zrobione w Codea, CZEKA NA TEST na iPadzie → potem do Androida:
+   - BE wybór roku w kalendarzach dat ważności (zgłoszenie testera)
+   - BG ekran Pauzy tygodniowe, BH zwijane menu z sekcją TACHOGRAF
+   - BI Kalendarz pauz + Start/Koniec pauzy w oknie dnia
+   - BL naprawa klawiatury (Nazwa firmy), „Pulpit” zawsze widoczny w menu
+   - jeden plik językowy Lang_all.lua (tylko Codea)
+2. Zapisane, czekają na „wprowadź” (nic nie robić bez zgody):
+   - BJ okno ostrzeżenia o oddaniu pauzy, BK „zacznij oddawać najpóźniej” (23:59)
+   - BM dwie skrócone pauzy pod rząd / pauzy za blisko siebie
+   - BP CMR jako JPG albo PDF (pytanie: czy Załadunek/Rozładunek też)
+   - BO blokada PIN (do decyzji: kod odzyskiwania czy reset)
+   - BN zabezpieczenie przed kopiowaniem – przed premierą płatnej wersji
