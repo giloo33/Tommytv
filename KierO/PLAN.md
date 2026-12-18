@@ -743,3 +743,11 @@ Pytania:
   od 7 dni przed terminem żółte/czerwone, po terminie ALARM (pulsująca ramka, wibracja).
   Przyciski: „Oddałem ✓” (zaznacza oddanie), „Ignoruj” (pokaże się przy następnym uruchomieniu).
 - Drugie okno: „Pauzę tygodniową zacznij najpóźniej Cz 24.12, 11:43” – gdy zostało ≤ 24 h (i nie trwa pauza).
+
+## BK. „Zacznij oddawać najpóźniej” zamiast samego terminu końca (18.12.2026) – czeka na „wprowadź”
+- Termin końca pokazujemy jako Nd …, 23:59 (minuta zapasu) zamiast 24:00.
+- Główna informacja na karcie: „Zacznij oddawać najpóźniej: So 26.12, 07:49” = 23:59 w dniu terminu − godziny do oddania.
+- Gdy kilka pauz ma termin w tym samym (lub wcześniejszym) dniu, liczymy razem (np. 20 h 50 min + 19 h 20 min = 40 h 10 min),
+  bo każde oddanie jest osobnym ciągiem i oba muszą się zmieścić przed terminem.
+- Mały dopisek: oddanie dokleja się do odpoczynku ≥ 9 h (np. dobowego albo tygodniowego).
+- To samo w oknie ostrzeżenia z BJ.
