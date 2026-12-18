@@ -770,3 +770,20 @@ Co ma robić KierO:
   - termin obu oddań = najpóźniejszy start następnej pauzy (6 × 24 h po końcu ostatniej), jeśli jest wcześniejszy niż koniec 3. tygodnia.
 - Ostrzec, gdy nowa pauza tygodniowa zaczyna się mniej niż ok. 6 dni po poprzedniej
   (np. dwie pauzy w jednym tygodniu, 30 h odstępu) – „Pauzy za blisko siebie – sprawdź daty”.
+
+## BN. Zabezpieczenie przed kopiowaniem (18.12.2026) – NIE ROBIĆ TERAZ, do zrobienia przed premierą
+Zgłoszenie testera: aplikację wyodrębnioną z telefonu przeniósł przez OTG na inny telefon i działa z innym mailem.
+- Zakupy (9,99 / 19,99) już weryfikuje Google Play na każdym telefonie – kopia nie dostanie pełnej wersji za darmo.
+- Słabości: (1) aplikacja działa spoza Google Play; (2) okres próbny zapisany tylko w telefonie – reinstalacja / wyczyszczenie danych liczy próbę od nowa.
+- Do zrobienia:
+  1. Play Console → Integralność aplikacji → Automatyczna ochrona (bez kodu; kopia spoza Play pokaże „pobierz z Google Play”).
+  2. Próba powiązana z kontem Google (Play Integrity API / mały serwer) albo przynajmniej kopia zapasowa Androida dla license.json.
+  3. Zmiana kodu recenzenta przed publiczną premierą.
+
+## BO. Blokada aplikacji PIN-em (18.12.2026) – NIE ROBIĆ TERAZ, pomysł do omówienia
+- Na początku (pierwsze uruchomienie / Profil) ustawienie PIN-u (4 cyfry), bez odcisku palca.
+- Ekran PIN przy starcie aplikacji i po powrocie z tła; klawiatura numeryczna 0–9 na ekranie.
+- Profil: ustaw / zmień / wyłącz PIN (opcjonalny).
+- PIN zapisany jako skrót (hash z solą), nie jawnym tekstem.
+- Zapomniany PIN: do ustalenia (kod odzyskiwania pokazany przy ustawianiu albo „zresetuj aplikację” = utrata danych).
+- Opcjonalnie Android: ukrycie podglądu aplikacji na liście ostatnich aplikacji (FLAG_SECURE).
