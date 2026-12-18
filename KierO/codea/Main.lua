@@ -8867,6 +8867,37 @@ function K.drawRestWarn(x,top,w)
     end
 end
 K.wideFlows.restWarn=function(x,top,w) K.drawRestWarn(x,top,w) end
+-- Pełny opis pauzy: {tekst, kolor, rozmiar, pogrubienie}
+function K.restInfoLines(r)
+    local out={}
+    local red={255,120,120}
+    local range=os.date("%d.%m %H:%M",r.start).." – "..(r.finish and os.date("%d.%m %H:%M",r.finish) or T("trwa"))
+    out[#out+1]={range,white,14,true}
+    local k=K.restKind(r)
+    if not k then
+        local el=os.time()-r.start
+        out[#out+1]={T("Pauza trwa").." · "..K.hm(el),lime,13,true}
+        if el<45*K.H then
+            local goal=el<24*K.H and 24 or 45
+            out[#out+1]={TF("Do %d h brakuje: %s",goal,K.hm(goal*K.H-el)),white,13}
+        end
+        return out
+    end
+    out[#out+1]={T(K.restKindName[k]).." · "..K.hm(r.finish-r.start),k=="short" and red or muted,13}
+    if k=="reduced" then
+        if r.paid then
+            out[#out+1]={TF("Oddano ✓ %s",os.date("%d.%m.%Y",r.paid)),lime,13,true}
+        else
+            out[#out+1]={TF("Do oddania: %s jednym ciągiem",K.hm(K.restDebt(r))),orange,14,true}
+            local ls,_,pair=K.restLatestStart(r)
+            if pair then out[#out+1]={T("2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"),orange,12,true} end
+            out[#out+1]={TF("Zacznij oddawać najpóźniej: %s",K.restWhen(ls)),ls<os.time() and red or white,13,true}
+            out[#out+1]={TF("termin %s",K.restDeadlineText(r)),muted,12}
+            out[#out+1]={T("Oddanie doklej do odpoczynku min. 9 h."),muted,12}
+        end
+    end
+    return out
+end
 -- BT: opis pauzy dla dolnego pola dnia na Pulpicie.
 function K.restSumText(r)
     local k=K.restKind(r)
@@ -8996,19 +9027,22 @@ function K.drawRestCal(top)
         label("Brak pauzy w tym dniu",20,y-16,13,muted)
         y=y-28
     end
-    local room=math.max(0,math.floor((y-footer-53)/48))
-    for i=1,math.min(#list,room) do
-        local r=list[i]
-        local ry=y-46
-        box(18,ry,354,42,card,9)
-        local range=os.date("%d.%m %H:%M",r.start).." – "..(r.finish and os.date("%d.%m %H:%M",r.finish) or T("trwa"))
-        fitLabel(range,30,ry+23,13,white,true,200)
-        local k=K.restKind(r)
-        local sub=k and (T(K.restKindName[k]).." · "..K.hm(r.finish-r.start)) or T("Pauza trwa")
-        fitLabel(sub,30,ry+6,11,muted,false,320)
+    -- Pod kalendarzem pełna informacja o pauzie (jak w oknie pauzy); dotknięcie – edycja.
+    for _,r in ipairs(list) do
+        local lines=K.restInfoLines(r)
+        local ch=22+#lines*17
+        if y-ch-6<footer then break end
+        local cy=y-ch-6
+        box(18,cy,354,ch,ink,10)
+        local ly=y-26
+        for _,l in ipairs(lines) do
+            fitLabel(l[1],30,ly,l[3] or 13,l[2] or white,l[4],310)
+            ly=ly-17
+        end
+        label("›",350,cy+ch/2-10,20,muted,true)
         local rr=r
-        target(18,ry,354,42,function() K.restCtx={rest=rr} flow="restEdit" end)
-        y=y-48
+        target(18,cy,354,ch,function() K.restCtx={rest=rr} flow="restEdit" end)
+        y=cy-6
     end
     if y-53>=footer then K.restDayButton(18,y-49,354,c.selected) end
 end
