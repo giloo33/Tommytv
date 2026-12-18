@@ -857,3 +857,6 @@
 857|KierO ist gesperrt
 858|Zu viele Versuche – erneut in %d s
 859|PIN vergessen
+860|2 reduzierte in Folge – zusammen mit der nächsten Wochenruhezeit ausgleichen
+861|Stunde (0–23)
+862|Minuten (0–59)

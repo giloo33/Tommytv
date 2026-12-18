@@ -857,3 +857,6 @@
 857|KierO está bloqueado
 858|Demasiadas tentativas – tente em %d s
 859|Esqueci o PIN
+860|2 reduzidos seguidos – compense junto com o próximo repouso semanal
+861|Hora (0–23)
+862|Minutos (0–59)

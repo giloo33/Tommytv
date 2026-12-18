@@ -864,6 +864,9 @@ TR.en = {
     ["KierO jest zablokowane"] = "KierO is locked",
     ["Za dużo prób – spróbuj za %d s"] = "Too many attempts – try again in %d s",
     ["Nie pamiętam PIN-u"] = "I forgot my PIN",
+    ["2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"] = "2 reduced in a row – compensate together with the next weekly rest",
+    ["Godzina (0–23)"] = "Hour (0–23)",
+    ["Minuty (0–59)"] = "Minutes (0–59)",
 }
 
 -- ===== de =====
@@ -1727,6 +1730,9 @@ TR.de = {
     ["KierO jest zablokowane"] = "KierO ist gesperrt",
     ["Za dużo prób – spróbuj za %d s"] = "Zu viele Versuche – erneut in %d s",
     ["Nie pamiętam PIN-u"] = "PIN vergessen",
+    ["2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"] = "2 reduzierte in Folge – zusammen mit der nächsten Wochenruhezeit ausgleichen",
+    ["Godzina (0–23)"] = "Stunde (0–23)",
+    ["Minuty (0–59)"] = "Minuten (0–59)",
 }
 
 -- ===== fr =====
@@ -2590,6 +2596,9 @@ TR.fr = {
     ["KierO jest zablokowane"] = "KierO est verrouillé",
     ["Za dużo prób – spróbuj za %d s"] = "Trop d'essais – réessayez dans %d s",
     ["Nie pamiętam PIN-u"] = "J'ai oublié le PIN",
+    ["2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"] = "2 réduits d'affilée – compenser avec le prochain repos hebdomadaire",
+    ["Godzina (0–23)"] = "Heure (0–23)",
+    ["Minuty (0–59)"] = "Minutes (0–59)",
 }
 
 -- ===== es =====
@@ -3453,6 +3462,9 @@ TR.es = {
     ["KierO jest zablokowane"] = "KierO está bloqueado",
     ["Za dużo prób – spróbuj za %d s"] = "Demasiados intentos – reintenta en %d s",
     ["Nie pamiętam PIN-u"] = "Olvidé el PIN",
+    ["2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"] = "2 reducidos seguidos – compensa junto con el próximo descanso semanal",
+    ["Godzina (0–23)"] = "Hora (0–23)",
+    ["Minuty (0–59)"] = "Minutos (0–59)",
 }
 
 -- ===== pt =====
@@ -4316,6 +4328,9 @@ TR.pt = {
     ["KierO jest zablokowane"] = "KierO está bloqueado",
     ["Za dużo prób – spróbuj za %d s"] = "Demasiadas tentativas – tente em %d s",
     ["Nie pamiętam PIN-u"] = "Esqueci o PIN",
+    ["2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"] = "2 reduzidos seguidos – compense junto com o próximo repouso semanal",
+    ["Godzina (0–23)"] = "Hora (0–23)",
+    ["Minuty (0–59)"] = "Minutos (0–59)",
 }
 
 -- ===== it =====
@@ -5179,6 +5194,9 @@ TR.it = {
     ["KierO jest zablokowane"] = "KierO è bloccato",
     ["Za dużo prób – spróbuj za %d s"] = "Troppi tentativi – riprova tra %d s",
     ["Nie pamiętam PIN-u"] = "Ho dimenticato il PIN",
+    ["2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"] = "2 ridotti di fila – compensa insieme al prossimo riposo settimanale",
+    ["Godzina (0–23)"] = "Ora (0–23)",
+    ["Minuty (0–59)"] = "Minuti (0–59)",
 }
 
 -- ===== ro =====
@@ -6042,6 +6060,9 @@ TR.ro = {
     ["KierO jest zablokowane"] = "KierO este blocat",
     ["Za dużo prób – spróbuj za %d s"] = "Prea multe încercări – reîncearcă în %d s",
     ["Nie pamiętam PIN-u"] = "Am uitat PIN-ul",
+    ["2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"] = "2 reduse la rând – compensează împreună cu următoarea pauză săptămânală",
+    ["Godzina (0–23)"] = "Ora (0–23)",
+    ["Minuty (0–59)"] = "Minute (0–59)",
 }
 
 -- ===== lt =====
@@ -6905,6 +6926,9 @@ TR.lt = {
     ["KierO jest zablokowane"] = "KierO užrakinta",
     ["Za dużo prób – spróbuj za %d s"] = "Per daug bandymų – bandyk po %d s",
     ["Nie pamiętam PIN-u"] = "Pamiršau PIN",
+    ["2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"] = "2 sutrumpinti iš eilės – kompensuok kartu su kitu savaitiniu poilsiu",
+    ["Godzina (0–23)"] = "Valanda (0–23)",
+    ["Minuty (0–59)"] = "Minutės (0–59)",
 }
 
 -- ===== lv =====
@@ -7768,6 +7792,9 @@ TR.lv = {
     ["KierO jest zablokowane"] = "KierO ir bloķēts",
     ["Za dużo prób – spróbuj za %d s"] = "Pārāk daudz mēģinājumu – mēģini pēc %d s",
     ["Nie pamiętam PIN-u"] = "Aizmirsu PIN",
+    ["2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"] = "2 saīsinātas pēc kārtas – kompensē kopā ar nākamo iknedēļas atpūtu",
+    ["Godzina (0–23)"] = "Stunda (0–23)",
+    ["Minuty (0–59)"] = "Minūtes (0–59)",
 }
 
 -- ===== sr =====
@@ -8631,6 +8658,9 @@ TR.sr = {
     ["KierO jest zablokowane"] = "KierO je zaključan",
     ["Za dużo prób – spróbuj za %d s"] = "Previše pokušaja – pokušaj za %d s",
     ["Nie pamiętam PIN-u"] = "Zaboravio sam PIN",
+    ["2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"] = "2 skraćena zaredom – nadoknadi zajedno sa sledećim nedeljnim odmorom",
+    ["Godzina (0–23)"] = "Sat (0–23)",
+    ["Minuty (0–59)"] = "Minuti (0–59)",
 }
 
 -- ===== tr =====
@@ -9494,6 +9524,9 @@ TR.tr = {
     ["KierO jest zablokowane"] = "KierO kilitli",
     ["Za dużo prób – spróbuj za %d s"] = "Çok fazla deneme – %d sn sonra dene",
     ["Nie pamiętam PIN-u"] = "PIN'i unuttum",
+    ["2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"] = "Arka arkaya 2 kısaltılmış – sonraki haftalık molayla birlikte telafi et",
+    ["Godzina (0–23)"] = "Saat (0–23)",
+    ["Minuty (0–59)"] = "Dakika (0–59)",
 }
 
 -- ===== uk =====
@@ -10357,6 +10390,9 @@ TR.uk = {
     ["KierO jest zablokowane"] = "KierO заблоковано",
     ["Za dużo prób – spróbuj za %d s"] = "Забагато спроб – спробуй за %d с",
     ["Nie pamiętam PIN-u"] = "Я забув PIN",
+    ["2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"] = "2 скорочені поспіль – компенсуй разом з наступним тижневим відпочинком",
+    ["Godzina (0–23)"] = "Година (0–23)",
+    ["Minuty (0–59)"] = "Хвилини (0–59)",
 }
 
 -- ===== ru =====
@@ -11220,4 +11256,7 @@ TR.ru = {
     ["KierO jest zablokowane"] = "KierO заблокировано",
     ["Za dużo prób – spróbuj za %d s"] = "Слишком много попыток – попробуй через %d с",
     ["Nie pamiętam PIN-u"] = "Я забыл PIN",
+    ["2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"] = "2 сокращённых подряд – компенсируй вместе со следующим еженедельным отдыхом",
+    ["Godzina (0–23)"] = "Час (0–23)",
+    ["Minuty (0–59)"] = "Минуты (0–59)",
 }

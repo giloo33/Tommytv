@@ -857,3 +857,6 @@
 857|KierO užrakinta
 858|Per daug bandymų – bandyk po %d s
 859|Pamiršau PIN
+860|2 sutrumpinti iš eilės – kompensuok kartu su kitu savaitiniu poilsiu
+861|Valanda (0–23)
+862|Minutės (0–59)

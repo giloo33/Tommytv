@@ -857,3 +857,6 @@
 857|KierO ir bloķēts
 858|Pārāk daudz mēģinājumu – mēģini pēc %d s
 859|Aizmirsu PIN
+860|2 saīsinātas pēc kārtas – kompensē kopā ar nākamo iknedēļas atpūtu
+861|Stunda (0–23)
+862|Minūtes (0–59)

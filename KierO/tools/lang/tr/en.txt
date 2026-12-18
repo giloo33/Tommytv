@@ -857,3 +857,6 @@
 857|KierO is locked
 858|Too many attempts – try again in %d s
 859|I forgot my PIN
+860|2 reduced in a row – compensate together with the next weekly rest
+861|Hour (0–23)
+862|Minutes (0–59)

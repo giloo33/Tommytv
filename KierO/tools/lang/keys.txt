@@ -857,3 +857,6 @@
 857|KierO jest zablokowane
 858|Za dużo prób – spróbuj za %d s
 859|Nie pamiętam PIN-u
+860|2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową
+861|Godzina (0–23)
+862|Minuty (0–59)

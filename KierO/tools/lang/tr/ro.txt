@@ -857,3 +857,6 @@
 857|KierO este blocat
 858|Prea multe încercări – reîncearcă în %d s
 859|Am uitat PIN-ul
+860|2 reduse la rând – compensează împreună cu următoarea pauză săptămânală
+861|Ora (0–23)
+862|Minute (0–59)

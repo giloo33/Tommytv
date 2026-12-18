@@ -857,3 +857,6 @@
 857|KierO est verrouillé
 858|Trop d'essais – réessayez dans %d s
 859|J'ai oublié le PIN
+860|2 réduits d'affilée – compenser avec le prochain repos hebdomadaire
+861|Heure (0–23)
+862|Minutes (0–59)

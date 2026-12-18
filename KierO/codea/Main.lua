@@ -8560,7 +8560,11 @@ function K.drawRestEdit(x,top,w)
             label(TF("Oddano ✓ %s",os.date("%d.%m.%Y",r.paid)),x+16,y,14,lime,true)
         else
             fitLabel(TF("Do oddania: %s jednym ciągiem",K.hm(K.restDebt(r))),x+16,y,14,orange,true,w-32) y=y-20
-            fitLabel(TF("Zacznij oddawać najpóźniej: %s",K.restWhen((K.restLatestStart(r)))),x+16,y,13,white,true,w-32) y=y-20
+            local ls,_,pair=K.restLatestStart(r)
+            if pair then
+                fitLabel(T("2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"),x+16,y,12,orange,true,w-32) y=y-20
+            end
+            fitLabel(TF("Zacznij oddawać najpóźniej: %s",K.restWhen(ls)),x+16,y,13,ls<os.time() and {255,120,120} or white,true,w-32) y=y-20
             fitLabel(TF("termin %s",K.restDeadlineText(r)),x+16,y,13,muted,false,w-32) y=y-18
             fitLabel(T("Oddanie doklej do odpoczynku min. 9 h."),x+16,y,12,muted,false,w-32)
         end
@@ -8596,6 +8600,7 @@ end
 
 function K.drawRestTime(x,top,w)
     local c=K.restCtx
+    if K.drawInput(x,top,w) then return end
     local r=c.rest
     drawMonth(x,top,w,c.cal,T(c.field=="start" and "Początek pauzy" or "Koniec pauzy"),function(date)
         c.cal.selected=date
@@ -8603,17 +8608,27 @@ function K.drawRestTime(x,top,w)
     if c.cal.yearPick then return end
     local y=top-410
     label("Godzina",x+14,y+48,13,muted,true)
-    local function group(gx,value,minus,plus)
+    -- −/+ zmienia o 1; dotknięcie liczby – wpisanie z klawiatury.
+    local function group(gx,value,minus,plus,typed)
         button(gx,y,40,37,"−",card,minus)
         box(gx+44,y,52,37,card,8)
         local s=string.format("%02d",value)
         style.font("HelveticaNeue-Bold") style.fontSize(18)
         label(s,gx+70-textSize(s)/2,y+9,18,white,true)
+        target(gx+44,y,52,37,typed)
         button(gx+100,y,40,37,"+",card,plus)
     end
-    group(x+10,c.h,function() c.h=(c.h+23)%24 end,function() c.h=(c.h+1)%24 end)
+    local function ask(title,max,set)
+        K.ask(title,"",function(text)
+            local n=tonumber((text or ""):match("^%s*(%d+)%s*$") or "")
+            if n and n<=max then set(n) end
+        end)
+    end
+    group(x+10,c.h,function() c.h=(c.h+23)%24 end,function() c.h=(c.h+1)%24 end,
+        function() ask("Godzina (0–23)",23,function(n) c.h=n end) end)
     label(":",x+w/2-3,y+8,20,white,true)
-    group(x+w-150,c.m,function() c.m=(c.m+55)%60 end,function() c.m=(c.m+5)%60 end)
+    group(x+w-150,c.m,function() c.m=(c.m+59)%60 end,function() c.m=(c.m+1)%60 end,
+        function() ask("Minuty (0–59)",59,function(n) c.m=n end) end)
     if flowError then
         for i,line in ipairs(K.wrapText(T(flowError),w-28,13,3)) do
             label(line,x+14,y-14-i*18,13,{255,120,120},true)

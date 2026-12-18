@@ -880,3 +880,10 @@ Zasada: najpierw test na iPadzie (Codea), dopiero po akceptacji przenosimy na An
 - BO: PIN – Profil: „Language” na pół + „Włącz PIN / Wyłącz PIN”; Ustaw → Powtórz; blokada przy starcie
   i po ≥ 60 s w tle; 5 złych prób → 30 s przerwy; „Nie pamiętam PIN-u” → reset (2 potwierdzenia).
   PIN nie trafia do kopii zapasowej; przy przywracaniu kopii obecny PIN zostaje.
+
+## BV. Poprawki pauz (18.12.2026) – WPROWADZONE w Codea, czeka na test
+- Okno pauzy: przy 2 skróconych pod rząd pomarańczowa linia „2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową”;
+  „Zacznij oddawać najpóźniej” na czerwono, gdy godzina minęła.
+- Wybór godziny pauzy: −/+ zmienia o 1 (minuty też, wcześniej co 5); dotknięcie liczby → wpisanie z klawiatury.
+- Do decyzji: przełącznik w Profilu „Jeżdżę w transporcie międzynarodowym” (bez niego 2 skrócone pod rząd = „niedozwolone”).
+- Do sprawdzenia przed premierą: interpretacja terminu oddania przy 2 skróconych (ITD / kadry).

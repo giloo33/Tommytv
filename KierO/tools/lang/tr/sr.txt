@@ -857,3 +857,6 @@
 857|KierO je zaključan
 858|Previše pokušaja – pokušaj za %d s
 859|Zaboravio sam PIN
+860|2 skraćena zaredom – nadoknadi zajedno sa sledećim nedeljnim odmorom
+861|Sat (0–23)
+862|Minuti (0–59)
