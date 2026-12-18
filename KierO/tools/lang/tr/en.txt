@@ -804,3 +804,12 @@
 804|Start rest
 805|No rest on this day
 806|Day · %d.%m.%Y
+807|Start rest
+808|End rest
+809|Rests · %s
+810|When should this note be shown? You can tick several.
+811|Before the next trip
+812|At next app start
+813|On a chosen day
+814|Choose today or a later day.
+815|✓ Reminder saved

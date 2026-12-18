@@ -804,3 +804,12 @@
 804|Start pauzy
 805|Brak pauzy w tym dniu
 806|Dzień · %d.%m.%Y
+807|Rozpocznij pauzę
+808|Zakończ pauzę
+809|Pauzy · %s
+810|Kiedy pokazać tę notatkę? Możesz zaznaczyć kilka.
+811|Przed nową trasą
+812|Po następnym uruchomieniu
+813|Danego dnia
+814|Wybierz dzisiaj lub późniejszy dzień.
+815|✓ Zapisano przypomnienie

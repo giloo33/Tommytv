@@ -804,3 +804,12 @@
 804|Ruhezeit beginnen
 805|Keine Ruhezeit an diesem Tag
 806|Tag · %d.%m.%Y
+807|Ruhezeit beginnen
+808|Ruhezeit beenden
+809|Ruhezeiten · %s
+810|Wann soll diese Notiz angezeigt werden? Du kannst mehrere wählen.
+811|Vor der nächsten Tour
+812|Beim nächsten Start
+813|An einem gewählten Tag
+814|Wähle heute oder einen späteren Tag.
+815|✓ Erinnerung gespeichert

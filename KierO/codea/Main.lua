@@ -788,7 +788,7 @@ local function dashboardDay(date)
     selectEntryDay(date)
 end
 
-local function dashboardMonth(top,date,today,bonuses,advances,others,marked)
+local function dashboardMonth(top,date,today,bonuses,advances,others,marked,restMode)
     local t=os.date("*t",date)
     local offset=weekdayIndex(noon(t.year,t.month,1))-1
     local last=os.date("*t",noon(t.year,t.month+1,0)).day
@@ -805,7 +805,16 @@ local function dashboardMonth(top,date,today,bonuses,advances,others,marked)
         local x=18+col*51
         local y=top-309-(math.floor(index/7)+1)*step
         local h=step-4
-        local bg,fg=calendarRouteColors(current,today,true)
+        local bg,fg
+        local rests,ds,de
+        if restMode then
+            -- Widok pauz: dni pauzy jasnoczerwone, bez tras i wpisów.
+            rests,ds,de=K.restsOnDay(current)
+            if current==today then bg,fg=blue,routeWhite
+            elseif #rests>0 then bg,fg=K.restRed,white end
+        else
+            bg,fg=calendarRouteColors(current,today,true)
+        end
         if not bg then
             bg=col>=5 and orange or card
             fg=col>=5 and ink or white
@@ -814,8 +823,20 @@ local function dashboardMonth(top,date,today,bonuses,advances,others,marked)
         box(x,y,w,h,bg,6)
         label(day,x+5,y+(h-14)/2,12,fg,true)
         local cy=y+h/2
+        if restMode and #rests>0 then
+            local hasStart,hasEnd=false,false
+            for _,r in ipairs(rests) do
+                if r.start>=ds then hasStart=true end
+                if r.finish and r.finish<de then hasEnd=true end
+            end
+            local x1,x2=x+(day>=10 and 23 or 19),x+w-6
+            if not hasEnd then x2=x+w end
+            if hasStart then dot(x1+5,cy,K.restMark,10) x1=x1+8 end
+            if hasEnd then box(x2-3,cy-7,3,14,K.restMark,1.5) x2=x2-3 end
+            if x2>x1 then box(x1,cy-1.5,x2-x1,3,K.restMark,1.5) end
+        end
         -- Kreska zakończonej trasy: start ●─, środek ─, koniec ─┤, jeden dzień ●┤.
-        local role=K.finishedTripRole(current)
+        local role=not restMode and K.finishedTripRole(current)
         if role then
             local x1=x+(day>=10 and 23 or 19)
             local x2=x+w-6
@@ -831,6 +852,7 @@ local function dashboardMonth(top,date,today,bonuses,advances,others,marked)
         end
         -- Kropki wpisów w jednym rzędzie w prawym górnym rogu.
         local marks={}
+        if restMode then marked,bonuses,others,advances={},{},{},{} end
         if marked[current] then marks[#marks+1]="memo" end
         if bonuses[current] then marks[#marks+1]="★" end
         if others[current] then marks[#marks+1]="±" end
@@ -917,6 +939,9 @@ function K.dashCalendar(top)
     local chosen=dayDate(selected)
     local t=os.date("*t",chosen)
     if monthView then heading=T(months[t.month]).." "..t.year end
+    -- Czwarty widok Pulpitu: kalendarz pauz (tylko kierowca).
+    if K.isEmployer() then K.dashRests=nil end
+    if monthView and K.dashRests then heading=TF("Pauzy · %s",T(months[t.month])) end
     local nowT=os.date("*t")
     local away=monthView and (t.month~=nowT.month or t.year~=nowT.year) or (not monthView and weekOffset~=0)
     local headW=182
@@ -929,7 +954,10 @@ function K.dashCalendar(top)
     end
     label(heading,18,top-280,titleSize,white,true)
     target(18,top-(monthView and 286 or 312),headW+4,monthView and 44 or 60,function()
-        if monthView then
+        if monthView and not K.dashRests and not K.isEmployer() then
+            K.dashRests=true
+        elseif monthView then
+            K.dashRests=nil
             monthView=false
         elseif activeTrip and not activeTrip.routeWeek then
             activeTrip.routeWeek=true
@@ -985,7 +1013,7 @@ function K.dashCalendar(top)
     end
     for _,trip in ipairs(K.allTrips()) do collectMarkers(trip) end
     if monthView then
-        dashboardMonth(top,chosen,today,bonusCounts,advanceCounts,otherDays,memoDates)
+        dashboardMonth(top,chosen,today,bonusCounts,advanceCounts,otherDays,memoDates,K.dashRests)
         drawDailyNotes(top)
         return
     end
@@ -1564,7 +1592,7 @@ local function drawCostSign(x,top,w)
     centeredButton(x+10,y-50,w-20,"Wróć",card,returnFromEntryForm)
 end
 
-local function entryButtons(x,y,w,chooseDate)
+local function entryButtons(x,y,w,chooseDate,gap)
     local half = (w-28)/2
     for i,kind in ipairs({bonusKind,advanceKind}) do
         local bx = x+10+(i-1)*(half+8)
@@ -1578,7 +1606,7 @@ local function entryButtons(x,y,w,chooseDate)
         centeredButton(x+18+half,y-51,half,"Notatka",blue,function() flow="noteDate" end)
         return
     end
-    centeredButton(x+10,y-51,w-20,"Dodatkowe koszty",green,function()
+    centeredButton(x+10,y-51-(gap or 0),w-20,"Dodatkowe koszty",green,function()
         flow=chooseDate and "costDate" or "costSign"
     end)
 end
@@ -1711,7 +1739,10 @@ local function dayActions(x,y,w)
         centeredButton(x+10,y,w-20,"Wróć",card,backToEntries)
         return
     end
-    entryButtons(x,y,w,false)
+    -- Rozpocznij / Zakończ pauzę zaraz pod Bonus / Zaliczka (zapis do Kalendarza pauz).
+    local restRow=not historicalDraft() and not K.isEmployer() and entryDraft.selected<=todayNoon()
+    entryButtons(x,y,w,false,restRow and 51 or 0)
+    if restRow then K.restDayButton(x+10,y-51,w-20,entryDraft.selected) y=y-51 end
     y=y-102
     if not historicalDraft() then
         centeredButton(x+10,y,w-20,"Dodaj notatkę",blue,function()
@@ -1720,8 +1751,6 @@ local function dayActions(x,y,w)
             beginNote(date)
         end)
         y=y-51
-        -- BI: start / koniec pauzy tygodniowej z okna dnia (widać je tylko w Kalendarzu pauz).
-        if K.restDayButton(x+10,y,w-20,entryDraft.selected) then y=y-51 end
     end
     centeredButton(x+10,y,w-20,"Wróć",card,backToEntries)
 end
@@ -4939,28 +4968,92 @@ end
 
 -- Formularz notatki: zamknięcie, wykrycie zmian i zapis (też z pytania Odrzuć / Zapisz / Wróć).
 -- Okno po zapisie nowej notatki: dodać do listy „Przed wyjazdem”?
+function K.remIds()
+    local v=storage.project["kiero-remind"]
+    return type(v)=="table" and v or {}
+end
+function K.setRemIds(v)
+    storage.project["kiero-remind"]=v
+    storage.project:flush()
+end
+-- Okno po zapisie nowej notatki (kierowca): kiedy ją pokazać? (można zaznaczyć kilka)
 function K.drawBeforeAsk(top)
     hits={}
-    local function no() K.beforeAsk=nil end
+    local st=K.noteAsk
+    if not st or st.id~=K.beforeAsk then
+        local t=os.date("*t",todayNoon()+86400)
+        st={id=K.beforeAsk,cal={year=t.year,month=t.month,selected=noon(t.year,t.month,t.day),plain=true}}
+        K.noteAsk=st
+    end
+    local function no() K.beforeAsk,K.noteAsk=nil,nil end
     K.overlayBegin()
     style.fill(0,0,0,155)
     rect(0,0,390,designHeight)
-    local py=top-400
-    box(18,py,354,166,ink)
-    label("Przed wyjazdem",34,py+130,19,white,true)
-    local nh=K.noticeBox(30,py+118,330,T("Dodać tę notatkę do listy „Przed wyjazdem”? Przypomnimy Ci o niej przed następną trasą."))
+    local h=st.day and 650 or 330
+    local py=math.max(20,top-40-h)
+    local ty=py+h
+    box(18,py,354,h,ink)
+    label("Przypomnienie",34,ty-38,19,white,true)
+    K.noticeBox(30,ty-50,330,T("Kiedy pokazać tę notatkę? Możesz zaznaczyć kilka."))
+    local y=ty-106
+    local opts={{"before","Przed nową trasą"},{"launch","Po następnym uruchomieniu"},{"day","Danego dnia"}}
+    for _,o in ipairs(opts) do
+        local key=o[1]
+        K.checkCircle(42,y-22,st[key])
+        local name=T(o[2])
+        if key=="day" and st.day then name=name.." · "..os.date("%d.%m.%Y",st.cal.selected) end
+        fitLabel(name,62,y-29,15,white,true,290)
+        target(30,y-44,330,44,function() st[key]=not st[key] st.err=nil end)
+        y=y-48
+    end
+    if st.day then
+        drawMonth(26,y+40,338,st.cal,"",function(date) st.cal.selected=date st.err=nil end)
+        y=y-(st.cal.yearPick and 330 or 290)
+    end
+    if st.err then label(st.err,34,py+66,13,{255,120,120},true) end
     local half=(330-10)/2
-    centeredButton(30,py+15,half,"Nie, tylko notatka",card,no)
-    centeredButton(40+half,py+15,half,"Tak, dodaj",blue,function()
-        local ids=K.beforeIds()
-        local has=false
-        for _,id in ipairs(ids) do if id==K.beforeAsk then has=true end end
-        if not has then ids[#ids+1]=K.beforeAsk end
-        K.setBefore(ids)
-        K.beforeAsk=nil
-        K.toast={text="✓ Dodano do „Przed wyjazdem”"}
+    centeredButton(30,py+15,half,"Pomiń",card,no)
+    local any=st.before or st.launch or st.day
+    centeredButton(40+half,py+15,half,"Zapisz",any and blue or card,function()
+        if not any then no() return end
+        if st.day and st.cal.selected<todayNoon() then st.err=T("Wybierz dzisiaj lub późniejszy dzień.") return end
+        local id=st.id
+        if st.before then
+            local ids=K.beforeIds()
+            local has=false
+            for _,v in ipairs(ids) do if v==id then has=true end end
+            if not has then ids[#ids+1]=id end
+            K.setBefore(ids)
+        end
+        if st.launch or st.day then
+            local list=K.remIds()
+            if st.launch then list[#list+1]={id=id} end
+            if st.day then list[#list+1]={id=id,at=st.cal.selected} end
+            K.setRemIds(list)
+        end
+        no()
+        K.toast={text="✓ Zapisano przypomnienie"}
     end)
     K.overlayEnd(no)
+end
+-- Przy uruchomieniu (kierowca): notatki „po następnym uruchomieniu” i „danego dnia” (gdy dzień nadszedł).
+function K.openDriverRemind()
+    flow=nil
+    local byId={}
+    for _,item in ipairs(memos) do if item.id then byId[item.id]=item end end
+    local today=todayNoon()
+    local list,seen,keep={},{},{}
+    for _,e in ipairs(K.remIds()) do
+        local item=byId[e.id]
+        if item then
+            keep[#keep+1]=e
+            if (not e.at or e.at<=today) and not seen[e.id] then seen[e.id]=true list[#list+1]=item end
+        end
+    end
+    if #keep~=#K.remIds() then K.setRemIds(keep) end
+    if #list==0 then return end
+    K.firmRem={list=list,sel=#list==1 and list[1] or nil,scroll={offset=0},driver=true}
+    flow="firmRemind"
 end
 -- AX: wersja aplikacji (plik version.txt dokładany przy budowaniu).
 K.authorEmail="tom.ortyl@icloud.com"
@@ -5107,7 +5200,14 @@ end
 function K.firmRemDone(item,remove)
     local r=K.firmRem
     for i,it in ipairs(r.list) do if it==item then table.remove(r.list,i) break end end
-    if remove then
+    if remove and r.driver then
+        -- Usuwamy tylko przypomnienia, które już nadeszły (te na późniejszy dzień zostają).
+        local today,keep=todayNoon(),{}
+        for _,e in ipairs(K.remIds()) do
+            if not (e.id==item.id and (not e.at or e.at<=today)) then keep[#keep+1]=e end
+        end
+        K.setRemIds(keep)
+    elseif remove then
         local ids={}
         for _,id in ipairs(K.firmRemindIds()) do if id~=item.id then ids[#ids+1]=id end end
         K.setFirmRemind(ids)
@@ -8369,13 +8469,13 @@ function K.restDayButton(x,y,w,date)
     if K.isEmployer() or date>todayNoon() then return false end
     local on=K.restOngoing()
     if on then
-        centeredButton(x,y,w,"Koniec pauzy",K.restMark,function()
+        centeredButton(x,y,w,"Zakończ pauzę",K.restMark,function()
             K.restOpenTime(on,"finish")
             local st=os.date("*t",on.start)
             if date>=noon(st.year,st.month,st.day) then K.restPresetDay(date) end
         end)
     else
-        centeredButton(x,y,w,"Start pauzy",K.restMark,function()
+        centeredButton(x,y,w,"Rozpocznij pauzę",K.restMark,function()
             K.restOpenTime({id=os.time()},"start",true)
             K.restPresetDay(date)
         end)
@@ -8703,7 +8803,7 @@ function draw()
     -- Przy uruchomieniu: kończąca się ważność dokumentów kierowcy.
     if K.idLaunch and (screen=="Pulpit" or screen=="Pulpit firmy") and not flow and not welcome and not menu and not profile.helloPending then
         K.idLaunch=nil
-        if not K.isEmployer() then K.idWarnChain({},function() K.carWarnChain({},function() end) end)
+        if not K.isEmployer() then K.idWarnChain({},function() K.carWarnChain({},K.openDriverRemind) end)
         else K.cardWarnChain({},function() K.carWarnChain({},K.openFirmRemind) end) end
     end
     -- Przy uruchomieniu między trasami: notatki „Przed wyjazdem”.

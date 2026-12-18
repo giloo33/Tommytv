@@ -804,3 +804,12 @@
 804|Início do repouso
 805|Sem repouso neste dia
 806|Dia · %d.%m.%Y
+807|Iniciar repouso
+808|Terminar repouso
+809|Repousos · %s
+810|Quando mostrar esta nota? Pode marcar várias.
+811|Antes da próxima viagem
+812|No próximo arranque
+813|Num dia escolhido
+814|Escolha hoje ou um dia posterior.
+815|✓ Lembrete guardado

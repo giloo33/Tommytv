@@ -804,3 +804,12 @@
 804|Početak odmora
 805|Nema odmora tog dana
 806|Dan · %d.%m.%Y
+807|Započni odmor
+808|Završi odmor
+809|Odmori · %s
+810|Kada prikazati ovu belešku? Možeš označiti više.
+811|Pre sledeće ture
+812|Pri sledećem pokretanju
+813|Određenog dana
+814|Izaberi danas ili kasniji dan.
+815|✓ Podsetnik sačuvan

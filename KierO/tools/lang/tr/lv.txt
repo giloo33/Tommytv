@@ -804,3 +804,12 @@
 804|Atpūtas sākums
 805|Šajā dienā atpūtas nav
 806|Diena · %d.%m.%Y
+807|Sākt atpūtu
+808|Beigt atpūtu
+809|Atpūta · %s
+810|Kad rādīt šo piezīmi? Vari atzīmēt vairākas.
+811|Pirms nākamā reisa
+812|Nākamajā palaišanā
+813|Izvēlētajā dienā
+814|Izvēlies šodienu vai vēlāku dienu.
+815|✓ Atgādinājums saglabāts

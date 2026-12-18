@@ -811,6 +811,15 @@ TR.en = {
     ["Start pauzy"] = "Start rest",
     ["Brak pauzy w tym dniu"] = "No rest on this day",
     ["Dzień · %d.%m.%Y"] = "Day · %d.%m.%Y",
+    ["Rozpocznij pauzę"] = "Start rest",
+    ["Zakończ pauzę"] = "End rest",
+    ["Pauzy · %s"] = "Rests · %s",
+    ["Kiedy pokazać tę notatkę? Możesz zaznaczyć kilka."] = "When should this note be shown? You can tick several.",
+    ["Przed nową trasą"] = "Before the next trip",
+    ["Po następnym uruchomieniu"] = "At next app start",
+    ["Danego dnia"] = "On a chosen day",
+    ["Wybierz dzisiaj lub późniejszy dzień."] = "Choose today or a later day.",
+    ["✓ Zapisano przypomnienie"] = "✓ Reminder saved",
 }
 
 -- ===== de =====
@@ -1621,6 +1630,15 @@ TR.de = {
     ["Start pauzy"] = "Ruhezeit beginnen",
     ["Brak pauzy w tym dniu"] = "Keine Ruhezeit an diesem Tag",
     ["Dzień · %d.%m.%Y"] = "Tag · %d.%m.%Y",
+    ["Rozpocznij pauzę"] = "Ruhezeit beginnen",
+    ["Zakończ pauzę"] = "Ruhezeit beenden",
+    ["Pauzy · %s"] = "Ruhezeiten · %s",
+    ["Kiedy pokazać tę notatkę? Możesz zaznaczyć kilka."] = "Wann soll diese Notiz angezeigt werden? Du kannst mehrere wählen.",
+    ["Przed nową trasą"] = "Vor der nächsten Tour",
+    ["Po następnym uruchomieniu"] = "Beim nächsten Start",
+    ["Danego dnia"] = "An einem gewählten Tag",
+    ["Wybierz dzisiaj lub późniejszy dzień."] = "Wähle heute oder einen späteren Tag.",
+    ["✓ Zapisano przypomnienie"] = "✓ Erinnerung gespeichert",
 }
 
 -- ===== fr =====
@@ -2431,6 +2449,15 @@ TR.fr = {
     ["Start pauzy"] = "Début du repos",
     ["Brak pauzy w tym dniu"] = "Aucun repos ce jour-là",
     ["Dzień · %d.%m.%Y"] = "Jour · %d.%m.%Y",
+    ["Rozpocznij pauzę"] = "Commencer le repos",
+    ["Zakończ pauzę"] = "Terminer le repos",
+    ["Pauzy · %s"] = "Repos · %s",
+    ["Kiedy pokazać tę notatkę? Możesz zaznaczyć kilka."] = "Quand afficher cette note ? Vous pouvez en cocher plusieurs.",
+    ["Przed nową trasą"] = "Avant le prochain trajet",
+    ["Po następnym uruchomieniu"] = "Au prochain démarrage",
+    ["Danego dnia"] = "Un jour choisi",
+    ["Wybierz dzisiaj lub późniejszy dzień."] = "Choisissez aujourd'hui ou un jour ultérieur.",
+    ["✓ Zapisano przypomnienie"] = "✓ Rappel enregistré",
 }
 
 -- ===== es =====
@@ -3241,6 +3268,15 @@ TR.es = {
     ["Start pauzy"] = "Inicio del descanso",
     ["Brak pauzy w tym dniu"] = "Sin descanso este día",
     ["Dzień · %d.%m.%Y"] = "Día · %d.%m.%Y",
+    ["Rozpocznij pauzę"] = "Iniciar descanso",
+    ["Zakończ pauzę"] = "Terminar descanso",
+    ["Pauzy · %s"] = "Descansos · %s",
+    ["Kiedy pokazać tę notatkę? Możesz zaznaczyć kilka."] = "¿Cuándo mostrar esta nota? Puedes marcar varias.",
+    ["Przed nową trasą"] = "Antes de la próxima ruta",
+    ["Po następnym uruchomieniu"] = "Al próximo inicio",
+    ["Danego dnia"] = "Un día elegido",
+    ["Wybierz dzisiaj lub późniejszy dzień."] = "Elige hoy o un día posterior.",
+    ["✓ Zapisano przypomnienie"] = "✓ Recordatorio guardado",
 }
 
 -- ===== pt =====
@@ -4051,6 +4087,15 @@ TR.pt = {
     ["Start pauzy"] = "Início do repouso",
     ["Brak pauzy w tym dniu"] = "Sem repouso neste dia",
     ["Dzień · %d.%m.%Y"] = "Dia · %d.%m.%Y",
+    ["Rozpocznij pauzę"] = "Iniciar repouso",
+    ["Zakończ pauzę"] = "Terminar repouso",
+    ["Pauzy · %s"] = "Repousos · %s",
+    ["Kiedy pokazać tę notatkę? Możesz zaznaczyć kilka."] = "Quando mostrar esta nota? Pode marcar várias.",
+    ["Przed nową trasą"] = "Antes da próxima viagem",
+    ["Po następnym uruchomieniu"] = "No próximo arranque",
+    ["Danego dnia"] = "Num dia escolhido",
+    ["Wybierz dzisiaj lub późniejszy dzień."] = "Escolha hoje ou um dia posterior.",
+    ["✓ Zapisano przypomnienie"] = "✓ Lembrete guardado",
 }
 
 -- ===== it =====
@@ -4861,6 +4906,15 @@ TR.it = {
     ["Start pauzy"] = "Inizio riposo",
     ["Brak pauzy w tym dniu"] = "Nessun riposo in questo giorno",
     ["Dzień · %d.%m.%Y"] = "Giorno · %d.%m.%Y",
+    ["Rozpocznij pauzę"] = "Inizia riposo",
+    ["Zakończ pauzę"] = "Termina riposo",
+    ["Pauzy · %s"] = "Riposi · %s",
+    ["Kiedy pokazać tę notatkę? Możesz zaznaczyć kilka."] = "Quando mostrare questa nota? Puoi selezionarne più di una.",
+    ["Przed nową trasą"] = "Prima del prossimo viaggio",
+    ["Po następnym uruchomieniu"] = "Al prossimo avvio",
+    ["Danego dnia"] = "In un giorno scelto",
+    ["Wybierz dzisiaj lub późniejszy dzień."] = "Scegli oggi o un giorno successivo.",
+    ["✓ Zapisano przypomnienie"] = "✓ Promemoria salvato",
 }
 
 -- ===== ro =====
@@ -5671,6 +5725,15 @@ TR.ro = {
     ["Start pauzy"] = "Început pauză",
     ["Brak pauzy w tym dniu"] = "Nicio pauză în această zi",
     ["Dzień · %d.%m.%Y"] = "Ziua · %d.%m.%Y",
+    ["Rozpocznij pauzę"] = "Începe pauza",
+    ["Zakończ pauzę"] = "Încheie pauza",
+    ["Pauzy · %s"] = "Pauze · %s",
+    ["Kiedy pokazać tę notatkę? Możesz zaznaczyć kilka."] = "Când să afișăm această notiță? Poți bifa mai multe.",
+    ["Przed nową trasą"] = "Înainte de următoarea cursă",
+    ["Po następnym uruchomieniu"] = "La următoarea pornire",
+    ["Danego dnia"] = "Într-o zi aleasă",
+    ["Wybierz dzisiaj lub późniejszy dzień."] = "Alege azi sau o zi ulterioară.",
+    ["✓ Zapisano przypomnienie"] = "✓ Memento salvat",
 }
 
 -- ===== lt =====
@@ -6481,6 +6544,15 @@ TR.lt = {
     ["Start pauzy"] = "Poilsio pradžia",
     ["Brak pauzy w tym dniu"] = "Šią dieną poilsio nėra",
     ["Dzień · %d.%m.%Y"] = "Diena · %d.%m.%Y",
+    ["Rozpocznij pauzę"] = "Pradėti poilsį",
+    ["Zakończ pauzę"] = "Baigti poilsį",
+    ["Pauzy · %s"] = "Poilsis · %s",
+    ["Kiedy pokazać tę notatkę? Możesz zaznaczyć kilka."] = "Kada rodyti šį užrašą? Galite pažymėti kelis.",
+    ["Przed nową trasą"] = "Prieš kitą reisą",
+    ["Po następnym uruchomieniu"] = "Kitą kartą paleidus",
+    ["Danego dnia"] = "Pasirinktą dieną",
+    ["Wybierz dzisiaj lub późniejszy dzień."] = "Pasirinkite šiandien arba vėlesnę dieną.",
+    ["✓ Zapisano przypomnienie"] = "✓ Priminimas išsaugotas",
 }
 
 -- ===== lv =====
@@ -7291,6 +7363,15 @@ TR.lv = {
     ["Start pauzy"] = "Atpūtas sākums",
     ["Brak pauzy w tym dniu"] = "Šajā dienā atpūtas nav",
     ["Dzień · %d.%m.%Y"] = "Diena · %d.%m.%Y",
+    ["Rozpocznij pauzę"] = "Sākt atpūtu",
+    ["Zakończ pauzę"] = "Beigt atpūtu",
+    ["Pauzy · %s"] = "Atpūta · %s",
+    ["Kiedy pokazać tę notatkę? Możesz zaznaczyć kilka."] = "Kad rādīt šo piezīmi? Vari atzīmēt vairākas.",
+    ["Przed nową trasą"] = "Pirms nākamā reisa",
+    ["Po następnym uruchomieniu"] = "Nākamajā palaišanā",
+    ["Danego dnia"] = "Izvēlētajā dienā",
+    ["Wybierz dzisiaj lub późniejszy dzień."] = "Izvēlies šodienu vai vēlāku dienu.",
+    ["✓ Zapisano przypomnienie"] = "✓ Atgādinājums saglabāts",
 }
 
 -- ===== sr =====
@@ -8101,6 +8182,15 @@ TR.sr = {
     ["Start pauzy"] = "Početak odmora",
     ["Brak pauzy w tym dniu"] = "Nema odmora tog dana",
     ["Dzień · %d.%m.%Y"] = "Dan · %d.%m.%Y",
+    ["Rozpocznij pauzę"] = "Započni odmor",
+    ["Zakończ pauzę"] = "Završi odmor",
+    ["Pauzy · %s"] = "Odmori · %s",
+    ["Kiedy pokazać tę notatkę? Możesz zaznaczyć kilka."] = "Kada prikazati ovu belešku? Možeš označiti više.",
+    ["Przed nową trasą"] = "Pre sledeće ture",
+    ["Po następnym uruchomieniu"] = "Pri sledećem pokretanju",
+    ["Danego dnia"] = "Određenog dana",
+    ["Wybierz dzisiaj lub późniejszy dzień."] = "Izaberi danas ili kasniji dan.",
+    ["✓ Zapisano przypomnienie"] = "✓ Podsetnik sačuvan",
 }
 
 -- ===== tr =====
@@ -8911,6 +9001,15 @@ TR.tr = {
     ["Start pauzy"] = "Mola başlangıcı",
     ["Brak pauzy w tym dniu"] = "Bu gün mola yok",
     ["Dzień · %d.%m.%Y"] = "Gün · %d.%m.%Y",
+    ["Rozpocznij pauzę"] = "Molayı başlat",
+    ["Zakończ pauzę"] = "Molayı bitir",
+    ["Pauzy · %s"] = "Molalar · %s",
+    ["Kiedy pokazać tę notatkę? Możesz zaznaczyć kilka."] = "Bu not ne zaman gösterilsin? Birden fazla seçebilirsin.",
+    ["Przed nową trasą"] = "Sonraki seferden önce",
+    ["Po następnym uruchomieniu"] = "Bir sonraki açılışta",
+    ["Danego dnia"] = "Seçilen günde",
+    ["Wybierz dzisiaj lub późniejszy dzień."] = "Bugünü veya daha sonraki bir günü seç.",
+    ["✓ Zapisano przypomnienie"] = "✓ Hatırlatıcı kaydedildi",
 }
 
 -- ===== uk =====
@@ -9721,6 +9820,15 @@ TR.uk = {
     ["Start pauzy"] = "Початок відпочинку",
     ["Brak pauzy w tym dniu"] = "Цього дня відпочинку немає",
     ["Dzień · %d.%m.%Y"] = "День · %d.%m.%Y",
+    ["Rozpocznij pauzę"] = "Почати відпочинок",
+    ["Zakończ pauzę"] = "Завершити відпочинок",
+    ["Pauzy · %s"] = "Відпочинок · %s",
+    ["Kiedy pokazać tę notatkę? Możesz zaznaczyć kilka."] = "Коли показати цю нотатку? Можна позначити кілька.",
+    ["Przed nową trasą"] = "Перед наступним рейсом",
+    ["Po następnym uruchomieniu"] = "Під час наступного запуску",
+    ["Danego dnia"] = "У вибраний день",
+    ["Wybierz dzisiaj lub późniejszy dzień."] = "Виберіть сьогодні або пізніший день.",
+    ["✓ Zapisano przypomnienie"] = "✓ Нагадування збережено",
 }
 
 -- ===== ru =====
@@ -10531,4 +10639,13 @@ TR.ru = {
     ["Start pauzy"] = "Начало отдыха",
     ["Brak pauzy w tym dniu"] = "В этот день отдыха нет",
     ["Dzień · %d.%m.%Y"] = "День · %d.%m.%Y",
+    ["Rozpocznij pauzę"] = "Начать отдых",
+    ["Zakończ pauzę"] = "Завершить отдых",
+    ["Pauzy · %s"] = "Отдых · %s",
+    ["Kiedy pokazać tę notatkę? Możesz zaznaczyć kilka."] = "Когда показать эту заметку? Можно отметить несколько.",
+    ["Przed nową trasą"] = "Перед следующим рейсом",
+    ["Po następnym uruchomieniu"] = "При следующем запуске",
+    ["Danego dnia"] = "В выбранный день",
+    ["Wybierz dzisiaj lub późniejszy dzień."] = "Выберите сегодня или более поздний день.",
+    ["✓ Zapisano przypomnienie"] = "✓ Напоминание сохранено",
 }

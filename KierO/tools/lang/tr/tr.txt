@@ -804,3 +804,12 @@
 804|Mola başlangıcı
 805|Bu gün mola yok
 806|Gün · %d.%m.%Y
+807|Molayı başlat
+808|Molayı bitir
+809|Molalar · %s
+810|Bu not ne zaman gösterilsin? Birden fazla seçebilirsin.
+811|Sonraki seferden önce
+812|Bir sonraki açılışta
+813|Seçilen günde
+814|Bugünü veya daha sonraki bir günü seç.
+815|✓ Hatırlatıcı kaydedildi

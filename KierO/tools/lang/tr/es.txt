@@ -804,3 +804,12 @@
 804|Inicio del descanso
 805|Sin descanso este día
 806|Día · %d.%m.%Y
+807|Iniciar descanso
+808|Terminar descanso
+809|Descansos · %s
+810|¿Cuándo mostrar esta nota? Puedes marcar varias.
+811|Antes de la próxima ruta
+812|Al próximo inicio
+813|Un día elegido
+814|Elige hoy o un día posterior.
+815|✓ Recordatorio guardado

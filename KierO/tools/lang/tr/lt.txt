@@ -804,3 +804,12 @@
 804|Poilsio pradžia
 805|Šią dieną poilsio nėra
 806|Diena · %d.%m.%Y
+807|Pradėti poilsį
+808|Baigti poilsį
+809|Poilsis · %s
+810|Kada rodyti šį užrašą? Galite pažymėti kelis.
+811|Prieš kitą reisą
+812|Kitą kartą paleidus
+813|Pasirinktą dieną
+814|Pasirinkite šiandien arba vėlesnę dieną.
+815|✓ Priminimas išsaugotas

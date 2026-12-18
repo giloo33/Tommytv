@@ -804,3 +804,12 @@
 804|Început pauză
 805|Nicio pauză în această zi
 806|Ziua · %d.%m.%Y
+807|Începe pauza
+808|Încheie pauza
+809|Pauze · %s
+810|Când să afișăm această notiță? Poți bifa mai multe.
+811|Înainte de următoarea cursă
+812|La următoarea pornire
+813|Într-o zi aleasă
+814|Alege azi sau o zi ulterioară.
+815|✓ Memento salvat

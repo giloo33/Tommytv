@@ -804,3 +804,12 @@
 804|Début du repos
 805|Aucun repos ce jour-là
 806|Jour · %d.%m.%Y
+807|Commencer le repos
+808|Terminer le repos
+809|Repos · %s
+810|Quand afficher cette note ? Vous pouvez en cocher plusieurs.
+811|Avant le prochain trajet
+812|Au prochain démarrage
+813|Un jour choisi
+814|Choisissez aujourd'hui ou un jour ultérieur.
+815|✓ Rappel enregistré

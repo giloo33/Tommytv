@@ -803,6 +803,7 @@ Zasada: najpierw test na iPadzie (Codea), dopiero po akceptacji przenosimy na An
    - BE wybór roku w kalendarzach dat ważności (zgłoszenie testera)
    - BG ekran Pauzy tygodniowe, BH zwijane menu z sekcją TACHOGRAF
    - BI Kalendarz pauz + Start/Koniec pauzy w oknie dnia
+   - BQ 4. widok kalendarza na Pulpicie (pauzy), BR notatki – kiedy pokazać
    - BL naprawa klawiatury (Nazwa firmy), „Pulpit” zawsze widoczny w menu
    - jeden plik językowy Lang_all.lua (tylko Codea)
 2. Zapisane, czekają na „wprowadź” (nic nie robić bez zgody):
@@ -811,3 +812,16 @@ Zasada: najpierw test na iPadzie (Codea), dopiero po akceptacji przenosimy na An
    - BP CMR jako JPG albo PDF (pytanie: czy Załadunek/Rozładunek też)
    - BO blokada PIN (do decyzji: kod odzyskiwania czy reset)
    - BN zabezpieczenie przed kopiowaniem – przed premierą płatnej wersji
+
+## BQ. Pulpit – 4. widok kalendarza: pauzy (18.12.2026) – WPROWADZONE w Codea, czeka na test
+- Dotknięcie nagłówka kalendarza na Pulpicie: tydzień → (tydzień trasy) → miesiąc → „Pauzy · Miesiąc” → tydzień.
+- Widok pauz: dni pauzy jasnoczerwone, start ●, koniec ┤ (ciemnoniebieskie), bez tras i wpisów. Tylko kierowca.
+- Okno dnia: „Rozpocznij pauzę” / „Zakończ pauzę” zaraz pod Bonus / Zaliczka (zapis do Kalendarza pauz).
+  Te same nazwy w ekranie Kalendarz pauz.
+
+## BR. Notatki – kiedy pokazać (18.12.2026) – WPROWADZONE w Codea, czeka na test
+- Po zapisaniu nowej notatki (kierowca) okno „Przypomnienie” z ptaszkami (można kilka):
+  ☐ Przed nową trasą  ☐ Po następnym uruchomieniu  ☐ Danego dnia (+ kalendarz)  → Pomiń / Zapisz.
+- „Po następnym uruchomieniu” i „Danego dnia” – okno Przypomnienia przy starcie aplikacji
+  (Usuń przypomnienie / Ignoruj = pokaże się znowu). „Danego dnia” pojawia się od wybranego dnia.
+- Zapis: storage „kiero-remind” = lista {id, at}.
