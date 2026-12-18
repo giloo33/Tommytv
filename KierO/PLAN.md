@@ -751,3 +751,8 @@ Pytania:
   bo każde oddanie jest osobnym ciągiem i oba muszą się zmieścić przed terminem.
 - Mały dopisek: oddanie dokleja się do odpoczynku ≥ 9 h (np. dobowego albo tygodniowego).
 - To samo w oknie ostrzeżenia z BJ.
+
+## BL. Poprawki iPad (18.12.2026) – WPROWADZONE
+- Błąd Codea przy „Nazwa firmy” (Main.lua: keyboard.atTop – pole tylko w LÖVE): ustawiane przez pcall.
+- Menu kierowcy: „Pulpit” zawsze widoczny, także gdy sekcja TRASA I ROZLICZENIA jest zwinięta.
+- Zakupy Google Play działają tylko w wersji Android (LOVE_LICENSE); w Codea ich nie ma – pod Apple podepniemy później.

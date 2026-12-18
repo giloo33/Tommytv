@@ -2846,9 +2846,10 @@ end
 -- Okno wpisywania tekstu z klawiaturą.
 function K.ask(title,text,done)
     K.input={title=title,text=text or "",done=done}
-    keyboard.atTop=true
+    -- keyboard.atTop istnieje tylko w wersji LÖVE; w Codea pole jest tylko do odczytu.
+    pcall(function() keyboard.atTop=true end)
     keyboard.show()
-    keyboard.text=text or ""
+    pcall(function() keyboard.text=text or "" end)
 end
 function K.closeInput()
     if K.input then keyboard.hide() end
@@ -8370,7 +8371,11 @@ local function drawMenu(top)
         for i=1,#groups-1 do
             local g=groups[i]
             g.acc=true
-            if K.menuAcc~=g.title then g.items={} end
+            if K.menuAcc~=g.title then
+                g.closed=true
+                -- „Pulpit” zawsze widoczny, nawet gdy sekcja jest zwinięta.
+                g.items=(i==1) and {"Pulpit"} or {}
+            end
         end
         if K.restAlert and K.restAlert() then groups[2].dot=true end
     end
@@ -8403,7 +8408,7 @@ local function drawMenu(top)
         box(18,y-27,246,27,group.head or group.shade,8)
         label(group.title,29,y-20,10,group.headInk or muted,true)
         if group.acc then
-            local open=#group.items>0
+            local open=not group.closed
             if open then
                 K.strokeLine(238,y-11,244,y-17,2.2,white) K.strokeLine(244,y-17,250,y-11,2.2,white)
             else
