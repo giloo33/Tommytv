@@ -813,3 +813,47 @@
 813|On a chosen day
 814|Choose today or a later day.
 815|✓ Reminder saved
+816|total %s
+817|regular
+818|(%s too short)
+819|(too short)
+820|Rest since %s · %s
+821|Rest %s–%s
+822|Rest start %s
+823|Rest end %s
+824|Rest: %s – %s
+825|Start compensating by: %s
+826|(total %s)
+827|Together with the next rest – start by: %s
+828|deadline %s · for the rest of %s
+829|Must be regular + compensation: 45 h + %s = %s
+830|2 reduced in a row – international transport only
+831|2 rests this week?
+832|deadline %s
+833|Attach compensation to a rest of at least 9 h.
+834|Compensation deadline has passed
+835|Compensate rest
+836|for the rest of %s
+837|Together with the next rest – start by
+838|Start compensating by
+839|Weekly rest overdue
+840|Start your weekly rest
+841|At the latest
+842|Turn off PIN
+843|Turn on PIN
+844|✓ PIN turned on
+845|PINs don't match – try again.
+846|PIN turned off
+847|Wrong PIN.
+848|Forgot your PIN?
+849|Without the PIN you can only reset the app: all data (trips, notes, rests, vehicles) and the PIN will be deleted. Your full version purchase stays.
+850|All data will be deleted permanently.
+851|Set PIN
+852|Enter 4 digits
+853|Repeat PIN
+854|Enter the same PIN again
+855|Enter PIN
+856|To turn off the lock
+857|KierO is locked
+858|Too many attempts – try again in %d s
+859|I forgot my PIN

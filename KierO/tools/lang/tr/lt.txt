@@ -813,3 +813,47 @@
 813|Pasirinktą dieną
 814|Pasirinkite šiandien arba vėlesnę dieną.
 815|✓ Priminimas išsaugotas
+816|iš viso %s
+817|įprastinis
+818|(trūksta %s)
+819|(per trumpas)
+820|Poilsis nuo %s · %s
+821|Poilsis %s–%s
+822|Poilsio pradžia %s
+823|Poilsio pabaiga %s
+824|Poilsis: %s – %s
+825|Pradėk kompensuoti ne vėliau kaip: %s
+826|(iš viso %s)
+827|Kartu su kitu poilsiu – pradėk ne vėliau kaip: %s
+828|terminas %s · už poilsį %s
+829|Turi būti įprastinis + kompensacija: 45 h + %s = %s
+830|2 sutrumpinti iš eilės – tik tarptautiniame transporte
+831|2 poilsiai šią savaitę?
+832|terminas %s
+833|Kompensaciją pridėk prie bent 9 h poilsio.
+834|Kompensavimo terminas praėjo
+835|Kompensuok poilsį
+836|už poilsį %s
+837|Kartu su kitu poilsiu – pradėk ne vėliau kaip
+838|Pradėk kompensuoti ne vėliau kaip
+839|Savaitinis poilsis vėluoja
+840|Pradėk savaitinį poilsį
+841|Ne vėliau kaip
+842|Išjungti PIN
+843|Įjungti PIN
+844|✓ PIN įjungtas
+845|PIN nesutampa – bandyk dar kartą.
+846|PIN išjungtas
+847|Neteisingas PIN.
+848|Pamiršai PIN?
+849|Be PIN galima tik atstatyti programėlę: bus ištrinti visi duomenys (reisai, užrašai, poilsiai, transportas) ir PIN. Pilnos versijos pirkinys lieka.
+850|Visi duomenys bus ištrinti visam laikui.
+851|Nustatyk PIN
+852|Įvesk 4 skaitmenis
+853|Pakartok PIN
+854|Įvesk tą patį PIN dar kartą
+855|Įvesk PIN
+856|Kad išjungtum užraktą
+857|KierO užrakinta
+858|Per daug bandymų – bandyk po %d s
+859|Pamiršau PIN

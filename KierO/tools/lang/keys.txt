@@ -813,3 +813,47 @@
 813|Danego dnia
 814|Wybierz dzisiaj lub późniejszy dzień.
 815|✓ Zapisano przypomnienie
+816|razem %s
+817|regularna
+818|(%s za mało)
+819|(za krótka)
+820|Pauza trwa od %s · %s
+821|Pauza %s–%s
+822|Start pauzy %s
+823|Koniec pauzy %s
+824|Pauza: %s – %s
+825|Zacznij oddawać najpóźniej: %s
+826|(razem %s)
+827|Razem z następną pauzą – zacznij najpóźniej: %s
+828|termin %s · za pauzę z %s
+829|Musi być regularna + oddanie: 45 h + %s = %s
+830|2 skrócone pod rząd – tylko w transporcie międzynarodowym
+831|2 pauzy w tym tygodniu?
+832|termin %s
+833|Oddanie doklej do odpoczynku min. 9 h.
+834|Termin oddania pauzy minął
+835|Oddaj pauzę
+836|za pauzę z %s
+837|Razem z następną pauzą – zacznij najpóźniej
+838|Zacznij oddawać najpóźniej
+839|Pauza tygodniowa spóźniona
+840|Zacznij pauzę tygodniową
+841|Najpóźniej
+842|Wyłącz PIN
+843|Włącz PIN
+844|✓ PIN włączony
+845|PIN-y się różnią – spróbuj jeszcze raz.
+846|PIN wyłączony
+847|Zły PIN.
+848|Nie pamiętasz PIN-u?
+849|Bez PIN-u można tylko zresetować aplikację: zostaną usunięte wszystkie dane (trasy, notatki, pauzy, auta) i PIN. Zakup pełnej wersji zostaje.
+850|Wszystkie dane zostaną usunięte na zawsze.
+851|Ustaw PIN
+852|Wpisz 4 cyfry
+853|Powtórz PIN
+854|Wpisz ten sam PIN jeszcze raz
+855|Wpisz PIN
+856|Aby wyłączyć blokadę
+857|KierO jest zablokowane
+858|Za dużo prób – spróbuj za %d s
+859|Nie pamiętam PIN-u

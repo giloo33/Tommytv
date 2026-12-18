@@ -813,3 +813,47 @@
 813|Un día elegido
 814|Elige hoy o un día posterior.
 815|✓ Recordatorio guardado
+816|total %s
+817|regular
+818|(faltan %s)
+819|(demasiado corto)
+820|Descanso desde %s · %s
+821|Descanso %s–%s
+822|Inicio del descanso %s
+823|Fin del descanso %s
+824|Descanso: %s – %s
+825|Empieza a compensar como tarde: %s
+826|(total %s)
+827|Junto con el próximo descanso – empieza como tarde: %s
+828|plazo %s · por el descanso del %s
+829|Debe ser regular + compensación: 45 h + %s = %s
+830|2 reducidos seguidos – solo en transporte internacional
+831|¿2 descansos esta semana?
+832|plazo %s
+833|Une la compensación a un descanso de al menos 9 h.
+834|Plazo de compensación vencido
+835|Compensa el descanso
+836|por el descanso del %s
+837|Junto con el próximo descanso – empieza como tarde
+838|Empieza a compensar como tarde
+839|Descanso semanal atrasado
+840|Empieza el descanso semanal
+841|Como muy tarde
+842|Desactivar PIN
+843|Activar PIN
+844|✓ PIN activado
+845|Los PIN no coinciden – inténtalo de nuevo.
+846|PIN desactivado
+847|PIN incorrecto.
+848|¿Olvidaste el PIN?
+849|Sin el PIN solo puedes restablecer la app: se borrarán todos los datos (rutas, notas, descansos, vehículos) y el PIN. La compra de la versión completa se mantiene.
+850|Todos los datos se borrarán para siempre.
+851|Configurar PIN
+852|Introduce 4 dígitos
+853|Repite el PIN
+854|Introduce el mismo PIN otra vez
+855|Introduce el PIN
+856|Para desactivar el bloqueo
+857|KierO está bloqueado
+858|Demasiados intentos – reintenta en %d s
+859|Olvidé el PIN

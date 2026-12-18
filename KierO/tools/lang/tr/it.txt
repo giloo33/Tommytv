@@ -813,3 +813,47 @@
 813|In un giorno scelto
 814|Scegli oggi o un giorno successivo.
 815|✓ Promemoria salvato
+816|totale %s
+817|regolare
+818|(mancano %s)
+819|(troppo breve)
+820|Riposo da %s · %s
+821|Riposo %s–%s
+822|Inizio riposo %s
+823|Fine riposo %s
+824|Riposo: %s – %s
+825|Inizia a compensare entro: %s
+826|(totale %s)
+827|Insieme al prossimo riposo – inizia entro: %s
+828|scadenza %s · per il riposo del %s
+829|Deve essere regolare + compensazione: 45 h + %s = %s
+830|2 ridotti di fila – solo nel trasporto internazionale
+831|2 riposi questa settimana?
+832|scadenza %s
+833|Aggiungi la compensazione a un riposo di almeno 9 h.
+834|Scadenza della compensazione superata
+835|Compensa il riposo
+836|per il riposo del %s
+837|Insieme al prossimo riposo – inizia entro
+838|Inizia a compensare entro
+839|Riposo settimanale in ritardo
+840|Inizia il riposo settimanale
+841|Al più tardi
+842|Disattiva PIN
+843|Attiva PIN
+844|✓ PIN attivato
+845|I PIN non coincidono – riprova.
+846|PIN disattivato
+847|PIN errato.
+848|PIN dimenticato?
+849|Senza PIN puoi solo reimpostare l'app: tutti i dati (viaggi, note, riposi, veicoli) e il PIN verranno eliminati. L'acquisto della versione completa resta.
+850|Tutti i dati verranno eliminati per sempre.
+851|Imposta PIN
+852|Inserisci 4 cifre
+853|Ripeti il PIN
+854|Inserisci di nuovo lo stesso PIN
+855|Inserisci il PIN
+856|Per disattivare il blocco
+857|KierO è bloccato
+858|Troppi tentativi – riprova tra %d s
+859|Ho dimenticato il PIN

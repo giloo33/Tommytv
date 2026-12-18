@@ -813,3 +813,47 @@
 813|Određenog dana
 814|Izaberi danas ili kasniji dan.
 815|✓ Podsetnik sačuvan
+816|ukupno %s
+817|redovan
+818|(nedostaje %s)
+819|(prekratak)
+820|Odmor od %s · %s
+821|Odmor %s–%s
+822|Početak odmora %s
+823|Kraj odmora %s
+824|Odmor: %s – %s
+825|Počni nadoknadu najkasnije: %s
+826|(ukupno %s)
+827|Zajedno sa sledećim odmorom – počni najkasnije: %s
+828|rok %s · za odmor od %s
+829|Mora biti redovan + nadoknada: 45 h + %s = %s
+830|2 skraćena zaredom – samo u međunarodnom prevozu
+831|2 odmora ove nedelje?
+832|rok %s
+833|Nadoknadu dodaj na odmor od najmanje 9 h.
+834|Rok za nadoknadu je istekao
+835|Nadoknadi odmor
+836|za odmor od %s
+837|Zajedno sa sledećim odmorom – počni najkasnije
+838|Počni nadoknadu najkasnije
+839|Nedeljni odmor kasni
+840|Počni nedeljni odmor
+841|Najkasnije
+842|Isključi PIN
+843|Uključi PIN
+844|✓ PIN uključen
+845|PIN-ovi se ne poklapaju – pokušaj ponovo.
+846|PIN isključen
+847|Pogrešan PIN.
+848|Zaboravio si PIN?
+849|Bez PIN-a možeš samo da resetuješ aplikaciju: biće obrisani svi podaci (ture, beleške, odmori, vozila) i PIN. Kupovina pune verzije ostaje.
+850|Svi podaci će biti trajno obrisani.
+851|Postavi PIN
+852|Unesi 4 cifre
+853|Ponovi PIN
+854|Unesi isti PIN još jednom
+855|Unesi PIN
+856|Da isključiš zaključavanje
+857|KierO je zaključan
+858|Previše pokušaja – pokušaj za %d s
+859|Zaboravio sam PIN

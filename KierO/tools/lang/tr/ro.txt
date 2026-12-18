@@ -813,3 +813,47 @@
 813|Într-o zi aleasă
 814|Alege azi sau o zi ulterioară.
 815|✓ Memento salvat
+816|total %s
+817|normală
+818|(lipsesc %s)
+819|(prea scurtă)
+820|Pauză din %s · %s
+821|Pauză %s–%s
+822|Început pauză %s
+823|Sfârșit pauză %s
+824|Pauză: %s – %s
+825|Începe compensarea cel târziu: %s
+826|(total %s)
+827|Împreună cu următoarea pauză – începe cel târziu: %s
+828|termen %s · pentru pauza din %s
+829|Trebuie să fie normală + compensare: 45 h + %s = %s
+830|2 reduse la rând – doar în transport internațional
+831|2 pauze în această săptămână?
+832|termen %s
+833|Atașează compensarea la o pauză de min. 9 h.
+834|Termenul de compensare a expirat
+835|Compensează pauza
+836|pentru pauza din %s
+837|Împreună cu următoarea pauză – începe cel târziu
+838|Începe compensarea cel târziu
+839|Pauză săptămânală întârziată
+840|Începe pauza săptămânală
+841|Cel târziu
+842|Dezactivează PIN
+843|Activează PIN
+844|✓ PIN activat
+845|PIN-urile diferă – încearcă din nou.
+846|PIN dezactivat
+847|PIN greșit.
+848|Ai uitat PIN-ul?
+849|Fără PIN poți doar reseta aplicația: toate datele (curse, notițe, pauze, vehicule) și PIN-ul vor fi șterse. Achiziția versiunii complete rămâne.
+850|Toate datele vor fi șterse definitiv.
+851|Setează PIN
+852|Introdu 4 cifre
+853|Repetă PIN-ul
+854|Introdu din nou același PIN
+855|Introdu PIN-ul
+856|Pentru a dezactiva blocarea
+857|KierO este blocat
+858|Prea multe încercări – reîncearcă în %d s
+859|Am uitat PIN-ul

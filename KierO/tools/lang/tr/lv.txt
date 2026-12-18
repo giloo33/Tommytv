@@ -813,3 +813,47 @@
 813|Izvēlētajā dienā
 814|Izvēlies šodienu vai vēlāku dienu.
 815|✓ Atgādinājums saglabāts
+816|kopā %s
+817|regulāra
+818|(trūkst %s)
+819|(par īsu)
+820|Atpūta kopš %s · %s
+821|Atpūta %s–%s
+822|Atpūtas sākums %s
+823|Atpūtas beigas %s
+824|Atpūta: %s – %s
+825|Sāc kompensēt ne vēlāk kā: %s
+826|(kopā %s)
+827|Kopā ar nākamo atpūtu – sāc ne vēlāk kā: %s
+828|termiņš %s · par atpūtu %s
+829|Jābūt regulārai + kompensācija: 45 h + %s = %s
+830|2 saīsinātas pēc kārtas – tikai starptautiskajos pārvadājumos
+831|2 atpūtas šonedēļ?
+832|termiņš %s
+833|Kompensāciju pievieno vismaz 9 h atpūtai.
+834|Kompensācijas termiņš pagājis
+835|Kompensē atpūtu
+836|par atpūtu %s
+837|Kopā ar nākamo atpūtu – sāc ne vēlāk kā
+838|Sāc kompensēt ne vēlāk kā
+839|Iknedēļas atpūta nokavēta
+840|Sāc iknedēļas atpūtu
+841|Ne vēlāk kā
+842|Izslēgt PIN
+843|Ieslēgt PIN
+844|✓ PIN ieslēgts
+845|PIN nesakrīt – mēģini vēlreiz.
+846|PIN izslēgts
+847|Nepareizs PIN.
+848|Aizmirsi PIN?
+849|Bez PIN var tikai atiestatīt lietotni: tiks dzēsti visi dati (reisi, piezīmes, atpūtas, transportlīdzekļi) un PIN. Pilnās versijas pirkums paliek.
+850|Visi dati tiks dzēsti neatgriezeniski.
+851|Iestati PIN
+852|Ievadi 4 ciparus
+853|Atkārto PIN
+854|Ievadi to pašu PIN vēlreiz
+855|Ievadi PIN
+856|Lai izslēgtu bloķēšanu
+857|KierO ir bloķēts
+858|Pārāk daudz mēģinājumu – mēģini pēc %d s
+859|Aizmirsu PIN

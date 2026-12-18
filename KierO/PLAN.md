@@ -804,15 +804,11 @@ Zasada: najpierw test na iPadzie (Codea), dopiero po akceptacji przenosimy na An
    - BG ekran Pauzy tygodniowe, BH zwijane menu z sekcją TACHOGRAF
    - BI Kalendarz pauz + Start/Koniec pauzy w oknie dnia
    - BQ 4. widok kalendarza na Pulpicie (pauzy), BR notatki – kiedy pokazać
+   - BJ, BK, BM, BO (PIN), BS, BT – patrz „Wprowadzone w Codea 18.12.2026”
    - BL naprawa klawiatury (Nazwa firmy), „Pulpit” zawsze widoczny w menu
    - jeden plik językowy Lang_all.lua (tylko Codea)
 2. Zapisane, czekają na „wprowadź” (nic nie robić bez zgody):
-   - BJ okno ostrzeżenia o oddaniu pauzy, BK „zacznij oddawać najpóźniej” (23:59)
-   - BM dwie skrócone pauzy pod rząd / pauzy za blisko siebie
    - BP CMR jako JPG albo PDF (pytanie: czy Załadunek/Rozładunek też)
-   - BO blokada PIN (zapomniany PIN = reset aplikacji)
-   - BS stare pauzy w kalendarzu wyboru + przerywana linia do terminu oddania
-   - BT informacja o pauzie w dolnym polu widoku „Pauzy” na Pulpicie
    - BN zabezpieczenie przed kopiowaniem – przed premierą płatnej wersji
 
 ## BQ. Pulpit – 4. widok kalendarza: pauzy (18.12.2026) – WPROWADZONE w Codea, czeka na test
@@ -871,3 +867,16 @@ Zasada: najpierw test na iPadzie (Codea), dopiero po akceptacji przenosimy na An
   3. Notatki pod spodem.
   4. Zdjąć limit 4 wierszy – pole rośnie do dołu ekranu (na większych telefonach 6–7 wierszy).
   5. Wiersze ciaśniej (22 zamiast 25 pkt). Przewijanie palcem zostaje.
+
+## Wprowadzone w Codea 18.12.2026 (czeka na test na iPadzie, potem Android): BJ, BK, BM, BO, BS, BT
+- BT: wiersz o pauzie w dolnym polu dnia (start / koniec z sumą i „za mało” / trwa / środek) – układ pola bez zmian.
+- BK: termin 23:59, „Zacznij oddawać najpóźniej” (suma długów z tym samym lub wcześniejszym terminem), dopisek o ≥ 9 h.
+- BJ: okno przy starcie (po dokumentach i autach): Oddaj pauzę (≤ 7 dni / ALARM po terminie) z „Oddałem ✓” / „Ignoruj”;
+  „Zacznij pauzę tygodniową najpóźniej …” gdy ≤ 24 h (ALARM po czasie, do 3 dni) z „Rozpocznij pauzę” / „Ignoruj”.
+- BM: 2 skrócone pod rząd → „Musi być regularna + oddanie: 45 h + X = Y”, termin oddania = start następnej pauzy;
+  „2 pauzy w tym tygodniu?” w historii.
+- BS: przerywana linia od końca skróconej pauzy do dnia „zacznij oddawać najpóźniej” + otwarte kółeczko
+  (Kalendarz pauz, widok Pauzy na Pulpicie, kalendarz wyboru pauzy); stare pauzy w kalendarzu wyboru.
+- BO: PIN – Profil: „Language” na pół + „Włącz PIN / Wyłącz PIN”; Ustaw → Powtórz; blokada przy starcie
+  i po ≥ 60 s w tle; 5 złych prób → 30 s przerwy; „Nie pamiętam PIN-u” → reset (2 potwierdzenia).
+  PIN nie trafia do kopii zapasowej; przy przywracaniu kopii obecny PIN zostaje.

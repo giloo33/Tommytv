@@ -813,3 +813,47 @@
 813|An einem gewählten Tag
 814|Wähle heute oder einen späteren Tag.
 815|✓ Erinnerung gespeichert
+816|gesamt %s
+817|regulär
+818|(%s zu kurz)
+819|(zu kurz)
+820|Ruhezeit seit %s · %s
+821|Ruhezeit %s–%s
+822|Ruhezeitbeginn %s
+823|Ruhezeitende %s
+824|Ruhezeit: %s – %s
+825|Ausgleich beginnen spätestens: %s
+826|(gesamt %s)
+827|Mit der nächsten Ruhezeit – spätestens beginnen: %s
+828|Frist %s · für die Ruhezeit vom %s
+829|Muss regulär sein + Ausgleich: 45 h + %s = %s
+830|2 reduzierte in Folge – nur im internationalen Verkehr
+831|2 Ruhezeiten in dieser Woche?
+832|Frist %s
+833|Ausgleich an eine Ruhezeit von mind. 9 h anhängen.
+834|Ausgleichsfrist abgelaufen
+835|Ruhezeit ausgleichen
+836|für die Ruhezeit vom %s
+837|Mit der nächsten Ruhezeit – spätestens beginnen
+838|Ausgleich spätestens beginnen
+839|Wöchentliche Ruhezeit überfällig
+840|Wöchentliche Ruhezeit beginnen
+841|Spätestens
+842|PIN ausschalten
+843|PIN einschalten
+844|✓ PIN eingeschaltet
+845|PINs stimmen nicht überein – noch einmal.
+846|PIN ausgeschaltet
+847|Falscher PIN.
+848|PIN vergessen?
+849|Ohne PIN kann die App nur zurückgesetzt werden: alle Daten (Touren, Notizen, Ruhezeiten, Fahrzeuge) und der PIN werden gelöscht. Der Kauf der Vollversion bleibt.
+850|Alle Daten werden endgültig gelöscht.
+851|PIN festlegen
+852|4 Ziffern eingeben
+853|PIN wiederholen
+854|Denselben PIN noch einmal eingeben
+855|PIN eingeben
+856|Um die Sperre auszuschalten
+857|KierO ist gesperrt
+858|Zu viele Versuche – erneut in %d s
+859|PIN vergessen

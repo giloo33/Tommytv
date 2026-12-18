@@ -813,3 +813,47 @@
 813|Un jour choisi
 814|Choisissez aujourd'hui ou un jour ultérieur.
 815|✓ Rappel enregistré
+816|total %s
+817|normal
+818|(%s de moins)
+819|(trop court)
+820|Repos depuis %s · %s
+821|Repos %s–%s
+822|Début du repos %s
+823|Fin du repos %s
+824|Repos : %s – %s
+825|Commencer la compensation au plus tard : %s
+826|(total %s)
+827|Avec le prochain repos – commencer au plus tard : %s
+828|échéance %s · pour le repos du %s
+829|Doit être normal + compensation : 45 h + %s = %s
+830|2 réduits d'affilée – transport international uniquement
+831|2 repos cette semaine ?
+832|échéance %s
+833|Accolez la compensation à un repos d'au moins 9 h.
+834|Délai de compensation dépassé
+835|Compenser le repos
+836|pour le repos du %s
+837|Avec le prochain repos – commencer au plus tard
+838|Commencer la compensation au plus tard
+839|Repos hebdomadaire en retard
+840|Commencez le repos hebdomadaire
+841|Au plus tard
+842|Désactiver le PIN
+843|Activer le PIN
+844|✓ PIN activé
+845|Les PIN ne correspondent pas – réessayez.
+846|PIN désactivé
+847|PIN incorrect.
+848|PIN oublié ?
+849|Sans le PIN, vous pouvez seulement réinitialiser l'app : toutes les données (trajets, notes, repos, véhicules) et le PIN seront supprimés. L'achat de la version complète reste.
+850|Toutes les données seront supprimées définitivement.
+851|Définir le PIN
+852|Saisissez 4 chiffres
+853|Répétez le PIN
+854|Saisissez à nouveau le même PIN
+855|Saisissez le PIN
+856|Pour désactiver le verrouillage
+857|KierO est verrouillé
+858|Trop d'essais – réessayez dans %d s
+859|J'ai oublié le PIN

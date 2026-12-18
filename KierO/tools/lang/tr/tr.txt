@@ -813,3 +813,47 @@
 813|Seçilen günde
 814|Bugünü veya daha sonraki bir günü seç.
 815|✓ Hatırlatıcı kaydedildi
+816|toplam %s
+817|normal
+818|(%s eksik)
+819|(çok kısa)
+820|Mola %s itibarıyla · %s
+821|Mola %s–%s
+822|Mola başlangıcı %s
+823|Mola bitişi %s
+824|Mola: %s – %s
+825|Telafiye en geç başla: %s
+826|(toplam %s)
+827|Sonraki molayla birlikte – en geç başla: %s
+828|son tarih %s · %s molası için
+829|Normal olmalı + telafi: 45 s + %s = %s
+830|Arka arkaya 2 kısaltılmış – yalnızca uluslararası taşımacılıkta
+831|Bu hafta 2 mola?
+832|son tarih %s
+833|Telafiyi en az 9 saatlik bir molaya ekle.
+834|Telafi süresi doldu
+835|Molayı telafi et
+836|%s molası için
+837|Sonraki molayla birlikte – en geç başla
+838|Telafiye en geç başla
+839|Haftalık mola gecikti
+840|Haftalık molaya başla
+841|En geç
+842|PIN'i kapat
+843|PIN'i aç
+844|✓ PIN açıldı
+845|PIN'ler eşleşmiyor – tekrar dene.
+846|PIN kapatıldı
+847|Yanlış PIN.
+848|PIN'i mi unuttun?
+849|PIN olmadan yalnızca uygulamayı sıfırlayabilirsin: tüm veriler (seferler, notlar, molalar, araçlar) ve PIN silinir. Tam sürüm satın alımı kalır.
+850|Tüm veriler kalıcı olarak silinecek.
+851|PIN belirle
+852|4 rakam gir
+853|PIN'i tekrarla
+854|Aynı PIN'i tekrar gir
+855|PIN'i gir
+856|Kilidi kapatmak için
+857|KierO kilitli
+858|Çok fazla deneme – %d sn sonra dene
+859|PIN'i unuttum

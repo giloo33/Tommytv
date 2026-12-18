@@ -186,6 +186,10 @@ function setup()
     welcome=nil
     K.checkData,K.showBefore=nil,not activeTrip
     K.idCache,K.idLaunch=nil,true
+    if not K.pinBooted then
+        K.pinBooted=true
+        if K.pinOn() then K.pinMode="unlock" end
+    end
     K.carsCache,K.empCache,K.driver,K.drvDraft,K.rep=nil,nil,nil,nil,nil
     profile.first,profile.last=profile.first or "",profile.last or ""
     K.installWords()
@@ -727,6 +731,10 @@ local function drawDailyNotes(top)
     appendAmounts(rows,date,costPlus,"Koszt do zwrotu",credit)
     appendAmounts(rows,date,costMinus,"Potrącenie",orange)
     appendAmounts(rows,date,K.costOwn,"Twój koszt",muted)
+    -- BT: pauza tygodniowa w tym dniu (kierowca).
+    if not K.isEmployer() then
+        for _,line in ipairs(K.restDayLines(date)) do rows[#rows+1]={rest=true,value=line} end
+    end
     for _,item in ipairs(memos) do
         if item.date==date then
             local title=item.title and item.title~="" and item.title or item.body
@@ -762,6 +770,10 @@ local function drawDailyNotes(top)
             end
             label(row.value,row.item and 54 or 30,y,13,row.item and memoColor(row.item) or white)
             target(18,y-7,354,25,function() beginNote(date,row.item) end)
+        elseif row.rest then
+            dot(38,y+7,K.restRed,12)
+            dot(38,y+7,K.restMark,6)
+            fitLabel(row.value,54,y,13,white,true,306)
         else
             if row.marker then drawEntryIcon(row.marker,30,y-2,18,row.color) end
             label(row.value,54,y,14,row.color,true)
@@ -870,6 +882,10 @@ local function dashboardMonth(top,date,today,bonuses,advances,others,marked,rest
         target(x-2,y-2,51,step,function()
             if current==date then dashboardDay(current) else focusDate(current) end
         end)
+    end
+    if restMode then
+        K.restPaths({first=noon(t.year,t.month,1),offset=offset,rows=rows,days=last,w=w,h=step-4,
+            x=function(col) return 18+col*51 end,y=function(row) return top-309-(row+1)*step end})
     end
 end
 
@@ -1118,6 +1134,18 @@ local function drawMonth(x,top,w,calendar,title,selectDay,bonuses,advances,costs
         local routeTile,routeInk = calendarRouteColors(date,today,calendar==tripDraft)
         -- AH: kalendarze przeglądów, ważności, notatek, raportów – bez tras.
         if calendar.plain then routeTile,routeInk=date==today and blue or nil,date==today and routeWhite or nil end
+        local restDay
+        if calendar.restMarks then
+            local rl,ds,de=K.restsOnDay(date)
+            if #rl>0 then
+                restDay={start=false,finish=false}
+                for _,r in ipairs(rl) do
+                    if r.start>=ds then restDay.start=true end
+                    if r.finish and r.finish<de then restDay.finish=true end
+                end
+                if date~=today then routeTile,routeInk=K.restRed,white end
+            end
+        end
         local range=tripDraft and tripDraft.origin and calendar==entryDraft and tripDraft.preview
         local blocked=range and (date<range.start or date>range.finish)
         -- V: start trasy najpóźniej dziś – przyszłe dni wygaszone.
@@ -1154,6 +1182,14 @@ local function drawMonth(x,top,w,calendar,title,selectDay,bonuses,advances,costs
                 dot(cx,cy,{44,107,190},11)
             end
         end
+        if restDay then
+            local cy=ty+16
+            local x1,x2=tx+(day>=10 and 22 or 16),tx+cell-3-5
+            if not restDay.finish then x2=tx+cell-3 end
+            if restDay.start then dot(x1+5,cy,K.restMark,9) x1=x1+7 end
+            if restDay.finish then box(x2-3,cy-6,3,12,K.restMark,1.5) x2=x2-3 end
+            if x2>x1 then box(x1,cy-1.5,x2-x1,3,K.restMark,1.5) end
+        end
         if picked and not hasEntries then
             style.fill(table.unpack(lime))
             rect(tx+4,ty+6,cell-11,2,1)
@@ -1162,6 +1198,11 @@ local function drawMonth(x,top,w,calendar,title,selectDay,bonuses,advances,costs
         if hasOther then drawEntryIcon("±",tx+3,ty+2,13,routeInk or white) end
         if hasAdvance then drawEntryIcon("−",tx+18,ty+2,13,routeInk or white) end
         if not blocked then target(tx,ty,cell-3,32,function() selectDay(date) end) end
+    end
+    if calendar.restMarks then
+        local rows=math.ceil((last+offset)/7)
+        K.restPaths({first=first,offset=offset,rows=rows,days=last,w=cell-3,h=32,
+            x=function(col) return x+10+col*cell end,y=function(row) return top-155-row*36 end})
     end
 end
 
@@ -2520,13 +2561,17 @@ K.openBackup=function()
 end
 function K.backupData()
     local data={}
-    for _,key in ipairs(storage.project:keys()) do data[key]=storage.project[key] end
+    for _,key in ipairs(storage.project:keys()) do
+        if key~="kiero-pin" then data[key]=storage.project[key] end
+    end
     return json.encode({app="KierO",version=1,created=os.time(),data=data})
 end
 function K.restoreBackup(data)
+    local pin=storage.project["kiero-pin"]
     for _,key in ipairs(storage.project:keys()) do storage.project[key]=nil end
     K.rests=nil
     for key,value in pairs(data) do storage.project[key]=value end
+    storage.project["kiero-pin"]=pin
     storage.project:flush()
     K.carsCache,K.checkData,K.backup,K.empCache=nil,nil,nil,nil
     setup()
@@ -3890,7 +3935,8 @@ local function drawTripFlow(top)
         -- BD: okno ostrzeżenia w czerwonej ramce (ALARM – pulsującej).
         local st
         if flow=="carWarn" and K.carCtx then st=K.carWarning(K.carCtx.car,true) or "soon"
-        elseif flow=="idWarn" and K.idCtx then st=K.idWarning(K.idCtx.doc,true) or "soon" end
+        elseif flow=="idWarn" and K.idCtx then st=K.idWarning(K.idCtx.doc,true) or "soon"
+        elseif flow=="restWarn" and K.restWarn and K.restWarn.items[K.restWarn.i] then st=K.restWarn.items[K.restWarn.i].state end
         if st then K.alertFrame(x-4,top-10-height-4,w+8,height+8,18,st) end
     end
     K.flowX,K.flowW=x,w
@@ -4579,10 +4625,11 @@ local function drawProfile(top)
         if not profileField then
             local c=currentCurrency()
             -- Język zawsze w tym samym miejscu i zawsze z angielskim słowem „Language”.
-            K.languageButton(18,top-421,354,function()
+            K.languageButton(18,top-421,172,function()
                 leaveProfile()
                 picker="lang"
             end)
+            K.pinButton(200,top-421,172,leaveProfile)
             local buttons={
                 {T("Waluta").." · "..(c.symbol==c.code and c.code or c.code.." "..c.symbol),function()
                     leaveProfile()
@@ -5054,6 +5101,148 @@ function K.openDriverRemind()
     if #list==0 then return end
     K.firmRem={list=list,sel=#list==1 and list[1] or nil,scroll={offset=0},driver=true}
     flow="firmRemind"
+end
+-- ===== BO: blokada PIN (tylko w aplikacji, bez internetu) =====
+function K.pinData()
+    local v=storage.project["kiero-pin"]
+    return type(v)=="table" and v or nil
+end
+function K.pinOn() return K.pinData()~=nil end
+function K.pinHash(pin,salt)
+    local s=salt..":"..pin
+    local h=5381
+    for _=1,400 do
+        for i=1,#s do h=(h*33+s:byte(i))%4294967291 end
+    end
+    return string.format("%d",h)
+end
+function K.pinButton(x,y,w,before)
+    local on=K.pinOn()
+    centeredButton(x,y,w,on and "Wyłącz PIN" or "Włącz PIN",on and settingsShade or blue,function()
+        if before then before() end
+        if keyboard then pcall(keyboard.hide) end
+        K.pinEntry,K.pinErr="",nil
+        K.pinMode=on and "off" or "set1"
+    end)
+end
+function K.pinDigit(d)
+    if K.pinWait and os.time()<K.pinWait then return end
+    if d=="del" then K.pinEntry=K.pinEntry:sub(1,-2) return end
+    if #K.pinEntry>=4 then return end
+    K.pinEntry=K.pinEntry..d
+    K.pinErr=nil
+    if #K.pinEntry<4 then return end
+    local mode,e=K.pinMode,K.pinEntry
+    K.pinEntry=""
+    if mode=="set1" then
+        K.pinFirst,K.pinMode=e,"set2"
+    elseif mode=="set2" then
+        if e==K.pinFirst then
+            local salt=tostring(os.time())..tostring(math.random(100000,999999))
+            storage.project["kiero-pin"]={salt=salt,hash=K.pinHash(e,salt)}
+            storage.project:flush()
+            K.pinMode,K.pinFirst=nil,nil
+            K.toast={text="✓ PIN włączony"}
+        else
+            K.pinMode,K.pinFirst,K.pinErr="set1",nil,"PIN-y się różnią – spróbuj jeszcze raz."
+        end
+    else
+        local d=K.pinData()
+        if d and K.pinHash(e,d.salt)==d.hash then
+            K.pinFails=0
+            if mode=="off" then
+                storage.project["kiero-pin"]=nil
+                storage.project:flush()
+                K.toast={text="PIN wyłączony"}
+            end
+            K.pinMode=nil
+        else
+            K.pinFails=(K.pinFails or 0)+1
+            K.pinErr="Zły PIN."
+            if K.pinFails>=5 then K.pinFails=0 K.pinWait=os.time()+30 end
+        end
+    end
+end
+function K.drawPin(top)
+    hits={}
+    K.pinEntry=K.pinEntry or ""
+    style.fill(117,54,211)
+    rect(0,0,390,designHeight)
+    local bh=math.min(designHeight-80,620)
+    local by=(designHeight-bh)/2
+    local ty=by+bh
+    box(26,by,338,bh,ink,22)
+    K.welcomeLogo(ty-52)
+    local mode=K.pinMode
+    local function center(t,y,size,c,bold)
+        style.font(bold and "HelveticaNeue-Bold" or "HelveticaNeue") style.fontSize(size)
+        local tt=T(t)
+        local w=textSize(tt)
+        if w>300 then fitLabel(t,45,y,size,c,bold,300) else label(t,195-w/2,y,size,c,bold) end
+    end
+    if mode=="forgot" or mode=="forgot2" then
+        center(mode=="forgot" and "Nie pamiętasz PIN-u?" or "Na pewno?",ty-130,22,white,true)
+        local y=ty-170
+        local msg=mode=="forgot" and "Bez PIN-u można tylko zresetować aplikację: zostaną usunięte wszystkie dane (trasy, notatki, pauzy, auta) i PIN. Zakup pełnej wersji zostaje."
+            or "Wszystkie dane zostaną usunięte na zawsze."
+        for _,line in ipairs(K.wrapText(T(msg),290,15,8)) do
+            label(line,50,y,15,mode=="forgot2" and {255,120,120} or white,mode=="forgot2") y=y-22
+        end
+        centeredButton(40,by+70,310,mode=="forgot" and "Usuń wszystko i zacznij od nowa" or "Usuń wszystko",{187,35,57},function()
+            if mode=="forgot" then K.pinMode="forgot2" return end
+            K.pinMode,K.pinBooted=nil,true
+            K.resetAll()
+        end)
+        centeredButton(40,by+18,310,"Wróć",card,function() K.pinMode="unlock" end)
+        return
+    end
+    local title,sub
+    if mode=="set1" then title,sub="Ustaw PIN","Wpisz 4 cyfry"
+    elseif mode=="set2" then title,sub="Powtórz PIN","Wpisz ten sam PIN jeszcze raz"
+    elseif mode=="off" then title,sub="Wpisz PIN","Aby wyłączyć blokadę"
+    else title,sub="Wpisz PIN","KierO jest zablokowane" end
+    center(title,ty-118,24,white,true)
+    center(sub,ty-146,14,muted)
+    local cy=ty-186
+    for i=1,4 do
+        local cx=195+(i-2.5)*44
+        if i<=#K.pinEntry then dot(cx,cy,white,20) else dot(cx,cy,white,20) dot(cx,cy,ink,15) end
+    end
+    local errText=K.pinErr and T(K.pinErr)
+    if K.pinWait and os.time()<K.pinWait then errText=TF("Za dużo prób – spróbuj za %d s",K.pinWait-os.time()) end
+    if errText then
+        style.font("HelveticaNeue-Bold") style.fontSize(13)
+        label(errText,195-textSize(errText)/2,cy-34,13,{255,120,120},true)
+    end
+    local keys={"1","2","3","4","5","6","7","8","9","","0","del"}
+    local kw,kh,g=84,54,14
+    local kx=195-(3*kw+2*g)/2
+    local ky=cy-56
+    for i,k in ipairs(keys) do
+        local x=kx+((i-1)%3)*(kw+g)
+        local y=ky-math.floor((i-1)/3)*(kh+g)-kh
+        if k=="del" then
+            box(x,y,kw,kh,ink,14)
+            K.strokeLine(x+kw/2-12,y+kh/2,x+kw/2+12,y+kh/2,2.6,muted)
+            K.strokeLine(x+kw/2-12,y+kh/2,x+kw/2-4,y+kh/2+8,2.6,muted)
+            K.strokeLine(x+kw/2-12,y+kh/2,x+kw/2-4,y+kh/2-8,2.6,muted)
+            target(x,y,kw,kh,function() K.pinDigit("del") end)
+        elseif k~="" then
+            box(x,y,kw,kh,card,14)
+            style.font("HelveticaNeue-Bold") style.fontSize(26)
+            label(k,x+kw/2-textSize(k)/2,y+kh/2-13,26,white,true)
+            local d=k
+            target(x,y,kw,kh,function() K.pinDigit(d) end)
+        end
+    end
+    if mode=="unlock" then
+        style.font("HelveticaNeue-Bold") style.fontSize(14)
+        local t=T("Nie pamiętam PIN-u")
+        label(t,195-textSize(t)/2,by+30,14,muted,true)
+        target(40,by+12,310,44,function() K.pinMode,K.pinEntry,K.pinErr="forgot","",nil end)
+    else
+        centeredButton(40,by+18,310,"Anuluj",card,function() K.pinMode,K.pinEntry,K.pinErr,K.pinFirst=nil,"",nil,nil end)
+    end
 end
 -- AX: wersja aplikacji (plik version.txt dokładany przy budowaniu).
 K.authorEmail="tom.ortyl@icloud.com"
@@ -7507,7 +7696,8 @@ function K.drawEmployerProfile(top)
         end)
     end)
     local c=currentCurrency()
-    K.languageButton(18,top-209,354,function() picker="lang" end)
+    K.languageButton(18,top-209,172,function() picker="lang" end)
+    K.pinButton(200,top-209,172)
     local buttons={
         {T("Waluta").." · "..(c.symbol==c.code and c.code or c.code.." "..c.symbol),function() picker="currency" end},
         {"Kopia zapasowa",function() K.openBackup() end},
@@ -8133,7 +8323,47 @@ function K.restDay(ts)
     return T(weekdays[(t.wday+5)%7+1]).." "..os.date("%d.%m",ts)
 end
 function K.restWhen(ts) return K.restDay(ts)..os.date(", %H:%M",ts) end
-function K.restDeadlineText(r) return K.restDay(K.restDeadline(r)-60)..", 24:00" end
+-- BK: termin pokazujemy jako 23:59 (minuta zapasu).
+function K.restDeadlineText(r) return K.restDay(K.restDeadline(r)-60)..", 23:59" end
+-- BM: dwie ostatnie pauzy tygodniowe skrócone pod rząd (bez regularnej pomiędzy) → para lub nil.
+function K.restTwoReduced()
+    local weekly={}
+    for _,r in ipairs(K.restSorted()) do
+        local k=K.restKind(r)
+        if k=="regular" or k=="reduced" then weekly[#weekly+1]=r end
+        if #weekly==2 then break end
+    end
+    if #weekly==2 and K.restKind(weekly[1])=="reduced" and K.restKind(weekly[2])=="reduced" then
+        return weekly[1],weekly[2]
+    end
+end
+-- BK: najpóźniejszy start oddania = 23:59 dnia terminu minus wszystkie długi z tym samym lub wcześniejszym terminem.
+-- BM: przy dwóch skróconych pod rząd oddanie przed następną pauzą regularną (doklejone do niej).
+function K.restLatestStart(r)
+    local a,b=K.restTwoReduced()
+    if (r==a or r==b) and not (a.paid or b.paid) then
+        local total=K.restDebt(a)+K.restDebt(b)
+        local nxt=a.finish+144*K.H
+        local normal=math.min(K.restDeadline(a),K.restDeadline(b))-60-total
+        if nxt<normal then return nxt,total,true end
+    end
+    local finish=K.restDeadline(r)-60
+    local total=0
+    for _,u in ipairs(K.restUnpaid()) do
+        if K.restDeadline(u)<=K.restDeadline(r) then total=total+K.restDebt(u) end
+    end
+    return finish-total,total,false
+end
+-- BM: dwie pauzy tygodniowe zaczęte w tym samym tygodniu – podejrzane daty.
+function K.restSameWeek(r)
+    local k=K.restKind(r)
+    if k~="regular" and k~="reduced" then return false end
+    for _,o in ipairs(K.restData().list) do
+        local ok=K.restKind(o)
+        if o~=r and (ok=="regular" or ok=="reduced") and K.weekStart(o.start)==K.weekStart(r.start) then return true end
+    end
+    return false
+end
 function K.hm(sec)
     local mins=math.max(0,math.floor(sec/60+0.5))
     local h,m=math.floor(mins/60),mins%60
@@ -8184,7 +8414,7 @@ function K.restOpenTime(r,field,isNew)
     local ts=r[field] or os.time()
     local t=os.date("*t",ts)
     K.restCtx={rest=r,field=field,isNew=isNew,h=t.hour,m=t.min,
-        cal={year=t.year,month=t.month,selected=noon(t.year,t.month,t.day),plain=true}}
+        cal={year=t.year,month=t.month,selected=noon(t.year,t.month,t.day),plain=true,restMarks=true}}
     flowError=nil
     flow="restTime"
 end
@@ -8209,6 +8439,7 @@ function K.drawRests(top)
     local y=top-56
     local on=K.restOngoing()
     local h=180
+    if not on and K.restTwoReduced() then h=198 end
     box(18,y-h,354,h,ink)
     local half=(354-30)/2
     if on then
@@ -8237,7 +8468,14 @@ function K.drawRests(top)
             local late=nxt-now<=24*K.H
             label(K.restWhen(nxt),32,y-100,16,late and {255,120,120} or lime,true)
             if K.restKind(last)=="reduced" then
-                fitLabel(T("Musi być regularna (≥ 45 h)"),32,y-120,12,orange,true,320)
+                local a,b=K.restTwoReduced()
+                if a and not (a.paid or b.paid) then
+                    local total=K.restDebt(a)+K.restDebt(b)
+                    fitLabel(TF("Musi być regularna + oddanie: 45 h + %s = %s",K.hm(total),K.hm(45*K.H+total)),32,y-120,12,orange,true,320)
+                    fitLabel(T("2 skrócone pod rząd – tylko w transporcie międzynarodowym"),32,y-138,11,{255,120,120},true,320)
+                else
+                    fitLabel(T("Musi być regularna (≥ 45 h)"),32,y-120,12,orange,true,320)
+                end
             end
         else
             label("PAUZY TYGODNIOWE",32,y-28,12,muted,true)
@@ -8263,13 +8501,18 @@ function K.drawRests(top)
     for i=1,math.min(2,#unpaid) do
         local r=unpaid[i]
         local st=K.restStatusColor(r)
-        K.alertFrame(15,y-61,360,62,16,st)
-        box(18,y-58,354,56,ink)
+        K.alertFrame(15,y-81,360,82,16,st)
+        box(18,y-78,354,76,ink)
         fitLabel(TF("Do oddania: %s jednym ciągiem",K.hm(K.restDebt(r))),32,y-26,15,st and {255,120,120} or orange,true,320)
-        fitLabel(TF("do %s · za pauzę z %s",K.restDeadlineText(r),os.date("%d.%m",r.start)),32,y-48,12,muted,false,320)
+        local ls,total,pair=K.restLatestStart(r)
+        local startText=TF("Zacznij oddawać najpóźniej: %s",K.restWhen(ls))
+        if total>K.restDebt(r) and not pair then startText=startText.." "..TF("(razem %s)",K.hm(total)) end
+        if pair then startText=TF("Razem z następną pauzą – zacznij najpóźniej: %s",K.restWhen(ls)) end
+        fitLabel(startText,32,y-48,13,ls<os.time() and {255,120,120} or white,true,320)
+        fitLabel(TF("termin %s · za pauzę z %s",K.restDeadlineText(r),os.date("%d.%m",r.start)),32,y-68,12,muted,false,320)
         local rr=r
-        target(18,y-58,354,56,function() K.restCtx={rest=rr} flow="restEdit" end)
-        y=y-64
+        target(18,y-78,354,76,function() K.restCtx={rest=rr} flow="restEdit" end)
+        y=y-84
     end
     -- Historia pauz.
     local list=K.restSorted()
@@ -8286,7 +8529,8 @@ function K.drawRests(top)
         fitLabel(range,30,ry+28,13,white,true,200)
         local k=K.restKind(r)
         local sub=k and (T(K.restKindName[k]).." · "..K.hm(r.finish-r.start)) or T("Pauza trwa")
-        fitLabel(sub,30,ry+10,11,k=="short" and {255,120,120} or muted,false,200)
+        if K.restSameWeek(r) then sub=sub.." · "..T("2 pauzy w tym tygodniu?") end
+        fitLabel(sub,30,ry+10,11,(k=="short" or K.restSameWeek(r)) and {255,120,120} or muted,false,200)
         local right,rc
         if k=="reduced" then
             if r.paid then right,rc=T("Oddano ✓"),lime
@@ -8316,7 +8560,9 @@ function K.drawRestEdit(x,top,w)
             label(TF("Oddano ✓ %s",os.date("%d.%m.%Y",r.paid)),x+16,y,14,lime,true)
         else
             fitLabel(TF("Do oddania: %s jednym ciągiem",K.hm(K.restDebt(r))),x+16,y,14,orange,true,w-32) y=y-20
-            fitLabel(TF("do %s",K.restDeadlineText(r)),x+16,y,13,muted,false,w-32)
+            fitLabel(TF("Zacznij oddawać najpóźniej: %s",K.restWhen((K.restLatestStart(r)))),x+16,y,13,white,true,w-32) y=y-20
+            fitLabel(TF("termin %s",K.restDeadlineText(r)),x+16,y,13,muted,false,w-32) y=y-18
+            fitLabel(T("Oddanie doklej do odpoczynku min. 9 h."),x+16,y,12,muted,false,w-32)
         end
         y=y-12
     elseif k=="short" then
@@ -8459,6 +8705,182 @@ function K.restsOnDay(date)
     end
     return out,s,e
 end
+-- BS: przerywana linia od końca skróconej pauzy do dnia „zacznij oddawać najpóźniej” (otwarte kółeczko).
+function K.dashLine(x1,y1,x2,y2,color)
+    local horiz=math.abs(y2-y1)<0.5
+    local len=horiz and math.abs(x2-x1) or math.abs(y2-y1)
+    local dir=horiz and (x2>=x1 and 1 or -1) or (y2>=y1 and 1 or -1)
+    local p=0
+    while p<len do
+        local seg=math.min(5,len-p)
+        if horiz then box(math.min(x1+dir*p,x1+dir*(p+seg)),y1-1.25,seg,2.5,color,1)
+        else box(x1-1.25,math.min(y1+dir*p,y1+dir*(p+seg)),2.5,seg,color,1) end
+        p=p+9
+    end
+end
+function K.ringMark(cx,cy,color)
+    for i=0,23 do
+        local a=i*math.pi/12
+        dot(cx+7*math.cos(a),cy+7*math.sin(a),color,3)
+    end
+end
+-- g: {first=noon 1. dnia, offset, rows, x=function(col) lewa krawędź, y=function(row) dół, w, h}
+function K.restPaths(g)
+    local function idx(d) return g.offset+math.floor((d-g.first)/86400+0.5) end
+    local function dayNoon(ts) local t=os.date("*t",ts) return noon(t.year,t.month,t.day) end
+    for _,r in ipairs(K.restUnpaid()) do
+        if r.finish then
+            local e,t=idx(dayNoon(r.finish)),idx(dayNoon((K.restLatestStart(r))))
+            if t>e then
+                local er,ec,tr,tc=math.floor(e/7),e%7,math.floor(t/7),t%7
+                if not (tr<0 or er>=g.rows) then
+                    local function px(col) return g.x(col)+g.w*0.7 end
+                    local function py(row)
+                        row=math.max(-0.45,math.min(g.rows-0.55,row))
+                        return g.y(row)+g.h/2
+                    end
+                    local c=K.restMark
+                    local sx,sy=px(ec),py(er)
+                    if er<0 then sy=g.y(0)+g.h+12 end
+                    if t>=g.offset+g.days then
+                        -- Termin w następnym miesiącu: linia do dolnej krawędzi (ciąg dalszy po przewinięciu).
+                        K.dashLine(sx,sy-8,sx,g.y(g.rows-1)-6,c)
+                    elseif tr>er then
+                        local vy=py(tr)
+                        K.dashLine(sx,sy-8,sx,vy,c)
+                        if tr<g.rows and tc~=ec then K.dashLine(sx,vy,px(tc)+(tc>ec and -8 or 8),vy,c) end
+                    else
+                        K.dashLine(sx+8,sy,px(tc)-8,sy,c)
+                    end
+                    if t<g.offset+g.days then K.ringMark(px(tc),py(tr),c) end
+                end
+            end
+        end
+    end
+end
+-- BJ: ostrzeżenia o pauzach przy uruchomieniu (kierowca).
+function K.restWarnChain(continue)
+    local items={}
+    local now=os.time()
+    local unpaid=K.restUnpaid()
+    table.sort(unpaid,function(a,b) return a.start<b.start end)
+    for _,r in ipairs(unpaid) do
+        local st=K.restStatusColor(r)
+        if st then items[#items+1]={kind="debt",r=r,state=st} end
+    end
+    if not K.restOngoing() then
+        local last=K.restLastWeekly()
+        if last then
+            local nxt=last.finish+144*K.H
+            if nxt-now<=24*K.H and now-nxt<=3*86400 then
+                items[#items+1]={kind="next",ts=nxt,last=last,state=nxt<now and "expired" or "soon"}
+            end
+        end
+    end
+    if #items==0 then continue() return end
+    K.restWarn={items=items,i=1,next=continue}
+    flow="restWarn"
+end
+function K.restWarnNext()
+    local c=K.restWarn
+    c.i=c.i+1
+    if c.i>#c.items then flow,K.restWarn=nil,nil c.next() end
+end
+function K.drawRestWarn(x,top,w)
+    local c=K.restWarn
+    if not c then flow=nil return end
+    local it=c.items[c.i]
+    local cx=x+w/2
+    local red={255,104,104}
+    local up=function(key) return K.upperText(T(key)) end
+    local expired=it.state=="expired"
+    local y=top-20
+    if expired then
+        box(x+12,y-42,w-24,42,{214,40,40},10)
+        K.alertText("⚠ "..up("Alarm"),y-30,20,white,cx,w)
+        y=y-56
+        if K.buzzed~=it then
+            K.buzzed=it
+            if love and love.system and love.system.vibrate then pcall(love.system.vibrate,0.4) end
+        end
+    end
+    K.alertText(up("Uwaga!"),y-30,26,red,cx,w)
+    y=y-40
+    style.font("HelveticaNeue-Bold") style.fontSize(64)
+    label("⚠",cx-textSize("⚠")/2,y-72,64,expired and red or yellow,true)
+    y=y-86
+    local lines={}
+    local function add(t,size,color) if t and t~="" then lines[#lines+1]={t,size,color} end end
+    if it.kind=="debt" then
+        local r=it.r
+        local ls,total,pair=K.restLatestStart(r)
+        add(up(expired and "Termin oddania pauzy minął" or "Oddaj pauzę"),20,white)
+        add(K.upperText(K.hm(K.restDebt(r))),44,expired and red or yellow)
+        add(K.upperText(TF("za pauzę z %s",os.date("%d.%m",r.start))),13,muted)
+        if not expired then
+            add(up(pair and "Razem z następną pauzą – zacznij najpóźniej" or "Zacznij oddawać najpóźniej"),15,muted)
+            add(K.upperText(K.restWhen(ls)),22,lime)
+        end
+        add(K.upperText(TF("termin %s",K.restDeadlineText(r))),12,muted)
+        add(up("Oddanie doklej do odpoczynku min. 9 h."),12,muted)
+    else
+        add(up(expired and "Pauza tygodniowa spóźniona" or "Zacznij pauzę tygodniową"),20,white)
+        add(up("Najpóźniej"),15,muted)
+        add(K.upperText(K.restWhen(it.ts)),30,expired and red or lime)
+        if K.restKind(it.last)=="reduced" then add(up("Musi być regularna (≥ 45 h)"),13,orange) end
+    end
+    for _,l in ipairs(lines) do
+        y=y-l[2]-12
+        K.alertText(l[1],y,l[2],l[3],cx,w)
+    end
+    local fb=K.flowBottom
+    centeredButton(x+10,fb+12,w-20,"Ignoruj",card,K.restWarnNext)
+    if it.kind=="debt" then
+        centeredButton(x+10,fb+64,w-20,"Oddałem ✓",green,function()
+            it.r.paid=os.time()
+            K.saveRests()
+            K.restWarnNext()
+        end)
+    else
+        centeredButton(x+10,fb+64,w-20,"Rozpocznij pauzę",K.restMark,function()
+            local list=K.restData().list
+            list[#list+1]={id=os.time(),start=os.time()}
+            K.saveRests()
+            K.toast={text=T("✓ Pauza rozpoczęta")}
+            K.restWarnNext()
+        end)
+    end
+end
+K.wideFlows.restWarn=function(x,top,w) K.drawRestWarn(x,top,w) end
+-- BT: opis pauzy dla dolnego pola dnia na Pulpicie.
+function K.restSumText(r)
+    local k=K.restKind(r)
+    local t=TF("razem %s",K.hm(r.finish-r.start))
+    if k=="regular" then return t.." · "..T("regularna") end
+    if k=="reduced" then return t.." "..TF("(%s za mało)",K.hm(K.restDebt(r))) end
+    return t.." "..T("(za krótka)")
+end
+function K.restDayLines(date)
+    local out={}
+    local list,ds,de=K.restsOnDay(date)
+    table.sort(list,function(a,b) return a.start<b.start end)
+    for _,r in ipairs(list) do
+        local hm=function(ts) return os.date("%H:%M",ts) end
+        local startHere,endHere=r.start>=ds,r.finish and r.finish<de
+        if not r.finish then
+            out[#out+1]=TF("Pauza trwa od %s · %s",startHere and hm(r.start) or K.restWhen(r.start),K.hm(os.time()-r.start))
+        elseif startHere and endHere then
+            out[#out+1]=TF("Pauza %s–%s",hm(r.start),hm(r.finish)).." · "..K.restSumText(r)
+        elseif startHere then
+            out[#out+1]=TF("Start pauzy %s",hm(r.start))
+        elseif endHere then
+            out[#out+1]=TF("Koniec pauzy %s",hm(r.finish)).." · "..K.restSumText(r)
+        else
+            out[#out+1]=TF("Pauza: %s – %s",os.date("%d.%m %H:%M",r.start),os.date("%d.%m %H:%M",r.finish))
+        end
+    end
+    return out
+end
 function K.restPresetDay(date)
     local c=K.restCtx
     local t=os.date("*t",date)
@@ -8547,6 +8969,9 @@ function K.drawRestCal(top)
         end
         target(x-2,ty-2,51,step,function() c.selected=date end)
     end
+    local gy=y
+    K.restPaths({first=first,offset=offset,rows=rows,days=last,w=w,h=h,x=function(col) return 18+col*51 end,
+        y=function(row) return gy-(row+1)*step end})
     y=y-rows*step-14
     -- Wybrany dzień: pauzy tego dnia + Start / Koniec pauzy.
     label(TD("Dzień · %d.%m.%Y",c.selected),20,y-16,14,lime,true)
@@ -8803,7 +9228,7 @@ function draw()
     -- Przy uruchomieniu: kończąca się ważność dokumentów kierowcy.
     if K.idLaunch and (screen=="Pulpit" or screen=="Pulpit firmy") and not flow and not welcome and not menu and not profile.helloPending then
         K.idLaunch=nil
-        if not K.isEmployer() then K.idWarnChain({},function() K.carWarnChain({},K.openDriverRemind) end)
+        if not K.isEmployer() then K.idWarnChain({},function() K.carWarnChain({},function() K.restWarnChain(K.openDriverRemind) end) end)
         else K.cardWarnChain({},function() K.carWarnChain({},K.openFirmRemind) end) end
     end
     -- Przy uruchomieniu między trasami: notatki „Przed wyjazdem”.
@@ -8854,6 +9279,11 @@ function draw()
             label(t,195-textSize(t)/2,y+13,16,white,true)
         end
     end
+    -- BO: blokada PIN – przy starcie i po minucie w tle (wtedy draw() nie jest wywoływane).
+    local nowT=os.time()
+    if K.pinOn() and K.lastFrame and nowT-K.lastFrame>=60 and not K.pinMode then K.pinMode="unlock" end
+    K.lastFrame=nowT
+    if K.pinMode then K.drawPin(top) end
 
     style.pop()
     matrix.pop()
