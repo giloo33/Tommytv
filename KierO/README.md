@@ -9,7 +9,7 @@ Aplikacja z Codea Modern (planer kierowcy) uruchamiana na Androidzie przez LÖVE
 ## Foldery
 | Folder | Co jest w środku |
 |---|---|
-| `codea/` | projekt Codea: `Main.lua`, `Lang*.lua` (języki), `PdfFont.lua`, `Info.plist`, obrazki. Te same pliki działają w Codea (iPad/iPhone) i w LÖVE. |
+| `codea/` | projekt Codea: `Main.lua`, `Lang.lua` + `Lang_all.lua` (wszystkie języki w jednym pliku), `PdfFont.lua`, `Info.plist`, obrazki. Te same pliki działają w Codea (iPad/iPhone) i w LÖVE. |
 | `love/` | warstwa LÖVE: `main.lua`, `conf.lua`, `codea_modern.lua` (API Codea Modern), `bridge.lua` (most do Androida), `json.lua`, `fonts/` (TeX Gyre Heros, cyrylica z Liberation Sans, symbole z DejaVu), `stage.sh`. |
 | `tools/` | `make_pdf_font.py` – generuje `codea/PdfFont.lua`. |
 | `android/` | nakładka na love-android 11.5a: manifest, `KierOBridgeActivity.java`, ikony, `gradle.properties`, `patch_love_android.py`, `build.sh`. |

@@ -6,19 +6,7 @@
 	<array>
 		<string>Main.lua</string>
 		<string>Lang.lua</string>
-		<string>Lang_en.lua</string>
-		<string>Lang_de.lua</string>
-		<string>Lang_fr.lua</string>
-		<string>Lang_es.lua</string>
-		<string>Lang_pt.lua</string>
-		<string>Lang_it.lua</string>
-		<string>Lang_ro.lua</string>
-		<string>Lang_lt.lua</string>
-		<string>Lang_lv.lua</string>
-		<string>Lang_sr.lua</string>
-		<string>Lang_tr.lua</string>
-		<string>Lang_uk.lua</string>
-		<string>Lang_ru.lua</string>
+		<string>Lang_all.lua</string>
 		<string>PdfFont.lua</string>
 	</array>
 	<key>ProjectID</key>
