@@ -698,3 +698,19 @@ Pytania:
   - oznaczenie w kalendarzu: pasek/kolor dni pauzy (inny niż trasa), ikonka przy dniu startu i końca pauzy;
   - lista „Pauzy” (historia) z typem, długością i stanem oddania; dostępne też dla pracodawcy przy kierowcy (podgląd);
   - drobny dopisek: „Orientacyjnie – obowiązują wskazania tachografu i przepisy”.
+
+### BG – UPROSZCZENIE (ustalone 18.12.2026) – zastępuje „Propozycję działania” powyżej
+- Tylko informacyjnie, bez rozliczania wszystkich odpoczynków (dziennych nie wpisujemy, czasu jazdy nie liczymy).
+- Osobny ekran w menu: „Tachograf – pomocnik” z własnym kalendarzykiem (główny kalendarz tras zostaje czysty).
+- Kierowca zaznacza tylko pauzy tygodniowe: start (data + godzina) i koniec (data + godzina); też przycisk „Pauza teraz”.
+- Aplikacja pokazuje: długość, rodzaj (regularna / skrócona / za krótka), „Do oddania X h jednym ciągiem do nd dd.mm 24:00”,
+  „Następną pauzę zacznij najpóźniej dd.mm gg:mm” (6×24 h) i czy następna musi być regularna (zasada 2 tygodni).
+- Oddanie: kierowca sam dotyka „Oddałem ✓” przy pauzie (z datą). Podpowiedź: jeśli kolejna wpisana pauza ma nadwyżkę ponad 45 h
+  ≥ dług – aplikacja zaproponuje „Zaliczyć jako oddanie?” (Tak/Nie).
+- Ostrzeżenia: ~7 dni przed terminem oddania i po terminie (ramka jak przy dokumentach); dzień przed terminem rozpoczęcia pauzy.
+- Przykład testowy: pauza pt 18.12 09:00 – sob 19.12 11:00 = 26 h skrócona → do oddania 19 h do nd 10.01.2027 24:00;
+  następna pauza najpóźniej pt 25.12 11:00 i musi być regularna (≥ 45 h); oddanie np. pauza 64 h (45 + 19).
+- Pomysły do tego ekranu (bez liczenia czasu jazdy, bez Bluetooth z tachografem):
+  - przypomnienie o zgraniu karty kierowcy (co 28 dni) z datą ostatniego zgrania;
+  - w Autach: data legalizacji/kalibracji tachografu (co 2 lata) z ostrzeżeniem 30 dni jak przegląd;
+  - ściągawka zasad: pauza dzienna 11 h (skrócona 9 h, dzielona 3 + 9), przerwa 45 min po 4,5 h jazdy, pauza tygodniowa 45/24 h.
