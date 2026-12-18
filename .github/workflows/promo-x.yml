@@ -3,17 +3,20 @@
 name: Promocja na X
 
 on:
+  # GitHub czesto pomija zaplanowane uruchomienia (zwlaszcza o :00/:15/:30/:45),
+  # dlatego nietypowe minuty. Glownym "zegarem" jest cron-job.org (README), a to jest zapas.
   schedule:
-    - cron: "7 7 * * *"      # ok. 8:07 czasu PL (zima): nowe propozycje
-    - cron: "*/15 * * * *"   # co 15 min: publikacja zatwierdzonych postow
-    - cron: "37 20 * * *"    # ok. 21:37 czasu PL: statystyki
+    - cron: "11 7 * * *"          # ok. 8:11 czasu PL (zima): nowe propozycje (jesli jeszcze nie ma)
+    - cron: "4,19,34,49 * * * *"  # publikacja zatwierdzonych postow
+    - cron: "43 20 * * *"         # ok. 21:43 czasu PL: statystyki
   workflow_dispatch:
     inputs:
       akcja:
         description: "Co zrobic"
         type: choice
         default: propozycje
-        options: [propozycje, publikuj, statystyki, polacz-z-x]
+        # *-auto: dla cron-job.org (propozycje-auto nie tworzy drugiej paczki tego samego dnia)
+        options: [propozycje, publikuj, statystyki, polacz-z-x, propozycje-auto]
   issue_comment:
     types: [created]
 
@@ -66,16 +69,18 @@ jobs:
           SCHEDULE: ${{ github.event.schedule }}
           AKCJA: ${{ inputs.akcja }}
         run: |
+          extra=""
           case "$EVENT:$SCHEDULE:$AKCJA" in
-            issue_comment:*)                        cmd=gh-comment ;;
-            schedule:"7 7 * * *":*|*:*:propozycje)  cmd=daily ;;
-            schedule:"37 20 * * *":*|*:*:statystyki) cmd=stats ;;
-            *:*:polacz-z-x)                         cmd=gh-auth-start ;;
-            *)                                      cmd=publish ;;
+            issue_comment:*)                          cmd=gh-comment ;;
+            *:*:propozycje)                           cmd=daily ;;
+            schedule:"11 7 * * *":*|*:*:propozycje-auto) cmd=daily; extra=--if-needed ;;
+            schedule:"43 20 * * *":*|*:*:statystyki)  cmd=stats ;;
+            *:*:polacz-z-x)                           cmd=gh-auth-start ;;
+            *)                                        cmd=publish ;;
           esac
           if [ "$cmd" = stats ] && [ "$DRY_RUN" = true ]; then echo "DRY_RUN - pomijam statystyki"; exit 0; fi
-          echo "Komenda: $cmd"
-          python -m tommypromo "$cmd"
+          echo "Komenda: $cmd $extra"
+          python -m tommypromo "$cmd" $extra
       - name: Zapisz stan
         if: always()
         run: bash scripts/state.sh push

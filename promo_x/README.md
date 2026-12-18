@@ -91,6 +91,33 @@ Uwagi:
   Jeśli to przeszkadza, przenieś `promo_x/` i workflow do prywatnego repozytorium.
 - GitHub uruchamia zaplanowane akcje z opóźnieniem do kilkunastu minut i tylko z gałęzi domyślnej.
 
+### Niezawodny zegar: cron-job.org
+
+GitHub często pomija zaplanowane uruchomienia (przy dużym obciążeniu nawet godzinami).
+Dlatego głównym zegarem jest darmowa usługa **cron-job.org**, która wywołuje akcję przez API GitHuba.
+
+1. **Token GitHuba:** github.com → zdjęcie profilu → **Settings → Developer settings →
+   Personal access tokens → Fine-grained tokens → Generate new token**.
+   - Repository access: **Only select repositories → Tommytv**
+   - Permissions → Repository → **Actions: Read and write** (nic więcej)
+   - Expiration: najdłuższy możliwy okres. Ustaw przypomnienie w kalendarzu.
+2. **cron-job.org:** załóż konto i dodaj 3 zadania (**Create cronjob**) z tymi samymi ustawieniami:
+   - URL: `https://api.github.com/repos/giloo33/Tommytv/actions/workflows/promo-x.yml/dispatches`
+   - zakładka *Advanced*: Request method **POST**, nagłówki:
+     `Authorization: Bearer <token>`, `Accept: application/vnd.github+json`,
+     `Content-Type: application/json`
+   - Request body (różni się tylko `akcja`):
+
+| Zadanie | Harmonogram (strefa Europe/Warsaw) | Request body |
+|---|---|---|
+| Publikacja | co 15 minut | `{"ref":"claude/funny-dijkstra-121nwp","inputs":{"akcja":"publikuj"}}` |
+| Propozycje | codziennie 8:10 | `{"ref":"claude/funny-dijkstra-121nwp","inputs":{"akcja":"propozycje-auto"}}` |
+| Statystyki | codziennie 21:45 | `{"ref":"claude/funny-dijkstra-121nwp","inputs":{"akcja":"statystyki"}}` |
+
+Poprawna odpowiedź GitHuba to **204** albo **200**. `propozycje-auto` nie tworzy drugiej paczki,
+jeśli tego dnia propozycje już powstały (np. z harmonogramu GitHuba). Token pozwala tylko
+uruchamiać akcje w tym repozytorium.
+
 ## Zabezpieczenia
 
 - Nic nie wychodzi bez Twojej akceptacji.

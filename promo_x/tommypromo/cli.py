@@ -155,7 +155,16 @@ def cmd_auth(cfg: Config, store: Store, args) -> int:
     return 0
 
 
+def proposals_already_today(cfg: Config, store: Store, now: datetime | None = None) -> bool:
+    local_now = (now or utcnow()).astimezone(cfg.tz)
+    start = datetime.combine(local_now.date(), time(0, 0), tzinfo=cfg.tz)
+    return any(p.created_at >= start for p in store.posts(limit=50))
+
+
 def cmd_daily(cfg: Config, store: Store, args) -> int:
+    if getattr(args, "if_needed", False) and proposals_already_today(cfg, store):
+        print("Propozycje na dzis juz sa - pomijam (uruchomienie automatyczne).")
+        return 0
     cmd_collect(cfg, store, args)
     rc = cmd_propose(cfg, store, args)
     github = _github()
@@ -200,6 +209,8 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("gh-auth-start", help="(GitHub Actions) zgloszenie z linkiem do polaczenia X")
     p = sub.add_parser("daily", help="collect + propose (do crona, raz rano)")
     p.add_argument("--count", type=int)
+    p.add_argument("--if-needed", action="store_true",
+                   help="pomin, jesli dzis juz powstaly propozycje (dla automatow)")
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
