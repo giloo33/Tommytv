@@ -860,3 +860,14 @@ Zasada: najpierw test na iPadzie (Codea), dopiero po akceptacji przenosimy na An
   - trwająca pauza: „Pauza trwa od Pt 18.12, 06:00 · 12 h 30 min”
   - dzień w środku pauzy: „Pauza: 01.12 06:01 – 02.12 08:01”
 - Dni bez pauzy – jak teraz (notatki dnia).
+
+## BT – zmiana (18.12.2026): pauza NIE koliduje z trasą (pauza jest częścią trasy) – bez blokad.
+- Informacja o pauzie w dolnym polu dnia ma być też w zwykłym widoku (dni trasy), nie tylko w widoku „Pauzy”.
+## BU. Dolne pole dnia na Pulpicie – więcej miejsca (18.12.2026) – czeka na „wprowadź”
+- Teraz: tytuł dnia + maks. 4 wiersze (bonusy, zaliczki, koszty, notatki), reszta przewijana palcem.
+- Propozycja:
+  1. Kwoty w JEDNYM wierszu z ikonami: „★ 140 zł  − 250 zł  ± 100 zł” (zamiast osobnego wiersza na każdą).
+  2. Pauza jednym wierszem (ikona ● + „Start pauzy 06:01” / „Koniec 08:01 · 26 h (19 h za mało)”).
+  3. Notatki pod spodem.
+  4. Zdjąć limit 4 wierszy – pole rośnie do dołu ekranu (na większych telefonach 6–7 wierszy).
+  5. Wiersze ciaśniej (22 zamiast 25 pkt). Przewijanie palcem zostaje.
