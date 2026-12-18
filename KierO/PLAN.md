@@ -810,7 +810,8 @@ Zasada: najpierw test na iPadzie (Codea), dopiero po akceptacji przenosimy na An
    - BJ okno ostrzeżenia o oddaniu pauzy, BK „zacznij oddawać najpóźniej” (23:59)
    - BM dwie skrócone pauzy pod rząd / pauzy za blisko siebie
    - BP CMR jako JPG albo PDF (pytanie: czy Załadunek/Rozładunek też)
-   - BO blokada PIN (do decyzji: kod odzyskiwania czy reset)
+   - BO blokada PIN (zapomniany PIN = reset aplikacji)
+   - BS stare pauzy w kalendarzu wyboru + przerywana linia do terminu oddania
    - BN zabezpieczenie przed kopiowaniem – przed premierą płatnej wersji
 
 ## BQ. Pulpit – 4. widok kalendarza: pauzy (18.12.2026) – WPROWADZONE w Codea, czeka na test
@@ -825,3 +826,20 @@ Zasada: najpierw test na iPadzie (Codea), dopiero po akceptacji przenosimy na An
 - „Po następnym uruchomieniu” i „Danego dnia” – okno Przypomnienia przy starcie aplikacji
   (Usuń przypomnienie / Ignoruj = pokaże się znowu). „Danego dnia” pojawia się od wybranego dnia.
 - Zapis: storage „kiero-remind” = lista {id, at}.
+
+## BS. Kalendarz przy wyborze pauzy + linia do terminu oddania (18.12.2026) – czeka na „wprowadź”
+- Kalendarz wyboru dnia przy dodawaniu / zmianie pauzy (Początek / Koniec pauzy) pokazuje stare pauzy
+  tak jak Kalendarz pauz (jasnoczerwone dni, ● start, ┤ koniec), żeby nie wpisać pauzy na pauzę.
+- Skrócona pauza z długiem: od dnia końca pauzy PRZERYWANA linia (ciemnoniebieska) po kafelkach
+  najkrótszą drogą (w prawo do końca tygodnia, w dół do kolejnego tygodnia, …) aż do dnia terminu,
+  tam OTWARTE kółeczko (bez wypełnienia) = „do kiedy oddać”.
+  - Dzień kółeczka: dzień „zacznij oddawać najpóźniej” z BK (zwykle niedziela 3. tygodnia).
+  - Gdy termin w następnym miesiącu – linia dochodzi do krawędzi kalendarza, ciąg dalszy po przewinięciu.
+  - Gdy oddane – linia i kółeczko znikają.
+- Dotyczy Kalendarza pauz, widoku „Pauzy” na Pulpicie i kalendarza wyboru pauzy.
+
+## BO – uzupełnienie: zapomniany PIN (18.12.2026)
+- Ekran PIN ma przycisk „Nie pamiętam PIN-u” → okno „Reset aplikacji”:
+  usuwa WSZYSTKIE dane (trasy, notatki, pauzy, auta…) i PIN, aplikacja startuje od nowa.
+  Podwójne potwierdzenie (np. wpisanie słowa RESET).
+- PIN tylko lokalnie w aplikacji, bez internetu i bez odcisku palca.
