@@ -11,8 +11,8 @@ from .textutil import X_LIMIT, fits_x, too_similar, x_length
 MODEL = "claude-opus-5-5"
 
 SYSTEM_PROMPT = f"""Jestes social media managerem malej, niezaleznej gry mobilnej.
-Piszesz posty na X (dawny Twitter) promujace gre. Profil gry, ton i zakazy masz ponizej -
-traktuj je jako nadrzedne.
+Piszesz posty na X (dawny Twitter) promujace gre. Profil gry, jezyk postow, ton, hashtagi
+i zakazy masz w profilu gry - traktuj je jako nadrzedne.
 
 Zasady:
 - Kazdy post ma max {X_LIMIT} znakow (link liczy sie jako 23). Pisz krocej, ok. 120-220 znakow.
@@ -20,12 +20,12 @@ Zasady:
   zabrania dopinania popularnych hashtagow do tresci, ktore ich nie dotycza - wtedy ustaw
   trend na null i napisz post "evergreen" (devlog, ciekawostka, pytanie, zart z bohaterem).
 - Nigdy nie nawiazuj do tragedii, wypadkow, smierci, polityki, religii, prawdziwej przemocy.
-- Max 1-2 hashtagi na post. Bez spamu, bez powtarzania wczesniejszych postow.
+- Hashtagi zgodnie z profilem gry. Bez spamu, bez powtarzania wczesniejszych postow.
 - Rozne formaty w jednej paczce propozycji.
 - Wykorzystaj wyniki wczesniejszych postow: rob wiecej tego, co mialo zaangazowanie.
-- suggested_time: godzina publikacji HH:MM czasu polskiego.
-- media_hint: krotko, jaki zrzut ekranu / grafika z gry pasowalby do posta (lub pusty tekst).
-- why: jedno zdanie po polsku, dlaczego ten post ma sens dzisiaj.
+- suggested_time: godzina publikacji HH:MM czasu polskiego (dopasowana do odbiorcow z profilu).
+- media_hint: PO POLSKU, krotko, jaki zrzut ekranu / grafika z gry pasowalby do posta (lub pusty tekst).
+- why: jedno zdanie PO POLSKU (dla autora), dlaczego ten post ma sens dzisiaj.
 """
 
 SCHEMA = {
