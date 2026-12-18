@@ -843,3 +843,10 @@ Zasada: najpierw test na iPadzie (Codea), dopiero po akceptacji przenosimy na An
   usuwa WSZYSTKIE dane (trasy, notatki, pauzy, auta…) i PIN, aplikacja startuje od nowa.
   Podwójne potwierdzenie (np. wpisanie słowa RESET).
 - PIN tylko lokalnie w aplikacji, bez internetu i bez odcisku palca.
+
+## BO – uzupełnienie 2: PIN w Profilu (18.12.2026) – czeka na „wprowadź”
+- Profil: na dole (nad „Wróć”) pełna szerokość „Włącz PIN” (niebieski); gdy włączony → „Wyłącz PIN” (wymaga wpisania PIN-u).
+- Ekran PIN: prostokąt na środku, logo KierO u góry, tytuł, 4 kropki, klawiatura 1–9, 0, ←.
+  - Włączanie: „Ustaw PIN” → „Powtórz PIN” (różne → „PIN-y się różnią”, od nowa) → „✓ PIN włączony”. Anuluj na dole.
+  - Start aplikacji / powrót z tła: „Wpisz PIN”, na dole „Nie pamiętam PIN-u” → reset aplikacji.
+- Podgląd: pin_podglad.png (makieta, nie zrzut z aplikacji).
