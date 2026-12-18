@@ -800,3 +800,7 @@
 800|Compensación del descanso
 801|Este descanso duró %s: %s más de 45 h. ¿Contarlo como compensación de %s por el descanso reducido del %s?
 802|Sí, compensado
+803|Calendario de descansos
+804|Inicio del descanso
+805|Sin descanso este día
+806|Día · %d.%m.%Y

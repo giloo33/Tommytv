@@ -800,3 +800,7 @@
 800|Atpūtas kompensācija
 801|Šī atpūta ilga %s – tas ir %s virs 45 h. Ieskaitīt kā %s kompensāciju par saīsināto %s atpūtu?
 802|Jā, kompensēts
+803|Atpūtas kalendārs
+804|Atpūtas sākums
+805|Šajā dienā atpūtas nav
+806|Diena · %d.%m.%Y

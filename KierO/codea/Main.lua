@@ -1720,6 +1720,8 @@ local function dayActions(x,y,w)
             beginNote(date)
         end)
         y=y-51
+        -- BI: start / koniec pauzy tygodniowej z okna dnia (widać je tylko w Kalendarzu pauz).
+        if K.restDayButton(x+10,y,w-20,entryDraft.selected) then y=y-51 end
     end
     centeredButton(x+10,y,w-20,"Wróć",card,backToEntries)
 end
@@ -8344,6 +8346,133 @@ K.wideFlows.restEdit=function(x,top,w) K.drawRestEdit(x,top,w) end
 K.wideFlows.restTime=function(x,top,w) K.drawRestTime(x,top,w) end
 K.wideFlows.restPay=function(x,top,w) K.drawRestPay(x,top,w) end
 
+-- BI: Kalendarz pauz (TACHOGRAF) – dni pauzy jasnoczerwone, start ●, koniec ┤ (ciemnoniebieskie).
+K.restRed={240,128,128}
+K.restMark={20,45,120}
+function K.restsOnDay(date)
+    local d=os.date("*t",date)
+    local s=os.time{year=d.year,month=d.month,day=d.day,hour=0,min=0,sec=0}
+    local e=os.time{year=d.year,month=d.month,day=d.day+1,hour=0,min=0,sec=0}
+    local out={}
+    for _,r in ipairs(K.restSorted()) do
+        if r.start<e and (r.finish or os.time())>s then out[#out+1]=r end
+    end
+    return out,s,e
+end
+function K.restPresetDay(date)
+    local c=K.restCtx
+    local t=os.date("*t",date)
+    c.cal.year,c.cal.month,c.cal.selected=t.year,t.month,noon(t.year,t.month,t.day)
+end
+-- Przycisk „Start pauzy” / „Koniec pauzy” dla dnia (kalendarz pauz i okno dnia na Pulpicie).
+function K.restDayButton(x,y,w,date)
+    if K.isEmployer() or date>todayNoon() then return false end
+    local on=K.restOngoing()
+    if on then
+        centeredButton(x,y,w,"Koniec pauzy",K.restMark,function()
+            K.restOpenTime(on,"finish")
+            local st=os.date("*t",on.start)
+            if date>=noon(st.year,st.month,st.day) then K.restPresetDay(date) end
+        end)
+    else
+        centeredButton(x,y,w,"Start pauzy",K.restMark,function()
+            K.restOpenTime({id=os.time()},"start",true)
+            K.restPresetDay(date)
+        end)
+    end
+    return true
+end
+function K.drawRestCal(top)
+    K.flowX,K.flowW=18,354
+    local footer=math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
+    footer=K.homeBack(footer)
+    local c=K.restCalState or {}
+    K.restCalState=c
+    local nowT=os.date("*t")
+    c.year=c.year or nowT.year
+    c.month=c.month or nowT.month
+    c.selected=c.selected or todayNoon()
+    local today=todayNoon()
+    local y=top-60
+    -- Nagłówek: miesiąc, „Dziś”, ‹ ›.
+    local away=c.year~=nowT.year or c.month~=nowT.month
+    fitLabel(T(months[c.month]).." "..c.year,18,y-30,20,white,true,182)
+    box(206,y-44,58,44,away and blue or ink)
+    fitLabel("Dziś",214,y-30,14,white,true,44)
+    target(206,y-44,58,44,function() c.year,c.month,c.selected=nowT.year,nowT.month,today end)
+    for _,o in ipairs({{270,"‹",-1},{325,"›",1}}) do
+        local bx,glyph,delta=table.unpack(o)
+        box(bx,y-44,47,44,ink)
+        label(glyph,bx+17,y-42,27)
+        target(bx,y-44,47,44,function()
+            local t=os.date("*t",noon(c.year,c.month+delta,1))
+            c.year,c.month=t.year,t.month
+        end)
+    end
+    y=y-56
+    for i,name in ipairs(weekdays) do label(name,33+(i-1)*51,y-14,11,white,true) end
+    y=y-22
+    local first=noon(c.year,c.month,1)
+    local offset=weekdayIndex(first)-1
+    local last=os.date("*t",noon(c.year,c.month+1,0)).day
+    local rows=math.ceil((last+offset)/7)
+    local step=math.min(46,math.floor(260/rows))
+    local w,h=47,step-4
+    for day=1,last do
+        local date=noon(c.year,c.month,day)
+        local index=offset+day-1
+        local col=index%7
+        local x=18+col*51
+        local ty=y-(math.floor(index/7)+1)*step
+        local list,ds,de=K.restsOnDay(date)
+        local bg,fg
+        if date==today then bg,fg=blue,routeWhite
+        elseif #list>0 then bg,fg=K.restRed,white
+        else bg,fg=col>=5 and orange or card,col>=5 and ink or white end
+        if date==c.selected then box(x-3,ty-3,w+6,h+6,credit,8) end
+        box(x,ty,w,h,bg,6)
+        label(day,x+5,ty+(h-14)/2,12,fg,true)
+        if #list>0 then
+            local hasStart,hasEnd=false,false
+            for _,r in ipairs(list) do
+                if r.start>=ds then hasStart=true end
+                if r.finish and r.finish<de then hasEnd=true end
+            end
+            local cy=ty+h/2
+            local x1,x2=x+(day>=10 and 23 or 19),x+w-6
+            if not hasEnd then x2=x+w end
+            if hasStart then dot(x1+5,cy,K.restMark,10) x1=x1+8 end
+            if hasEnd then box(x2-3,cy-7,3,14,K.restMark,1.5) x2=x2-3 end
+            if x2>x1 then box(x1,cy-1.5,x2-x1,3,K.restMark,1.5) end
+        end
+        target(x-2,ty-2,51,step,function() c.selected=date end)
+    end
+    y=y-rows*step-14
+    -- Wybrany dzień: pauzy tego dnia + Start / Koniec pauzy.
+    label(TD("Dzień · %d.%m.%Y",c.selected),20,y-16,14,lime,true)
+    y=y-26
+    local list=K.restsOnDay(c.selected)
+    if #list==0 then
+        label("Brak pauzy w tym dniu",20,y-16,13,muted)
+        y=y-28
+    end
+    local room=math.max(0,math.floor((y-footer-53)/48))
+    for i=1,math.min(#list,room) do
+        local r=list[i]
+        local ry=y-46
+        box(18,ry,354,42,card,9)
+        local range=os.date("%d.%m %H:%M",r.start).." – "..(r.finish and os.date("%d.%m %H:%M",r.finish) or T("trwa"))
+        fitLabel(range,30,ry+23,13,white,true,200)
+        local k=K.restKind(r)
+        local sub=k and (T(K.restKindName[k]).." · "..K.hm(r.finish-r.start)) or T("Pauza trwa")
+        fitLabel(sub,30,ry+6,11,muted,false,320)
+        local rr=r
+        target(18,ry,354,42,function() K.restCtx={rest=rr} flow="restEdit" end)
+        y=y-48
+    end
+    if y-53>=footer then K.restDayButton(18,y-49,354,c.selected) end
+end
+
 local function drawMenu(top)
     hits = {}
     target(0,0,390,designHeight,function() menu=false end)
@@ -8353,7 +8482,7 @@ local function drawMenu(top)
     local groups = {
         {title="TRASA I ROZLICZENIA",shade=ink,items=activeTrip and {"Pulpit","Koniec trasy","Dodaj starszą trasę","Historia tras","Podsumowanie"}
             or {"Pulpit","Start trasy","Historia tras","Podsumowanie"}},
-        {title="TACHOGRAF",shade={35,45,68},items={"Pauzy tygodniowe"}},
+        {title="TACHOGRAF",shade={35,45,68},items={"Pauzy tygodniowe","Kalendarz pauz"}},
         {title="NOTATKI",shade={35,45,68},items={memoScreen}},
         {title="AUTA I DOKUMENTY",shade={35,45,68},items={"Auta","Dokumenty"}},
         {title="CMR I ZDJĘCIA",shade=documentShade,items={"Wyślij CMR i fotki","CMR i fotki"}},
@@ -8566,6 +8695,8 @@ function draw()
         K.drawIdDocs(top)
     elseif screen=="Pauzy tygodniowe" then
         K.drawRests(top)
+    elseif screen=="Kalendarz pauz" then
+        K.drawRestCal(top)
     elseif screen=="Kopia zapasowa" then
         K.drawBackup(top)
     end

@@ -800,3 +800,7 @@
 800|Dinlenme telafisi
 801|Bu dinlenme %s sürdü – 45 saatin %s üzerinde. Bunu %s telafi olarak %s tarihli azaltılmış dinlenmeye sayalım mı?
 802|Evet, telafi edildi
+803|Mola takvimi
+804|Mola başlangıcı
+805|Bu gün mola yok
+806|Gün · %d.%m.%Y

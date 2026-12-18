@@ -800,3 +800,7 @@
 800|Compensarea repausului
 801|Acest repaus a durat %s – adică %s peste 45 h. Îl considerăm compensare de %s pentru repausul redus din %s?
 802|Da, compensat
+803|Calendarul pauzelor
+804|Început pauză
+805|Nicio pauză în această zi
+806|Ziua · %d.%m.%Y

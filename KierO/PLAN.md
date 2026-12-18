@@ -726,7 +726,7 @@ Pytania:
 - Jeszcze nie: powiadomienia przy uruchomieniu o pauzach, zgranie karty co 28 dni, legalizacja tachografu w Autach, ściągawka.
 - Zgodność z Codea (Lua 5.4): string.format z %d dla liczb niecałkowitych (nakładka na początku Main.lua).
 
-## BI. Kalendarz pauz w menu TACHOGRAF (18.12.2026) – czeka na „wprowadź”
+## BI. Kalendarz pauz w menu TACHOGRAF (18.12.2026) – WPROWADZONE (dni pauzy jasnoczerwone)
 - TACHOGRAF ma 2 pozycje: „Pauzy tygodniowe” (obecny ekran) i „Kalendarz pauz”.
 - Kalendarz pauz wygląda jak kalendarz na Pulpicie (miesiąc), ale zamiast tras pokazuje pauzy:
   - dni objęte pauzą – czerwone kafelki (bez tras);
@@ -756,3 +756,17 @@ Pytania:
 - Błąd Codea przy „Nazwa firmy” (Main.lua: keyboard.atTop – pole tylko w LÖVE): ustawiane przez pcall.
 - Menu kierowcy: „Pulpit” zawsze widoczny, także gdy sekcja TRASA I ROZLICZENIA jest zwinięta.
 - Zakupy Google Play działają tylko w wersji Android (LOVE_LICENSE); w Codea ich nie ma – pod Apple podepniemy później.
+
+## BM. Dwie skrócone pauzy pod rząd + pauzy za blisko siebie (18.12.2026) – czeka na „wprowadź”
+Reguła (561/2006 art. 8, po Pakiecie Mobilności – orientacyjnie, do potwierdzenia z ITD/BAG):
+- Normalnie w 2 kolejnych tygodniach: 2 regularne albo 1 regularna + 1 skrócona → 2 skrócone pod rząd NIEDOZWOLONE.
+- Wyjątek – transport międzynarodowy, pauzy poza krajem siedziby firmy: wolno 2 skrócone pod rząd,
+  jeśli w 4 kolejnych tygodniach są ≥ 4 pauzy tygodniowe, w tym ≥ 2 regularne.
+  Oddanie obu skróconych – PRZED następną regularną pauzą (doklejone do niej), a nie do końca 3. tygodnia.
+Co ma robić KierO:
+- Wykryć 2 skrócone pod rząd (bez regularnej pomiędzy):
+  - pomarańczowa informacja „Dwie skrócone pauzy pod rząd – dozwolone tylko w transporcie międzynarodowym”;
+  - na karcie „Następna pauza”: „musi być regularna + oddanie: 45 h + 40 h 10 min = 85 h 10 min”;
+  - termin obu oddań = najpóźniejszy start następnej pauzy (6 × 24 h po końcu ostatniej), jeśli jest wcześniejszy niż koniec 3. tygodnia.
+- Ostrzec, gdy nowa pauza tygodniowa zaczyna się mniej niż ok. 6 dni po poprzedniej
+  (np. dwie pauzy w jednym tygodniu, 30 h odstępu) – „Pauzy za blisko siebie – sprawdź daty”.

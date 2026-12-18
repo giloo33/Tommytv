@@ -800,3 +800,7 @@
 800|Ausgleich der Ruhezeit
 801|Diese Ruhezeit dauerte %s – das sind %s über 45 h. Als Ausgleich von %s für die reduzierte Ruhezeit vom %s zählen?
 802|Ja, ausgeglichen
+803|Ruhezeitkalender
+804|Ruhezeit beginnen
+805|Keine Ruhezeit an diesem Tag
+806|Tag · %d.%m.%Y

@@ -800,3 +800,7 @@
 800|Poilsio kompensacija
 801|Šis poilsis truko %s – tai %s daugiau nei 45 h. Įskaityti kaip %s kompensaciją už sutrumpintą %s poilsį?
 802|Taip, kompensuota
+803|Poilsio kalendorius
+804|Poilsio pradžia
+805|Šią dieną poilsio nėra
+806|Diena · %d.%m.%Y

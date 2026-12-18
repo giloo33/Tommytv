@@ -807,6 +807,10 @@ TR.en = {
     ["Oddanie pauzy"] = "Rest compensation",
     ["Ta pauza trwała %s – to %s ponad 45 h. Zaliczyć ją jako oddanie %s za skróconą pauzę z %s?"] = "This rest lasted %s – that's %s over 45 h. Count it as compensating %s for the reduced rest of %s?",
     ["Tak, oddane"] = "Yes, compensated",
+    ["Kalendarz pauz"] = "Rest calendar",
+    ["Start pauzy"] = "Start rest",
+    ["Brak pauzy w tym dniu"] = "No rest on this day",
+    ["Dzień · %d.%m.%Y"] = "Day · %d.%m.%Y",
 }
 
 -- ===== de =====
@@ -1613,6 +1617,10 @@ TR.de = {
     ["Oddanie pauzy"] = "Ausgleich der Ruhezeit",
     ["Ta pauza trwała %s – to %s ponad 45 h. Zaliczyć ją jako oddanie %s za skróconą pauzę z %s?"] = "Diese Ruhezeit dauerte %s – das sind %s über 45 h. Als Ausgleich von %s für die reduzierte Ruhezeit vom %s zählen?",
     ["Tak, oddane"] = "Ja, ausgeglichen",
+    ["Kalendarz pauz"] = "Ruhezeitkalender",
+    ["Start pauzy"] = "Ruhezeit beginnen",
+    ["Brak pauzy w tym dniu"] = "Keine Ruhezeit an diesem Tag",
+    ["Dzień · %d.%m.%Y"] = "Tag · %d.%m.%Y",
 }
 
 -- ===== fr =====
@@ -2419,6 +2427,10 @@ TR.fr = {
     ["Oddanie pauzy"] = "Compensation du repos",
     ["Ta pauza trwała %s – to %s ponad 45 h. Zaliczyć ją jako oddanie %s za skróconą pauzę z %s?"] = "Ce repos a duré %s – soit %s au-delà de 45 h. Le compter comme compensation de %s pour le repos réduit du %s ?",
     ["Tak, oddane"] = "Oui, compensé",
+    ["Kalendarz pauz"] = "Calendrier des repos",
+    ["Start pauzy"] = "Début du repos",
+    ["Brak pauzy w tym dniu"] = "Aucun repos ce jour-là",
+    ["Dzień · %d.%m.%Y"] = "Jour · %d.%m.%Y",
 }
 
 -- ===== es =====
@@ -3225,6 +3237,10 @@ TR.es = {
     ["Oddanie pauzy"] = "Compensación del descanso",
     ["Ta pauza trwała %s – to %s ponad 45 h. Zaliczyć ją jako oddanie %s za skróconą pauzę z %s?"] = "Este descanso duró %s: %s más de 45 h. ¿Contarlo como compensación de %s por el descanso reducido del %s?",
     ["Tak, oddane"] = "Sí, compensado",
+    ["Kalendarz pauz"] = "Calendario de descansos",
+    ["Start pauzy"] = "Inicio del descanso",
+    ["Brak pauzy w tym dniu"] = "Sin descanso este día",
+    ["Dzień · %d.%m.%Y"] = "Día · %d.%m.%Y",
 }
 
 -- ===== pt =====
@@ -4031,6 +4047,10 @@ TR.pt = {
     ["Oddanie pauzy"] = "Compensação do repouso",
     ["Ta pauza trwała %s – to %s ponad 45 h. Zaliczyć ją jako oddanie %s za skróconą pauzę z %s?"] = "Este repouso durou %s – são %s acima de 45 h. Contar como compensação de %s pelo repouso reduzido de %s?",
     ["Tak, oddane"] = "Sim, compensado",
+    ["Kalendarz pauz"] = "Calendário de repousos",
+    ["Start pauzy"] = "Início do repouso",
+    ["Brak pauzy w tym dniu"] = "Sem repouso neste dia",
+    ["Dzień · %d.%m.%Y"] = "Dia · %d.%m.%Y",
 }
 
 -- ===== it =====
@@ -4837,6 +4857,10 @@ TR.it = {
     ["Oddanie pauzy"] = "Recupero del riposo",
     ["Ta pauza trwała %s – to %s ponad 45 h. Zaliczyć ją jako oddanie %s za skróconą pauzę z %s?"] = "Questo riposo è durato %s, cioè %s oltre le 45 h. Contarlo come recupero di %s per il riposo ridotto del %s?",
     ["Tak, oddane"] = "Sì, recuperato",
+    ["Kalendarz pauz"] = "Calendario dei riposi",
+    ["Start pauzy"] = "Inizio riposo",
+    ["Brak pauzy w tym dniu"] = "Nessun riposo in questo giorno",
+    ["Dzień · %d.%m.%Y"] = "Giorno · %d.%m.%Y",
 }
 
 -- ===== ro =====
@@ -5643,6 +5667,10 @@ TR.ro = {
     ["Oddanie pauzy"] = "Compensarea repausului",
     ["Ta pauza trwała %s – to %s ponad 45 h. Zaliczyć ją jako oddanie %s za skróconą pauzę z %s?"] = "Acest repaus a durat %s – adică %s peste 45 h. Îl considerăm compensare de %s pentru repausul redus din %s?",
     ["Tak, oddane"] = "Da, compensat",
+    ["Kalendarz pauz"] = "Calendarul pauzelor",
+    ["Start pauzy"] = "Început pauză",
+    ["Brak pauzy w tym dniu"] = "Nicio pauză în această zi",
+    ["Dzień · %d.%m.%Y"] = "Ziua · %d.%m.%Y",
 }
 
 -- ===== lt =====
@@ -6449,6 +6477,10 @@ TR.lt = {
     ["Oddanie pauzy"] = "Poilsio kompensacija",
     ["Ta pauza trwała %s – to %s ponad 45 h. Zaliczyć ją jako oddanie %s za skróconą pauzę z %s?"] = "Šis poilsis truko %s – tai %s daugiau nei 45 h. Įskaityti kaip %s kompensaciją už sutrumpintą %s poilsį?",
     ["Tak, oddane"] = "Taip, kompensuota",
+    ["Kalendarz pauz"] = "Poilsio kalendorius",
+    ["Start pauzy"] = "Poilsio pradžia",
+    ["Brak pauzy w tym dniu"] = "Šią dieną poilsio nėra",
+    ["Dzień · %d.%m.%Y"] = "Diena · %d.%m.%Y",
 }
 
 -- ===== lv =====
@@ -7255,6 +7287,10 @@ TR.lv = {
     ["Oddanie pauzy"] = "Atpūtas kompensācija",
     ["Ta pauza trwała %s – to %s ponad 45 h. Zaliczyć ją jako oddanie %s za skróconą pauzę z %s?"] = "Šī atpūta ilga %s – tas ir %s virs 45 h. Ieskaitīt kā %s kompensāciju par saīsināto %s atpūtu?",
     ["Tak, oddane"] = "Jā, kompensēts",
+    ["Kalendarz pauz"] = "Atpūtas kalendārs",
+    ["Start pauzy"] = "Atpūtas sākums",
+    ["Brak pauzy w tym dniu"] = "Šajā dienā atpūtas nav",
+    ["Dzień · %d.%m.%Y"] = "Diena · %d.%m.%Y",
 }
 
 -- ===== sr =====
@@ -8061,6 +8097,10 @@ TR.sr = {
     ["Oddanie pauzy"] = "Nadoknada odmora",
     ["Ta pauza trwała %s – to %s ponad 45 h. Zaliczyć ją jako oddanie %s za skróconą pauzę z %s?"] = "Ovaj odmor je trajao %s – to je %s preko 45 h. Računati ga kao nadoknadu %s za skraćeni odmor od %s?",
     ["Tak, oddane"] = "Da, nadoknađeno",
+    ["Kalendarz pauz"] = "Kalendar odmora",
+    ["Start pauzy"] = "Početak odmora",
+    ["Brak pauzy w tym dniu"] = "Nema odmora tog dana",
+    ["Dzień · %d.%m.%Y"] = "Dan · %d.%m.%Y",
 }
 
 -- ===== tr =====
@@ -8867,6 +8907,10 @@ TR.tr = {
     ["Oddanie pauzy"] = "Dinlenme telafisi",
     ["Ta pauza trwała %s – to %s ponad 45 h. Zaliczyć ją jako oddanie %s za skróconą pauzę z %s?"] = "Bu dinlenme %s sürdü – 45 saatin %s üzerinde. Bunu %s telafi olarak %s tarihli azaltılmış dinlenmeye sayalım mı?",
     ["Tak, oddane"] = "Evet, telafi edildi",
+    ["Kalendarz pauz"] = "Mola takvimi",
+    ["Start pauzy"] = "Mola başlangıcı",
+    ["Brak pauzy w tym dniu"] = "Bu gün mola yok",
+    ["Dzień · %d.%m.%Y"] = "Gün · %d.%m.%Y",
 }
 
 -- ===== uk =====
@@ -9673,6 +9717,10 @@ TR.uk = {
     ["Oddanie pauzy"] = "Компенсація відпочинку",
     ["Ta pauza trwała %s – to %s ponad 45 h. Zaliczyć ją jako oddanie %s za skróconą pauzę z %s?"] = "Цей відпочинок тривав %s – це %s понад 45 год. Зарахувати як компенсацію %s за скорочений відпочинок %s?",
     ["Tak, oddane"] = "Так, компенсовано",
+    ["Kalendarz pauz"] = "Календар відпочинку",
+    ["Start pauzy"] = "Початок відпочинку",
+    ["Brak pauzy w tym dniu"] = "Цього дня відпочинку немає",
+    ["Dzień · %d.%m.%Y"] = "День · %d.%m.%Y",
 }
 
 -- ===== ru =====
@@ -10479,4 +10527,8 @@ TR.ru = {
     ["Oddanie pauzy"] = "Компенсация отдыха",
     ["Ta pauza trwała %s – to %s ponad 45 h. Zaliczyć ją jako oddanie %s za skróconą pauzę z %s?"] = "Этот отдых длился %s – это %s сверх 45 ч. Засчитать как компенсацию %s за сокращённый отдых %s?",
     ["Tak, oddane"] = "Да, компенсировано",
+    ["Kalendarz pauz"] = "Календарь отдыха",
+    ["Start pauzy"] = "Начало отдыха",
+    ["Brak pauzy w tym dniu"] = "В этот день отдыха нет",
+    ["Dzień · %d.%m.%Y"] = "День · %d.%m.%Y",
 }

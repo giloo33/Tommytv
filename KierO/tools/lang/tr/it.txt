@@ -800,3 +800,7 @@
 800|Recupero del riposo
 801|Questo riposo è durato %s, cioè %s oltre le 45 h. Contarlo come recupero di %s per il riposo ridotto del %s?
 802|Sì, recuperato
+803|Calendario dei riposi
+804|Inizio riposo
+805|Nessun riposo in questo giorno
+806|Giorno · %d.%m.%Y

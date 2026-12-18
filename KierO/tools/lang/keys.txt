@@ -800,3 +800,7 @@
 800|Oddanie pauzy
 801|Ta pauza trwała %s – to %s ponad 45 h. Zaliczyć ją jako oddanie %s za skróconą pauzę z %s?
 802|Tak, oddane
+803|Kalendarz pauz
+804|Start pauzy
+805|Brak pauzy w tym dniu
+806|Dzień · %d.%m.%Y

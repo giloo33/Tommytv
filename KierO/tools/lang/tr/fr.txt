@@ -800,3 +800,7 @@
 800|Compensation du repos
 801|Ce repos a duré %s – soit %s au-delà de 45 h. Le compter comme compensation de %s pour le repos réduit du %s ?
 802|Oui, compensé
+803|Calendrier des repos
+804|Début du repos
+805|Aucun repos ce jour-là
+806|Jour · %d.%m.%Y
