@@ -734,3 +734,12 @@ Pytania:
 - Dotknięcie dnia w kalendarzu pauz → „Start pauzy” / „Koniec pauzy” (z wyborem godziny) – zapis do pauz tygodniowych.
 - Na głównym Pulpicie w oknie dnia też „Start pauzy” / „Koniec pauzy” – zapis trafia tylko do kalendarza pauz,
   na głównym kalendarzu pauz nie widać.
+
+## BJ. Ostrzeżenia o oddaniu pauzy (18.12.2026) – czeka na „wprowadź”
+- Teraz (stan obecny): oznaczanie „Oddałem ✓” w oknie pauzy (z historii) + automatyczne pytanie przy długiej pauzie;
+  ostrzeżenie tylko na ekranie Pauzy (czerwona ramka ≤ 7 dni / po terminie) i czerwona kropka przy TACHOGRAF w menu.
+- Do zrobienia: okno przy uruchomieniu aplikacji (ten sam wygląd co ostrzeżenia dokumentów/przeglądu):
+  UWAGA! / ⚠ / ODDAJ PAUZĘ / „19 h” (duże) / „jednym ciągiem do Nd 03.01, 24:00” / małym drukiem „za skróconą pauzę z 11.12”;
+  od 7 dni przed terminem żółte/czerwone, po terminie ALARM (pulsująca ramka, wibracja).
+  Przyciski: „Oddałem ✓” (zaznacza oddanie), „Ignoruj” (pokaże się przy następnym uruchomieniu).
+- Drugie okno: „Pauzę tygodniową zacznij najpóźniej Cz 24.12, 11:43” – gdy zostało ≤ 24 h (i nie trwa pauza).
