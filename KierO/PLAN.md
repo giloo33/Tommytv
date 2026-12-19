@@ -901,11 +901,15 @@ Zasada: najpierw test na iPadzie (Codea), dopiero po akceptacji przenosimy na An
 - Propozycja (ostrożnie): oddanie przed pauzą tygodniową → start najpóźniej Cz 18:00 − 33 h = Śr 09:00.
 - Decyzja: liczyć ostrożnie (start = koniec drugiej + 144 h − suma zaległych). Interpretację potwierdzić przed premierą.
 
-## BY. Automatyczne rozliczenie oddania długą pauzą (19.12.2026) – propozycja, czeka na decyzję
+## BY. Rozliczenie oddania długą pauzą – jedno pytanie o wszystkie skrócone (19.12.2026) – czeka na „wprowadź”
 - Przypadek z testu: skrócone 27.11–28.11 (zaległe 18 h) i 03.12–04.12 (zaległe 20 h), potem 10.12 02:29–14.12 22:29 (116 h).
   116 h ≥ 45 h + 18 h + 20 h = 83 h → obie oddane, start przed 10.12 11:00 (144 h) i przed terminami 20.12 / 27.12. Zgodnie z przepisami.
 - Teraz aplikacja tego nie widzi: 03.12 dalej „Do oddania 20 h”, linia do 27.12, ostrzeżenia.
-- Propozycja: każda późniejsza pauza ma nadwyżkę = długość − wymagane (regularna 45 h, skrócona 24 h, krótsza 9 h).
-  Nadwyżka spłaca CAŁE zaległe od najstarszego (tylko w całości – oddanie jednym ciągiem), jeśli pauza kończy się przed terminem.
-  Oznaczyć jako oddane automatycznie z opisem „Oddano w pauzie 10.12–14.12”. Ręczne „Oddałem ✓” zostaje.
+- ZMIANA po uwadze (19.12): nie po cichu, tylko JEDNO pytanie po zakończeniu długiej pauzy (dziś pyta tylko o pierwszą):
+  nadwyżka = długość − 45 h; bierze wszystkie niespłacone skrócone od najstarszej, każdą w całości, dopóki starcza nadwyżki
+  i pauza zaczęła się przed ich terminem.
+  Okno „Oddanie pauzy”: „Ta pauza trwała 116 h = 45 h regularnej + 38 h oddania + 33 h zapasu.
+  Rekompensuje 2 ostatnie skrócone pauzy: 27.11 (18 h) i 03.12 (20 h). Oznaczyć obie jako oddane?”
+  Przyciski: „Nie” / „Tak, obie oddane” (przy jednej: „Tak, oddane”). Po Tak obie „Oddano ✓ w pauzie 10.12–14.12”.
+- To samo pytanie także po „Zmień koniec” istniejącej pauzy (tak można rozliczyć stare wpisy). Ręczne „Oddałem ✓” zostaje.
 - Drobne: linia przerywana do następnego miesiąca rysuje się w pustym polu pod siatką (listopad, kolumna Pt) – uprościć.
