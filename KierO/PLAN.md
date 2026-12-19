@@ -1068,3 +1068,4 @@ Pracodawca: podstawa przy starcie trasy kierowcy (bez pytania o rozliczenie) + w
 5. Błąd znaleziony przy teście: Podsumowanie (okres) liczyło „Zostało do wypłaty” z wpisami w obcych walutach
    i poza rozliczeniem → poprawione (aggregate liczy tylko wpisy w rozliczeniu).
 6. Szczegółowo: notatka wpisu (bonus, zaliczka, koszt) pod nazwą, mniejsza, jasnoszara – WPROWADZONE w Codea.
+7. Szczegółowo: pod „Do wypłaty” małymi „Razem EUR = …” dla każdej obcej waluty; lista wpisów nad podsumowaniem przewijana – WPROWADZONE w Codea.

@@ -2311,7 +2311,8 @@ function K.drawEarnDetail(x,top,w)
     end
     table.sort(rows,function(a,b) if a.e.date~=b.e.date then return a.e.date<b.e.date end return false end)
     local paidLine=trip.settled or (trip.received or 0)>0
-    local sumH=(paidLine and 220 or 196)+(base>0 and 20 or 0)
+    local fblocks=K.foreignBlocks(trip)
+    local sumH=(paidLine and 220 or 196)+(base>0 and 20 or 0)+(#fblocks>0 and #fblocks*16+6 or 0)
     local low=K.flowBottom+64+sumH
     local high=top-100-#carLines*20
     if #rows==0 then label("Brak wpisów w tej trasie.",x+16,high-30,14,muted) end
@@ -2361,6 +2362,14 @@ function K.drawEarnDetail(x,top,w)
         local paid=trip.settled and T("Wypłacono") or T("Wypłacono")..": "..money(trip.received)
         if trip.settled and trip.paidDate then paid=paid.." · "..os.date("%d.%m.%Y",trip.paidDate) end
         label(shortenedNote(paid,w-40,12,true),x+20,y-206,12,credit,true)
+    end
+    -- Inne waluty pod „Do wypłaty”, małymi.
+    local fy=y-(paidLine and 224 or 202)
+    for _,b in ipairs(fblocks) do
+        local v=T("Razem").." "..b.code.." = "..K.curMoney(b.total,b.code)
+        style.font("HelveticaNeue-Bold") style.fontSize(12)
+        label(v,x+w-20-textSize(v),fy,12,K.gold,true)
+        fy=fy-16
     end
     centeredButton(x+10,K.flowBottom+12,w-20,"Wróć",card,function()
         if K.detailTrip then K.detailTrip,flow=nil,nil else flow="earnings" end
