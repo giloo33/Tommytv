@@ -926,3 +926,19 @@ Zasada: najpierw test na iPadzie (Codea), dopiero po akceptacji przenosimy na An
 - Pracodawca nie dostaje okien ALARM przy starcie za pauzy pracowników (ma spis).
 
 ### Wprowadzone w Codea 19.12.2026: BW, BX, BY, BZ (+ pasek z nazwiskiem pracownika na ekranach pauz)
+
+## ANDROID v30 – co przenosimy (spis 19.12.2026)
+Od v29 (naprawa PNG 16-bit) wszystko poniżej jest tylko w Codea. Main.lua i Lang_all.lua są wspólne,
+więc przeniesienie = nowy AAB (version_code 30) + test na telefonie funkcji zależnych od LÖVE (klawiatura, wibracja, PIN, zapis).
+- BE wybór roku w kalendarzu dat ważności
+- BG/BH/BI menu zwijane + TACHOGRAF: Pauzy tygodniowe, Kalendarz pauz
+- BL Pulpit zawsze widoczny w zwiniętym menu (+ poprawka klawiatury tylko dla iPada)
+- BQ 4. widok kalendarza „Pauzy · Miesiąc”, Rozpocznij/Zakończ pauzę w oknie dnia
+- BR notatki: przed trasą / po uruchomieniu / danego dnia
+- BJ/BK ostrzeżenie o oddaniu przy starcie, „zacznij oddawać najpóźniej”, 23:59
+- BM/BV dwie skrócone pod rząd, pauzy w jednym tygodniu, godziny co 1 + wpisywanie
+- BO PIN (Profil, blokada po 60 s w tle, reset przy zapomnianym PIN)
+- BS/BT stare pauzy i linia do terminu, info o pauzie w dolnym polu dnia
+- Pełny opis pauzy pod Kalendarzem pauz; oddanie = zaległe + 9 h bez przerwy
+- BW–BZ termin „by skończyć w terminie”, ostrożne liczenie dwóch skróconych, jedno pytanie o kilka pauz, pauzy u pracodawcy + „Pauzy do oddania”
+Nie wchodzi: BN (zabezpieczenie przed kopiowaniem), BP (CMR JPG/PDF) – nie zrobione.
