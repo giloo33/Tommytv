@@ -950,6 +950,10 @@ Nie wchodzi: BN (zabezpieczenie przed kopiowaniem), BP (CMR JPG/PDF) – nie zro
   Dokumenty kierowcy, Przegląd auta, Pauzy 24/45, Przypomnienia z notatek, Przed wyjazdem) · ALARM (Wibracja,
   Ostrzegaj wcześniej 7/14/30 dni) · BEZPIECZEŃSTWO (PIN) · na dole czerwone Resetuj + Wróć.
 - Alert pauz nazywa się „24/45”.
+- Zmiana 19.12: BEZ przełącznika „Wibracja” w Ustawieniach (sekcja ALARM = tylko „Ostrzegaj wcześniej 7/14/30”).
+- Zmiana 19.12: przy zapisie notatki z zaznaczonym przypomnieniem (przed trasą / po uruchomieniu / danego dnia),
+  gdy ten rodzaj alertu jest WYŁĄCZONY → duże okno: „Masz wyłączone przypomnienia z notatek – ta notatka się nie pokaże.
+  Włączyć?” [Włącz] [Zostaw wyłączone]. To samo dla „Przed wyjazdem” i dla firmy (Przypomnienia firmy).
 - Wcześniejsza wersja opisu poniżej:
 - Przycisk „PIN” w Profilu zamieniamy na „Alerty” (obok Language) – zwalnia miejsce; PIN przenosimy do środka.
 - Ekran „Alerty” (kierowca), przełączniki WŁ/WYŁ:
