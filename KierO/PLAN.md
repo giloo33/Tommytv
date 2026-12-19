@@ -1067,3 +1067,4 @@ Pracodawca: podstawa przy starcie trasy kierowcy (bez pytania o rozliczenie) + w
    drugie „Dalej” startuje trasę. Dotyczy też „Dodaj starszą trasę” i pracodawcy.
 5. Błąd znaleziony przy teście: Podsumowanie (okres) liczyło „Zostało do wypłaty” z wpisami w obcych walutach
    i poza rozliczeniem → poprawione (aggregate liczy tylko wpisy w rozliczeniu).
+6. Szczegółowo: notatka wpisu (bonus, zaliczka, koszt) pod nazwą, mniejsza, jasnoszara – WPROWADZONE w Codea.

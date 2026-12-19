@@ -2329,8 +2329,14 @@ function K.drawEarnDetail(x,top,w)
         if r.k[3]>0 then amount="+"..amount elseif r.k[3]<0 then amount="−"..amount end
         style.font("HelveticaNeue-Bold") style.fontSize(13)
         local aw=textSize(amount)
-        local title=T(r.k[2])..((r.e.note or "")~="" and " · "..r.e.note or "")
-        label(shortenedNote(title,w-130-aw,12,true),x+92,y+15,12,white,true)
+        -- Notatka wpisu pod nazwą, mniejsza i jasnoszara.
+        local note=r.e.note or ""
+        if note~="" then
+            label(shortenedNote(T(r.k[2]),w-130-aw,12,true),x+92,y+22,12,white,true)
+            label(shortenedNote(note,w-130-aw,10),x+92,y+8,10,{178,186,202})
+        else
+            label(shortenedNote(T(r.k[2]),w-130-aw,12,true),x+92,y+15,12,white,true)
+        end
         style.font("HelveticaNeue-Bold") style.fontSize(13)
         label(amount,x+w-20-textSize(amount),y+15,13,r.k[3]<0 and orange or (r.k[3]>0 and lime or muted),true)
     end
