@@ -925,6 +925,7 @@ Zasada: najpierw test na iPadzie (Codea), dopiero po akceptacji przenosimy na An
   czerwona ramka gdy ≤ 7 dni lub po terminie. Dotknięcie → okno tej pauzy u tego pracownika.
 - Pracodawca nie dostaje okien ALARM przy starcie za pauzy pracowników (ma spis).
 
+### Zasada od 19.12.2026: zmiany robimy na Androidzie po przetestowaniu; w Codea CMR zostaje jako zdjęcia (bez PDF).
 ### Wprowadzone w Codea 19.12.2026: BW, BX, BY, BZ (+ pasek z nazwiskiem pracownika na ekranach pauz)
 
 ## ANDROID v30 – co przenosimy (spis 19.12.2026)
@@ -943,7 +944,13 @@ więc przeniesienie = nowy AAB (version_code 30) + test na telefonie funkcji zal
 - BW–BZ termin „by skończyć w terminie”, ostrożne liczenie dwóch skróconych, jedno pytanie o kilka pauz, pauzy u pracodawcy + „Pauzy do oddania”
 Nie wchodzi: BN (zabezpieczenie przed kopiowaniem), BP (CMR JPG/PDF) – nie zrobione.
 
-## CA. Profil → „Alerty” – wszystkie powiadomienia w jednym miejscu (19.12.2026) – propozycja, czeka na decyzję
+## CA. Profil → „Ustawienia” z alertami (19.12.2026) – ZAPISANE, NIE ROBIĆ do zgody
+- Układ (19.12): Profil odchudzony – imię/nazwisko, [Language] [Ustawienia], [Tryb: Pracodawca] [O aplikacji], licencja, Wróć.
+- Nowy ekran „Ustawienia”: OGÓLNE (Waluta, Lista kontrolna, Kopia zapasowa) · ALERTY PRZY STARCIE (przełączniki:
+  Dokumenty kierowcy, Przegląd auta, Pauzy 24/45, Przypomnienia z notatek, Przed wyjazdem) · ALARM (Wibracja,
+  Ostrzegaj wcześniej 7/14/30 dni) · BEZPIECZEŃSTWO (PIN) · na dole czerwone Resetuj + Wróć.
+- Alert pauz nazywa się „24/45”.
+- Wcześniejsza wersja opisu poniżej:
 - Przycisk „PIN” w Profilu zamieniamy na „Alerty” (obok Language) – zwalnia miejsce; PIN przenosimy do środka.
 - Ekran „Alerty” (kierowca), przełączniki WŁ/WYŁ:
   PRZY URUCHOMIENIU
