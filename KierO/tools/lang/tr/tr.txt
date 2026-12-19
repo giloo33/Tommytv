@@ -931,3 +931,5 @@
 931|Özetim
 932|Bunun hesap dışı kısmı
 933|Kazandığın her şey – firmaya hesaba eklemediklerin dahil.
+934|Aylık taban maaş ekle
+935|Ödeme gününden itibaren ayda bir kez sayılır.

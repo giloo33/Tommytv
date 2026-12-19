@@ -931,3 +931,5 @@
 931|Mon récapitulatif
 932|Dont hors décompte
 933|Tout ce que tu as gagné – même hors décompte avec l'entreprise.
+934|Ajouter un salaire de base mensuel
+935|Comptée à partir du jour de paie, une fois par mois.

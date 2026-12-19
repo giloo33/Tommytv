@@ -931,3 +931,5 @@
 931|Mans kopsavilkums
 932|Tostarp ārpus norēķina
 933|Viss, ko nopelnīji – arī tas, kas nav uzņēmuma norēķinā.
+934|Pievienot mēneša pamatalgu
+935|Skaita no izmaksas dienas, reizi mēnesī.

@@ -931,3 +931,5 @@
 931|Mano suvestinė
 932|Iš jų už atsiskaitymo ribų
 933|Viskas, ką uždirbote – ir tai, ko neįtraukėte į atsiskaitymą.
+934|Pridėti mėnesinį bazinį atlyginimą
+935|Skaičiuojama nuo mokėjimo dienos, kartą per mėnesį.

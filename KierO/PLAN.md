@@ -1034,15 +1034,20 @@ CC – szczegóły wykonania: wpis ma e.cur (EUR/GBP/CHF) i e.off (poza rozlicze
 Strona UKRYTE jest pierwsza z lewej; stuknięcie w kafelek otwiera Zarobione (na stronie „moje” – szczegóły Podsumowania moje).
 Pracodawca: podstawa przy starcie trasy kierowcy (bez pytania o rozliczenie) + waluty wpisów; brak „Podsumowania moje”.
 
-## CD. Okno dnia po dodaniu wpisu: „Zapisz” zamiast „Wróć” (19.12.2026) – ZAPISANE, najpierw Codea, NIE ROBIĆ do zgody
+## CD. Okno dnia po dodaniu wpisu: „Zapisz” zamiast „Wróć” (19.12.2026) – WPROWADZONE w Codea (do testu), Android po teście
 - Kalendarz → dzień → Dodaj bonus / zaliczkę / koszt → po zapisaniu pokazuje się okno „Bonusy w tym dniu”
   z przyciskiem „Wróć” na dole – mylące (wygląda, jakby wpis nie był zapisany).
 - Jeśli w tym oknie coś zostało właśnie dodane → dolny przycisk „Zapisz” (zamyka okno, wpis już jest zapisany).
 - Bez dodatkowej opcji usuwania – „Usuń bonus” jest już wyżej w oknie.
 
-## CE. Rozliczenia: obce waluty w paragonie, nie pod przyciskami (19.12.2026) – ZAPISANE, najpierw Codea, NIE ROBIĆ do zgody
+## CE. Rozliczenia: obce waluty w paragonie, nie pod przyciskami (19.12.2026) – WPROWADZONE w Codea (do testu), Android po teście
 - Teraz linie EUR/GBP/CHF są pod paragonem i chowają się pod „Wypłacono…” / „Eksport do PDF”.
 - Nowe miejsce: w paragonie, pod kropkowaną linią po „+ Koszty do zwrotu”, przed niebieskim polem „SUMA DO WYPŁATY”.
 - Każda waluta osobno, waluty oddzielone linią (np. „EUR · Razem = 70,00 €” + rozbicie bonusy/zwroty/potrącenia).
 - Paragon rośnie o wysokość walut; przyciski pod nim przesuwają się w dół. Bez walut – wygląd bez zmian.
 - To samo w PDF (waluty nad niebieskim polem) i w „Podsumowanie moje”.
+
+## CF. Podstawa w trwającej trasie (19.12.2026) – WPROWADZONE w Codea (do testu), Android po teście
+- Rozliczenia trwającej trasy (Pulpit → dzień → „Trasa trwa ›”): przycisk „Podstawa miesięczna · X” / „Dodaj podstawę miesięczną”.
+- Okno: Masz podstawę? Tak/Nie, kwota, dzień wypłaty, „Dodać do rozliczenia?” (kierowca), Anuluj / Zapisz.
+- CE: w PDF waluty zostają pod niebieskim polem (strona PDF nie ma miejsca nad nim).

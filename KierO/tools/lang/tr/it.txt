@@ -931,3 +931,5 @@
 931|Il mio riepilogo
 932|Di cui fuori dal conteggio
 933|Tutto ciò che hai guadagnato – anche fuori dal conteggio aziendale.
+934|Aggiungi stipendio base mensile
+935|Conteggiata dal giorno di paga, una volta al mese.

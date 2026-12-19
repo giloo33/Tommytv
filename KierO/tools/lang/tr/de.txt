@@ -931,3 +931,5 @@
 931|Meine Übersicht
 932|Davon außerhalb der Abrechnung
 933|Alles, was du verdient hast – auch was nicht in der Firmenabrechnung ist.
+934|Monatliches Grundgehalt hinzufügen
+935|Ab dem Auszahlungstag, einmal im Monat.

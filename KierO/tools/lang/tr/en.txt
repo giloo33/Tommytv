@@ -931,3 +931,5 @@
 931|My summary
 932|Of which outside settlement
 933|Everything you earned – including what you didn't add to the company settlement.
+934|Add monthly base pay
+935|Counted from the pay day, once a month.

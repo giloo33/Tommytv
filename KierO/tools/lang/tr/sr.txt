@@ -931,3 +931,5 @@
 931|Moj pregled
 932|Od toga van obračuna
 933|Sve što si zaradio – i ono što nisi dodao u obračun s firmom.
+934|Dodaj mesečnu osnovnu platu
+935|Računa se od dana isplate, jednom mesečno.

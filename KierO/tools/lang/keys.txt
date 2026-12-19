@@ -931,3 +931,5 @@
 931|Podsumowanie moje
 932|W tym poza rozliczeniem
 933|Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą.
+934|Dodaj podstawę miesięczną
+935|Liczona od dnia wypłaty, raz na miesiąc.

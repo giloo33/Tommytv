@@ -931,3 +931,5 @@
 931|Mi resumen
 932|De ello fuera de la liquidación
 933|Todo lo que ganaste, incluso lo que no añadiste a la liquidación.
+934|Añadir salario base mensual
+935|Se cuenta desde el día de pago, una vez al mes.

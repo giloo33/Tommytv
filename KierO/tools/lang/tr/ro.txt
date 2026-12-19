@@ -931,3 +931,5 @@
 931|Rezumatul meu
 932|Din care în afara decontului
 933|Tot ce ai câștigat – inclusiv ce nu ai adăugat la decontul firmei.
+934|Adaugă salariu de bază lunar
+935|Se calculează din ziua de plată, o dată pe lună.

@@ -938,6 +938,8 @@ TR.en = {
     ["Podsumowanie moje"] = "My summary",
     ["W tym poza rozliczeniem"] = "Of which outside settlement",
     ["Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą."] = "Everything you earned – including what you didn't add to the company settlement.",
+    ["Dodaj podstawę miesięczną"] = "Add monthly base pay",
+    ["Liczona od dnia wypłaty, raz na miesiąc."] = "Counted from the pay day, once a month.",
 }
 
 -- ===== de =====
@@ -1875,6 +1877,8 @@ TR.de = {
     ["Podsumowanie moje"] = "Meine Übersicht",
     ["W tym poza rozliczeniem"] = "Davon außerhalb der Abrechnung",
     ["Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą."] = "Alles, was du verdient hast – auch was nicht in der Firmenabrechnung ist.",
+    ["Dodaj podstawę miesięczną"] = "Monatliches Grundgehalt hinzufügen",
+    ["Liczona od dnia wypłaty, raz na miesiąc."] = "Ab dem Auszahlungstag, einmal im Monat.",
 }
 
 -- ===== fr =====
@@ -2812,6 +2816,8 @@ TR.fr = {
     ["Podsumowanie moje"] = "Mon récapitulatif",
     ["W tym poza rozliczeniem"] = "Dont hors décompte",
     ["Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą."] = "Tout ce que tu as gagné – même hors décompte avec l'entreprise.",
+    ["Dodaj podstawę miesięczną"] = "Ajouter un salaire de base mensuel",
+    ["Liczona od dnia wypłaty, raz na miesiąc."] = "Comptée à partir du jour de paie, une fois par mois.",
 }
 
 -- ===== es =====
@@ -3749,6 +3755,8 @@ TR.es = {
     ["Podsumowanie moje"] = "Mi resumen",
     ["W tym poza rozliczeniem"] = "De ello fuera de la liquidación",
     ["Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą."] = "Todo lo que ganaste, incluso lo que no añadiste a la liquidación.",
+    ["Dodaj podstawę miesięczną"] = "Añadir salario base mensual",
+    ["Liczona od dnia wypłaty, raz na miesiąc."] = "Se cuenta desde el día de pago, una vez al mes.",
 }
 
 -- ===== pt =====
@@ -4686,6 +4694,8 @@ TR.pt = {
     ["Podsumowanie moje"] = "O meu resumo",
     ["W tym poza rozliczeniem"] = "Dos quais fora do acerto",
     ["Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą."] = "Tudo o que ganhaste – também o que não está no acerto com a empresa.",
+    ["Dodaj podstawę miesięczną"] = "Adicionar salário base mensal",
+    ["Liczona od dnia wypłaty, raz na miesiąc."] = "Contada a partir do dia de pagamento, uma vez por mês.",
 }
 
 -- ===== it =====
@@ -5623,6 +5633,8 @@ TR.it = {
     ["Podsumowanie moje"] = "Il mio riepilogo",
     ["W tym poza rozliczeniem"] = "Di cui fuori dal conteggio",
     ["Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą."] = "Tutto ciò che hai guadagnato – anche fuori dal conteggio aziendale.",
+    ["Dodaj podstawę miesięczną"] = "Aggiungi stipendio base mensile",
+    ["Liczona od dnia wypłaty, raz na miesiąc."] = "Conteggiata dal giorno di paga, una volta al mese.",
 }
 
 -- ===== ro =====
@@ -6560,6 +6572,8 @@ TR.ro = {
     ["Podsumowanie moje"] = "Rezumatul meu",
     ["W tym poza rozliczeniem"] = "Din care în afara decontului",
     ["Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą."] = "Tot ce ai câștigat – inclusiv ce nu ai adăugat la decontul firmei.",
+    ["Dodaj podstawę miesięczną"] = "Adaugă salariu de bază lunar",
+    ["Liczona od dnia wypłaty, raz na miesiąc."] = "Se calculează din ziua de plată, o dată pe lună.",
 }
 
 -- ===== lt =====
@@ -7497,6 +7511,8 @@ TR.lt = {
     ["Podsumowanie moje"] = "Mano suvestinė",
     ["W tym poza rozliczeniem"] = "Iš jų už atsiskaitymo ribų",
     ["Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą."] = "Viskas, ką uždirbote – ir tai, ko neįtraukėte į atsiskaitymą.",
+    ["Dodaj podstawę miesięczną"] = "Pridėti mėnesinį bazinį atlyginimą",
+    ["Liczona od dnia wypłaty, raz na miesiąc."] = "Skaičiuojama nuo mokėjimo dienos, kartą per mėnesį.",
 }
 
 -- ===== lv =====
@@ -8434,6 +8450,8 @@ TR.lv = {
     ["Podsumowanie moje"] = "Mans kopsavilkums",
     ["W tym poza rozliczeniem"] = "Tostarp ārpus norēķina",
     ["Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą."] = "Viss, ko nopelnīji – arī tas, kas nav uzņēmuma norēķinā.",
+    ["Dodaj podstawę miesięczną"] = "Pievienot mēneša pamatalgu",
+    ["Liczona od dnia wypłaty, raz na miesiąc."] = "Skaita no izmaksas dienas, reizi mēnesī.",
 }
 
 -- ===== sr =====
@@ -9371,6 +9389,8 @@ TR.sr = {
     ["Podsumowanie moje"] = "Moj pregled",
     ["W tym poza rozliczeniem"] = "Od toga van obračuna",
     ["Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą."] = "Sve što si zaradio – i ono što nisi dodao u obračun s firmom.",
+    ["Dodaj podstawę miesięczną"] = "Dodaj mesečnu osnovnu platu",
+    ["Liczona od dnia wypłaty, raz na miesiąc."] = "Računa se od dana isplate, jednom mesečno.",
 }
 
 -- ===== tr =====
@@ -10308,6 +10328,8 @@ TR.tr = {
     ["Podsumowanie moje"] = "Özetim",
     ["W tym poza rozliczeniem"] = "Bunun hesap dışı kısmı",
     ["Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą."] = "Kazandığın her şey – firmaya hesaba eklemediklerin dahil.",
+    ["Dodaj podstawę miesięczną"] = "Aylık taban maaş ekle",
+    ["Liczona od dnia wypłaty, raz na miesiąc."] = "Ödeme gününden itibaren ayda bir kez sayılır.",
 }
 
 -- ===== uk =====
@@ -11245,6 +11267,8 @@ TR.uk = {
     ["Podsumowanie moje"] = "Мій підсумок",
     ["W tym poza rozliczeniem"] = "З них поза розрахунком",
     ["Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą."] = "Усе, що заробив – також те, що не додав до розрахунку з фірмою.",
+    ["Dodaj podstawę miesięczną"] = "Додати місячну базову ставку",
+    ["Liczona od dnia wypłaty, raz na miesiąc."] = "Рахується від дня виплати, раз на місяць.",
 }
 
 -- ===== ru =====
@@ -12182,4 +12206,6 @@ TR.ru = {
     ["Podsumowanie moje"] = "Мой итог",
     ["W tym poza rozliczeniem"] = "Из них вне расчёта",
     ["Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą."] = "Всё, что заработал – и то, что не добавил в расчёт с фирмой.",
+    ["Dodaj podstawę miesięczną"] = "Добавить месячную базовую ставку",
+    ["Liczona od dnia wypłaty, raz na miesiąc."] = "Считается со дня выплаты, раз в месяц.",
 }
