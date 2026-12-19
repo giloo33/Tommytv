@@ -1033,3 +1033,9 @@ E. Pracodawca: opcja podstawy przy każdym kierowcy + waluty wpisów (EUR/GBP/CH
 CC – szczegóły wykonania: wpis ma e.cur (EUR/GBP/CHF) i e.off (poza rozliczeniem); trasa ma base, baseDay, baseIn=false.
 Strona UKRYTE jest pierwsza z lewej; stuknięcie w kafelek otwiera Zarobione (na stronie „moje” – szczegóły Podsumowania moje).
 Pracodawca: podstawa przy starcie trasy kierowcy (bez pytania o rozliczenie) + waluty wpisów; brak „Podsumowania moje”.
+
+## CD. Okno dnia po dodaniu wpisu: „Zapisz” zamiast „Wróć” (19.12.2026) – ZAPISANE, najpierw Codea, NIE ROBIĆ do zgody
+- Kalendarz → dzień → Dodaj bonus / zaliczkę / koszt → po zapisaniu pokazuje się okno „Bonusy w tym dniu”
+  z przyciskiem „Wróć” na dole – mylące (wygląda, jakby wpis nie był zapisany).
+- Jeśli w tym oknie coś zostało właśnie dodane → dolny przycisk „Zapisz” (zamyka okno, wpis już jest zapisany).
+- Bez dodatkowej opcji usuwania – „Usuń bonus” jest już wyżej w oknie.
