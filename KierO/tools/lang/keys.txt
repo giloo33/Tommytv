@@ -860,3 +860,7 @@
 860|2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową
 861|Godzina (0–23)
 862|Minuty (0–59)
+863|Do oddania: %s + 9 h = %s bez przerwy
+864|Do oddania: %s bez przerwy
+865|%s zaległe + 9 h pauzy dziennej
+866|%s bez przerwy

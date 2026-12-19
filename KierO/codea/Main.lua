@@ -8352,7 +8352,12 @@ function K.restLatestStart(r)
     for _,u in ipairs(K.restUnpaid()) do
         if K.restDeadline(u)<=K.restDeadline(r) then total=total+K.restDebt(u) end
     end
-    return finish-total,total,false
+    return finish-total-9*K.H,total,false
+end
+-- Oddanie łączy się z odpoczynkiem min. 9 h: razem bez przerwy.
+function K.restBlock(r)
+    local d=K.restDebt(r)
+    return d,d+9*K.H
 end
 -- BM: dwie pauzy tygodniowe zaczęte w tym samym tygodniu – podejrzane daty.
 function K.restSameWeek(r)
@@ -8503,8 +8508,9 @@ function K.drawRests(top)
         local st=K.restStatusColor(r)
         K.alertFrame(15,y-81,360,82,16,st)
         box(18,y-78,354,76,ink)
-        fitLabel(TF("Do oddania: %s jednym ciągiem",K.hm(K.restDebt(r))),32,y-26,15,st and {255,120,120} or orange,true,320)
         local ls,total,pair=K.restLatestStart(r)
+        local d,blk=K.restBlock(r)
+        fitLabel(pair and TF("Do oddania: %s jednym ciągiem",K.hm(d)) or TF("Do oddania: %s + 9 h = %s bez przerwy",K.hm(d),K.hm(blk)),32,y-26,15,st and {255,120,120} or orange,true,320)
         local startText=TF("Zacznij oddawać najpóźniej: %s",K.restWhen(ls))
         if total>K.restDebt(r) and not pair then startText=startText.." "..TF("(razem %s)",K.hm(total)) end
         if pair then startText=TF("Razem z następną pauzą – zacznij najpóźniej: %s",K.restWhen(ls)) end
@@ -8559,14 +8565,19 @@ function K.drawRestEdit(x,top,w)
         if r.paid then
             label(TF("Oddano ✓ %s",os.date("%d.%m.%Y",r.paid)),x+16,y,14,lime,true)
         else
-            fitLabel(TF("Do oddania: %s jednym ciągiem",K.hm(K.restDebt(r))),x+16,y,14,orange,true,w-32) y=y-20
             local ls,_,pair=K.restLatestStart(r)
+            local d,blk=K.restBlock(r)
+            if pair then
+                fitLabel(TF("Do oddania: %s jednym ciągiem",K.hm(d)),x+16,y,14,orange,true,w-32) y=y-20
+            else
+                fitLabel(TF("Do oddania: %s bez przerwy",K.hm(blk)),x+16,y,14,orange,true,w-32) y=y-18
+                fitLabel(TF("%s zaległe + 9 h pauzy dziennej",K.hm(d)),x+16,y,13,orange,false,w-32) y=y-20
+            end
             if pair then
                 fitLabel(T("2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"),x+16,y,12,orange,true,w-32) y=y-20
             end
             fitLabel(TF("Zacznij oddawać najpóźniej: %s",K.restWhen(ls)),x+16,y,13,ls<os.time() and {255,120,120} or white,true,w-32) y=y-20
             fitLabel(TF("termin %s",K.restDeadlineText(r)),x+16,y,13,muted,false,w-32) y=y-18
-            fitLabel(T("Oddanie doklej do odpoczynku min. 9 h."),x+16,y,12,muted,false,w-32)
         end
         y=y-12
     elseif k=="short" then
@@ -8830,14 +8841,19 @@ function K.drawRestWarn(x,top,w)
         local r=it.r
         local ls,total,pair=K.restLatestStart(r)
         add(up(expired and "Termin oddania pauzy minął" or "Oddaj pauzę"),20,white)
-        add(K.upperText(K.hm(K.restDebt(r))),44,expired and red or yellow)
+        local d,blk=K.restBlock(r)
+        if pair then
+            add(K.upperText(K.hm(d)),44,expired and red or yellow)
+        else
+            add(K.upperText(TF("%s bez przerwy",K.hm(blk))),36,expired and red or yellow)
+            add(K.upperText(TF("%s zaległe + 9 h pauzy dziennej",K.hm(d))),14,orange)
+        end
         add(K.upperText(TF("za pauzę z %s",os.date("%d.%m",r.start))),13,muted)
         if not expired then
             add(up(pair and "Razem z następną pauzą – zacznij najpóźniej" or "Zacznij oddawać najpóźniej"),15,muted)
             add(K.upperText(K.restWhen(ls)),22,lime)
         end
         add(K.upperText(TF("termin %s",K.restDeadlineText(r))),12,muted)
-        add(up("Oddanie doklej do odpoczynku min. 9 h."),12,muted)
     else
         add(up(expired and "Pauza tygodniowa spóźniona" or "Zacznij pauzę tygodniową"),20,white)
         add(up("Najpóźniej"),15,muted)
@@ -8888,12 +8904,17 @@ function K.restInfoLines(r)
         if r.paid then
             out[#out+1]={TF("Oddano ✓ %s",os.date("%d.%m.%Y",r.paid)),lime,13,true}
         else
-            out[#out+1]={TF("Do oddania: %s jednym ciągiem",K.hm(K.restDebt(r))),orange,14,true}
             local ls,_,pair=K.restLatestStart(r)
+            local d,blk=K.restBlock(r)
+            if pair then
+                out[#out+1]={TF("Do oddania: %s jednym ciągiem",K.hm(d)),orange,14,true}
+            else
+                out[#out+1]={TF("Do oddania: %s bez przerwy",K.hm(blk)),orange,14,true}
+                out[#out+1]={TF("%s zaległe + 9 h pauzy dziennej",K.hm(d)),orange,13}
+            end
             if pair then out[#out+1]={T("2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"),orange,12,true} end
             out[#out+1]={TF("Zacznij oddawać najpóźniej: %s",K.restWhen(ls)),ls<os.time() and red or white,13,true}
             out[#out+1]={TF("termin %s",K.restDeadlineText(r)),muted,12}
-            out[#out+1]={T("Oddanie doklej do odpoczynku min. 9 h."),muted,12}
         end
     end
     return out

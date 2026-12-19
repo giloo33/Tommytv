@@ -867,6 +867,10 @@ TR.en = {
     ["2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"] = "2 reduced in a row – compensate together with the next weekly rest",
     ["Godzina (0–23)"] = "Hour (0–23)",
     ["Minuty (0–59)"] = "Minutes (0–59)",
+    ["Do oddania: %s + 9 h = %s bez przerwy"] = "To make up: %s + 9 h = %s non-stop",
+    ["Do oddania: %s bez przerwy"] = "To make up: %s non-stop",
+    ["%s zaległe + 9 h pauzy dziennej"] = "%s owed + 9 h daily rest",
+    ["%s bez przerwy"] = "%s non-stop",
 }
 
 -- ===== de =====
@@ -1733,6 +1737,10 @@ TR.de = {
     ["2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"] = "2 reduzierte in Folge – zusammen mit der nächsten Wochenruhezeit ausgleichen",
     ["Godzina (0–23)"] = "Stunde (0–23)",
     ["Minuty (0–59)"] = "Minuten (0–59)",
+    ["Do oddania: %s + 9 h = %s bez przerwy"] = "Nachzuholen: %s + 9 h = %s am Stück",
+    ["Do oddania: %s bez przerwy"] = "Nachzuholen: %s am Stück",
+    ["%s zaległe + 9 h pauzy dziennej"] = "%s ausstehend + 9 h Tagesruhe",
+    ["%s bez przerwy"] = "%s am Stück",
 }
 
 -- ===== fr =====
@@ -2599,6 +2607,10 @@ TR.fr = {
     ["2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"] = "2 réduits d'affilée – compenser avec le prochain repos hebdomadaire",
     ["Godzina (0–23)"] = "Heure (0–23)",
     ["Minuty (0–59)"] = "Minutes (0–59)",
+    ["Do oddania: %s + 9 h = %s bez przerwy"] = "À compenser : %s + 9 h = %s sans interruption",
+    ["Do oddania: %s bez przerwy"] = "À compenser : %s sans interruption",
+    ["%s zaległe + 9 h pauzy dziennej"] = "%s dues + 9 h de repos journalier",
+    ["%s bez przerwy"] = "%s sans interruption",
 }
 
 -- ===== es =====
@@ -3465,6 +3477,10 @@ TR.es = {
     ["2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"] = "2 reducidos seguidos – compensa junto con el próximo descanso semanal",
     ["Godzina (0–23)"] = "Hora (0–23)",
     ["Minuty (0–59)"] = "Minutos (0–59)",
+    ["Do oddania: %s + 9 h = %s bez przerwy"] = "A compensar: %s + 9 h = %s sin interrupción",
+    ["Do oddania: %s bez przerwy"] = "A compensar: %s sin interrupción",
+    ["%s zaległe + 9 h pauzy dziennej"] = "%s pendientes + 9 h de descanso diario",
+    ["%s bez przerwy"] = "%s sin interrupción",
 }
 
 -- ===== pt =====
@@ -4331,6 +4347,10 @@ TR.pt = {
     ["2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"] = "2 reduzidos seguidos – compense junto com o próximo repouso semanal",
     ["Godzina (0–23)"] = "Hora (0–23)",
     ["Minuty (0–59)"] = "Minutos (0–59)",
+    ["Do oddania: %s + 9 h = %s bez przerwy"] = "A compensar: %s + 9 h = %s sem interrupção",
+    ["Do oddania: %s bez przerwy"] = "A compensar: %s sem interrupção",
+    ["%s zaległe + 9 h pauzy dziennej"] = "%s em falta + 9 h de repouso diário",
+    ["%s bez przerwy"] = "%s sem interrupção",
 }
 
 -- ===== it =====
@@ -5197,6 +5217,10 @@ TR.it = {
     ["2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"] = "2 ridotti di fila – compensa insieme al prossimo riposo settimanale",
     ["Godzina (0–23)"] = "Ora (0–23)",
     ["Minuty (0–59)"] = "Minuti (0–59)",
+    ["Do oddania: %s + 9 h = %s bez przerwy"] = "Da recuperare: %s + 9 h = %s senza interruzione",
+    ["Do oddania: %s bez przerwy"] = "Da recuperare: %s senza interruzione",
+    ["%s zaległe + 9 h pauzy dziennej"] = "%s arretrate + 9 h di riposo giornaliero",
+    ["%s bez przerwy"] = "%s senza interruzione",
 }
 
 -- ===== ro =====
@@ -6063,6 +6087,10 @@ TR.ro = {
     ["2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"] = "2 reduse la rând – compensează împreună cu următoarea pauză săptămânală",
     ["Godzina (0–23)"] = "Ora (0–23)",
     ["Minuty (0–59)"] = "Minute (0–59)",
+    ["Do oddania: %s + 9 h = %s bez przerwy"] = "De compensat: %s + 9 h = %s fără întrerupere",
+    ["Do oddania: %s bez przerwy"] = "De compensat: %s fără întrerupere",
+    ["%s zaległe + 9 h pauzy dziennej"] = "%s restante + 9 h repaus zilnic",
+    ["%s bez przerwy"] = "%s fără întrerupere",
 }
 
 -- ===== lt =====
@@ -6929,6 +6957,10 @@ TR.lt = {
     ["2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"] = "2 sutrumpinti iš eilės – kompensuok kartu su kitu savaitiniu poilsiu",
     ["Godzina (0–23)"] = "Valanda (0–23)",
     ["Minuty (0–59)"] = "Minutės (0–59)",
+    ["Do oddania: %s + 9 h = %s bez przerwy"] = "Kompensuoti: %s + 9 h = %s be pertraukos",
+    ["Do oddania: %s bez przerwy"] = "Kompensuoti: %s be pertraukos",
+    ["%s zaległe + 9 h pauzy dziennej"] = "%s skola + 9 h dienos poilsis",
+    ["%s bez przerwy"] = "%s be pertraukos",
 }
 
 -- ===== lv =====
@@ -7795,6 +7827,10 @@ TR.lv = {
     ["2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"] = "2 saīsinātas pēc kārtas – kompensē kopā ar nākamo iknedēļas atpūtu",
     ["Godzina (0–23)"] = "Stunda (0–23)",
     ["Minuty (0–59)"] = "Minūtes (0–59)",
+    ["Do oddania: %s + 9 h = %s bez przerwy"] = "Jākompensē: %s + 9 h = %s bez pārtraukuma",
+    ["Do oddania: %s bez przerwy"] = "Jākompensē: %s bez pārtraukuma",
+    ["%s zaległe + 9 h pauzy dziennej"] = "%s parāds + 9 h ikdienas atpūta",
+    ["%s bez przerwy"] = "%s bez pārtraukuma",
 }
 
 -- ===== sr =====
@@ -8661,6 +8697,10 @@ TR.sr = {
     ["2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"] = "2 skraćena zaredom – nadoknadi zajedno sa sledećim nedeljnim odmorom",
     ["Godzina (0–23)"] = "Sat (0–23)",
     ["Minuty (0–59)"] = "Minuti (0–59)",
+    ["Do oddania: %s + 9 h = %s bez przerwy"] = "Za nadoknadu: %s + 9 h = %s bez prekida",
+    ["Do oddania: %s bez przerwy"] = "Za nadoknadu: %s bez prekida",
+    ["%s zaległe + 9 h pauzy dziennej"] = "%s duga + 9 h dnevnog odmora",
+    ["%s bez przerwy"] = "%s bez prekida",
 }
 
 -- ===== tr =====
@@ -9527,6 +9567,10 @@ TR.tr = {
     ["2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"] = "Arka arkaya 2 kısaltılmış – sonraki haftalık molayla birlikte telafi et",
     ["Godzina (0–23)"] = "Saat (0–23)",
     ["Minuty (0–59)"] = "Dakika (0–59)",
+    ["Do oddania: %s + 9 h = %s bez przerwy"] = "Telafi: %s + 9 sa = %s kesintisiz",
+    ["Do oddania: %s bez przerwy"] = "Telafi: %s kesintisiz",
+    ["%s zaległe + 9 h pauzy dziennej"] = "%s borç + 9 sa günlük dinlenme",
+    ["%s bez przerwy"] = "%s kesintisiz",
 }
 
 -- ===== uk =====
@@ -10393,6 +10437,10 @@ TR.uk = {
     ["2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"] = "2 скорочені поспіль – компенсуй разом з наступним тижневим відпочинком",
     ["Godzina (0–23)"] = "Година (0–23)",
     ["Minuty (0–59)"] = "Хвилини (0–59)",
+    ["Do oddania: %s + 9 h = %s bez przerwy"] = "До компенсації: %s + 9 год = %s без перерви",
+    ["Do oddania: %s bez przerwy"] = "До компенсації: %s без перерви",
+    ["%s zaległe + 9 h pauzy dziennej"] = "%s борг + 9 год щоденного відпочинку",
+    ["%s bez przerwy"] = "%s без перерви",
 }
 
 -- ===== ru =====
@@ -11259,4 +11307,8 @@ TR.ru = {
     ["2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"] = "2 сокращённых подряд – компенсируй вместе со следующим еженедельным отдыхом",
     ["Godzina (0–23)"] = "Час (0–23)",
     ["Minuty (0–59)"] = "Минуты (0–59)",
+    ["Do oddania: %s + 9 h = %s bez przerwy"] = "К компенсации: %s + 9 ч = %s без перерыва",
+    ["Do oddania: %s bez przerwy"] = "К компенсации: %s без перерыва",
+    ["%s zaległe + 9 h pauzy dziennej"] = "%s долг + 9 ч ежедневного отдыха",
+    ["%s bez przerwy"] = "%s без перерыва",
 }

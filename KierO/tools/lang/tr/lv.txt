@@ -860,3 +860,7 @@
 860|2 saīsinātas pēc kārtas – kompensē kopā ar nākamo iknedēļas atpūtu
 861|Stunda (0–23)
 862|Minūtes (0–59)
+863|Jākompensē: %s + 9 h = %s bez pārtraukuma
+864|Jākompensē: %s bez pārtraukuma
+865|%s parāds + 9 h ikdienas atpūta
+866|%s bez pārtraukuma

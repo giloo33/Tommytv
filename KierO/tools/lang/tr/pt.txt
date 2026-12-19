@@ -860,3 +860,7 @@
 860|2 reduzidos seguidos – compense junto com o próximo repouso semanal
 861|Hora (0–23)
 862|Minutos (0–59)
+863|A compensar: %s + 9 h = %s sem interrupção
+864|A compensar: %s sem interrupção
+865|%s em falta + 9 h de repouso diário
+866|%s sem interrupção

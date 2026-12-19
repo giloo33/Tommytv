@@ -860,3 +860,7 @@
 860|2 réduits d'affilée – compenser avec le prochain repos hebdomadaire
 861|Heure (0–23)
 862|Minutes (0–59)
+863|À compenser : %s + 9 h = %s sans interruption
+864|À compenser : %s sans interruption
+865|%s dues + 9 h de repos journalier
+866|%s sans interruption

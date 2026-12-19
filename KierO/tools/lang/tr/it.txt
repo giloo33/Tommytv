@@ -860,3 +860,7 @@
 860|2 ridotti di fila – compensa insieme al prossimo riposo settimanale
 861|Ora (0–23)
 862|Minuti (0–59)
+863|Da recuperare: %s + 9 h = %s senza interruzione
+864|Da recuperare: %s senza interruzione
+865|%s arretrate + 9 h di riposo giornaliero
+866|%s senza interruzione

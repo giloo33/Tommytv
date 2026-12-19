@@ -860,3 +860,7 @@
 860|2 reduzierte in Folge – zusammen mit der nächsten Wochenruhezeit ausgleichen
 861|Stunde (0–23)
 862|Minuten (0–59)
+863|Nachzuholen: %s + 9 h = %s am Stück
+864|Nachzuholen: %s am Stück
+865|%s ausstehend + 9 h Tagesruhe
+866|%s am Stück

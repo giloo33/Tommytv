@@ -860,3 +860,7 @@
 860|2 reduced in a row – compensate together with the next weekly rest
 861|Hour (0–23)
 862|Minutes (0–59)
+863|To make up: %s + 9 h = %s non-stop
+864|To make up: %s non-stop
+865|%s owed + 9 h daily rest
+866|%s non-stop

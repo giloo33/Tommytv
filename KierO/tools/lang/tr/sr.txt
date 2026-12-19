@@ -860,3 +860,7 @@
 860|2 skraćena zaredom – nadoknadi zajedno sa sledećim nedeljnim odmorom
 861|Sat (0–23)
 862|Minuti (0–59)
+863|Za nadoknadu: %s + 9 h = %s bez prekida
+864|Za nadoknadu: %s bez prekida
+865|%s duga + 9 h dnevnog odmora
+866|%s bez prekida

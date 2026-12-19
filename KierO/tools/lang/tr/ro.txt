@@ -860,3 +860,7 @@
 860|2 reduse la rând – compensează împreună cu următoarea pauză săptămânală
 861|Ora (0–23)
 862|Minute (0–59)
+863|De compensat: %s + 9 h = %s fără întrerupere
+864|De compensat: %s fără întrerupere
+865|%s restante + 9 h repaus zilnic
+866|%s fără întrerupere
