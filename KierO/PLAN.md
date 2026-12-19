@@ -1015,4 +1015,13 @@ Nie wchodzi: BN (zabezpieczenie przed kopiowaniem), BP (CMR JPG/PDF) – nie zro
    strona 1 – waluta użytkownika (do wypłaty / zarobione / dni × stawka),
    następne – po jednej na każdą obcą walutę z wpisami (EUR, GBP, CHF),
    ostatnia – „Podsumowanie moje”: ogół, także to, co poza rozliczeniem.
-Do ustalenia: patrz pytania w rozmowie z 19.12.
+Ustalenia (odpowiedzi 19.12):
+A. Kafelek: „DO WYPŁATY” złote (duże), pod spodem suma zarobiona czerwona.
+B. Podstawa za miesiąc trafia RAZ do trasy aktywnej w dniu wypłaty, a jeśli wtedy nie ma trasy – do najbliższej
+   następnej trasy (np. dzień 4, poprzednia skończona 1, nowa od 7 → do trasy od 7). Trasa przez 2 miesiące
+   → 2 podstawy, osobne wiersze „Podstawa (Grudzień)”, „Podstawa (Styczeń)”.
+   Założenie: jeśli do następnego dnia wypłaty nie zacznie się żadna trasa, podstawa za ten miesiąc idzie
+   tylko do „Podsumowanie moje” (nie kumuluje się).
+C. Zaliczki tylko w walucie podstawowej, bez pytania o rozliczenie.
+D. „Podsumowanie moje” = spis rozliczeń jak Historia tras; kliknięcie → szczegóły z eksportem do PDF.
+E. Pracodawca: opcja podstawy przy każdym kierowcy + waluty wpisów (EUR/GBP/CHF).
