@@ -1022,6 +1022,8 @@ B. Podstawa za miesiąc trafia RAZ do trasy aktywnej w dniu wypłaty, a jeśli w
    → 2 podstawy, osobne wiersze „Podstawa (Grudzień)”, „Podstawa (Styczeń)”.
    Założenie: jeśli do następnego dnia wypłaty nie zacznie się żadna trasa, podstawa za ten miesiąc idzie
    tylko do „Podsumowanie moje” (nie kumuluje się).
+   Podstawa wpada do rozliczenia DOPIERO od dnia wypłaty (np. 10.), nie od 1. dnia miesiąca:
+   trasa 1–9.12 nie ma podstawy za grudzień; w trwającej trasie podstawa pojawia się na pulpicie 10.12.
 C. Zaliczki tylko w walucie podstawowej, bez pytania o rozliczenie.
 D. „Podsumowanie moje” = spis rozliczeń jak Historia tras; kliknięcie → szczegóły z eksportem do PDF.
 E. Pracodawca: opcja podstawy przy każdym kierowcy + waluty wpisów (EUR/GBP/CHF).
