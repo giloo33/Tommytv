@@ -1078,3 +1078,12 @@ Pracodawca: podstawa przy starcie trasy kierowcy (bez pytania o rozliczenie) + w
    - Podstawa 7200 = 2 × 3600: listopad (dzień wypłaty 10.11 przed startem 03.12, żadna trasa go nie zabrała) + grudzień.
    Do decyzji: ostrzeżenie przy stawce dziennej > 1000 zł („Czy to na pewno stawka DZIENNA?”);
    oraz czy podstawa za miesiąc sprzed startu pierwszej trasy w aplikacji ma się liczyć.
+3. NOWE „Edytuj trasę” (zamiast osobnych przycisków):
+   - Menu TRASA I ROZLICZENIA: gdy trasa trwa → pozycja „Edytuj trasę” przed „Koniec trasy”.
+   - Okno edycji: stawka dzienna, pierwszy dzień (pełna / kwota), podstawa (kwota, dzień wypłaty, w rozliczeniu),
+     data startu, a dla zakończonej trasy także data końca. Anuluj / Zapisz – dniówki i podstawa przeliczają się od razu,
+     bonusy/zaliczki/koszty zostają.
+   - Pilnujemy: start nie może nachodzić na inną trasę; wpisy (bonusy itd.) muszą mieścić się w nowym zakresie dat
+     – inaczej komunikat, jak przy końcu trasy („Późniejszy wpis w rozliczeniu · data”).
+   - Propozycja: to samo okno dla zakończonych tras z Historii tras (przycisk „Edytuj trasę” w Rozliczeniach) – do potwierdzenia.
+   - Przycisk „Podstawa miesięczna” w Rozliczeniach (CF) zostaje albo przechodzi do tego okna – do potwierdzenia.
