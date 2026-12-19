@@ -914,3 +914,20 @@
 914|Montant du salaire de base
 915|Saisis le montant du salaire de base.
 916|Modifie la liste dans Menu → Paramètres
+917|Jour de paie du salaire de base (1–31)
+918|le %s du mois
+919|Jour de paie
+920|Paie le %s
+921|Ajouter le salaire de base au décompte ?
+922|Saisis le jour de paie (1–31).
+923|hors décompte
+924|Ajouter au décompte ?
+925|Compté dans Gagné et le décompte.
+926|Seulement dans « Mon récapitulatif ».
+927|Montants en %s comptés à part – sans conversion.
+928|MASQUÉ
+929|MON RÉCAPITULATIF
+930|Hors décompte
+931|Mon récapitulatif
+932|Dont hors décompte
+933|Tout ce que tu as gagné – même hors décompte avec l'entreprise.

@@ -914,3 +914,20 @@
 914|Suma salariului de bază
 915|Introdu suma salariului de bază.
 916|Editezi lista în Meniu → Setări
+917|Ziua de plată a salariului de bază (1–31)
+918|ziua %s a lunii
+919|Ziua de plată
+920|Plată pe %s
+921|Adaugi salariul de bază la decont?
+922|Introdu ziua de plată (1–31).
+923|în afara decontului
+924|Adaugi la decont?
+925|Intră în Câștigat și în decont.
+926|Doar în „Rezumatul meu”.
+927|Sumele în %s se calculează separat – fără conversie.
+928|ASCUNS
+929|REZUMATUL MEU
+930|În afara decontului
+931|Rezumatul meu
+932|Din care în afara decontului
+933|Tot ce ai câștigat – inclusiv ce nu ai adăugat la decontul firmei.

@@ -994,7 +994,7 @@ Nie wchodzi: BN (zabezpieczenie przed kopiowaniem), BP (CMR JPG/PDF) – nie zro
 - Także PDF, CSV, Podsumowanie (raz na miesiąc), u pracodawcy: podstawa przy pracowniku, Do wypłaty, Rozliczenia, Raporty.
 - Kolejność prac: Codea (iPad) → test → Android.
 
-## CC. „Podsumowanie moje”, podstawa z dniem wypłaty, „dodać do rozliczenia?”, waluty wpisów (19.12.2026) – ZAPISANE, najpierw Codea, NIE ROBIĆ do zgody
+## CC. „Podsumowanie moje”, podstawa z dniem wypłaty, „dodać do rozliczenia?”, waluty wpisów (19.12.2026) – WPROWADZONE w Codea (do testu), Android po teście
 1. Menu TRASA I ROZLICZENIA: nowa pozycja pod „Podsumowanie” → „Podsumowanie moje”.
    Pokazuje wszystkie sumy, także to, czego NIE dodano do rozliczenia z firmą.
 2. Start trasy – podstawa: „Masz podstawę miesięczną?” → Tak → dzień wypłaty podstawy (1–31) + kwota
@@ -1030,3 +1030,6 @@ B. Podstawa za miesiąc trafia RAZ do trasy aktywnej w dniu wypłaty, a jeśli w
 C. Zaliczki tylko w walucie podstawowej, bez pytania o rozliczenie.
 D. „Podsumowanie moje” = spis rozliczeń jak Historia tras; kliknięcie → szczegóły z eksportem do PDF.
 E. Pracodawca: opcja podstawy przy każdym kierowcy + waluty wpisów (EUR/GBP/CHF).
+CC – szczegóły wykonania: wpis ma e.cur (EUR/GBP/CHF) i e.off (poza rozliczeniem); trasa ma base, baseDay, baseIn=false.
+Strona UKRYTE jest pierwsza z lewej; stuknięcie w kafelek otwiera Zarobione (na stronie „moje” – szczegóły Podsumowania moje).
+Pracodawca: podstawa przy starcie trasy kierowcy (bez pytania o rozliczenie) + waluty wpisów; brak „Podsumowania moje”.

@@ -914,3 +914,20 @@
 914|Taban maaş tutarı
 915|Taban maaş tutarını gir.
 916|Listeyi Menü → Ayarlar'da düzenle
+917|Taban maaş ödeme günü (1–31)
+918|ayın %s. günü
+919|Ödeme günü
+920|Ödeme %s. gün
+921|Taban maaş hesaba eklensin mi?
+922|Ödeme gününü gir (1–31).
+923|hesap dışı
+924|Hesaba eklensin mi?
+925|Kazanılan ve hesaba girer.
+926|Sadece “Özetim”de.
+927|%s tutarları ayrı sayılır – çevrilmez.
+928|GİZLİ
+929|ÖZETİM
+930|Hesap dışı
+931|Özetim
+932|Bunun hesap dışı kısmı
+933|Kazandığın her şey – firmaya hesaba eklemediklerin dahil.

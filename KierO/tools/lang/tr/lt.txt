@@ -914,3 +914,20 @@
 914|Bazinio atlyginimo suma
 915|Įveskite bazinio atlyginimo sumą.
 916|Sąrašą redaguokite Meniu → Nustatymai
+917|Bazinio atlyginimo mokėjimo diena (1–31)
+918|%s mėnesio diena
+919|Mokėjimo diena
+920|Mokama %s d.
+921|Įtraukti bazinį atlyginimą į atsiskaitymą?
+922|Įveskite mokėjimo dieną (1–31).
+923|už atsiskaitymo ribų
+924|Įtraukti į atsiskaitymą?
+925|Įeis į Uždirbta ir atsiskaitymą.
+926|Tik „Mano suvestinėje“.
+927|Sumos %s skaičiuojamos atskirai – be konvertavimo.
+928|PASLĖPTA
+929|MANO SUVESTINĖ
+930|Už atsiskaitymo ribų
+931|Mano suvestinė
+932|Iš jų už atsiskaitymo ribų
+933|Viskas, ką uždirbote – ir tai, ko neįtraukėte į atsiskaitymą.

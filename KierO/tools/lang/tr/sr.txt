@@ -914,3 +914,20 @@
 914|Iznos osnovne plate
 915|Unesi iznos osnovne plate.
 916|Listu menjaš u Meni → Podešavanja
+917|Dan isplate osnovne plate (1–31)
+918|%s. dana u mesecu
+919|Dan isplate
+920|Isplata %s.
+921|Dodati osnovnu platu u obračun?
+922|Unesi dan isplate (1–31).
+923|van obračuna
+924|Dodati u obračun?
+925|Ulazi u Zarađeno i u obračun.
+926|Samo u „Moj pregled”.
+927|Iznosi u %s se računaju posebno – bez preračunavanja.
+928|SAKRIVENO
+929|MOJ PREGLED
+930|Van obračuna
+931|Moj pregled
+932|Od toga van obračuna
+933|Sve što si zaradio – i ono što nisi dodao u obračun s firmom.

@@ -914,3 +914,20 @@
 914|Importo dello stipendio base
 915|Inserisci l'importo dello stipendio base.
 916|Modifica la lista in Menu → Impostazioni
+917|Giorno di pagamento dello stipendio base (1–31)
+918|il %s del mese
+919|Giorno di paga
+920|Paga il %s
+921|Aggiungere lo stipendio base al conteggio?
+922|Inserisci il giorno di paga (1–31).
+923|fuori dal conteggio
+924|Aggiungere al conteggio?
+925|Entra in Guadagnato e nel conteggio.
+926|Solo in «Il mio riepilogo».
+927|Importi in %s contati a parte – senza conversione.
+928|NASCOSTO
+929|IL MIO RIEPILOGO
+930|Fuori dal conteggio
+931|Il mio riepilogo
+932|Di cui fuori dal conteggio
+933|Tutto ciò che hai guadagnato – anche fuori dal conteggio aziendale.

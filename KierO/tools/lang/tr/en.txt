@@ -914,3 +914,20 @@
 914|Base pay amount
 915|Enter the base pay amount.
 916|Edit the checklist in Menu → Settings
+917|Base pay day (1–31)
+918|day %s of the month
+919|Pay day
+920|Paid on the %s.
+921|Add base pay to the settlement?
+922|Enter the base pay day (1–31).
+923|outside settlement
+924|Add to the settlement?
+925|Goes into Earned and the settlement.
+926|Only in “My summary”.
+927|Amounts in %s are counted separately – no conversion.
+928|HIDDEN
+929|MY SUMMARY
+930|Outside settlement
+931|My summary
+932|Of which outside settlement
+933|Everything you earned – including what you didn't add to the company settlement.

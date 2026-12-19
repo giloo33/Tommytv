@@ -914,3 +914,20 @@
 914|Importe del salario base
 915|Introduce el importe del salario base.
 916|Edita la lista en Menú → Ajustes
+917|Día de pago del salario base (1–31)
+918|día %s del mes
+919|Día de pago
+920|Pago el %s
+921|¿Añadir el salario base a la liquidación?
+922|Introduce el día de pago (1–31).
+923|fuera de la liquidación
+924|¿Añadir a la liquidación?
+925|Entra en Ganado y en la liquidación.
+926|Solo en «Mi resumen».
+927|Importes en %s se cuentan aparte, sin conversión.
+928|OCULTO
+929|MI RESUMEN
+930|Fuera de la liquidación
+931|Mi resumen
+932|De ello fuera de la liquidación
+933|Todo lo que ganaste, incluso lo que no añadiste a la liquidación.

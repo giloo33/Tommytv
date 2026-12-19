@@ -914,3 +914,20 @@
 914|Valor do salário base
 915|Introduz o valor do salário base.
 916|Edita a lista em Menu → Definições
+917|Dia de pagamento do salário base (1–31)
+918|dia %s do mês
+919|Dia de pagamento
+920|Pago dia %s
+921|Adicionar o salário base ao acerto?
+922|Introduz o dia de pagamento (1–31).
+923|fora do acerto
+924|Adicionar ao acerto?
+925|Entra em Ganho e no acerto.
+926|Só em «O meu resumo».
+927|Valores em %s contados à parte – sem conversão.
+928|OCULTO
+929|O MEU RESUMO
+930|Fora do acerto
+931|O meu resumo
+932|Dos quais fora do acerto
+933|Tudo o que ganhaste – também o que não está no acerto com a empresa.

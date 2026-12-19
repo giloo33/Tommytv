@@ -914,3 +914,20 @@
 914|Pamatalgas summa
 915|Ievadiet pamatalgas summu.
 916|Sarakstu rediģē Izvēlne → Iestatījumi
+917|Pamatalgas izmaksas diena (1–31)
+918|mēneša %s. datumā
+919|Izmaksas diena
+920|Izmaksa %s.
+921|Pievienot pamatalgu norēķinam?
+922|Ievadiet izmaksas dienu (1–31).
+923|ārpus norēķina
+924|Pievienot norēķinam?
+925|Ietilps Nopelnīts un norēķinā.
+926|Tikai “Mans kopsavilkums”.
+927|Summas %s skaita atsevišķi – bez konvertēšanas.
+928|PASLĒPTS
+929|MANS KOPSAVILKUMS
+930|Ārpus norēķina
+931|Mans kopsavilkums
+932|Tostarp ārpus norēķina
+933|Viss, ko nopelnīji – arī tas, kas nav uzņēmuma norēķinā.

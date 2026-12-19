@@ -914,3 +914,20 @@
 914|Höhe des Grundgehalts
 915|Gib die Höhe des Grundgehalts ein.
 916|Checkliste bearbeitest du unter Menü → Einstellungen
+917|Auszahlungstag Grundgehalt (1–31)
+918|am %s. des Monats
+919|Auszahlungstag
+920|Auszahlung am %s.
+921|Grundgehalt zur Abrechnung hinzufügen?
+922|Gib den Auszahlungstag ein (1–31).
+923|außerhalb der Abrechnung
+924|Zur Abrechnung hinzufügen?
+925|Zählt zu Verdient und zur Abrechnung.
+926|Nur in „Meine Übersicht“.
+927|Beträge in %s werden getrennt gezählt – ohne Umrechnung.
+928|VERBORGEN
+929|MEINE ÜBERSICHT
+930|Außerhalb der Abrechnung
+931|Meine Übersicht
+932|Davon außerhalb der Abrechnung
+933|Alles, was du verdient hast – auch was nicht in der Firmenabrechnung ist.

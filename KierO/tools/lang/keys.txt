@@ -914,3 +914,20 @@
 914|Kwota podstawy
 915|Wpisz kwotę podstawy.
 916|Listę kontrolną edytujesz w Menu → Ustawienia
+917|Dzień wypłaty podstawy (1–31)
+918|%s. dnia miesiąca
+919|Dzień wypłaty
+920|Wypłata %s.
+921|Dodać podstawę do rozliczenia?
+922|Wpisz dzień wypłaty podstawy (1–31).
+923|poza rozliczeniem
+924|Dodać do rozliczenia?
+925|Wejdzie do Zarobione i do rozliczenia.
+926|Tylko w „Podsumowanie moje”.
+927|Kwoty w %s liczone osobno – bez przeliczania.
+928|UKRYTE
+929|PODSUMOWANIE MOJE
+930|Poza rozliczeniem
+931|Podsumowanie moje
+932|W tym poza rozliczeniem
+933|Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą.
