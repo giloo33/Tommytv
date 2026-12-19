@@ -1051,3 +1051,11 @@ Pracodawca: podstawa przy starcie trasy kierowcy (bez pytania o rozliczenie) + w
 - Rozliczenia trwającej trasy (Pulpit → dzień → „Trasa trwa ›”): przycisk „Podstawa miesięczna · X” / „Dodaj podstawę miesięczną”.
 - Okno: Masz podstawę? Tak/Nie, kwota, dzień wypłaty, „Dodać do rozliczenia?” (kierowca), Anuluj / Zapisz.
 - CE: w PDF waluty zostają pod niebieskim polem (strona PDF nie ma miejsca nad nim).
+
+## CG. Uwagi 19.12 (wieczór) – ZAPISANE, NIE ROBIĆ do „wprowadź”
+1. Podsumowanie (zwykłe): ekran się nie mieści przy walutach – przyciski zachodzą na paragon.
+   Gotowa poprawka (niezastosowana): scratchpad/podsumowanie_fix.patch – okresy w jednym rzędzie,
+   Wróć | Eksportuj PDF | CSV w jednym rzędzie na dole, ciaśniejsze wiersze walut.
+2. Podsumowanie moje: w niebieskim polu „SUMA DO WYPŁATY” pod główną kwotą dopisać kwoty innych walut
+   (np. „281,00 €”, „£150.00”), czcionka o połowę mniejsza od głównej kwoty, kolor biały, bez kresek między nimi.
+   Niebieskie pole rośnie o te wiersze.
