@@ -5245,7 +5245,7 @@ function K.drawPin(top)
     end
 end
 -- AX: wersja aplikacji (plik version.txt dokładany przy budowaniu).
-K.authorEmail="tom.ortyl@icloud.com"
+K.authorEmail="crebeam33@gmail.com"
 K.privacyURL="https://giloo33.github.io/Tommytv/kiero-privacy.html"
 function K.appVersion()
     if K.versionText==nil then
