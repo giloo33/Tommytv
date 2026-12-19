@@ -993,3 +993,22 @@ Nie wchodzi: BN (zabezpieczenie przed kopiowaniem), BP (CMR JPG/PDF) – nie zro
 - Paragon: podstawa ZAWSZE na samej górze listy kwot, przed Dniówkami; wchodzi do Sumy zarobionej.
 - Także PDF, CSV, Podsumowanie (raz na miesiąc), u pracodawcy: podstawa przy pracowniku, Do wypłaty, Rozliczenia, Raporty.
 - Kolejność prac: Codea (iPad) → test → Android.
+
+## CC. „Podsumowanie moje”, podstawa z dniem wypłaty, „dodać do rozliczenia?”, waluty wpisów (19.12.2026) – ZAPISANE, najpierw Codea, NIE ROBIĆ do zgody
+1. Menu TRASA I ROZLICZENIA: nowa pozycja pod „Podsumowanie” → „Podsumowanie moje”.
+   Pokazuje wszystkie sumy, także to, czego NIE dodano do rozliczenia z firmą.
+2. Start trasy – podstawa: „Masz podstawę miesięczną?” → Tak → dzień wypłaty podstawy (1–31) + kwota
+   → „Dodać podstawę do rozliczenia?”
+   - Tak: podstawa na samej górze rozliczenia, wliczona w Zarobione (jak teraz w CB).
+   - Nie: podstawa liczy się tylko w „Podsumowanie moje”.
+3. Każdy bonus, koszt do zwrotu i potrącenie pyta „Dodać do rozliczenia?”
+   - Tak: wchodzi do Zarobione na pulpicie i do rozliczeń.
+   - Nie: tylko „Podsumowanie moje”.
+4. Pulpit, kafelek Zarobione: zamiana miejsc – duże „DO WYPŁATY” (złote), suma zarobiona na czerwono pod spodem;
+   niżej „dni × stawka = suma” (same dniówki, bez bonusów).
+5. Okno Zarobione: wiersz „Do wypłaty” czerwony i ok. 25% większy.
+6. Bonus / koszt / potrącenie – wybór waluty: waluta użytkownika, EUR, GBP, CHF.
+   Wpisy w innej walucie nie mieszają się z główną kwotą. W oknie rozliczenia pod „Do wypłaty”: kreska,
+   potem osobny blok na każdą obcą walutę (bonusy, koszty, potrącenia, mała apla „Razem =”), do 3 bloków.
+   To samo na paragonach (ekran, PDF).
+Do ustalenia: patrz pytania w rozmowie z 19.12.
