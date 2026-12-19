@@ -1059,3 +1059,9 @@ Pracodawca: podstawa przy starcie trasy kierowcy (bez pytania o rozliczenie) + w
 2. Podsumowanie moje: w niebieskim polu „SUMA DO WYPŁATY” pod główną kwotą dopisać kwoty innych walut
    (np. „281,00 €”, „£150.00”), czcionka o połowę mniejsza od głównej kwoty, kolor biały, bez kresek między nimi.
    Niebieskie pole rośnie o te wiersze.
+3. Pulpit (bez trasy): przycisk „Start trasy” → „START TRASY” drukowanymi, przycisk i napis ×1.25.
+4. BŁĄD: Start trasy (np. od 10.12 do dziś) – nie ma pytania o podstawę.
+   Przyczyna: po stuknięciu w „Wpisz stawkę dzienną” klawiatura zajmuje miejsce pytania „Masz podstawę miesięczną?”;
+   wpisujesz stawkę i od razu „Dalej” → trasa startuje, pytanie nigdy się nie pokazuje.
+   Poprawka: pierwsze „Dalej” przy otwartej klawiaturze tylko ją chowa i pokazuje pytania (pierwszy dzień, podstawa);
+   drugie „Dalej” startuje trasę. Dotyczy też „Dodaj starszą trasę” i pracodawcy.
