@@ -864,3 +864,15 @@
 864|Telafi: %s kesintisiz
 865|%s borç + 9 sa günlük dinlenme
 866|%s kesintisiz
+867|Telafi edilecek dinlenmeler
+868|Kimsenin telafi edilecek dinlenmesi yok
+869|süresinde bitirmek için: %s
+870|süresinde bitirmek için: %s · %s dinlenmesi için
+871|Telafi edildi ✓ %s–%s dinlenmesinde
+872|Bu dinlenme %s sürdü = 45 sa normal + %s telafi + %s yedek.
+873|Bu dinlenme %s sürdü = 9 sa dinlenme + %s telafi + %s yedek.
+874|Kısaltılmış dinlenmeyi telafi eder: %s.
+875|Son %d kısaltılmış dinlenmeyi telafi eder: %s.
+876|Telafi edildi olarak işaretle?
+877|Hepsini telafi edildi olarak işaretle?
+878|Evet, hepsi telafi edildi

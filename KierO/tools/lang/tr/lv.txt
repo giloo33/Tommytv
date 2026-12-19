@@ -864,3 +864,15 @@
 864|Jākompensē: %s bez pārtraukuma
 865|%s parāds + 9 h ikdienas atpūta
 866|%s bez pārtraukuma
+867|Kompensējamās atpūtas
+868|Nevienam nav kompensējamu atpūtu
+869|lai pabeigtu laikā: %s
+870|lai pabeigtu laikā: %s · par atpūtu %s
+871|Kompensēts ✓ atpūtā %s–%s
+872|Šī atpūta ilga %s = 45 h regulārā + %s kompensācija + %s rezerve.
+873|Šī atpūta ilga %s = 9 h atpūtas + %s kompensācija + %s rezerve.
+874|Kompensē saīsināto atpūtu: %s.
+875|Kompensē pēdējās %d saīsinātās atpūtas: %s.
+876|Atzīmēt kā kompensētu?
+877|Atzīmēt visas kā kompensētas?
+878|Jā, visas kompensētas

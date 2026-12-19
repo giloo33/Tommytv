@@ -864,3 +864,15 @@
 864|À compenser : %s sans interruption
 865|%s dues + 9 h de repos journalier
 866|%s sans interruption
+867|Repos à compenser
+868|Personne n'a de repos à compenser
+869|pour finir dans le délai : %s
+870|pour finir dans le délai : %s · pour le repos du %s
+871|Compensé ✓ pendant le repos %s–%s
+872|Ce repos a duré %s = 45 h normal + %s de compensation + %s de marge.
+873|Ce repos a duré %s = 9 h de repos + %s de compensation + %s de marge.
+874|Compense le repos réduit : %s.
+875|Compense les %d derniers repos réduits : %s.
+876|Marquer comme compensé ?
+877|Tout marquer comme compensé ?
+878|Oui, tous compensés

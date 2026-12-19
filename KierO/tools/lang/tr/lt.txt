@@ -864,3 +864,15 @@
 864|Kompensuoti: %s be pertraukos
 865|%s skola + 9 h dienos poilsis
 866|%s be pertraukos
+867|Kompensuotini poilsiai
+868|Niekas neturi kompensuotinų poilsių
+869|kad baigtum laiku: %s
+870|kad baigtum laiku: %s · už poilsį %s
+871|Kompensuota ✓ poilsyje %s–%s
+872|Šis poilsis truko %s = 45 h reguliarus + %s kompensacija + %s atsarga.
+873|Šis poilsis truko %s = 9 h poilsio + %s kompensacija + %s atsarga.
+874|Kompensuoja sutrumpintą poilsį: %s.
+875|Kompensuoja %d paskutinius sutrumpintus poilsius: %s.
+876|Pažymėti kaip kompensuotą?
+877|Pažymėti visus kaip kompensuotus?
+878|Taip, visi kompensuoti

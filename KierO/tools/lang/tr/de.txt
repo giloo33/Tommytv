@@ -864,3 +864,15 @@
 864|Nachzuholen: %s am Stück
 865|%s ausstehend + 9 h Tagesruhe
 866|%s am Stück
+867|Nachzuholende Ruhezeiten
+868|Niemand hat Ruhezeiten nachzuholen
+869|um fristgerecht fertig zu sein: %s
+870|um fristgerecht fertig zu sein: %s · für Ruhezeit vom %s
+871|Nachgeholt ✓ in Ruhezeit %s–%s
+872|Diese Ruhezeit dauerte %s = 45 h regelmäßig + %s Ausgleich + %s Reserve.
+873|Diese Ruhezeit dauerte %s = 9 h Ruhe + %s Ausgleich + %s Reserve.
+874|Gleicht die verkürzte Ruhezeit aus: %s.
+875|Gleicht die letzten %d verkürzten Ruhezeiten aus: %s.
+876|Als nachgeholt markieren?
+877|Alle als nachgeholt markieren?
+878|Ja, alle nachgeholt

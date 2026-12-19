@@ -956,7 +956,7 @@ function K.dashCalendar(top)
     local t=os.date("*t",chosen)
     if monthView then heading=T(months[t.month]).." "..t.year end
     -- Czwarty widok Pulpitu: kalendarz pauz (tylko kierowca).
-    if K.isEmployer() then K.dashRests=nil end
+    if not K.restAllowed() then K.dashRests=nil end
     if monthView and K.dashRests then heading=TF("Pauzy · %s",T(months[t.month])) end
     local nowT=os.date("*t")
     local away=monthView and (t.month~=nowT.month or t.year~=nowT.year) or (not monthView and weekOffset~=0)
@@ -970,7 +970,7 @@ function K.dashCalendar(top)
     end
     label(heading,18,top-280,titleSize,white,true)
     target(18,top-(monthView and 286 or 312),headW+4,monthView and 44 or 60,function()
-        if monthView and not K.dashRests and not K.isEmployer() then
+        if monthView and not K.dashRests and K.restAllowed() then
             K.dashRests=true
         elseif monthView then
             K.dashRests=nil
@@ -1781,7 +1781,7 @@ local function dayActions(x,y,w)
         return
     end
     -- Rozpocznij / Zakończ pauzę zaraz pod Bonus / Zaliczka (zapis do Kalendarza pauz).
-    local restRow=not historicalDraft() and not K.isEmployer() and entryDraft.selected<=todayNoon()
+    local restRow=not historicalDraft() and K.restAllowed() and entryDraft.selected<=todayNoon()
     entryButtons(x,y,w,false,restRow and 51 or 0)
     if restRow then K.restDayButton(x+10,y-51,w-20,entryDraft.selected) y=y-51 end
     y=y-102
@@ -8279,15 +8279,27 @@ K.wideFlows.repPick=function(x,top,w) K.drawRepPick(x,top,w) end
 -- Regularna ≥ 45 h, skrócona ≥ 24 h; brak do 45 h oddaje się jednym ciągiem do końca 3. tygodnia
 -- po tygodniu skróconej pauzy; następna pauza najpóźniej 6×24 h po końcu poprzedniej.
 K.H=3600
+-- BZ: u pracodawcy każdy pracownik ma własne pauzy (K.restDriver – podgląd w spisie firmy).
+function K.restKey()
+    local d=K.restDriver or K.driver
+    if K.isEmployer() and d and not d.firm then return "emp-"..d.id.."-rests" end
+    return "kiero-rests"
+end
+function K.restAllowed()
+    if not K.isEmployer() then return true end
+    return K.driver and not K.driver.firm and not K.readOnly() or false
+end
 function K.restData()
-    if not K.rests then
-        local d=storage.project["kiero-rests"]
+    local key=K.restKey()
+    if not K.rests or K.restsFor~=key then
+        local d=storage.project[key]
         K.rests=type(d)=="table" and d or {}
         K.rests.list=K.rests.list or {}
+        K.restsFor=key
     end
     return K.rests
 end
-function K.saveRests() storage.project["kiero-rests"]=K.restData() end
+function K.saveRests() storage.project[K.restKey()]=K.restData() end
 function K.restSorted()
     local l={}
     for _,r in ipairs(K.restData().list) do l[#l+1]=r end
@@ -8343,8 +8355,8 @@ function K.restLatestStart(r)
     local a,b=K.restTwoReduced()
     if (r==a or r==b) and not (a.paid or b.paid) then
         local total=K.restDebt(a)+K.restDebt(b)
-        local nxt=a.finish+144*K.H
-        local normal=math.min(K.restDeadline(a),K.restDeadline(b))-60-total
+        local nxt=a.finish+144*K.H-total
+        local normal=math.min(K.restDeadline(a),K.restDeadline(b))-60-total-9*K.H
         if nxt<normal then return nxt,total,true end
     end
     local finish=K.restDeadline(r)-60
@@ -8358,6 +8370,78 @@ end
 function K.restBlock(r)
     local d=K.restDebt(r)
     return d,d+9*K.H
+end
+function K.restPaidText(r)
+    if r.paidBy then
+        for _,o in ipairs(K.restData().list) do
+            if o.id==r.paidBy and o.finish then
+                return TF("Oddano ✓ w pauzie %s–%s",os.date("%d.%m",o.start),os.date("%d.%m",o.finish))
+            end
+        end
+    end
+    return TF("Oddano ✓ %s",os.date("%d.%m.%Y",r.paid))
+end
+-- BZ: spis firmy – niespłacone skrócone pauzy wszystkich pracowników.
+function K.firmRestDebts()
+    local out={}
+    for _,d in ipairs(K.empData().drivers) do
+        if d.state=="active" then
+            K.restDriver=d
+            for _,r in ipairs(K.restUnpaid()) do
+                local ls=K.restLatestStart(r)
+                local dd,blk=K.restBlock(r)
+                out[#out+1]={d=d,r=r,ls=ls,debt=dd,blk=blk,pair=select(3,K.restLatestStart(r)),
+                    deadline=K.restDeadlineText(r),st=K.restStatusColor(r)}
+            end
+            K.restDriver=nil
+        end
+    end
+    K.rests=nil
+    table.sort(out,function(a,b) return a.ls<b.ls end)
+    return out
+end
+function K.drawFirmRests(top)
+    if K.driver and not flow then K.loadDriver(nil) end
+    local footer=K.backFooter(math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10))
+    local list=K.firmRestDebts()
+    local y=top-58
+    if #list==0 then
+        label("Nikt nie ma pauz do oddania",22,y-20,15,muted)
+        return
+    end
+    K.firmRestScroll=K.firmRestScroll or {offset=0}
+    local visible=K.listScroll(K.firmRestScroll,#list,104,y,footer)
+    for i=1,math.min(visible,#list-K.firmRestScroll.offset) do
+        local e=list[K.firmRestScroll.offset+i]
+        local r=e.r
+        local by=y-100
+        K.alertFrame(15,by-3,360,102,16,e.st)
+        box(18,by,354,96,ink,10)
+        local nm=K.tileName(e.d)
+        fitLabel(nm,30,y-24,15,white,true,190)
+        style.font("HelveticaNeue-Bold") style.fontSize(12)
+        local rng=os.date("%d.%m",r.start).."–"..os.date("%d.%m",r.finish)
+        label(rng,358-textSize(rng),y-22,12,muted,true)
+        fitLabel(e.pair and TF("Do oddania: %s jednym ciągiem",K.hm(e.debt)) or TF("Do oddania: %s + 9 h = %s bez przerwy",K.hm(e.debt),K.hm(e.blk)),
+            30,y-44,13,e.st and {255,120,120} or orange,true,330)
+        fitLabel(TF("Zacznij oddawać najpóźniej: %s",K.restWhen(e.ls)),30,y-64,13,e.ls<os.time() and {255,120,120} or white,true,330)
+        fitLabel(TF("by skończyć w terminie: %s",e.deadline),30,y-84,12,muted,false,330)
+        local de,rr=e.d,r
+        target(18,by,354,96,function()
+            K.openDriver(de)
+            screen="Pauzy tygodniowe"
+            K.restCtx={rest=rr}
+            flow="restEdit"
+        end)
+        y=y-104
+    end
+end
+-- BX: następna pauza tygodniowa ≤ 144 h; po dwóch skróconych oddanie idzie PRZED nią.
+function K.restNextStart(last)
+    local nxt=last.finish+144*K.H
+    local a,b=K.restTwoReduced()
+    if a and a==last and not (a.paid or b.paid) then nxt=nxt-K.restDebt(a)-K.restDebt(b) end
+    return nxt
 end
 -- BM: dwie pauzy tygodniowe zaczęte w tym samym tygodniu – podejrzane daty.
 function K.restSameWeek(r)
@@ -8401,16 +8485,25 @@ function K.restAlert()
 end
 function K.restAfterFinish(r)
     K.saveRests()
-    local excess=(r.finish-r.start)-45*K.H
+    -- BY: nadwyżka ponad wymagane (regularna 45 h, krótka pauza 9 h) spłaca całe zaległe od najstarszej.
+    local k=K.restKind(r)
+    local need=k=="regular" and 45*K.H or (k=="short" and 9*K.H) or nil
+    local excess=need and (r.finish-r.start)-need or 0
     if excess>0 then
         local list=K.restUnpaid()
         table.sort(list,function(a,b) return a.start<b.start end)
+        local pays,sum={},0
         for _,u in ipairs(list) do
-            if u~=r and u.start<r.start and K.restDebt(u)<=excess+59 and r.start<K.restDeadline(u) then
-                K.restCtx={rest=r,pay=u}
-                flow="restPay"
-                return
+            local d=K.restDebt(u)
+            if u~=r and u.start<r.start and sum+d<=excess+59 and r.start<K.restDeadline(u) then
+                pays[#pays+1]=u
+                sum=sum+d
             end
+        end
+        if #pays>0 then
+            K.restCtx={rest=r,pays=pays,need=need,sum=sum}
+            flow="restPay"
+            return
         end
     end
     flow=nil
@@ -8429,11 +8522,21 @@ function K.restStatusColor(r)
     if left<=0 then return "expired" elseif left<=7*86400 then return "soon" end
 end
 
+-- BZ: pracodawca – pasek z nazwiskiem oglądanego pracownika.
+function K.restWho(top)
+    if K.isEmployer() and K.driver and not K.driver.firm then
+        box(18,top-94,354,40,ink)
+        fitLabel(K.driverLabel(K.driver),32,top-81,16,white,true,326)
+        return top-46
+    end
+    return top
+end
 function K.drawRests(top)
     K.flowX,K.flowW=18,354
     if K.drawInput(18,top-50,354) then return end
     local footer=math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
     footer=K.homeBack(footer)
+    top=K.restWho(top)
     local note=T("Orientacyjnie – obowiązują wskazania tachografu i przepisy.")
     style.font("HelveticaNeue") style.fontSize(10)
     local ns=math.min(10,10*350/math.max(1,textSize(note)))
@@ -8468,7 +8571,7 @@ function K.drawRests(top)
         if last then
             label("OSTATNIA PAUZA",32,y-28,12,muted,true)
             fitLabel(T(K.restKindName[K.restKind(last)]).." · "..K.hm(last.finish-last.start),32,y-56,18,white,true,320)
-            local nxt=last.finish+144*K.H
+            local nxt=K.restNextStart(last)
             label("Następną zacznij najpóźniej:",32,y-78,12,muted)
             local late=nxt-now<=24*K.H
             label(K.restWhen(nxt),32,y-100,16,late and {255,120,120} or lime,true)
@@ -8515,7 +8618,7 @@ function K.drawRests(top)
         if total>K.restDebt(r) and not pair then startText=startText.." "..TF("(razem %s)",K.hm(total)) end
         if pair then startText=TF("Razem z następną pauzą – zacznij najpóźniej: %s",K.restWhen(ls)) end
         fitLabel(startText,32,y-48,13,ls<os.time() and {255,120,120} or white,true,320)
-        fitLabel(TF("termin %s · za pauzę z %s",K.restDeadlineText(r),os.date("%d.%m",r.start)),32,y-68,12,muted,false,320)
+        fitLabel(TF("by skończyć w terminie: %s · za pauzę z %s",K.restDeadlineText(r),os.date("%d.%m",r.start)),32,y-68,12,muted,false,320)
         local rr=r
         target(18,y-78,354,76,function() K.restCtx={rest=rr} flow="restEdit" end)
         y=y-84
@@ -8563,7 +8666,7 @@ function K.drawRestEdit(x,top,w)
     if k=="reduced" then
         y=y-6
         if r.paid then
-            label(TF("Oddano ✓ %s",os.date("%d.%m.%Y",r.paid)),x+16,y,14,lime,true)
+            fitLabel(K.restPaidText(r),x+16,y,14,lime,true,w-32)
         else
             local ls,_,pair=K.restLatestStart(r)
             local d,blk=K.restBlock(r)
@@ -8577,7 +8680,7 @@ function K.drawRestEdit(x,top,w)
                 fitLabel(T("2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"),x+16,y,12,orange,true,w-32) y=y-20
             end
             fitLabel(TF("Zacznij oddawać najpóźniej: %s",K.restWhen(ls)),x+16,y,13,ls<os.time() and {255,120,120} or white,true,w-32) y=y-20
-            fitLabel(TF("termin %s",K.restDeadlineText(r)),x+16,y,13,muted,false,w-32) y=y-18
+            fitLabel(TF("by skończyć w terminie: %s",K.restDeadlineText(r)),x+16,y,13,muted,false,w-32) y=y-18
         end
         y=y-12
     elseif k=="short" then
@@ -8700,16 +8803,27 @@ end
 
 function K.drawRestPay(x,top,w)
     local c=K.restCtx
-    local r,u=c.rest,c.pay
+    local r,pays=c.rest,c.pays
     label("Oddanie pauzy",x+16,top-40,20,white,true)
     local y=top-76
-    local txt=TF("Ta pauza trwała %s – to %s ponad 45 h. Zaliczyć ją jako oddanie %s za skróconą pauzę z %s?",
-        K.hm(r.finish-r.start),K.hm(r.finish-r.start-45*K.H),K.hm(K.restDebt(u)),os.date("%d.%m",u.start))
-    for _,line in ipairs(K.wrapText(txt,w-32,15,8)) do label(line,x+16,y,15,white) y=y-22 end
+    local len=r.finish-r.start
+    local spare=math.max(0,len-c.need-c.sum)
+    local head=c.need==45*K.H
+        and TF("Ta pauza trwała %s = 45 h regularnej + %s oddania + %s zapasu.",K.hm(len),K.hm(c.sum),K.hm(spare))
+        or TF("Ta pauza trwała %s = 9 h odpoczynku + %s oddania + %s zapasu.",K.hm(len),K.hm(c.sum),K.hm(spare))
+    for _,line in ipairs(K.wrapText(head,w-32,15,4)) do label(line,x+16,y,15,white) y=y-22 end
+    y=y-8
+    local parts={}
+    for _,u in ipairs(pays) do parts[#parts+1]=os.date("%d.%m",u.start).." ("..K.hm(K.restDebt(u))..")" end
+    local txt=#pays==1 and TF("Rekompensuje skróconą pauzę: %s.",parts[1])
+        or TF("Rekompensuje %d ostatnie skrócone pauzy: %s.",#pays,table.concat(parts,", "))
+    for _,line in ipairs(K.wrapText(txt,w-32,15,5)) do label(line,x+16,y,15,orange,true) y=y-22 end
+    y=y-8
+    label(#pays==1 and "Oznaczyć jako oddaną?" or "Oznaczyć wszystkie jako oddane?",x+16,y,15,white,true)
     local half=(w-30)/2
     centeredButton(x+10,K.flowBottom+12,half,"Nie",card,function() flow=nil end)
-    centeredButton(x+20+half,K.flowBottom+12,half,"Tak, oddane",green,function()
-        u.paid,u.paidBy=r.finish,r.id
+    centeredButton(x+20+half,K.flowBottom+12,half,#pays==1 and "Tak, oddane" or "Tak, wszystkie oddane",green,function()
+        for _,u in ipairs(pays) do u.paid,u.paidBy=r.finish,r.id end
         K.saveRests()
         flow=nil
     end)
@@ -8797,7 +8911,7 @@ function K.restWarnChain(continue)
     if not K.restOngoing() then
         local last=K.restLastWeekly()
         if last then
-            local nxt=last.finish+144*K.H
+            local nxt=K.restNextStart(last)
             if nxt-now<=24*K.H and now-nxt<=3*86400 then
                 items[#items+1]={kind="next",ts=nxt,last=last,state=nxt<now and "expired" or "soon"}
             end
@@ -8853,7 +8967,7 @@ function K.drawRestWarn(x,top,w)
             add(up(pair and "Razem z następną pauzą – zacznij najpóźniej" or "Zacznij oddawać najpóźniej"),15,muted)
             add(K.upperText(K.restWhen(ls)),22,lime)
         end
-        add(K.upperText(TF("termin %s",K.restDeadlineText(r))),12,muted)
+        add(K.upperText(TF("by skończyć w terminie: %s",K.restDeadlineText(r))),12,muted)
     else
         add(up(expired and "Pauza tygodniowa spóźniona" or "Zacznij pauzę tygodniową"),20,white)
         add(up("Najpóźniej"),15,muted)
@@ -8902,7 +9016,7 @@ function K.restInfoLines(r)
     out[#out+1]={T(K.restKindName[k]).." · "..K.hm(r.finish-r.start),k=="short" and red or muted,13}
     if k=="reduced" then
         if r.paid then
-            out[#out+1]={TF("Oddano ✓ %s",os.date("%d.%m.%Y",r.paid)),lime,13,true}
+            out[#out+1]={K.restPaidText(r),lime,13,true}
         else
             local ls,_,pair=K.restLatestStart(r)
             local d,blk=K.restBlock(r)
@@ -8914,7 +9028,7 @@ function K.restInfoLines(r)
             end
             if pair then out[#out+1]={T("2 skrócone pod rząd – oddaj razem z następną pauzą tygodniową"),orange,12,true} end
             out[#out+1]={TF("Zacznij oddawać najpóźniej: %s",K.restWhen(ls)),ls<os.time() and red or white,13,true}
-            out[#out+1]={TF("termin %s",K.restDeadlineText(r)),muted,12}
+            out[#out+1]={TF("by skończyć w terminie: %s",K.restDeadlineText(r)),muted,12}
         end
     end
     return out
@@ -8955,7 +9069,7 @@ function K.restPresetDay(date)
 end
 -- Przycisk „Start pauzy” / „Koniec pauzy” dla dnia (kalendarz pauz i okno dnia na Pulpicie).
 function K.restDayButton(x,y,w,date)
-    if K.isEmployer() or date>todayNoon() then return false end
+    if not K.restAllowed() or date>todayNoon() then return false end
     local on=K.restOngoing()
     if on then
         centeredButton(x,y,w,"Zakończ pauzę",K.restMark,function()
@@ -8975,6 +9089,7 @@ function K.drawRestCal(top)
     K.flowX,K.flowW=18,354
     local footer=math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
     footer=K.homeBack(footer)
+    top=K.restWho(top)
     local c=K.restCalState or {}
     K.restCalState=c
     local nowT=os.date("*t")
@@ -9106,7 +9221,7 @@ local function drawMenu(top)
     if K.isEmployer() then
         -- AC: grupa FIRMA na czerwono (nagłówek jaśniejszy), zawsze na samej górze (AA).
         local firmGroup={title="FIRMA",shade=routeRed,head={240,128,128},headInk=white,
-            items={"Pulpit firmy","Kierowcy","Trasy","Rozliczenia","Raporty","Auta","Karty","Notatki"}}
+            items={"Pulpit firmy","Kierowcy","Trasy","Rozliczenia","Raporty","Pauzy do oddania","Auta","Karty","Notatki"}}
         groups={firmGroup}
         if K.driver and not K.driver.firm and screen~="Pulpit firmy" then
             -- W kierowcy: jego menu na górze, FIRMA na dole zwinięta (rozwija się dotknięciem nagłówka).
@@ -9116,6 +9231,7 @@ local function drawMenu(top)
                 if activeTrip then table.insert(items,3,"Dodaj starszą trasę") end
             end
             groups={{title=K.upperText(K.driverLabel(K.driver)),shade=ink,items=items},
+                {title="TACHOGRAF",shade={35,45,68},items={"Pauzy tygodniowe","Kalendarz pauz"}},
                 {title="NOTATKI",shade={35,45,68},items={memoScreen}}}
             firmGroup.fold=true
             -- AV: zwinięta FIRMA – „Pulpit firmy” zostaje widoczny.
@@ -9292,6 +9408,8 @@ function draw()
         K.drawRests(top)
     elseif screen=="Kalendarz pauz" then
         K.drawRestCal(top)
+    elseif screen=="Pauzy do oddania" then
+        K.drawFirmRests(top)
     elseif screen=="Kopia zapasowa" then
         K.drawBackup(top)
     end

@@ -864,3 +864,15 @@
 864|A compensar: %s sin interrupción
 865|%s pendientes + 9 h de descanso diario
 866|%s sin interrupción
+867|Descansos a compensar
+868|Nadie tiene descansos a compensar
+869|para terminar a tiempo: %s
+870|para terminar a tiempo: %s · por el descanso del %s
+871|Compensado ✓ en el descanso %s–%s
+872|Este descanso duró %s = 45 h normal + %s de compensación + %s de margen.
+873|Este descanso duró %s = 9 h de descanso + %s de compensación + %s de margen.
+874|Compensa el descanso reducido: %s.
+875|Compensa los últimos %d descansos reducidos: %s.
+876|¿Marcar como compensado?
+877|¿Marcar todos como compensados?
+878|Sí, todos compensados

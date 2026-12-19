@@ -864,3 +864,15 @@
 864|To make up: %s non-stop
 865|%s owed + 9 h daily rest
 866|%s non-stop
+867|Rests to make up
+868|No one has rests to make up
+869|to finish by the deadline: %s
+870|to finish by the deadline: %s · for rest of %s
+871|Made up ✓ in rest %s–%s
+872|This rest lasted %s = 45 h regular + %s make-up + %s spare.
+873|This rest lasted %s = 9 h rest + %s make-up + %s spare.
+874|It makes up for the reduced rest: %s.
+875|It makes up for the last %d reduced rests: %s.
+876|Mark as made up?
+877|Mark all as made up?
+878|Yes, all made up

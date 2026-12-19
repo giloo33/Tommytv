@@ -864,3 +864,15 @@
 864|Do oddania: %s bez przerwy
 865|%s zaległe + 9 h pauzy dziennej
 866|%s bez przerwy
+867|Pauzy do oddania
+868|Nikt nie ma pauz do oddania
+869|by skończyć w terminie: %s
+870|by skończyć w terminie: %s · za pauzę z %s
+871|Oddano ✓ w pauzie %s–%s
+872|Ta pauza trwała %s = 45 h regularnej + %s oddania + %s zapasu.
+873|Ta pauza trwała %s = 9 h odpoczynku + %s oddania + %s zapasu.
+874|Rekompensuje skróconą pauzę: %s.
+875|Rekompensuje %d ostatnie skrócone pauzy: %s.
+876|Oznaczyć jako oddaną?
+877|Oznaczyć wszystkie jako oddane?
+878|Tak, wszystkie oddane

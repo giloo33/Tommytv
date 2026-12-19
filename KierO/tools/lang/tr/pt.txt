@@ -864,3 +864,15 @@
 864|A compensar: %s sem interrupção
 865|%s em falta + 9 h de repouso diário
 866|%s sem interrupção
+867|Repousos a compensar
+868|Ninguém tem repousos a compensar
+869|para terminar no prazo: %s
+870|para terminar no prazo: %s · pelo repouso de %s
+871|Compensado ✓ no repouso %s–%s
+872|Este repouso durou %s = 45 h regular + %s de compensação + %s de margem.
+873|Este repouso durou %s = 9 h de repouso + %s de compensação + %s de margem.
+874|Compensa o repouso reduzido: %s.
+875|Compensa os últimos %d repousos reduzidos: %s.
+876|Marcar como compensado?
+877|Marcar todos como compensados?
+878|Sim, todos compensados

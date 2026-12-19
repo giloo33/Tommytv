@@ -864,3 +864,15 @@
 864|De compensat: %s fără întrerupere
 865|%s restante + 9 h repaus zilnic
 866|%s fără întrerupere
+867|Repausuri de compensat
+868|Nimeni nu are repausuri de compensat
+869|ca să termini la termen: %s
+870|ca să termini la termen: %s · pentru repausul din %s
+871|Compensat ✓ în repausul %s–%s
+872|Acest repaus a durat %s = 45 h normal + %s compensare + %s rezervă.
+873|Acest repaus a durat %s = 9 h repaus + %s compensare + %s rezervă.
+874|Compensează repausul redus: %s.
+875|Compensează ultimele %d repausuri reduse: %s.
+876|Marchezi ca compensat?
+877|Marchezi toate ca compensate?
+878|Da, toate compensate

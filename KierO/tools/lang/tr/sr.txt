@@ -864,3 +864,15 @@
 864|Za nadoknadu: %s bez prekida
 865|%s duga + 9 h dnevnog odmora
 866|%s bez prekida
+867|Odmori za nadoknadu
+868|Niko nema odmore za nadoknadu
+869|da završiš u roku: %s
+870|da završiš u roku: %s · za odmor od %s
+871|Nadoknađeno ✓ u odmoru %s–%s
+872|Ovaj odmor je trajao %s = 45 h redovnog + %s nadoknade + %s rezerve.
+873|Ovaj odmor je trajao %s = 9 h odmora + %s nadoknade + %s rezerve.
+874|Nadoknađuje skraćeni odmor: %s.
+875|Nadoknađuje poslednja %d skraćena odmora: %s.
+876|Označiti kao nadoknađeno?
+877|Označiti sve kao nadoknađene?
+878|Da, svi nadoknađeni

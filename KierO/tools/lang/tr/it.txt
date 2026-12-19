@@ -864,3 +864,15 @@
 864|Da recuperare: %s senza interruzione
 865|%s arretrate + 9 h di riposo giornaliero
 866|%s senza interruzione
+867|Riposi da recuperare
+868|Nessuno ha riposi da recuperare
+869|per finire entro il termine: %s
+870|per finire entro il termine: %s · per il riposo del %s
+871|Recuperato ✓ nel riposo %s–%s
+872|Questo riposo è durato %s = 45 h regolare + %s di recupero + %s di margine.
+873|Questo riposo è durato %s = 9 h di riposo + %s di recupero + %s di margine.
+874|Recupera il riposo ridotto: %s.
+875|Recupera gli ultimi %d riposi ridotti: %s.
+876|Segnare come recuperato?
+877|Segnare tutti come recuperati?
+878|Sì, tutti recuperati

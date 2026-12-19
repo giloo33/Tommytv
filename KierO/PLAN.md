@@ -924,3 +924,5 @@ Zasada: najpierw test na iPadzie (Codea), dopiero po akceptacji przenosimy na An
   Nazwisko I. · pauza od–do · do oddania (zaległe + 9 h) · zacznij najpóźniej · termin; najpilniejsze na górze,
   czerwona ramka gdy ≤ 7 dni lub po terminie. Dotknięcie → okno tej pauzy u tego pracownika.
 - Pracodawca nie dostaje okien ALARM przy starcie za pauzy pracowników (ma spis).
+
+### Wprowadzone w Codea 19.12.2026: BW, BX, BY, BZ (+ pasek z nazwiskiem pracownika na ekranach pauz)

@@ -871,6 +871,18 @@ TR.en = {
     ["Do oddania: %s bez przerwy"] = "To make up: %s non-stop",
     ["%s zaległe + 9 h pauzy dziennej"] = "%s owed + 9 h daily rest",
     ["%s bez przerwy"] = "%s non-stop",
+    ["Pauzy do oddania"] = "Rests to make up",
+    ["Nikt nie ma pauz do oddania"] = "No one has rests to make up",
+    ["by skończyć w terminie: %s"] = "to finish by the deadline: %s",
+    ["by skończyć w terminie: %s · za pauzę z %s"] = "to finish by the deadline: %s · for rest of %s",
+    ["Oddano ✓ w pauzie %s–%s"] = "Made up ✓ in rest %s–%s",
+    ["Ta pauza trwała %s = 45 h regularnej + %s oddania + %s zapasu."] = "This rest lasted %s = 45 h regular + %s make-up + %s spare.",
+    ["Ta pauza trwała %s = 9 h odpoczynku + %s oddania + %s zapasu."] = "This rest lasted %s = 9 h rest + %s make-up + %s spare.",
+    ["Rekompensuje skróconą pauzę: %s."] = "It makes up for the reduced rest: %s.",
+    ["Rekompensuje %d ostatnie skrócone pauzy: %s."] = "It makes up for the last %d reduced rests: %s.",
+    ["Oznaczyć jako oddaną?"] = "Mark as made up?",
+    ["Oznaczyć wszystkie jako oddane?"] = "Mark all as made up?",
+    ["Tak, wszystkie oddane"] = "Yes, all made up",
 }
 
 -- ===== de =====
@@ -1741,6 +1753,18 @@ TR.de = {
     ["Do oddania: %s bez przerwy"] = "Nachzuholen: %s am Stück",
     ["%s zaległe + 9 h pauzy dziennej"] = "%s ausstehend + 9 h Tagesruhe",
     ["%s bez przerwy"] = "%s am Stück",
+    ["Pauzy do oddania"] = "Nachzuholende Ruhezeiten",
+    ["Nikt nie ma pauz do oddania"] = "Niemand hat Ruhezeiten nachzuholen",
+    ["by skończyć w terminie: %s"] = "um fristgerecht fertig zu sein: %s",
+    ["by skończyć w terminie: %s · za pauzę z %s"] = "um fristgerecht fertig zu sein: %s · für Ruhezeit vom %s",
+    ["Oddano ✓ w pauzie %s–%s"] = "Nachgeholt ✓ in Ruhezeit %s–%s",
+    ["Ta pauza trwała %s = 45 h regularnej + %s oddania + %s zapasu."] = "Diese Ruhezeit dauerte %s = 45 h regelmäßig + %s Ausgleich + %s Reserve.",
+    ["Ta pauza trwała %s = 9 h odpoczynku + %s oddania + %s zapasu."] = "Diese Ruhezeit dauerte %s = 9 h Ruhe + %s Ausgleich + %s Reserve.",
+    ["Rekompensuje skróconą pauzę: %s."] = "Gleicht die verkürzte Ruhezeit aus: %s.",
+    ["Rekompensuje %d ostatnie skrócone pauzy: %s."] = "Gleicht die letzten %d verkürzten Ruhezeiten aus: %s.",
+    ["Oznaczyć jako oddaną?"] = "Als nachgeholt markieren?",
+    ["Oznaczyć wszystkie jako oddane?"] = "Alle als nachgeholt markieren?",
+    ["Tak, wszystkie oddane"] = "Ja, alle nachgeholt",
 }
 
 -- ===== fr =====
@@ -2611,6 +2635,18 @@ TR.fr = {
     ["Do oddania: %s bez przerwy"] = "À compenser : %s sans interruption",
     ["%s zaległe + 9 h pauzy dziennej"] = "%s dues + 9 h de repos journalier",
     ["%s bez przerwy"] = "%s sans interruption",
+    ["Pauzy do oddania"] = "Repos à compenser",
+    ["Nikt nie ma pauz do oddania"] = "Personne n'a de repos à compenser",
+    ["by skończyć w terminie: %s"] = "pour finir dans le délai : %s",
+    ["by skończyć w terminie: %s · za pauzę z %s"] = "pour finir dans le délai : %s · pour le repos du %s",
+    ["Oddano ✓ w pauzie %s–%s"] = "Compensé ✓ pendant le repos %s–%s",
+    ["Ta pauza trwała %s = 45 h regularnej + %s oddania + %s zapasu."] = "Ce repos a duré %s = 45 h normal + %s de compensation + %s de marge.",
+    ["Ta pauza trwała %s = 9 h odpoczynku + %s oddania + %s zapasu."] = "Ce repos a duré %s = 9 h de repos + %s de compensation + %s de marge.",
+    ["Rekompensuje skróconą pauzę: %s."] = "Compense le repos réduit : %s.",
+    ["Rekompensuje %d ostatnie skrócone pauzy: %s."] = "Compense les %d derniers repos réduits : %s.",
+    ["Oznaczyć jako oddaną?"] = "Marquer comme compensé ?",
+    ["Oznaczyć wszystkie jako oddane?"] = "Tout marquer comme compensé ?",
+    ["Tak, wszystkie oddane"] = "Oui, tous compensés",
 }
 
 -- ===== es =====
@@ -3481,6 +3517,18 @@ TR.es = {
     ["Do oddania: %s bez przerwy"] = "A compensar: %s sin interrupción",
     ["%s zaległe + 9 h pauzy dziennej"] = "%s pendientes + 9 h de descanso diario",
     ["%s bez przerwy"] = "%s sin interrupción",
+    ["Pauzy do oddania"] = "Descansos a compensar",
+    ["Nikt nie ma pauz do oddania"] = "Nadie tiene descansos a compensar",
+    ["by skończyć w terminie: %s"] = "para terminar a tiempo: %s",
+    ["by skończyć w terminie: %s · za pauzę z %s"] = "para terminar a tiempo: %s · por el descanso del %s",
+    ["Oddano ✓ w pauzie %s–%s"] = "Compensado ✓ en el descanso %s–%s",
+    ["Ta pauza trwała %s = 45 h regularnej + %s oddania + %s zapasu."] = "Este descanso duró %s = 45 h normal + %s de compensación + %s de margen.",
+    ["Ta pauza trwała %s = 9 h odpoczynku + %s oddania + %s zapasu."] = "Este descanso duró %s = 9 h de descanso + %s de compensación + %s de margen.",
+    ["Rekompensuje skróconą pauzę: %s."] = "Compensa el descanso reducido: %s.",
+    ["Rekompensuje %d ostatnie skrócone pauzy: %s."] = "Compensa los últimos %d descansos reducidos: %s.",
+    ["Oznaczyć jako oddaną?"] = "¿Marcar como compensado?",
+    ["Oznaczyć wszystkie jako oddane?"] = "¿Marcar todos como compensados?",
+    ["Tak, wszystkie oddane"] = "Sí, todos compensados",
 }
 
 -- ===== pt =====
@@ -4351,6 +4399,18 @@ TR.pt = {
     ["Do oddania: %s bez przerwy"] = "A compensar: %s sem interrupção",
     ["%s zaległe + 9 h pauzy dziennej"] = "%s em falta + 9 h de repouso diário",
     ["%s bez przerwy"] = "%s sem interrupção",
+    ["Pauzy do oddania"] = "Repousos a compensar",
+    ["Nikt nie ma pauz do oddania"] = "Ninguém tem repousos a compensar",
+    ["by skończyć w terminie: %s"] = "para terminar no prazo: %s",
+    ["by skończyć w terminie: %s · za pauzę z %s"] = "para terminar no prazo: %s · pelo repouso de %s",
+    ["Oddano ✓ w pauzie %s–%s"] = "Compensado ✓ no repouso %s–%s",
+    ["Ta pauza trwała %s = 45 h regularnej + %s oddania + %s zapasu."] = "Este repouso durou %s = 45 h regular + %s de compensação + %s de margem.",
+    ["Ta pauza trwała %s = 9 h odpoczynku + %s oddania + %s zapasu."] = "Este repouso durou %s = 9 h de repouso + %s de compensação + %s de margem.",
+    ["Rekompensuje skróconą pauzę: %s."] = "Compensa o repouso reduzido: %s.",
+    ["Rekompensuje %d ostatnie skrócone pauzy: %s."] = "Compensa os últimos %d repousos reduzidos: %s.",
+    ["Oznaczyć jako oddaną?"] = "Marcar como compensado?",
+    ["Oznaczyć wszystkie jako oddane?"] = "Marcar todos como compensados?",
+    ["Tak, wszystkie oddane"] = "Sim, todos compensados",
 }
 
 -- ===== it =====
@@ -5221,6 +5281,18 @@ TR.it = {
     ["Do oddania: %s bez przerwy"] = "Da recuperare: %s senza interruzione",
     ["%s zaległe + 9 h pauzy dziennej"] = "%s arretrate + 9 h di riposo giornaliero",
     ["%s bez przerwy"] = "%s senza interruzione",
+    ["Pauzy do oddania"] = "Riposi da recuperare",
+    ["Nikt nie ma pauz do oddania"] = "Nessuno ha riposi da recuperare",
+    ["by skończyć w terminie: %s"] = "per finire entro il termine: %s",
+    ["by skończyć w terminie: %s · za pauzę z %s"] = "per finire entro il termine: %s · per il riposo del %s",
+    ["Oddano ✓ w pauzie %s–%s"] = "Recuperato ✓ nel riposo %s–%s",
+    ["Ta pauza trwała %s = 45 h regularnej + %s oddania + %s zapasu."] = "Questo riposo è durato %s = 45 h regolare + %s di recupero + %s di margine.",
+    ["Ta pauza trwała %s = 9 h odpoczynku + %s oddania + %s zapasu."] = "Questo riposo è durato %s = 9 h di riposo + %s di recupero + %s di margine.",
+    ["Rekompensuje skróconą pauzę: %s."] = "Recupera il riposo ridotto: %s.",
+    ["Rekompensuje %d ostatnie skrócone pauzy: %s."] = "Recupera gli ultimi %d riposi ridotti: %s.",
+    ["Oznaczyć jako oddaną?"] = "Segnare come recuperato?",
+    ["Oznaczyć wszystkie jako oddane?"] = "Segnare tutti come recuperati?",
+    ["Tak, wszystkie oddane"] = "Sì, tutti recuperati",
 }
 
 -- ===== ro =====
@@ -6091,6 +6163,18 @@ TR.ro = {
     ["Do oddania: %s bez przerwy"] = "De compensat: %s fără întrerupere",
     ["%s zaległe + 9 h pauzy dziennej"] = "%s restante + 9 h repaus zilnic",
     ["%s bez przerwy"] = "%s fără întrerupere",
+    ["Pauzy do oddania"] = "Repausuri de compensat",
+    ["Nikt nie ma pauz do oddania"] = "Nimeni nu are repausuri de compensat",
+    ["by skończyć w terminie: %s"] = "ca să termini la termen: %s",
+    ["by skończyć w terminie: %s · za pauzę z %s"] = "ca să termini la termen: %s · pentru repausul din %s",
+    ["Oddano ✓ w pauzie %s–%s"] = "Compensat ✓ în repausul %s–%s",
+    ["Ta pauza trwała %s = 45 h regularnej + %s oddania + %s zapasu."] = "Acest repaus a durat %s = 45 h normal + %s compensare + %s rezervă.",
+    ["Ta pauza trwała %s = 9 h odpoczynku + %s oddania + %s zapasu."] = "Acest repaus a durat %s = 9 h repaus + %s compensare + %s rezervă.",
+    ["Rekompensuje skróconą pauzę: %s."] = "Compensează repausul redus: %s.",
+    ["Rekompensuje %d ostatnie skrócone pauzy: %s."] = "Compensează ultimele %d repausuri reduse: %s.",
+    ["Oznaczyć jako oddaną?"] = "Marchezi ca compensat?",
+    ["Oznaczyć wszystkie jako oddane?"] = "Marchezi toate ca compensate?",
+    ["Tak, wszystkie oddane"] = "Da, toate compensate",
 }
 
 -- ===== lt =====
@@ -6961,6 +7045,18 @@ TR.lt = {
     ["Do oddania: %s bez przerwy"] = "Kompensuoti: %s be pertraukos",
     ["%s zaległe + 9 h pauzy dziennej"] = "%s skola + 9 h dienos poilsis",
     ["%s bez przerwy"] = "%s be pertraukos",
+    ["Pauzy do oddania"] = "Kompensuotini poilsiai",
+    ["Nikt nie ma pauz do oddania"] = "Niekas neturi kompensuotinų poilsių",
+    ["by skończyć w terminie: %s"] = "kad baigtum laiku: %s",
+    ["by skończyć w terminie: %s · za pauzę z %s"] = "kad baigtum laiku: %s · už poilsį %s",
+    ["Oddano ✓ w pauzie %s–%s"] = "Kompensuota ✓ poilsyje %s–%s",
+    ["Ta pauza trwała %s = 45 h regularnej + %s oddania + %s zapasu."] = "Šis poilsis truko %s = 45 h reguliarus + %s kompensacija + %s atsarga.",
+    ["Ta pauza trwała %s = 9 h odpoczynku + %s oddania + %s zapasu."] = "Šis poilsis truko %s = 9 h poilsio + %s kompensacija + %s atsarga.",
+    ["Rekompensuje skróconą pauzę: %s."] = "Kompensuoja sutrumpintą poilsį: %s.",
+    ["Rekompensuje %d ostatnie skrócone pauzy: %s."] = "Kompensuoja %d paskutinius sutrumpintus poilsius: %s.",
+    ["Oznaczyć jako oddaną?"] = "Pažymėti kaip kompensuotą?",
+    ["Oznaczyć wszystkie jako oddane?"] = "Pažymėti visus kaip kompensuotus?",
+    ["Tak, wszystkie oddane"] = "Taip, visi kompensuoti",
 }
 
 -- ===== lv =====
@@ -7831,6 +7927,18 @@ TR.lv = {
     ["Do oddania: %s bez przerwy"] = "Jākompensē: %s bez pārtraukuma",
     ["%s zaległe + 9 h pauzy dziennej"] = "%s parāds + 9 h ikdienas atpūta",
     ["%s bez przerwy"] = "%s bez pārtraukuma",
+    ["Pauzy do oddania"] = "Kompensējamās atpūtas",
+    ["Nikt nie ma pauz do oddania"] = "Nevienam nav kompensējamu atpūtu",
+    ["by skończyć w terminie: %s"] = "lai pabeigtu laikā: %s",
+    ["by skończyć w terminie: %s · za pauzę z %s"] = "lai pabeigtu laikā: %s · par atpūtu %s",
+    ["Oddano ✓ w pauzie %s–%s"] = "Kompensēts ✓ atpūtā %s–%s",
+    ["Ta pauza trwała %s = 45 h regularnej + %s oddania + %s zapasu."] = "Šī atpūta ilga %s = 45 h regulārā + %s kompensācija + %s rezerve.",
+    ["Ta pauza trwała %s = 9 h odpoczynku + %s oddania + %s zapasu."] = "Šī atpūta ilga %s = 9 h atpūtas + %s kompensācija + %s rezerve.",
+    ["Rekompensuje skróconą pauzę: %s."] = "Kompensē saīsināto atpūtu: %s.",
+    ["Rekompensuje %d ostatnie skrócone pauzy: %s."] = "Kompensē pēdējās %d saīsinātās atpūtas: %s.",
+    ["Oznaczyć jako oddaną?"] = "Atzīmēt kā kompensētu?",
+    ["Oznaczyć wszystkie jako oddane?"] = "Atzīmēt visas kā kompensētas?",
+    ["Tak, wszystkie oddane"] = "Jā, visas kompensētas",
 }
 
 -- ===== sr =====
@@ -8701,6 +8809,18 @@ TR.sr = {
     ["Do oddania: %s bez przerwy"] = "Za nadoknadu: %s bez prekida",
     ["%s zaległe + 9 h pauzy dziennej"] = "%s duga + 9 h dnevnog odmora",
     ["%s bez przerwy"] = "%s bez prekida",
+    ["Pauzy do oddania"] = "Odmori za nadoknadu",
+    ["Nikt nie ma pauz do oddania"] = "Niko nema odmore za nadoknadu",
+    ["by skończyć w terminie: %s"] = "da završiš u roku: %s",
+    ["by skończyć w terminie: %s · za pauzę z %s"] = "da završiš u roku: %s · za odmor od %s",
+    ["Oddano ✓ w pauzie %s–%s"] = "Nadoknađeno ✓ u odmoru %s–%s",
+    ["Ta pauza trwała %s = 45 h regularnej + %s oddania + %s zapasu."] = "Ovaj odmor je trajao %s = 45 h redovnog + %s nadoknade + %s rezerve.",
+    ["Ta pauza trwała %s = 9 h odpoczynku + %s oddania + %s zapasu."] = "Ovaj odmor je trajao %s = 9 h odmora + %s nadoknade + %s rezerve.",
+    ["Rekompensuje skróconą pauzę: %s."] = "Nadoknađuje skraćeni odmor: %s.",
+    ["Rekompensuje %d ostatnie skrócone pauzy: %s."] = "Nadoknađuje poslednja %d skraćena odmora: %s.",
+    ["Oznaczyć jako oddaną?"] = "Označiti kao nadoknađeno?",
+    ["Oznaczyć wszystkie jako oddane?"] = "Označiti sve kao nadoknađene?",
+    ["Tak, wszystkie oddane"] = "Da, svi nadoknađeni",
 }
 
 -- ===== tr =====
@@ -9571,6 +9691,18 @@ TR.tr = {
     ["Do oddania: %s bez przerwy"] = "Telafi: %s kesintisiz",
     ["%s zaległe + 9 h pauzy dziennej"] = "%s borç + 9 sa günlük dinlenme",
     ["%s bez przerwy"] = "%s kesintisiz",
+    ["Pauzy do oddania"] = "Telafi edilecek dinlenmeler",
+    ["Nikt nie ma pauz do oddania"] = "Kimsenin telafi edilecek dinlenmesi yok",
+    ["by skończyć w terminie: %s"] = "süresinde bitirmek için: %s",
+    ["by skończyć w terminie: %s · za pauzę z %s"] = "süresinde bitirmek için: %s · %s dinlenmesi için",
+    ["Oddano ✓ w pauzie %s–%s"] = "Telafi edildi ✓ %s–%s dinlenmesinde",
+    ["Ta pauza trwała %s = 45 h regularnej + %s oddania + %s zapasu."] = "Bu dinlenme %s sürdü = 45 sa normal + %s telafi + %s yedek.",
+    ["Ta pauza trwała %s = 9 h odpoczynku + %s oddania + %s zapasu."] = "Bu dinlenme %s sürdü = 9 sa dinlenme + %s telafi + %s yedek.",
+    ["Rekompensuje skróconą pauzę: %s."] = "Kısaltılmış dinlenmeyi telafi eder: %s.",
+    ["Rekompensuje %d ostatnie skrócone pauzy: %s."] = "Son %d kısaltılmış dinlenmeyi telafi eder: %s.",
+    ["Oznaczyć jako oddaną?"] = "Telafi edildi olarak işaretle?",
+    ["Oznaczyć wszystkie jako oddane?"] = "Hepsini telafi edildi olarak işaretle?",
+    ["Tak, wszystkie oddane"] = "Evet, hepsi telafi edildi",
 }
 
 -- ===== uk =====
@@ -10441,6 +10573,18 @@ TR.uk = {
     ["Do oddania: %s bez przerwy"] = "До компенсації: %s без перерви",
     ["%s zaległe + 9 h pauzy dziennej"] = "%s борг + 9 год щоденного відпочинку",
     ["%s bez przerwy"] = "%s без перерви",
+    ["Pauzy do oddania"] = "Відпочинки до компенсації",
+    ["Nikt nie ma pauz do oddania"] = "Ніхто не має відпочинків до компенсації",
+    ["by skończyć w terminie: %s"] = "щоб завершити вчасно: %s",
+    ["by skończyć w terminie: %s · za pauzę z %s"] = "щоб завершити вчасно: %s · за відпочинок з %s",
+    ["Oddano ✓ w pauzie %s–%s"] = "Компенсовано ✓ у відпочинку %s–%s",
+    ["Ta pauza trwała %s = 45 h regularnej + %s oddania + %s zapasu."] = "Цей відпочинок тривав %s = 45 год регулярного + %s компенсації + %s запасу.",
+    ["Ta pauza trwała %s = 9 h odpoczynku + %s oddania + %s zapasu."] = "Цей відпочинок тривав %s = 9 год відпочинку + %s компенсації + %s запасу.",
+    ["Rekompensuje skróconą pauzę: %s."] = "Компенсує скорочений відпочинок: %s.",
+    ["Rekompensuje %d ostatnie skrócone pauzy: %s."] = "Компенсує %d останні скорочені відпочинки: %s.",
+    ["Oznaczyć jako oddaną?"] = "Позначити як компенсований?",
+    ["Oznaczyć wszystkie jako oddane?"] = "Позначити всі як компенсовані?",
+    ["Tak, wszystkie oddane"] = "Так, усі компенсовано",
 }
 
 -- ===== ru =====
@@ -11311,4 +11455,16 @@ TR.ru = {
     ["Do oddania: %s bez przerwy"] = "К компенсации: %s без перерыва",
     ["%s zaległe + 9 h pauzy dziennej"] = "%s долг + 9 ч ежедневного отдыха",
     ["%s bez przerwy"] = "%s без перерыва",
+    ["Pauzy do oddania"] = "Отдых к компенсации",
+    ["Nikt nie ma pauz do oddania"] = "Ни у кого нет отдыха к компенсации",
+    ["by skończyć w terminie: %s"] = "чтобы закончить в срок: %s",
+    ["by skończyć w terminie: %s · za pauzę z %s"] = "чтобы закончить в срок: %s · за отдых с %s",
+    ["Oddano ✓ w pauzie %s–%s"] = "Компенсировано ✓ в отдыхе %s–%s",
+    ["Ta pauza trwała %s = 45 h regularnej + %s oddania + %s zapasu."] = "Этот отдых длился %s = 45 ч регулярного + %s компенсации + %s запаса.",
+    ["Ta pauza trwała %s = 9 h odpoczynku + %s oddania + %s zapasu."] = "Этот отдых длился %s = 9 ч отдыха + %s компенсации + %s запаса.",
+    ["Rekompensuje skróconą pauzę: %s."] = "Компенсирует сокращённый отдых: %s.",
+    ["Rekompensuje %d ostatnie skrócone pauzy: %s."] = "Компенсирует %d последних сокращённых отдыха: %s.",
+    ["Oznaczyć jako oddaną?"] = "Отметить как компенсированный?",
+    ["Oznaczyć wszystkie jako oddane?"] = "Отметить все как компенсированные?",
+    ["Tak, wszystkie oddane"] = "Да, все компенсированы",
 }
