@@ -942,3 +942,22 @@ więc przeniesienie = nowy AAB (version_code 30) + test na telefonie funkcji zal
 - Pełny opis pauzy pod Kalendarzem pauz; oddanie = zaległe + 9 h bez przerwy
 - BW–BZ termin „by skończyć w terminie”, ostrożne liczenie dwóch skróconych, jedno pytanie o kilka pauz, pauzy u pracodawcy + „Pauzy do oddania”
 Nie wchodzi: BN (zabezpieczenie przed kopiowaniem), BP (CMR JPG/PDF) – nie zrobione.
+
+## CA. Profil → „Alerty” – wszystkie powiadomienia w jednym miejscu (19.12.2026) – propozycja, czeka na decyzję
+- Przycisk „PIN” w Profilu zamieniamy na „Alerty” (obok Language) – zwalnia miejsce; PIN przenosimy do środka.
+- Ekran „Alerty” (kierowca), przełączniki WŁ/WYŁ:
+  PRZY URUCHOMIENIU
+  - Dokumenty kierowcy – kończąca się ważność (30 dni)
+  - Przegląd auta (30 dni)
+  - Tachograf – oddanie pauzy i termin następnej pauzy tygodniowej
+  - Przypomnienia z notatek (po uruchomieniu / danego dnia)
+  - Notatki „Przed wyjazdem” (między trasami)
+  ALARM
+  - Wibracja przy alarmie
+  - Ostrzegaj wcześniej: 7 / 14 / 30 dni (dokumenty, przegląd)
+  BEZPIECZEŃSTWO
+  - Blokada PIN: włącz / zmień / wyłącz
+- Pracodawca: Karty paliwowe, Auta floty, Przypomnienia firmy, PIN.
+- Wyłączenie alertu chowa tylko okno przy starcie; czerwone ramki na listach i okno przy wyborze auta/karty zostają.
+- Razem z tym (BJ+): po terminie następnej pauzy tygodniowej pytanie „Nie masz wpisanej pauzy od … Zapomniałeś ją wpisać?”
+  [Dodaj pauzę] [Rozpocznij pauzę teraz] [Ignoruj] – przy każdym starcie, aż do wpisania pauzy (bez limitu 3 dni).
