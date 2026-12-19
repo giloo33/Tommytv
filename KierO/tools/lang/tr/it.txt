@@ -933,3 +933,9 @@
 933|Tutto ciò che hai guadagnato – anche fuori dal conteggio aziendale.
 934|Aggiungi stipendio base mensile
 935|Conteggiata dal giorno di paga, una volta al mese.
+936|Modifica viaggio
+937|Inserisci l'importo base
+938|Tariffa oltre %s al giorno? Premi di nuovo per confermare.
+939|La fine del viaggio è prima dell'inizio.
+940|Voce precedente nel conteggio · %d.%m.%Y
+941|Altro importo

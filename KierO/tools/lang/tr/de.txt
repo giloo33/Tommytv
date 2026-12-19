@@ -933,3 +933,9 @@
 933|Alles, was du verdient hast – auch was nicht in der Firmenabrechnung ist.
 934|Monatliches Grundgehalt hinzufügen
 935|Ab dem Auszahlungstag, einmal im Monat.
+936|Fahrt bearbeiten
+937|Grundbetrag eingeben
+938|Satz über %s pro Tag? Zum Bestätigen erneut drücken.
+939|Fahrtende liegt vor dem Start.
+940|Früherer Eintrag in der Abrechnung · %d.%m.%Y
+941|Anderer Betrag

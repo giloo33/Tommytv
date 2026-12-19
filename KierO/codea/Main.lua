@@ -473,6 +473,7 @@ function K.historyColors(date)
     end
 end
 
+function K.basePrompt() return T("Wpisz sumę podstawy").." · "..currentCurrency().symbol end
 -- CB/CC: podstawa miesięczna – liczy się od dnia wypłaty (trip.baseDay). Podstawa za miesiąc trafia
 -- raz: do trasy trwającej w dniu wypłaty, a gdy wtedy nie ma trasy – do najbliższej następnej.
 -- trip.baseIn==false: podstawa tylko w „Podsumowanie moje”, nie w rozliczeniu.
@@ -503,11 +504,15 @@ function K.tripBase(trip,untilDate)
             -- Ostatni dzień wypłaty przed startem: tylko gdy żadna inna trasa go nie zabrała.
             local nt=os.date("*t",trip.start)
             local nextPay=K.payDate(m==12 and y+1 or y,m==12 and 1 or m+1,day)
-            if nextPay>=trip.start then
+            local earlier=false
+            for _,o in ipairs(K.allTrips()) do
+                if o~=(trip._orig or trip) and not o.summary and o.start and o.start<trip.start then earlier=true break end
+            end
+            if nextPay>=trip.start and earlier then
                 local free=true
                 local self=trip._orig or trip
                 for _,o in ipairs(K.allTrips()) do
-                    if o~=self and not o.summary then
+                    if o~=self and not o.summary and o.start then
                         local of=o.finish or todayNoon()
                         if (o.start<=pay and of>=pay) or (o.start>pay and o.start<trip.start) then free=false break end
                     end
@@ -755,6 +760,8 @@ function K.mineTotals(trip,untilDate)
     return r
 end
 K.gold={240,186,52}
+K.rateLimit=100000
+function K.rateWarn() return TF("Stawka ponad %s dziennie? Naciśnij jeszcze raz, by potwierdzić.",money(K.rateLimit)) end
 K.red={255,90,90}
 
 local black = {0,0,0}
@@ -1432,6 +1439,12 @@ local function activateTrip(ongoing)
     end
     local rate = parseRate(tripDraft.rate)
     if not rate or rate==0 then flowError="Wpisz stawkę większą od zera." return end
+    -- CH: duża stawka – pewnie wpisana podstawa albo kwota miesięczna.
+    if rate>K.rateLimit and tripDraft.rateOk~=rate then
+        tripDraft.rateOk=rate
+        flowError=K.rateWarn()
+        return
+    end
     local firstRate = tripDraft.full and rate or parseRate(tripDraft.firstRate)
     if not firstRate or firstRate>rate then
         flowError = "Pierwsza dniówka: od 0 do pełnej stawki."
@@ -1564,7 +1577,7 @@ local function drawRates(x,top,w)
     if tripDraft.field=="base" then
         -- Wpisywanie podstawy: pole w miejscu pytania o pierwszy dzień, pod spodem klawiatura.
         label("Podstawa miesięczna",x+12,top-141,13,white,true)
-        button(x+10,top-187,w-20,39,tripDraft.base=="" and "" or moneyInput(tripDraft.base),blue,function() tripDraft.field=nil end)
+        button(x+10,top-187,w-20,39,tripDraft.base=="" and K.basePrompt() or moneyInput(tripDraft.base),blue,function() tripDraft.field=nil end)
         drawAmountKeys(x,top,w,tripDraft.base,function(raw) tripDraft.base,flowError=raw,nil end)
         if flowError then label(flowError,x+10,top-428,10,orange,true) end
         button(x+10,top-481,w-20,42,"OK",blue,function()
@@ -4378,6 +4391,7 @@ local function drawTripFlow(top)
     elseif flow=="entryForm" then drawEntryForm(x,top,w)
     elseif flow=="entryOpts" then K.drawEntryOpts(x,top,w)
     elseif flow=="baseEdit" then K.drawBaseEdit(x,top,w)
+    elseif flow=="tripEdit" then K.drawTripEdit(x,top,w)
     elseif flow=="entryNote" then drawEntryNote(x,top,w)
     elseif flow=="entryList" or flow=="entryDelete" then drawEntryList(x,top,w)
     else drawFinish(x,top,w) end
@@ -4780,7 +4794,7 @@ function K.drawBaseEdit(x,top,w)
     if d.field=="base" or d.field=="day" then
         local isDay=d.field=="day"
         label(isDay and "Dzień wypłaty podstawy (1–31)" or "Podstawa miesięczna",x+12,top-141,13,white,true)
-        local v=isDay and (d.day~="" and TF("%s. dnia miesiąca",d.day) or "") or (d.base~="" and moneyInput(d.base) or "")
+        local v=isDay and (d.day~="" and TF("%s. dnia miesiąca",d.day) or "") or (d.base~="" and moneyInput(d.base) or K.basePrompt())
         button(x+10,top-187,w-20,39,v,blue,function() d.field=nil end)
         drawAmountKeys(x,top,w,isDay and d.day or d.base,function(raw)
             if isDay then
@@ -4834,6 +4848,143 @@ function K.drawBaseEdit(x,top,w)
     end)
 end
 
+-- CH: „Edytuj trasę” – stawka, pierwszy dzień, podstawa, daty startu i końca.
+function K.openTripEdit(trip)
+    local t=os.date("*t",trip.start)
+    K.tripEd={trip=trip,rate=rawCents(trip.rate),full=(trip.firstRate or trip.rate)==trip.rate,
+        first=rawCents(trip.firstRate or trip.rate),has=(trip.base or 0)>0,base=rawCents(trip.base),
+        day=trip.baseDay and tostring(trip.baseDay) or "",inSettle=trip.baseIn~=false,
+        start=trip.start,finish=trip.finish,cal={year=t.year,month=t.month}}
+    menu=false
+    flow,flowError="tripEdit",nil
+end
+function K.tripEditProblem(d,trip)
+    local finish=d.finish or math.max(d.start,todayNoon())
+    if d.finish and d.finish<d.start then return "Koniec trasy przed startem." end
+    if d.finish and d.finish>todayNoon() then return "Wybierz dziś lub wcześniejszy dzień." end
+    for _,o in ipairs(K.allTrips()) do
+        if o~=trip and o.start and not o.summary then
+            local of=o.finish or math.max(o.start,todayNoon())
+            if d.start<=of and finish>=o.start then
+                return T("W tych dniach byłeś już w trasie.").." "..os.date("%d.%m.%Y",o.start).." – "..os.date("%d.%m.%Y",of)
+            end
+        end
+    end
+    for _,kind in ipairs(allKinds) do
+        for _,e in ipairs(trip[kind.key] or {}) do
+            if e.date<d.start then return TD("Wcześniejszy wpis w rozliczeniu · %d.%m.%Y",e.date) end
+            if d.finish and e.date>d.finish then return TD("Późniejszy wpis w rozliczeniu · %d.%m.%Y",e.date) end
+        end
+    end
+end
+function K.drawTripEdit(x,top,w)
+    local d=K.tripEd
+    if not d then flow=nil return end
+    local trip=d.trip
+    local half=(w-28)/2
+    if d.field=="start" or d.field=="finish" then
+        local c=d.cal
+        c.selected=d[d.field]
+        c.maxDate=todayNoon()
+        if d.field=="start" and not trip.finish then c.maxDate=nil end
+        drawMonth(x,top,w,c,d.field=="start" and "Dzień startu trasy" or "Koniec trasy",function(date)
+            d[d.field]=date
+            d.field,flowError=nil,nil
+        end)
+        button(x+10,top-416,w-20,43,"Wróć",card,function() d.field=nil end)
+        return
+    end
+    if d.field then
+        local f=d.field
+        local isDay=f=="day"
+        local titles={rate="Stawka dzienna",first="Pierwsza dniówka",base="Podstawa miesięczna",day="Dzień wypłaty podstawy (1–31)"}
+        label(titles[f],x+12,top-141,13,white,true)
+        local v
+        if isDay then v=d.day~="" and TF("%s. dnia miesiąca",d.day) or ""
+        elseif f=="base" then v=d.base~="" and moneyInput(d.base) or K.basePrompt()
+        else v=moneyInput(d[f]) end
+        button(x+10,top-187,w-20,39,v,blue,function() d.field=nil end)
+        drawAmountKeys(x,top,w,d[f],function(raw)
+            if isDay then
+                if raw:find(",") then return end
+                local n=tonumber(raw)
+                if raw~="" and (#raw>2 or not n or n>31) then return end
+            end
+            d[f]=raw
+            flowError=nil
+        end)
+        if flowError then fitLabel(flowError,x+10,top-428,10,orange,true,w-20) end
+        button(x+10,top-481,w-20,42,"OK",blue,function()
+            d.field=nil
+            if f=="base" and d.day=="" then d.field="day" end
+        end)
+        return
+    end
+    label("Edytuj trasę",x+12,top-37,20,white,true)
+    button(x+10,top-86,trip.finish and half or w-20,38,TD("Start · %d.%m.%Y",d.start),card,function()
+        local t=os.date("*t",d.start) d.cal.year,d.cal.month=t.year,t.month d.field="start"
+    end)
+    if trip.finish then
+        button(x+18+half,top-86,half,38,TD("Koniec · %d.%m.%Y",d.finish),card,function()
+            local t=os.date("*t",d.finish) d.cal.year,d.cal.month=t.year,t.month d.field="finish"
+        end)
+    end
+    label("Stawka dzienna",x+12,top-108,12,muted,true)
+    button(x+10,top-150,w-20,38,moneyInput(d.rate),card,function() d.field="rate" end)
+    label("Pierwszy dzień",x+12,top-172,12,muted,true)
+    button(x+10,top-214,half,38,"Pełna stawka",d.full and blue or card,function() d.full=true end)
+    button(x+18+half,top-214,half,38,d.full and T("Inna kwota") or moneyInput(d.first),not d.full and blue or card,function()
+        d.full=false d.field="first"
+    end)
+    label("Podstawa miesięczna",x+12,top-236,12,muted,true)
+    button(x+10,top-278,half,38,"Tak",d.has and blue or card,function()
+        d.has=true
+        if d.base=="" then d.field="base" elseif d.day=="" then d.field="day" end
+    end)
+    button(x+18+half,top-278,half,38,"Nie",not d.has and blue or card,function() d.has=false end)
+    if d.has then
+        button(x+10,top-322,half,38,d.base=="" and "Kwota podstawy" or moneyInput(d.base),card,function() d.field="base" end)
+        button(x+18+half,top-322,half,38,d.day=="" and "Dzień wypłaty" or TF("Wypłata %s.",d.day),card,function() d.field="day" end)
+        if not K.isEmployer() then
+            label("Dodać podstawę do rozliczenia?",x+12,top-344,12,muted,true)
+            button(x+10,top-386,half,38,"Tak",d.inSettle and blue or card,function() d.inSettle=true end)
+            button(x+18+half,top-386,half,38,"Nie",not d.inSettle and blue or card,function() d.inSettle=false end)
+        end
+    end
+    if flowError then fitLabel(flowError,x+10,top-418,10,orange,true,w-20) end
+    button(x+10,top-481,76,42,"Anuluj",card,function() flow,K.tripEd,flowError=nil,nil,nil end)
+    button(x+96,top-481,w-106,42,"Zapisz",blue,function()
+        local rate=parseRate(d.rate)
+        if not rate or rate==0 then flowError="Wpisz stawkę większą od zera." return end
+        if rate>K.rateLimit and d.rateOk~=rate then d.rateOk=rate flowError=K.rateWarn() return end
+        local first=d.full and rate or parseRate(d.first)
+        if not first or first>rate then flowError="Pierwsza dniówka: od 0 do pełnej stawki." return end
+        local base,day
+        if d.has then
+            base=parseRate(d.base)
+            if not base or base==0 then flowError="Wpisz kwotę podstawy." d.field="base" return end
+            day=tonumber(d.day)
+            if not day or day<1 or day>31 then flowError="Wpisz dzień wypłaty podstawy (1–31)." d.field="day" return end
+        end
+        local problem=K.tripEditProblem(d,trip)
+        if problem then flowError=problem return end
+        if trip.lastRate==trip.rate then trip.lastRate=rate end
+        trip.rate,trip.firstRate=rate,first
+        if trip.cars and trip.cars[1] and trip.cars[1].from==trip.start then trip.cars[1].from=d.start end
+        trip.start,trip.finish=d.start,d.finish
+        if d.has then
+            trip.base,trip.baseDay=base,day
+            trip.baseIn=(not K.isEmployer() and not d.inSettle) and false or nil
+            trip.baseSkip=nil
+        else
+            trip.base,trip.baseDay,trip.baseIn,trip.baseSkip=nil,nil,nil,nil
+        end
+        table.sort(tripHistory,function(a,b) return a.start<b.start end)
+        persistTrips()
+        flow,K.tripEd,flowError=nil,nil,nil
+    end)
+end
+
 local function drawSettlement(top,trip)
     if not trip then
         label("Brak rozliczeń",18,top-108,17,white,true)
@@ -4865,14 +5016,18 @@ local function drawSettlement(top,trip)
         label("Eksport",315-textSize("Eksport")/2,top-472,17,white,true)
         label("do PDF",315-textSize("do PDF")/2,top-495,17,white,true)
         target(258,top-523,114,94,function() exportReceipt(trip) end)
-        centeredButton(18,top-574,354,"Szczegółowo",settingsShade,function() K.openTripDetail(trip) end)
+        if K.readOnly() then
+            centeredButton(18,top-574,354,"Szczegółowo",settingsShade,function() K.openTripDetail(trip) end)
+        else
+            centeredButton(18,top-574,173,"Szczegółowo",settingsShade,function() K.openTripDetail(trip) end)
+            centeredButton(199,top-574,173,"Edytuj trasę",settingsShade,function() K.openTripEdit(trip) end)
+        end
         top=top-102
     else
         centeredButton(18,top-472,232,"Eksport do PDF",blue,function() exportReceipt(trip) end)
         centeredButton(258,top-472,114,"Szczegółowo",settingsShade,function() K.openTripDetail(trip) end)
         if not K.readOnly() then
-            local t=(trip.base or 0)>0 and T("Podstawa miesięczna").." · "..money(trip.base) or T("Dodaj podstawę miesięczną")
-            centeredButton(18,top-523,354,t,settingsShade,function() K.openBaseEdit(trip) end)
+            centeredButton(18,top-523,354,"Edytuj trasę",settingsShade,function() K.openTripEdit(trip) end)
             top=top-51
         end
     end
@@ -9896,7 +10051,7 @@ local function drawMenu(top)
     rect(0,0,390,top-56)
     local y = top-68
     local groups = {
-        {title="TRASA I ROZLICZENIA",shade=ink,items=activeTrip and {"Pulpit","Koniec trasy","Dodaj starszą trasę","Historia tras","Podsumowanie","Podsumowanie moje"}
+        {title="TRASA I ROZLICZENIA",shade=ink,items=activeTrip and {"Pulpit","Edytuj trasę","Koniec trasy","Dodaj starszą trasę","Historia tras","Podsumowanie","Podsumowanie moje"}
             or {"Pulpit","Start trasy","Historia tras","Podsumowanie","Podsumowanie moje"}},
         {title="TACHOGRAF",shade={35,45,68},items={"Pauzy tygodniowe","Kalendarz pauz"}},
         {title="NOTATKI",shade={35,45,68},items={memoScreen}},
@@ -9934,7 +10089,10 @@ local function drawMenu(top)
             local items={"Pulpit","Historia tras","Podsumowanie"}
             if not K.readOnly() then
                 table.insert(items,2,activeTrip and "Koniec trasy" or "Start trasy")
-                if activeTrip then table.insert(items,3,"Dodaj starszą trasę") end
+                if activeTrip then
+                    table.insert(items,2,"Edytuj trasę")
+                    table.insert(items,4,"Dodaj starszą trasę")
+                end
             end
             groups={{title=K.upperText(K.driverLabel(K.driver)),shade=ink,items=items},
                 {title="TACHOGRAF",shade={35,45,68},items={"Pauzy tygodniowe","Kalendarz pauz"}},
@@ -9987,6 +10145,7 @@ local function drawMenu(top)
                         K.sendKind=nil
                         if item=="Start trasy" or item=="Koniec trasy" then openTripFlow() return end
                         if item=="Dodaj starszą trasę" then K.startOld() return end
+                        if item=="Edytuj trasę" then K.openTripEdit(activeTrip) return end
                         if item=="CMR i fotki" then resetDocs() end
                         if item==memoScreen then memo={scroll={limit=0,offset=0,step=108}} end
                         screen=item
@@ -10001,6 +10160,8 @@ local function drawMenu(top)
                 elseif item=="Dodaj starszą trasę" then
                     menu=false
                     K.startOld()
+                elseif item=="Edytuj trasę" then
+                    K.openTripEdit(activeTrip)
                 else
                     if item=="CMR i fotki" then resetDocs() else docs=nil end
                     if item==memoScreen then memo={scroll={limit=0,offset=0,step=108}} end

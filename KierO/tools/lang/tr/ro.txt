@@ -933,3 +933,9 @@
 933|Tot ce ai câștigat – inclusiv ce nu ai adăugat la decontul firmei.
 934|Adaugă salariu de bază lunar
 935|Se calculează din ziua de plată, o dată pe lună.
+936|Editează cursa
+937|Introdu suma de bază
+938|Tarif peste %s pe zi? Apasă din nou pentru confirmare.
+939|Sfârșitul cursei este înainte de start.
+940|Înregistrare anterioară în decont · %d.%m.%Y
+941|Altă sumă

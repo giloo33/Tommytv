@@ -933,3 +933,9 @@
 933|Viss, ko nopelnīji – arī tas, kas nav uzņēmuma norēķinā.
 934|Pievienot mēneša pamatalgu
 935|Skaita no izmaksas dienas, reizi mēnesī.
+936|Rediģēt braucienu
+937|Ievadiet pamatsummu
+938|Likme virs %s dienā? Nospiediet vēlreiz, lai apstiprinātu.
+939|Brauciena beigas ir pirms sākuma.
+940|Agrāks ieraksts norēķinā · %d.%m.%Y
+941|Cita summa

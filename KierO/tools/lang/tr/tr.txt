@@ -933,3 +933,9 @@
 933|Kazandığın her şey – firmaya hesaba eklemediklerin dahil.
 934|Aylık taban maaş ekle
 935|Ödeme gününden itibaren ayda bir kez sayılır.
+936|Seferi düzenle
+937|Taban tutarı girin
+938|Günlük ücret %s üzerinde mi? Onaylamak için tekrar basın.
+939|Sefer sonu başlangıçtan önce.
+940|Hesapta daha önceki kayıt · %d.%m.%Y
+941|Başka tutar

@@ -1070,7 +1070,7 @@ Pracodawca: podstawa przy starcie trasy kierowcy (bez pytania o rozliczenie) + w
 6. Szczegółowo: notatka wpisu (bonus, zaliczka, koszt) pod nazwą, mniejsza, jasnoszara – WPROWADZONE w Codea.
 7. Szczegółowo: pod „Do wypłaty” małymi „Razem EUR = …” dla każdej obcej waluty; lista wpisów nad podsumowaniem przewijana – WPROWADZONE w Codea.
 
-## CH. Uwagi 19.12 (noc) – ZAPISANE, NIE ROBIĆ do „wprowadź”
+## CH. Uwagi 19.12 (noc) – WPROWADZONE w Codea (19.12)
 1. Start trasy / Podstawa: niebieskie pole kwoty podstawy puste → pokazać podpowiedź „Wpisz sumę podstawy” + symbol waluty (zł);
    podpowiedź znika, gdy zaczynasz pisać (jak przy stawce dziennej).
 2. Zgłoszenie „suma za dniówki się nie zgadza” (Zarobione: 17 dni, Z dniówek 61 200 zł, Podstawa 7200 zł):

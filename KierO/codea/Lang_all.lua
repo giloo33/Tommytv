@@ -940,6 +940,12 @@ TR.en = {
     ["Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą."] = "Everything you earned – including what you didn't add to the company settlement.",
     ["Dodaj podstawę miesięczną"] = "Add monthly base pay",
     ["Liczona od dnia wypłaty, raz na miesiąc."] = "Counted from the pay day, once a month.",
+    ["Edytuj trasę"] = "Edit trip",
+    ["Wpisz sumę podstawy"] = "Enter base amount",
+    ["Stawka ponad %s dziennie? Naciśnij jeszcze raz, by potwierdzić."] = "Rate over %s per day? Press again to confirm.",
+    ["Koniec trasy przed startem."] = "Trip end is before the start.",
+    ["Wcześniejszy wpis w rozliczeniu · %d.%m.%Y"] = "Earlier entry in settlement · %d.%m.%Y",
+    ["Inna kwota"] = "Other amount",
 }
 
 -- ===== de =====
@@ -1879,6 +1885,12 @@ TR.de = {
     ["Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą."] = "Alles, was du verdient hast – auch was nicht in der Firmenabrechnung ist.",
     ["Dodaj podstawę miesięczną"] = "Monatliches Grundgehalt hinzufügen",
     ["Liczona od dnia wypłaty, raz na miesiąc."] = "Ab dem Auszahlungstag, einmal im Monat.",
+    ["Edytuj trasę"] = "Fahrt bearbeiten",
+    ["Wpisz sumę podstawy"] = "Grundbetrag eingeben",
+    ["Stawka ponad %s dziennie? Naciśnij jeszcze raz, by potwierdzić."] = "Satz über %s pro Tag? Zum Bestätigen erneut drücken.",
+    ["Koniec trasy przed startem."] = "Fahrtende liegt vor dem Start.",
+    ["Wcześniejszy wpis w rozliczeniu · %d.%m.%Y"] = "Früherer Eintrag in der Abrechnung · %d.%m.%Y",
+    ["Inna kwota"] = "Anderer Betrag",
 }
 
 -- ===== fr =====
@@ -2818,6 +2830,12 @@ TR.fr = {
     ["Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą."] = "Tout ce que tu as gagné – même hors décompte avec l'entreprise.",
     ["Dodaj podstawę miesięczną"] = "Ajouter un salaire de base mensuel",
     ["Liczona od dnia wypłaty, raz na miesiąc."] = "Comptée à partir du jour de paie, une fois par mois.",
+    ["Edytuj trasę"] = "Modifier le trajet",
+    ["Wpisz sumę podstawy"] = "Saisir le montant de base",
+    ["Stawka ponad %s dziennie? Naciśnij jeszcze raz, by potwierdzić."] = "Taux supérieur à %s par jour ? Appuyez à nouveau pour confirmer.",
+    ["Koniec trasy przed startem."] = "La fin du trajet est avant le début.",
+    ["Wcześniejszy wpis w rozliczeniu · %d.%m.%Y"] = "Entrée antérieure dans le décompte · %d.%m.%Y",
+    ["Inna kwota"] = "Autre montant",
 }
 
 -- ===== es =====
@@ -3757,6 +3775,12 @@ TR.es = {
     ["Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą."] = "Todo lo que ganaste, incluso lo que no añadiste a la liquidación.",
     ["Dodaj podstawę miesięczną"] = "Añadir salario base mensual",
     ["Liczona od dnia wypłaty, raz na miesiąc."] = "Se cuenta desde el día de pago, una vez al mes.",
+    ["Edytuj trasę"] = "Editar ruta",
+    ["Wpisz sumę podstawy"] = "Introduce el importe base",
+    ["Stawka ponad %s dziennie? Naciśnij jeszcze raz, by potwierdzić."] = "¿Tarifa superior a %s por día? Pulsa de nuevo para confirmar.",
+    ["Koniec trasy przed startem."] = "El fin de la ruta es anterior al inicio.",
+    ["Wcześniejszy wpis w rozliczeniu · %d.%m.%Y"] = "Entrada anterior en la liquidación · %d.%m.%Y",
+    ["Inna kwota"] = "Otro importe",
 }
 
 -- ===== pt =====
@@ -4696,6 +4720,12 @@ TR.pt = {
     ["Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą."] = "Tudo o que ganhaste – também o que não está no acerto com a empresa.",
     ["Dodaj podstawę miesięczną"] = "Adicionar salário base mensal",
     ["Liczona od dnia wypłaty, raz na miesiąc."] = "Contada a partir do dia de pagamento, uma vez por mês.",
+    ["Edytuj trasę"] = "Editar viagem",
+    ["Wpisz sumę podstawy"] = "Insira o valor base",
+    ["Stawka ponad %s dziennie? Naciśnij jeszcze raz, by potwierdzić."] = "Diária acima de %s? Prima novamente para confirmar.",
+    ["Koniec trasy przed startem."] = "O fim da viagem é antes do início.",
+    ["Wcześniejszy wpis w rozliczeniu · %d.%m.%Y"] = "Registo anterior no acerto · %d.%m.%Y",
+    ["Inna kwota"] = "Outro valor",
 }
 
 -- ===== it =====
@@ -5635,6 +5665,12 @@ TR.it = {
     ["Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą."] = "Tutto ciò che hai guadagnato – anche fuori dal conteggio aziendale.",
     ["Dodaj podstawę miesięczną"] = "Aggiungi stipendio base mensile",
     ["Liczona od dnia wypłaty, raz na miesiąc."] = "Conteggiata dal giorno di paga, una volta al mese.",
+    ["Edytuj trasę"] = "Modifica viaggio",
+    ["Wpisz sumę podstawy"] = "Inserisci l'importo base",
+    ["Stawka ponad %s dziennie? Naciśnij jeszcze raz, by potwierdzić."] = "Tariffa oltre %s al giorno? Premi di nuovo per confermare.",
+    ["Koniec trasy przed startem."] = "La fine del viaggio è prima dell'inizio.",
+    ["Wcześniejszy wpis w rozliczeniu · %d.%m.%Y"] = "Voce precedente nel conteggio · %d.%m.%Y",
+    ["Inna kwota"] = "Altro importo",
 }
 
 -- ===== ro =====
@@ -6574,6 +6610,12 @@ TR.ro = {
     ["Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą."] = "Tot ce ai câștigat – inclusiv ce nu ai adăugat la decontul firmei.",
     ["Dodaj podstawę miesięczną"] = "Adaugă salariu de bază lunar",
     ["Liczona od dnia wypłaty, raz na miesiąc."] = "Se calculează din ziua de plată, o dată pe lună.",
+    ["Edytuj trasę"] = "Editează cursa",
+    ["Wpisz sumę podstawy"] = "Introdu suma de bază",
+    ["Stawka ponad %s dziennie? Naciśnij jeszcze raz, by potwierdzić."] = "Tarif peste %s pe zi? Apasă din nou pentru confirmare.",
+    ["Koniec trasy przed startem."] = "Sfârșitul cursei este înainte de start.",
+    ["Wcześniejszy wpis w rozliczeniu · %d.%m.%Y"] = "Înregistrare anterioară în decont · %d.%m.%Y",
+    ["Inna kwota"] = "Altă sumă",
 }
 
 -- ===== lt =====
@@ -7513,6 +7555,12 @@ TR.lt = {
     ["Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą."] = "Viskas, ką uždirbote – ir tai, ko neįtraukėte į atsiskaitymą.",
     ["Dodaj podstawę miesięczną"] = "Pridėti mėnesinį bazinį atlyginimą",
     ["Liczona od dnia wypłaty, raz na miesiąc."] = "Skaičiuojama nuo mokėjimo dienos, kartą per mėnesį.",
+    ["Edytuj trasę"] = "Redaguoti reisą",
+    ["Wpisz sumę podstawy"] = "Įveskite bazinę sumą",
+    ["Stawka ponad %s dziennie? Naciśnij jeszcze raz, by potwierdzić."] = "Dienos tarifas virš %s? Paspauskite dar kartą, kad patvirtintumėte.",
+    ["Koniec trasy przed startem."] = "Reiso pabaiga yra prieš pradžią.",
+    ["Wcześniejszy wpis w rozliczeniu · %d.%m.%Y"] = "Ankstesnis įrašas atsiskaityme · %d.%m.%Y",
+    ["Inna kwota"] = "Kita suma",
 }
 
 -- ===== lv =====
@@ -8452,6 +8500,12 @@ TR.lv = {
     ["Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą."] = "Viss, ko nopelnīji – arī tas, kas nav uzņēmuma norēķinā.",
     ["Dodaj podstawę miesięczną"] = "Pievienot mēneša pamatalgu",
     ["Liczona od dnia wypłaty, raz na miesiąc."] = "Skaita no izmaksas dienas, reizi mēnesī.",
+    ["Edytuj trasę"] = "Rediģēt braucienu",
+    ["Wpisz sumę podstawy"] = "Ievadiet pamatsummu",
+    ["Stawka ponad %s dziennie? Naciśnij jeszcze raz, by potwierdzić."] = "Likme virs %s dienā? Nospiediet vēlreiz, lai apstiprinātu.",
+    ["Koniec trasy przed startem."] = "Brauciena beigas ir pirms sākuma.",
+    ["Wcześniejszy wpis w rozliczeniu · %d.%m.%Y"] = "Agrāks ieraksts norēķinā · %d.%m.%Y",
+    ["Inna kwota"] = "Cita summa",
 }
 
 -- ===== sr =====
@@ -9391,6 +9445,12 @@ TR.sr = {
     ["Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą."] = "Sve što si zaradio – i ono što nisi dodao u obračun s firmom.",
     ["Dodaj podstawę miesięczną"] = "Dodaj mesečnu osnovnu platu",
     ["Liczona od dnia wypłaty, raz na miesiąc."] = "Računa se od dana isplate, jednom mesečno.",
+    ["Edytuj trasę"] = "Izmeni turu",
+    ["Wpisz sumę podstawy"] = "Unesi osnovni iznos",
+    ["Stawka ponad %s dziennie? Naciśnij jeszcze raz, by potwierdzić."] = "Dnevnica preko %s? Pritisni ponovo za potvrdu.",
+    ["Koniec trasy przed startem."] = "Kraj ture je pre početka.",
+    ["Wcześniejszy wpis w rozliczeniu · %d.%m.%Y"] = "Raniji unos u obračunu · %d.%m.%Y",
+    ["Inna kwota"] = "Drugi iznos",
 }
 
 -- ===== tr =====
@@ -10330,6 +10390,12 @@ TR.tr = {
     ["Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą."] = "Kazandığın her şey – firmaya hesaba eklemediklerin dahil.",
     ["Dodaj podstawę miesięczną"] = "Aylık taban maaş ekle",
     ["Liczona od dnia wypłaty, raz na miesiąc."] = "Ödeme gününden itibaren ayda bir kez sayılır.",
+    ["Edytuj trasę"] = "Seferi düzenle",
+    ["Wpisz sumę podstawy"] = "Taban tutarı girin",
+    ["Stawka ponad %s dziennie? Naciśnij jeszcze raz, by potwierdzić."] = "Günlük ücret %s üzerinde mi? Onaylamak için tekrar basın.",
+    ["Koniec trasy przed startem."] = "Sefer sonu başlangıçtan önce.",
+    ["Wcześniejszy wpis w rozliczeniu · %d.%m.%Y"] = "Hesapta daha önceki kayıt · %d.%m.%Y",
+    ["Inna kwota"] = "Başka tutar",
 }
 
 -- ===== uk =====
@@ -11269,6 +11335,12 @@ TR.uk = {
     ["Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą."] = "Усе, що заробив – також те, що не додав до розрахунку з фірмою.",
     ["Dodaj podstawę miesięczną"] = "Додати місячну базову ставку",
     ["Liczona od dnia wypłaty, raz na miesiąc."] = "Рахується від дня виплати, раз на місяць.",
+    ["Edytuj trasę"] = "Редагувати рейс",
+    ["Wpisz sumę podstawy"] = "Введіть суму бази",
+    ["Stawka ponad %s dziennie? Naciśnij jeszcze raz, by potwierdzić."] = "Ставка понад %s на день? Натисніть ще раз для підтвердження.",
+    ["Koniec trasy przed startem."] = "Кінець рейсу раніше за початок.",
+    ["Wcześniejszy wpis w rozliczeniu · %d.%m.%Y"] = "Раніший запис у розрахунку · %d.%m.%Y",
+    ["Inna kwota"] = "Інша сума",
 }
 
 -- ===== ru =====
@@ -12208,4 +12280,10 @@ TR.ru = {
     ["Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą."] = "Всё, что заработал – и то, что не добавил в расчёт с фирмой.",
     ["Dodaj podstawę miesięczną"] = "Добавить месячную базовую ставку",
     ["Liczona od dnia wypłaty, raz na miesiąc."] = "Считается со дня выплаты, раз в месяц.",
+    ["Edytuj trasę"] = "Изменить рейс",
+    ["Wpisz sumę podstawy"] = "Введите сумму базы",
+    ["Stawka ponad %s dziennie? Naciśnij jeszcze raz, by potwierdzić."] = "Ставка больше %s в день? Нажмите ещё раз для подтверждения.",
+    ["Koniec trasy przed startem."] = "Конец рейса раньше начала.",
+    ["Wcześniejszy wpis w rozliczeniu · %d.%m.%Y"] = "Более ранняя запись в расчёте · %d.%m.%Y",
+    ["Inna kwota"] = "Другая сумма",
 }

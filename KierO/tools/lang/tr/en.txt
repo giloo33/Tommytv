@@ -933,3 +933,9 @@
 933|Everything you earned – including what you didn't add to the company settlement.
 934|Add monthly base pay
 935|Counted from the pay day, once a month.
+936|Edit trip
+937|Enter base amount
+938|Rate over %s per day? Press again to confirm.
+939|Trip end is before the start.
+940|Earlier entry in settlement · %d.%m.%Y
+941|Other amount

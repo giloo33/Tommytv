@@ -933,3 +933,9 @@
 933|Todo lo que ganaste, incluso lo que no añadiste a la liquidación.
 934|Añadir salario base mensual
 935|Se cuenta desde el día de pago, una vez al mes.
+936|Editar ruta
+937|Introduce el importe base
+938|¿Tarifa superior a %s por día? Pulsa de nuevo para confirmar.
+939|El fin de la ruta es anterior al inicio.
+940|Entrada anterior en la liquidación · %d.%m.%Y
+941|Otro importe

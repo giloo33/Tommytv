@@ -933,3 +933,9 @@
 933|Tudo o que ganhaste – também o que não está no acerto com a empresa.
 934|Adicionar salário base mensal
 935|Contada a partir do dia de pagamento, uma vez por mês.
+936|Editar viagem
+937|Insira o valor base
+938|Diária acima de %s? Prima novamente para confirmar.
+939|O fim da viagem é antes do início.
+940|Registo anterior no acerto · %d.%m.%Y
+941|Outro valor

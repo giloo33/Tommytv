@@ -933,3 +933,9 @@
 933|Tout ce que tu as gagné – même hors décompte avec l'entreprise.
 934|Ajouter un salaire de base mensuel
 935|Comptée à partir du jour de paie, une fois par mois.
+936|Modifier le trajet
+937|Saisir le montant de base
+938|Taux supérieur à %s par jour ? Appuyez à nouveau pour confirmer.
+939|La fin du trajet est avant le début.
+940|Entrée antérieure dans le décompte · %d.%m.%Y
+941|Autre montant

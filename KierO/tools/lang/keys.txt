@@ -933,3 +933,9 @@
 933|Wszystko, co zarobiłeś – także to, czego nie dodałeś do rozliczenia z firmą.
 934|Dodaj podstawę miesięczną
 935|Liczona od dnia wypłaty, raz na miesiąc.
+936|Edytuj trasę
+937|Wpisz sumę podstawy
+938|Stawka ponad %s dziennie? Naciśnij jeszcze raz, by potwierdzić.
+939|Koniec trasy przed startem.
+940|Wcześniejszy wpis w rozliczeniu · %d.%m.%Y
+941|Inna kwota

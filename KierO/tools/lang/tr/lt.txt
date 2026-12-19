@@ -933,3 +933,9 @@
 933|Viskas, ką uždirbote – ir tai, ko neįtraukėte į atsiskaitymą.
 934|Pridėti mėnesinį bazinį atlyginimą
 935|Skaičiuojama nuo mokėjimo dienos, kartą per mėnesį.
+936|Redaguoti reisą
+937|Įveskite bazinę sumą
+938|Dienos tarifas virš %s? Paspauskite dar kartą, kad patvirtintumėte.
+939|Reiso pabaiga yra prieš pradžią.
+940|Ankstesnis įrašas atsiskaityme · %d.%m.%Y
+941|Kita suma

@@ -933,3 +933,9 @@
 933|Sve što si zaradio – i ono što nisi dodao u obračun s firmom.
 934|Dodaj mesečnu osnovnu platu
 935|Računa se od dana isplate, jednom mesečno.
+936|Izmeni turu
+937|Unesi osnovni iznos
+938|Dnevnica preko %s? Pritisni ponovo za potvrdu.
+939|Kraj ture je pre početka.
+940|Raniji unos u obračunu · %d.%m.%Y
+941|Drugi iznos
