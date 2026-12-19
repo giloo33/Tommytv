@@ -887,3 +887,30 @@
 887|%d sayfa
 888|%d sayfa
 889|%d sayfa
+890|Ayarlar
+891|GENEL
+892|AÇILIŞTA UYARILAR
+893|GÜVENLİK
+894|Sürücü belgeleri
+895|Araç muayenesi
+896|24/45 – haftalık dinlenme
+897|Not hatırlatmaları
+898|Filo muayeneleri
+899|Firma hatırlatmaları
+900|AÇIK
+901|KAPALI
+902|PIN değiştir
+903|Mevcut PIN'i girin
+904|Yenisini ayarlamak için
+905|Bildirimler kapalı:
+906|Bu kayıt açılışta gösterilmeyecek.
+907|Bildirimler açılsın mı?
+908|Aç
+909|Kapalı kalsın
+910|✓ Bildirimler açık
+911|Taban maaş
+912|Aylık taban maaş
+913|Aylık taban maaşın var mı?
+914|Taban maaş tutarı
+915|Taban maaş tutarını gir.
+916|Listeyi Menü → Ayarlar'da düzenle

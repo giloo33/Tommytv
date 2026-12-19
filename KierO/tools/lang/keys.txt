@@ -887,3 +887,30 @@
 887|%d strona
 888|%d strony
 889|%d stron
+890|Ustawienia
+891|OGÓLNE
+892|ALERTY PRZY URUCHOMIENIU
+893|BEZPIECZEŃSTWO
+894|Dokumenty kierowcy
+895|Przegląd auta
+896|24/45 – pauzy tygodniowe
+897|Przypomnienia z notatek
+898|Przeglądy aut floty
+899|Przypomnienia firmy
+900|WŁ
+901|WYŁ
+902|Zmień PIN
+903|Wpisz obecny PIN
+904|Aby ustawić nowy
+905|Masz wyłączone powiadomienia:
+906|Ten wpis nie pokaże się przy uruchomieniu.
+907|Włączyć powiadomienia?
+908|Włącz
+909|Zostaw wyłączone
+910|✓ Powiadomienia włączone
+911|Podstawa
+912|Podstawa miesięczna
+913|Masz podstawę miesięczną?
+914|Kwota podstawy
+915|Wpisz kwotę podstawy.
+916|Listę kontrolną edytujesz w Menu → Ustawienia

@@ -887,3 +887,30 @@
 887|%d lapa
 888|%d lapas
 889|%d lapu
+890|Iestatījumi
+891|VISPĀRĪGI
+892|BRĪDINĀJUMI STARTĒJOT
+893|DROŠĪBA
+894|Vadītāja dokumenti
+895|Tehniskā apskate
+896|24/45 – iknedēļas atpūta
+897|Piezīmju atgādinājumi
+898|Autoparka apskates
+899|Uzņēmuma atgādinājumi
+900|IESL
+901|IZSL
+902|Mainīt PIN
+903|Ievadiet pašreizējo PIN
+904|Lai iestatītu jaunu
+905|Paziņojumi izslēgti:
+906|Šis ieraksts netiks rādīts startējot.
+907|Ieslēgt paziņojumus?
+908|Ieslēgt
+909|Atstāt izslēgtu
+910|✓ Paziņojumi ieslēgti
+911|Pamatalga
+912|Mēneša pamatalga
+913|Vai jums ir mēneša pamatalga?
+914|Pamatalgas summa
+915|Ievadiet pamatalgas summu.
+916|Sarakstu rediģē Izvēlne → Iestatījumi

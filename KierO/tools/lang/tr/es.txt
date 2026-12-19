@@ -887,3 +887,30 @@
 887|%d página
 888|%d páginas
 889|%d páginas
+890|Ajustes
+891|GENERAL
+892|AVISOS AL INICIAR
+893|SEGURIDAD
+894|Documentos del conductor
+895|Inspección del vehículo
+896|24/45 – descansos semanales
+897|Recordatorios de notas
+898|Inspecciones de la flota
+899|Recordatorios de la empresa
+900|SÍ
+901|NO
+902|Cambiar PIN
+903|Introduce el PIN actual
+904|Para establecer uno nuevo
+905|Notificaciones desactivadas:
+906|Esta entrada no aparecerá al iniciar.
+907|¿Activar notificaciones?
+908|Activar
+909|Dejar desactivado
+910|✓ Notificaciones activadas
+911|Salario base
+912|Salario base mensual
+913|¿Tienes salario base mensual?
+914|Importe del salario base
+915|Introduce el importe del salario base.
+916|Edita la lista en Menú → Ajustes

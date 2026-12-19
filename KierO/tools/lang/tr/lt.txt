@@ -887,3 +887,30 @@
 887|%d puslapis
 888|%d puslapiai
 889|%d puslapių
+890|Nustatymai
+891|BENDRA
+892|ĮSPĖJIMAI PALEIDŽIANT
+893|SAUGUMAS
+894|Vairuotojo dokumentai
+895|Techninė apžiūra
+896|24/45 – savaitinis poilsis
+897|Pastabų priminimai
+898|Parko apžiūros
+899|Įmonės priminimai
+900|ĮJ
+901|IŠJ
+902|Keisti PIN
+903|Įveskite dabartinį PIN
+904|Kad nustatytumėte naują
+905|Pranešimai išjungti:
+906|Šis įrašas nebus rodomas paleidžiant.
+907|Įjungti pranešimus?
+908|Įjungti
+909|Palikti išjungtą
+910|✓ Pranešimai įjungti
+911|Bazinis atlyginimas
+912|Mėnesinis bazinis atlyginimas
+913|Ar turite mėnesinį bazinį atlyginimą?
+914|Bazinio atlyginimo suma
+915|Įveskite bazinio atlyginimo sumą.
+916|Sąrašą redaguokite Meniu → Nustatymai

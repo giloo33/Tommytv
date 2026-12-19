@@ -887,3 +887,30 @@
 887|%d strana
 888|%d strane
 889|%d strana
+890|Podešavanja
+891|OPŠTE
+892|UPOZORENJA PRI POKRETANJU
+893|BEZBEDNOST
+894|Dokumenta vozača
+895|Tehnički pregled
+896|24/45 – nedeljni odmori
+897|Podsetnici iz beleški
+898|Pregledi voznog parka
+899|Podsetnici firme
+900|UKL
+901|ISKL
+902|Promeni PIN
+903|Unesite trenutni PIN
+904|Da biste postavili novi
+905|Obaveštenja su isključena:
+906|Ovaj unos se neće prikazati pri pokretanju.
+907|Uključiti obaveštenja?
+908|Uključi
+909|Ostavi isključeno
+910|✓ Obaveštenja uključena
+911|Osnovna plata
+912|Mesečna osnovna plata
+913|Imaš li mesečnu osnovnu platu?
+914|Iznos osnovne plate
+915|Unesi iznos osnovne plate.
+916|Listu menjaš u Meni → Podešavanja

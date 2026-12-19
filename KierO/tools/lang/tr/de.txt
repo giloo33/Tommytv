@@ -887,3 +887,30 @@
 887|%d Seite
 888|%d Seiten
 889|%d Seiten
+890|Einstellungen
+891|ALLGEMEIN
+892|HINWEISE BEIM START
+893|SICHERHEIT
+894|Fahrerdokumente
+895|Fahrzeug-TÜV
+896|24/45 – Wochenruhezeiten
+897|Notiz-Erinnerungen
+898|Fahrzeugprüfungen der Flotte
+899|Firmenerinnerungen
+900|AN
+901|AUS
+902|PIN ändern
+903|Aktuelle PIN eingeben
+904|Um eine neue festzulegen
+905|Benachrichtigungen sind aus:
+906|Dieser Eintrag erscheint nicht beim Start.
+907|Benachrichtigungen einschalten?
+908|Einschalten
+909|Aus lassen
+910|✓ Benachrichtigungen an
+911|Grundgehalt
+912|Monatliches Grundgehalt
+913|Hast du ein monatliches Grundgehalt?
+914|Höhe des Grundgehalts
+915|Gib die Höhe des Grundgehalts ein.
+916|Checkliste bearbeitest du unter Menü → Einstellungen

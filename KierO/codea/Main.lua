@@ -473,15 +473,47 @@ function K.historyColors(date)
     end
 end
 
+-- CB: podstawa miesięczna – raz na miesiąc; miesiące zajęte przez wcześniej wpisaną trasę są w trip.baseSkip.
+function K.monthKey(y,m) return string.format("%04d-%02d",y,m) end
+function K.tripBase(trip,untilDate)
+    local list,total={},0
+    if not trip.base or trip.base<=0 or trip.summary then return 0,list end
+    local last=math.min(untilDate,trip.finish or untilDate)
+    if last<trip.start then return 0,list end
+    local t,lt=os.date("*t",trip.start),os.date("*t",last)
+    local y,m=t.year,t.month
+    while y<lt.year or (y==lt.year and m<=lt.month) do
+        if not (trip.baseSkip and trip.baseSkip[K.monthKey(y,m)]) then
+            list[#list+1]={y=y,m=m,amount=trip.base}
+            total=total+trip.base
+        end
+        m=m+1
+        if m>12 then m,y=1,y+1 end
+    end
+    return total,list
+end
+-- Miesiące już zajęte podstawą przez inne trasy (przy tworzeniu nowej).
+function K.baseTaken(except)
+    local taken={}
+    local function mark(trip)
+        if trip==except or not trip.base or trip.base<=0 then return end
+        local _,list=K.tripBase(trip,trip.finish or todayNoon())
+        for _,e in ipairs(list) do taken[K.monthKey(e.y,e.m)]=true end
+    end
+    for _,trip in ipairs(tripHistory) do mark(trip) end
+    if activeTrip then mark(activeTrip) end
+    return taken
+end
 local function tripTotals(trip,untilDate)
-    if trip.summary then return trip.days,trip.earned end
+    if trip.summary then return trip.days,trip.earned,trip.base or 0 end
     -- Round the difference between local noons to absorb DST shifts.
     local count = math.max(0,math.floor((untilDate-trip.start)/86400+0.5)+1)
     local earned = count>0 and trip.firstRate+(count-1)*trip.rate or 0
     if count>0 and trip.lastRate and untilDate==trip.finish then
         earned = count==1 and trip.lastRate or earned-trip.rate+trip.lastRate
     end
-    return count,earned
+    local base=K.tripBase(trip,untilDate)
+    return count,earned+base,base
 end
 
 local function money(cents)
@@ -1264,6 +1296,13 @@ local function activateTrip(ongoing)
         return
     end
     local trip={start=tripDraft.selected,rate=rate,firstRate=firstRate,bonus=0,documents=0}
+    -- CB: podstawa miesięczna.
+    if tripDraft.hasBase then
+        local base=parseRate(tripDraft.base or "")
+        if not base or base==0 then flowError="Wpisz kwotę podstawy." tripDraft.field="base" return end
+        trip.base=base
+        trip.baseSkip=K.baseTaken()
+    end
     if tripDraft.car then
         trip.cars={{reg=tripDraft.car,from=trip.start}}
         if not tripDraft.old then
@@ -1324,6 +1363,7 @@ local function drawOngoing(x,top,w)
     label(TD("Start · %d.%m.%Y",trip.start),x+12,top-83,14,lime,true)
     label(T("Stawka dzienna").." · "..money(trip.rate),x+12,top-111,13,white,true)
     label(T("Pierwszy dzień").." · "..money(trip.firstRate),x+12,top-136,13,white,true)
+    if (trip.base or 0)>0 then label(T("Podstawa miesięczna").." · "..money(trip.base),x+12,top-158,13,white,true) end
     local conflict=startConflict(trip.start)
     button(x+10,top-210,w-20,46,"Tak, trwa nadal",conflict and card or blue,function()
         if not conflict then activateTrip(true) end
@@ -1361,8 +1401,39 @@ local function drawRates(x,top,w)
     end
     button(x+10,top-112,w-20,41,(tripDraft.rate=="" and (tripDraft.field=="rate" and "" or "Wpisz stawkę dzienną") or moneyInput(tripDraft.rate)),
         tripDraft.field=="rate" and blue or card,function() tripDraft.field="rate" end)
-    label("Pierwszy dzień: pełna stawka?",x+12,top-141,13,white,true)
+    -- CB: podstawa – domyślnie jak w ostatniej trasie.
+    if tripDraft.hasBase==nil then
+        local last=activeTrip or tripHistory[#tripHistory]
+        for i=#tripHistory,1,-1 do if tripHistory[i].base then last=tripHistory[i] break end end
+        if activeTrip and activeTrip.base then last=activeTrip end
+        tripDraft.hasBase=last and last.base and last.base>0 or false
+        local b=last and last.base
+        tripDraft.base=b and (tostring(math.floor(b/100))..(b%100~=0 and string.format(",%02d",b%100) or "")) or ""
+    end
     local half = (w-28)/2
+    if tripDraft.field=="base" then
+        -- Wpisywanie podstawy: pole w miejscu pytania o pierwszy dzień, pod spodem klawiatura.
+        label("Podstawa miesięczna",x+12,top-141,13,white,true)
+        button(x+10,top-187,w-20,39,tripDraft.base=="" and "" or moneyInput(tripDraft.base),blue,function() tripDraft.field=nil end)
+        drawAmountKeys(x,top,w,tripDraft.base,function(raw) tripDraft.base,flowError=raw,nil end)
+        if flowError then label(flowError,x+10,top-428,10,orange,true) end
+        button(x+10,top-481,w-20,42,"OK",blue,function() tripDraft.field=nil end)
+        return
+    end
+    if not tripDraft.field then
+        label("Masz podstawę miesięczną?",x+12,top-262,13,white,true)
+        button(x+10,top-308,half,36,"Tak",tripDraft.hasBase and blue or card,function()
+            tripDraft.hasBase,flowError=true,nil
+            if tripDraft.base=="" then tripDraft.field="base" end
+        end)
+        button(x+18+half,top-308,half,36,"Nie",not tripDraft.hasBase and blue or card,function()
+            tripDraft.hasBase,flowError=false,nil
+        end)
+        if tripDraft.hasBase then
+            button(x+10,top-355,w-20,39,tripDraft.base=="" and "Kwota podstawy" or T("Podstawa").." · "..moneyInput(tripDraft.base),card,function() tripDraft.field="base" end)
+        end
+    end
+    label("Pierwszy dzień: pełna stawka?",x+12,top-141,13,white,true)
     button(x+10,top-187,half,36,"Tak",tripDraft.full and blue or card,function()
         tripDraft.full,tripDraft.field,flowError=true,nil,nil
     end)
@@ -1885,7 +1956,8 @@ local function earningsRow(x,y,w,title,amount,color,size)
 end
 
 local function drawEarnings(x,top,w)
-    local count,earned = tripTotals(activeTrip,todayNoon())
+    local count,earned,base = tripTotals(activeTrip,todayNoon())
+    base=base or 0
     local bonuses = entryTotal(activeTrip,"bonuses")
     local advances = entryTotal(activeTrip,"advances")
     local total = K.earnedTotal(activeTrip,earned)
@@ -1907,14 +1979,17 @@ local function drawEarnings(x,top,w)
     end
     label(value,x+w-19-textSize(value),top-154,size,lime,true)
 
-    earningsRow(x,top-192,w,"Z dniówek",earned,white,14)
-    earningsRow(x,top-214,w,"+ Bonusy",bonuses,white,14)
-    earningsRow(x,top-236,w,"− Potrącenia",entryTotal(activeTrip,"extrasMinus"),orange,13)
+    -- CB: z podstawą wiersze ciaśniej, podstawa na samej górze.
+    local ys=base>0 and {190,210,230,250,258,278,298,317} or {nil,192,214,236,245,268,291,312}
+    if base>0 then earningsRow(x,top-ys[1],w,"Podstawa",base,white,14) end
+    earningsRow(x,top-ys[2],w,"Z dniówek",earned-base,white,14)
+    earningsRow(x,top-ys[3],w,"+ Bonusy",bonuses,white,14)
+    earningsRow(x,top-ys[4],w,"− Potrącenia",entryTotal(activeTrip,"extrasMinus"),orange,13)
     style.fill(table.unpack(contactShade))
-    rect(x+16,top-245,w-32,1)
-    earningsRow(x,top-268,w,"= Suma zarobiona",total,white,15)
-    earningsRow(x,top-291,w,"− Zaliczki",advances,orange,14)
-    earningsRow(x,top-312,w,"+ Koszty do zwrotu",entryTotal(activeTrip,"extrasPlus"),credit,13)
+    rect(x+16,top-ys[5],w-32,1)
+    earningsRow(x,top-ys[6],w,"= Suma zarobiona",total,white,15)
+    earningsRow(x,top-ys[7],w,"− Zaliczki",advances,orange,14)
+    earningsRow(x,top-ys[8],w,"+ Koszty do zwrotu",entryTotal(activeTrip,"extrasPlus"),credit,13)
     box(x+10,top-362,w-20,39,card,9)
     earningsRow(x,top-353,w,"Do wypłaty",payout,lime,16)
 
@@ -1954,7 +2029,8 @@ end
 function K.drawEarnDetail(x,top,w)
     local trip=K.detailTrip or activeTrip
     if not trip then flow=nil return end
-    local count,earned=tripTotals(trip,trip.finish or math.max(todayNoon(),trip.start))
+    local count,earned,base=tripTotals(trip,trip.finish or math.max(todayNoon(),trip.start))
+    base=base or 0
     label("Szczegóły trasy",x+16,top-40,20,white,true)
     local info=os.date("%d.%m.%Y",trip.start).." – "..(trip.finish and os.date("%d.%m.%Y",trip.finish) or T("teraz")).." · "..TP(count,"%d dzień","%d dni","%d dni")
     label(shortenedNote(info,w-32,13,true),x+16,top-64,13,muted,true)
@@ -1978,7 +2054,7 @@ function K.drawEarnDetail(x,top,w)
     end
     table.sort(rows,function(a,b) if a.e.date~=b.e.date then return a.e.date<b.e.date end return false end)
     local paidLine=trip.settled or (trip.received or 0)>0
-    local sumH=paidLine and 220 or 196
+    local sumH=(paidLine and 220 or 196)+(base>0 and 20 or 0)
     local low=K.flowBottom+64+sumH
     local high=top-100-#carLines*20
     if #rows==0 then label("Brak wpisów w tej trasie.",x+16,high-30,14,muted) end
@@ -2004,7 +2080,11 @@ function K.drawEarnDetail(x,top,w)
     local y=K.flowBottom+64+sumH-12
     style.fill(table.unpack(contactShade))
     rect(x+16,y,w-32,1)
-    earningsRow(x,y-20,w,"Z dniówek",earned,white,13)
+    if base>0 then
+        earningsRow(x,y-20,w,"Podstawa",base,white,13)
+        y=y-20
+    end
+    earningsRow(x,y-20,w,"Z dniówek",earned-base,white,13)
     earningsRow(x,y-40,w,"+ Bonusy",entryTotal(trip,"bonuses"),white,13)
     earningsRow(x,y-60,w,"− Potrącenia",entryTotal(trip,"extrasMinus"),orange,13)
     earningsRow(x,y-82,w,"= Suma zarobiona",K.earnedTotal(trip,earned),white,14)
@@ -2119,7 +2199,7 @@ end
 
 local function drawReceipt(x,top,w,trip,closing)
     local finish = trip.finish or todayNoon()
-    local count,earned = tripTotals(trip,finish)
+    local count,earned,base = tripTotals(trip,finish)
     box(x,top-361,w,361,ink)
     local rates=receiptRates(trip)
     local regs=not trip.summary and K.tripRegs(trip) or ""
@@ -2156,14 +2236,23 @@ local function drawReceipt(x,top,w,trip,closing)
     receiptRule(x,top-122,w)
     local red = {255,104,104}
     local function n(kind) return " ("..#(trip[kind.key] or {})..")" end
-    local rows = {
-        {"Dniówki",earned,white},
+    local rows = {}
+    -- CB: podstawa zawsze na samej górze.
+    if trip.summary then
+        if (base or 0)>0 then rows[1]={"Podstawa",base,white} end
+    else
+        for _,b in ipairs(select(2,K.tripBase(trip,finish))) do
+            rows[#rows+1]={T("Podstawa").." ("..T(months[b.m])..")",b.amount,white}
+        end
+    end
+    for _,row in ipairs({
+        {"Dniówki",earned-(base or 0),white},
         {T("+ Bonusy")..n(bonusKind),entryTotal(trip,"bonuses"),yellow},
         {T("− Potrącenia")..n(costMinus),entryTotal(trip,"extrasMinus"),red},
         {"= Suma zarobiona",K.earnedTotal(trip,earned),white,true},
         {T("− Zaliczki")..n(advanceKind),entryTotal(trip,"advances"),red},
         {T("+ Koszty do zwrotu")..n(costPlus),entryTotal(trip,"extrasPlus"),credit},
-    }
+    }) do rows[#rows+1]=row end
     if entryTotal(trip,"costsOwn")>0 then
         rows[#rows+1]={T("Twój koszt (info)")..n(K.costOwn),entryTotal(trip,"costsOwn"),muted}
     end
@@ -2363,7 +2452,7 @@ function K.afterDate()
     local d=tripDraft
     d.preTrip=not K.isEmployer() and not d.old and not K.isBackfill(d.selected)
     if d.preTrip then
-        if #K.beforeMemos()>0 then flow="beforeTrip" else flow="checklist" end
+        if #K.beforeMemos()>0 and K.alertOn("notes") then flow="beforeTrip" else flow="checklist" end
     else
         K.afterChecklist()
     end
@@ -2442,7 +2531,7 @@ end
 function K.drawChecklist(x,top,w)
     local d=tripDraft
     label("Lista kontrolna",x+16,top-44,20,white,true)
-    local nh=K.noticeBox(x+10,top-56,w-20,"Listę kontrolną edytujesz w Menu → Profil")
+    local nh=K.noticeBox(x+10,top-56,w-20,"Listę kontrolną edytujesz w Menu → Ustawienia")
     local top=top-nh-10
     label("Sprawdź:",x+16,top-72,14,lime,true)
     local items=K.checkItems(true)
@@ -2458,7 +2547,7 @@ function K.drawChecklist(x,top,w)
     local missing={}
     for _,item in ipairs(items) do if not d.ticks[item.id] then missing[#missing+1]=item.name end end
     centeredButton(x+10,K.flowBottom+12,100,"Wróć",card,function()
-        if #K.beforeMemos()>0 then flow="beforeTrip" else flow="date" end
+        if #K.beforeMemos()>0 and K.alertOn("notes") then flow="beforeTrip" else flow="date" end
     end)
     centeredButton(x+120,K.flowBottom+12,w-130,"Dalej",blue,function()
         if #missing>0 then d.missing=missing flow="checkWarn" else K.afterChecklist() end
@@ -3170,6 +3259,7 @@ function K.drawCarInspect(x,top,w)
         if not date then return end
         c.car.inspection,c.car.ignored,c.car.snooze=date,nil,nil
         K.saveCars()
+        K.alertCheck("cars")
         if c.remind then K.inspectReminder(c.car) end
         c.next()
     end)
@@ -3785,6 +3875,7 @@ function K.drawIdDate(x,top,w)
         if not date then return end
         c.doc.expiry,c.doc.ignored=date,nil
         save()
+        K.alertCheck(K.isEmployer() and "cards" or "docs")
         if c.remind and K.calendarReminder then
             local t=os.date("*t",math.max(todayNoon(),date-30*86400))
             K.calendarReminder({date=noon(t.year,t.month,t.day),title=name,
@@ -4032,7 +4123,7 @@ local function pdfRun(value,used)
 end
 
 local function receiptPDF(trip,asOf)
-    local count,earned = tripTotals(trip,asOf)
+    local count,earned,base = tripTotals(trip,asOf)
     local status = paymentStatus(trip)
     if not trip.finish then status=count==0 and "Zaplanowana" or "W trasie" end
     if trip.summary then status=trip.period end
@@ -4107,9 +4198,17 @@ local function receiptPDF(trip,asOf)
         row(y,T(title).." ("..#(trip[kind.key] or {})..")",sign..money(amount),color)
     end
     local own = entryTotal(trip,"costsOwn")
-    local ps = own>0 and 23 or 26
+    local blist={}
+    if trip.summary then
+        if (base or 0)>0 then blist={{label=T("Podstawa"),amount=base}} end
+    else
+        for _,b in ipairs(select(2,K.tripBase(trip,asOf))) do blist[#blist+1]={label=T("Podstawa").." ("..T(months[b.m])..")",amount=b.amount} end
+    end
+    local ps = (own>0 or #blist>0) and 23 or 26
+    if #blist>1 then ps=20 end
     local py = 435
-    row(py,"Dniówki",money(earned)) py=py-ps
+    for _,b in ipairs(blist) do row(py,b.label,money(b.amount)) py=py-ps end
+    row(py,"Dniówki",money(earned-(base or 0))) py=py-ps
     entryRow(py,bonusKind,"Bonusy") py=py-ps
     entryRow(py,costMinus,"Potrącenia",true) py=py-ps+8
     emit("0.58 0.64 0.73 RG 0.6 w [] 0 d 101 "..py.." m 494 "..py.." l S")
@@ -4629,24 +4728,8 @@ local function drawProfile(top)
                 leaveProfile()
                 picker="lang"
             end)
-            K.pinButton(200,top-421,172,leaveProfile)
+            centeredButton(200,top-421,172,"Ustawienia",settingsShade,function() leaveProfile() screen="Ustawienia" end)
             local buttons={
-                {T("Waluta").." · "..(c.symbol==c.code and c.code or c.code.." "..c.symbol),function()
-                    leaveProfile()
-                    picker="currency"
-                end},
-                {"Lista kontrolna",function()
-                    leaveProfile()
-                    K.openChecklistEditor()
-                end},
-                {"Kopia zapasowa",function()
-                    leaveProfile()
-                    K.openBackup()
-                end},
-                {"O aplikacji",function()
-                    leaveProfile()
-                    K.aboutOpen=true
-                end},
                 {"Tryb: Pracodawca",function()
                     leaveProfile()
                     -- T: przed pierwszym wejściem okno o 7 dniach za darmo.
@@ -4657,10 +4740,10 @@ local function drawProfile(top)
                     if K.empData().company:find("%S") then K.switchRole("employer")
                     else welcome,screen="employer","Witaj" end
                 end},
-                {"Resetuj",function()
+                {"O aplikacji",function()
                     leaveProfile()
-                    K.openReset()
-                end,{187,35,57}},
+                    K.aboutOpen=true
+                end},
             }
             for i,b in ipairs(buttons) do
                 centeredButton(18+((i-1)%2)*182,top-472-math.floor((i-1)/2)*51,172,b[1],b[3] or settingsShade,b[2])
@@ -4744,9 +4827,10 @@ local function aggregate(first,last,today)
     local function include(trip)
         local a,b=math.max(first,trip.start),math.min(last,trip.finish or today,today)
         if a>b then return end
-        local n,pay=tripTotals(trip,b)
+        local n,pay,bb=tripTotals(trip,b)
         local t=os.date("*t",a)
-        local prev,prior=tripTotals(trip,noon(t.year,t.month,t.day-1))
+        local prev,prior,bp=tripTotals(trip,noon(t.year,t.month,t.day-1))
+        result.base=(result.base or 0)+bb-bp
         local net=pay-prior
         local sums={}
         result.days=result.days+n-prev
@@ -4789,7 +4873,7 @@ local function aggregate(first,last,today)
         end
         result.paid=result.paid+paid
         result.unpaid=result.unpaid+net-paid
-        result.rows[#result.rows+1]={trip=trip,a=a,b=b,days=n-prev,earned=pay-prior,sums=sums,net=net,paid=paid}
+        result.rows[#result.rows+1]={trip=trip,a=a,b=b,days=n-prev,earned=pay-prior,base=bb-bp,sums=sums,net=net,paid=paid}
     end
     for _,trip in ipairs(tripHistory) do include(trip) end
     if activeTrip then include(activeTrip) end
@@ -4877,7 +4961,7 @@ function K.exportCSV(data)
         if value:find('[";,\n]') then value='"'..value:gsub('"','""')..'"' end
         return value
     end
-    local header={"Start","Koniec","Dni w trasie","Rejestracja","Stawka dzienna","Dniówki","Bonusy","Potrącenia","Suma zarobiona","Zaliczki","Koszty do zwrotu","Twój koszt","Do wypłaty","Status"}
+    local header={"Start","Koniec","Dni w trasie","Rejestracja","Stawka dzienna","Podstawa","Dniówki","Bonusy","Potrącenia","Suma zarobiona","Zaliczki","Koszty do zwrotu","Twój koszt","Do wypłaty","Status"}
     local lines={}
     local row={}
     for i,h in ipairs(header) do row[i]=cell(T(h)) end
@@ -4887,11 +4971,11 @@ function K.exportCSV(data)
         local status=r.trip.finish and T(paymentStatus(r.trip)) or T("W trasie")
         lines[#lines+1]=table.concat({
             os.date("%d.%m.%Y",r.a),os.date("%d.%m.%Y",r.b),tostring(r.days),cell(K.tripRegs(r.trip)),
-            amount(r.trip.rate),amount(r.earned),amount(s.bonuses),amount(s.extrasMinus),
+            amount(r.trip.rate),amount(r.base or 0),amount(r.earned-(r.base or 0)),amount(s.bonuses),amount(s.extrasMinus),
             amount(r.earned+(s.bonuses or 0)-(s.extrasMinus or 0)),amount(s.advances),amount(s.extrasPlus),
             amount(s.costsOwn),amount(r.net),cell(status)},sep)
     end
-    lines[#lines+1]=table.concat({cell(T("Razem")),"",tostring(data.days),"","",amount(data.earned),
+    lines[#lines+1]=table.concat({cell(T("Razem")),"",tostring(data.days),"","",amount(data.base or 0),amount(data.earned-(data.base or 0)),
         amount(entryTotal(data,"bonuses")),amount(entryTotal(data,"extrasMinus")),amount(K.earnedTotal(data,data.earned)),
         amount(entryTotal(data,"advances")),amount(entryTotal(data,"extrasPlus")),amount(entryTotal(data,"costsOwn")),
         amount(data.paid+data.unpaid),""},sep)
@@ -5071,12 +5155,14 @@ function K.drawBeforeAsk(top)
             for _,v in ipairs(ids) do if v==id then has=true end end
             if not has then ids[#ids+1]=id end
             K.setBefore(ids)
+            K.alertCheck("notes")
         end
         if st.launch or st.day then
             local list=K.remIds()
             if st.launch then list[#list+1]={id=id} end
             if st.day then list[#list+1]={id=id,at=st.cal.selected} end
             K.setRemIds(list)
+            K.alertCheck("notes")
         end
         no()
         K.toast={text="✓ Zapisano przypomnienie"}
@@ -5125,6 +5211,102 @@ function K.pinButton(x,y,w,before)
         K.pinMode=on and "off" or "set1"
     end)
 end
+-- CA: alerty przy uruchomieniu (WŁ/WYŁ) – domyślnie wszystkie włączone.
+function K.alertData()
+    local d=storage.project["kiero-alerts"]
+    return type(d)=="table" and d or {}
+end
+function K.alertOn(kind) return K.alertData()[kind]~=false end
+function K.setAlert(kind,on)
+    local d=K.alertData()
+    d[kind]=on and nil or false
+    storage.project["kiero-alerts"]=d
+    storage.project:flush()
+end
+function K.alertList()
+    if K.isEmployer() then
+        return {{"cards","Karty paliwowe"},{"cars","Przeglądy aut floty"},{"notes","Przypomnienia firmy"}}
+    end
+    return {{"docs","Dokumenty kierowcy"},{"cars","Przegląd auta"},{"rests","24/45 – pauzy tygodniowe"},{"notes","Przypomnienia z notatek"}}
+end
+-- Wpis, którego dotyczy wyłączony alert → pytanie, czy go włączyć.
+function K.alertCheck(kind)
+    if K.alertOn(kind) then return end
+    for _,a in ipairs(K.alertList()) do
+        if a[1]==kind then K.alertAsk={kind=kind,title=a[2]} return end
+    end
+end
+function K.drawAlertAsk(top)
+    hits={}
+    local a=K.alertAsk
+    style.fill(0,0,0,170) rect(0,0,390,designHeight)
+    target(0,0,390,designHeight,function() end)
+    local h=330
+    local y0=(designHeight-h)/2
+    K.alertFrame(15,y0-3,360,h+6,16,"soon")
+    box(18,y0,354,h,ink,14)
+    local cx=195
+    local function center(t,y,size,color,bold)
+        style.font(bold and "HelveticaNeue-Bold" or "HelveticaNeue") style.fontSize(size)
+        local w=textSize(t)
+        if w>330 then fitLabel(t,30,y,size,color,bold,330) else label(t,cx-w/2,y,size,color,bold) end
+    end
+    center(K.upperText(T("Uwaga!")),y0+h-46,24,yellow,true)
+    center(T("Masz wyłączone powiadomienia:"),y0+h-86,15,white,false)
+    center(T(a.title),y0+h-112,17,orange,true)
+    center(T("Ten wpis nie pokaże się przy uruchomieniu."),y0+h-146,13,muted,false)
+    center(T("Włączyć powiadomienia?"),y0+h-180,16,white,true)
+    centeredButton(28,y0+68,334,"Włącz",blue,function() K.setAlert(a.kind,true) K.alertAsk=nil K.toast={text="✓ Powiadomienia włączone"} end)
+    centeredButton(28,y0+14,334,"Zostaw wyłączone",card,function() K.alertAsk=nil end)
+end
+function K.drawSettings(top)
+    K.flowX,K.flowW=18,354
+    local footer=math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
+    centeredButton(18,footer,354,"Wróć",card,function() screen="Profil" end)
+    local y=top-60
+    local function head(t) label(t,22,y-16,12,muted,true) y=y-26 end
+    head("OGÓLNE")
+    local c=currentCurrency()
+    local half=172
+    centeredButton(18,y-43,half,T("Waluta").." · "..(c.symbol==c.code and c.code or c.code.." "..c.symbol),settingsShade,function() picker="currency" end)
+    if K.isEmployer() then
+        centeredButton(200,y-43,half,"Kopia zapasowa",settingsShade,function() K.openBackup() end)
+        y=y-51
+    else
+        centeredButton(200,y-43,half,"Lista kontrolna",settingsShade,function() K.openChecklistEditor() end)
+        centeredButton(18,y-94,half,"Kopia zapasowa",settingsShade,function() K.openBackup() end)
+        y=y-102
+    end
+    y=y-8
+    head("ALERTY PRZY URUCHOMIENIU")
+    for _,a in ipairs(K.alertList()) do
+        local on=K.alertOn(a[1])
+        box(18,y-42,354,42,ink,10)
+        fitLabel(a[2],32,y-28,14,white,true,236)
+        box(290,y-34,70,26,on and green or card,13)
+        style.font("HelveticaNeue-Bold") style.fontSize(13)
+        local t=T(on and "WŁ" or "WYŁ")
+        label(t,325-textSize(t)/2,y-27,13,white,true)
+        local kind=a[1]
+        target(18,y-42,354,42,function() K.setAlert(kind,not on) end)
+        y=y-48
+    end
+    y=y-8
+    head("BEZPIECZEŃSTWO")
+    if K.pinOn() then
+        centeredButton(18,y-43,half,"Zmień PIN",settingsShade,function()
+            if keyboard then pcall(keyboard.hide) end
+            K.pinEntry,K.pinErr,K.pinMode="",nil,"change"
+        end)
+        K.pinButton(200,y-43,half)
+    else
+        K.pinButton(18,y-43,354)
+    end
+    y=y-51
+    if y-51>footer+52 then
+        centeredButton(18,footer+52,354,"Resetuj",{187,35,57},function() K.openReset() end)
+    end
+end
 function K.pinDigit(d)
     if K.pinWait and os.time()<K.pinWait then return end
     if d=="del" then K.pinEntry=K.pinEntry:sub(1,-2) return end
@@ -5156,6 +5338,7 @@ function K.pinDigit(d)
                 K.toast={text="PIN wyłączony"}
             end
             K.pinMode=nil
+            if mode=="change" then K.pinEntry,K.pinMode="","set1" end
         else
             K.pinFails=(K.pinFails or 0)+1
             K.pinErr="Zły PIN."
@@ -5200,6 +5383,7 @@ function K.drawPin(top)
     if mode=="set1" then title,sub="Ustaw PIN","Wpisz 4 cyfry"
     elseif mode=="set2" then title,sub="Powtórz PIN","Wpisz ten sam PIN jeszcze raz"
     elseif mode=="off" then title,sub="Wpisz PIN","Aby wyłączyć blokadę"
+    elseif mode=="change" then title,sub="Wpisz obecny PIN","Aby ustawić nowy"
     else title,sub="Wpisz PIN","KierO jest zablokowane" end
     center(title,ty-118,24,white,true)
     center(sub,ty-146,14,muted)
@@ -5368,6 +5552,7 @@ function K.drawFirmAsk(top)
         K.setFirmRemind(ids)
         K.firmAsk=nil
         K.toast={text="✓ Przypomnimy przy uruchomieniu"}
+        K.alertCheck("notes")
     end)
     K.overlayEnd(no)
 end
@@ -7737,13 +7922,10 @@ function K.drawEmployerProfile(top)
     end)
     local c=currentCurrency()
     K.languageButton(18,top-209,172,function() picker="lang" end)
-    K.pinButton(200,top-209,172)
+    centeredButton(200,top-209,172,"Ustawienia",settingsShade,function() screen="Ustawienia" end)
     local buttons={
-        {T("Waluta").." · "..(c.symbol==c.code and c.code or c.code.." "..c.symbol),function() picker="currency" end},
-        {"Kopia zapasowa",function() K.openBackup() end},
         {"Tryb: Kierowca",function() K.switchRole("driver") end},
         {"O aplikacji",function() K.aboutOpen=true end},
-        {"Resetuj",function() K.openReset() end,{187,35,57}},
     }
     for i,b in ipairs(buttons) do
         centeredButton(18+((i-1)%2)*182,top-260-math.floor((i-1)/2)*51,172,b[1],b[3] or settingsShade,b[2])
@@ -8065,11 +8247,11 @@ function K.repRows(first,last)
     local r=K.repState()
     local key=first..":"..last..":"..r.sort..tostring(r.desc)
     if r.cache and r.cacheKey==key then return r.cache end
-    local rows,total={},{days=0,trips=0,earned=0,bonuses=0,advances=0,plus=0,minus=0,net=0,gross=0,paid=0,unpaid=0}
+    local rows,total={},{days=0,trips=0,earned=0,base=0,bonuses=0,advances=0,plus=0,minus=0,net=0,gross=0,paid=0,unpaid=0}
     for _,d in ipairs(K.sortedDrivers(true)) do
         if r.sel[d.id] then
             local data=K.aggregateFor(d,first,last,todayNoon())
-            local row={d=d,days=data.days,trips=data.trips,earned=data.earned,
+            local row={d=d,days=data.days,trips=data.trips,earned=data.earned-(data.base or 0),base=data.base or 0,
                 bonuses=entryTotal(data,"bonuses"),advances=entryTotal(data,"advances"),
                 plus=entryTotal(data,"extrasPlus"),minus=entryTotal(data,"extrasMinus"),net=data.paid+data.unpaid,paid=data.paid,unpaid=data.unpaid,
                 gross=K.earnedTotal(data,data.earned)}
@@ -8241,7 +8423,7 @@ function K.exportReportCSV(rows,tot,first,last,title)
         return value
     end
     local lines={cell(K.empData().company)..sep..cell(os.date("%d.%m.%Y",first).." – "..os.date("%d.%m.%Y",last))}
-    local header={"Kierowca","Rejestracja","Notatka","Status","Trasy","Dni w trasie","Dniówki","Bonusy","Potrącenia","Suma zarobiona","Wypłacone zaliczki","Koszty do zwrotu","Wypłacono","Zostało do wypłaty"}
+    local header={"Kierowca","Rejestracja","Notatka","Status","Trasy","Dni w trasie","Podstawa","Dniówki","Bonusy","Potrącenia","Suma zarobiona","Wypłacone zaliczki","Koszty do zwrotu","Wypłacono","Zostało do wypłaty"}
     local row={}
     for i,h in ipairs(header) do row[i]=cell(T(h)) end
     lines[#lines+1]=table.concat(row,sep)
@@ -8249,10 +8431,10 @@ function K.exportReportCSV(rows,tot,first,last,title)
     for _,r in ipairs(rows) do
         local d=r.d
         lines[#lines+1]=table.concat({cell(K.driverLabel(d)),cell(d.reg),cell(d.note),cell(T(status[d.state])),
-            tostring(r.trips),tostring(r.days),amount(r.earned),amount(r.bonuses),amount(r.minus),
+            tostring(r.trips),tostring(r.days),amount(r.base),amount(r.earned),amount(r.bonuses),amount(r.minus),
             amount(r.gross),amount(r.advances),amount(r.plus),amount(r.paid),amount(r.unpaid)},sep)
     end
-    lines[#lines+1]=table.concat({cell(T("Razem")),"","","",tostring(tot.trips),tostring(tot.days),amount(tot.earned),
+    lines[#lines+1]=table.concat({cell(T("Razem")),"","","",tostring(tot.trips),tostring(tot.days),amount(tot.base),amount(tot.earned),
         amount(tot.bonuses),amount(tot.minus),amount(tot.gross),amount(tot.advances),amount(tot.plus),amount(tot.paid),amount(tot.unpaid)},sep)
     local name="KierO_raport_"..os.date("%d%m%y",first).."_"..os.date("%d%m%y",last)..".csv"
     K.shareData(name,function() return "\239\187\191"..table.concat(lines,"\r\n").."\r\n" end,"text/csv")
@@ -8636,6 +8818,7 @@ function K.drawRests(top)
             list[#list+1]={id=os.time(),start=os.time()}
             K.saveRests()
             K.toast={text=T("✓ Pauza rozpoczęta")}
+            K.alertCheck("rests")
         end)
         centeredButton(38+half,y-h+10,half,"Dodaj pauzę",card,function()
             local r={id=os.time()}
@@ -8804,6 +8987,7 @@ function K.drawRestTime(x,top,w)
             list[#list+1]=r
             K.saveRests()
             flow=nil
+            K.alertCheck("rests")
         end)
     end
     centeredButton(okX,K.flowBottom+12,okW,"OK",c.cal.selected and blue or card,function()
@@ -8836,6 +9020,7 @@ function K.drawRestTime(x,top,w)
         if c.isNew then
             local list=K.restData().list
             list[#list+1]=r
+            K.alertCheck("rests")
         end
         if c.field=="finish" then K.restAfterFinish(r) else K.saveRests() flow="restEdit" end
     end)
@@ -9032,6 +9217,7 @@ function K.drawRestWarn(x,top,w)
             list[#list+1]={id=os.time(),start=os.time()}
             K.saveRests()
             K.toast={text=T("✓ Pauza rozpoczęta")}
+            K.alertCheck("rests")
             K.restWarnNext()
         end)
     end
@@ -9236,7 +9422,7 @@ local function drawMenu(top)
         {title="NOTATKI",shade={35,45,68},items={memoScreen}},
         {title="AUTA I DOKUMENTY",shade={35,45,68},items={"Auta","Dokumenty"}},
         {title="CMR I ZDJĘCIA",shade=documentShade,items={"Wyślij CMR i fotki","CMR i fotki"}},
-        {title="USTAWIENIA",shade=settingsShade,items={"Profil"}}
+        {title="USTAWIENIA",shade=settingsShade,items={"Profil","Ustawienia"}}
     }
     -- BH: zwijane sekcje (akordeon) – otwarta jedna; na start ta z bieżącym ekranem. Profil zawsze widoczny.
     if not K.isEmployer() then
@@ -9256,7 +9442,7 @@ local function drawMenu(top)
                 g.items=(i==1) and {"Pulpit"} or {}
             end
         end
-        if K.restAlert and K.restAlert() then groups[2].dot=true end
+        if K.restAlert and K.alertOn("rests") and K.restAlert() then groups[2].dot=true end
     end
     if K.isEmployer() then
         -- AC: grupa FIRMA na czerwono (nagłówek jaśniejszy), zawsze na samej górze (AA).
@@ -9278,7 +9464,7 @@ local function drawMenu(top)
             if not K.firmMenuOpen then firmGroup.items={"Pulpit firmy"} end
             groups[#groups+1]=firmGroup
         end
-        groups[#groups+1]={title="USTAWIENIA",shade=settingsShade,items={"Profil"}}
+        groups[#groups+1]={title="USTAWIENIA",shade=settingsShade,items={"Profil","Ustawienia"}}
     end
     local space=math.max(0,y-((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale-10)
     local itemCount=0
@@ -9405,6 +9591,8 @@ function draw()
     end
     if screen=="Profil" then
         if K.isEmployer() then K.drawEmployerProfile(top) else drawProfile(top) end
+    elseif screen=="Ustawienia" then
+        K.drawSettings(top)
     elseif screen=="Raporty" then
         K.drawReports(top)
     elseif screen=="Kierowcy" then
@@ -9456,10 +9644,19 @@ function draw()
     -- Przy uruchomieniu: kończąca się ważność dokumentów kierowcy.
     if K.idLaunch and (screen=="Pulpit" or screen=="Pulpit firmy") and not flow and not welcome and not menu and not profile.helloPending then
         K.idLaunch=nil
-        if not K.isEmployer() then K.idWarnChain({},function() K.carWarnChain({},function() K.restWarnChain(K.openDriverRemind) end) end)
-        else K.cardWarnChain({},function() K.carWarnChain({},K.openFirmRemind) end) end
+        -- CA: każdy rodzaj tylko przy włączonym alercie.
+        local function step(kind,fn,nxt) return function() if K.alertOn(kind) then fn(nxt) else nxt() end end end
+        local function chain(kind,fn,nxt) return function() if K.alertOn(kind) then fn({},nxt) else nxt() end end end
+        if not K.isEmployer() then
+            local notes=function() if K.alertOn("notes") then K.openDriverRemind() end end
+            chain("docs",K.idWarnChain,chain("cars",K.carWarnChain,step("rests",K.restWarnChain,notes)))()
+        else
+            local notes=function() if K.alertOn("notes") then K.openFirmRemind() end end
+            chain("cards",K.cardWarnChain,chain("cars",K.carWarnChain,notes))()
+        end
     end
     -- Przy uruchomieniu między trasami: notatki „Przed wyjazdem”.
+    if K.showBefore and not K.alertOn("notes") then K.showBefore=false end
     if K.showBefore and screen=="Pulpit" and not flow and not activeTrip and not K.isEmployer() then
         if #K.beforeMemos()==0 then K.showBefore=false else
             hits={}
@@ -9497,6 +9694,7 @@ function draw()
     if K.aboutOpen then K.drawAbout(top) end
     if K.empTrialAsk then K.drawEmpTrialAsk(top) end
     if K.cmrAsk then K.drawCmrAsk(top) end
+    if K.alertAsk then K.drawAlertAsk(top) end
     if profile.helloPending and (screen=="Pulpit" or screen=="Pulpit firmy") and not welcome then K.drawHello(top) end
     if K.toast then
         K.toast.at=K.toast.at or os.time()

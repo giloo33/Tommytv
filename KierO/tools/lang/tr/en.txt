@@ -887,3 +887,30 @@
 887|%d page
 888|%d pages
 889|%d pages
+890|Settings
+891|GENERAL
+892|ALERTS AT STARTUP
+893|SECURITY
+894|Driver documents
+895|Vehicle inspection
+896|24/45 – weekly rests
+897|Note reminders
+898|Fleet inspections
+899|Company reminders
+900|ON
+901|OFF
+902|Change PIN
+903|Enter current PIN
+904|To set a new one
+905|Notifications are turned off:
+906|This entry won't show at startup.
+907|Turn notifications on?
+908|Turn on
+909|Keep off
+910|✓ Notifications on
+911|Base pay
+912|Monthly base pay
+913|Do you have a monthly base pay?
+914|Base pay amount
+915|Enter the base pay amount.
+916|Edit the checklist in Menu → Settings

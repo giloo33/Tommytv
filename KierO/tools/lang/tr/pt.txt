@@ -887,3 +887,30 @@
 887|%d página
 888|%d páginas
 889|%d páginas
+890|Definições
+891|GERAL
+892|ALERTAS AO INICIAR
+893|SEGURANÇA
+894|Documentos do motorista
+895|Inspeção do veículo
+896|24/45 – repousos semanais
+897|Lembretes de notas
+898|Inspeções da frota
+899|Lembretes da empresa
+900|LIG
+901|DESL
+902|Alterar PIN
+903|Introduza o PIN atual
+904|Para definir um novo
+905|Notificações desligadas:
+906|Esta entrada não aparecerá ao iniciar.
+907|Ativar notificações?
+908|Ativar
+909|Manter desligado
+910|✓ Notificações ativadas
+911|Salário base
+912|Salário base mensal
+913|Tens salário base mensal?
+914|Valor do salário base
+915|Introduz o valor do salário base.
+916|Edita a lista em Menu → Definições

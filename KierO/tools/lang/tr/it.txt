@@ -887,3 +887,30 @@
 887|%d pagina
 888|%d pagine
 889|%d pagine
+890|Impostazioni
+891|GENERALE
+892|AVVISI ALL'AVVIO
+893|SICUREZZA
+894|Documenti dell'autista
+895|Revisione del veicolo
+896|24/45 – riposi settimanali
+897|Promemoria delle note
+898|Revisioni della flotta
+899|Promemoria aziendali
+900|ON
+901|OFF
+902|Cambia PIN
+903|Inserisci il PIN attuale
+904|Per impostarne uno nuovo
+905|Notifiche disattivate:
+906|Questa voce non apparirà all'avvio.
+907|Attivare le notifiche?
+908|Attiva
+909|Lascia disattivato
+910|✓ Notifiche attivate
+911|Stipendio base
+912|Stipendio base mensile
+913|Hai uno stipendio base mensile?
+914|Importo dello stipendio base
+915|Inserisci l'importo dello stipendio base.
+916|Modifica la lista in Menu → Impostazioni

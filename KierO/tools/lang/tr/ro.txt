@@ -887,3 +887,30 @@
 887|%d pagină
 888|%d pagini
 889|%d pagini
+890|Setări
+891|GENERAL
+892|ALERTE LA PORNIRE
+893|SECURITATE
+894|Documentele șoferului
+895|ITP vehicul
+896|24/45 – repaus săptămânal
+897|Mementouri din notițe
+898|ITP flotă
+899|Mementouri firmă
+900|DA
+901|NU
+902|Schimbă PIN
+903|Introdu PIN-ul actual
+904|Pentru a seta unul nou
+905|Notificări dezactivate:
+906|Această intrare nu va apărea la pornire.
+907|Activezi notificările?
+908|Activează
+909|Lasă dezactivat
+910|✓ Notificări activate
+911|Salariu de bază
+912|Salariu de bază lunar
+913|Ai salariu de bază lunar?
+914|Suma salariului de bază
+915|Introdu suma salariului de bază.
+916|Editezi lista în Meniu → Setări

@@ -944,7 +944,7 @@ więc przeniesienie = nowy AAB (version_code 30) + test na telefonie funkcji zal
 - BW–BZ termin „by skończyć w terminie”, ostrożne liczenie dwóch skróconych, jedno pytanie o kilka pauz, pauzy u pracodawcy + „Pauzy do oddania”
 Nie wchodzi: BN (zabezpieczenie przed kopiowaniem), BP (CMR JPG/PDF) – nie zrobione.
 
-## CA. Profil → „Ustawienia” z alertami (19.12.2026) – ZAPISANE, najpierw Codea, NIE ROBIĆ do zgody
+## CA. Profil → „Ustawienia” z alertami (19.12.2026) – WPROWADZONE w Codea (do testu), Android po teście
 - Układ (19.12): Profil odchudzony – imię/nazwisko, [Language] [Ustawienia], [Tryb: Pracodawca] [O aplikacji], licencja, Wróć.
 - Nowy ekran „Ustawienia”: OGÓLNE (Waluta, Lista kontrolna, Kopia zapasowa) · ALERTY PRZY STARCIE (przełączniki:
   Dokumenty kierowcy, Przegląd auta, Pauzy 24/45, Przypomnienia z notatek, Przed wyjazdem) · ALARM (Wibracja,
@@ -985,7 +985,7 @@ Nie wchodzi: BN (zabezpieczenie przed kopiowaniem), BP (CMR JPG/PDF) – nie zro
 - Razem z tym (BJ+): po terminie następnej pauzy tygodniowej pytanie „Nie masz wpisanej pauzy od … Zapomniałeś ją wpisać?”
   [Dodaj pauzę] [Rozpocznij pauzę teraz] [Ignoruj] – przy każdym starcie, aż do wpisania pauzy (bez limitu 3 dni).
 
-## CB. Podstawa miesięczna (19.12.2026, pomysł kierowcy) – ZAPISANE, najpierw Codea, NIE ROBIĆ do zgody
+## CB. Podstawa miesięczna (19.12.2026, pomysł kierowcy) – WPROWADZONE w Codea (do testu), Android po teście
 - Start trasy (także starsza trasa): pytanie „Masz podstawę miesięczną? [Tak] [Nie]”, po Tak pole kwoty (np. 3600 zł);
   ostatnia kwota zapamiętana i wpisana przy następnej trasie.
 - Podstawa liczona raz na miesiąc: na paragonie trasy linia „Podstawa (grudzień)” za każdy miesiąc trasy,

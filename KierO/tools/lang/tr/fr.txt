@@ -887,3 +887,30 @@
 887|%d page
 888|%d pages
 889|%d pages
+890|Paramètres
+891|GÉNÉRAL
+892|ALERTES AU DÉMARRAGE
+893|SÉCURITÉ
+894|Documents du conducteur
+895|Contrôle technique
+896|24/45 – repos hebdomadaires
+897|Rappels des notes
+898|Contrôles de la flotte
+899|Rappels de l'entreprise
+900|OUI
+901|NON
+902|Changer le PIN
+903|Saisissez le PIN actuel
+904|Pour en définir un nouveau
+905|Notifications désactivées :
+906|Cette entrée ne s'affichera pas au démarrage.
+907|Activer les notifications ?
+908|Activer
+909|Laisser désactivé
+910|✓ Notifications activées
+911|Salaire de base
+912|Salaire de base mensuel
+913|As-tu un salaire de base mensuel ?
+914|Montant du salaire de base
+915|Saisis le montant du salaire de base.
+916|Modifie la liste dans Menu → Paramètres
