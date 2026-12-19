@@ -1039,3 +1039,10 @@ Pracodawca: podstawa przy starcie trasy kierowcy (bez pytania o rozliczenie) + w
   z przyciskiem „Wróć” na dole – mylące (wygląda, jakby wpis nie był zapisany).
 - Jeśli w tym oknie coś zostało właśnie dodane → dolny przycisk „Zapisz” (zamyka okno, wpis już jest zapisany).
 - Bez dodatkowej opcji usuwania – „Usuń bonus” jest już wyżej w oknie.
+
+## CE. Rozliczenia: obce waluty w paragonie, nie pod przyciskami (19.12.2026) – ZAPISANE, najpierw Codea, NIE ROBIĆ do zgody
+- Teraz linie EUR/GBP/CHF są pod paragonem i chowają się pod „Wypłacono…” / „Eksport do PDF”.
+- Nowe miejsce: w paragonie, pod kropkowaną linią po „+ Koszty do zwrotu”, przed niebieskim polem „SUMA DO WYPŁATY”.
+- Każda waluta osobno, waluty oddzielone linią (np. „EUR · Razem = 70,00 €” + rozbicie bonusy/zwroty/potrącenia).
+- Paragon rośnie o wysokość walut; przyciski pod nim przesuwają się w dół. Bez walut – wygląd bez zmian.
+- To samo w PDF (waluty nad niebieskim polem) i w „Podsumowanie moje”.
