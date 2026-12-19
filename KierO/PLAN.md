@@ -1015,6 +1015,9 @@ Nie wchodzi: BN (zabezpieczenie przed kopiowaniem), BP (CMR JPG/PDF) – nie zro
    strona 1 – waluta użytkownika (do wypłaty / zarobione / dni × stawka),
    następne – po jednej na każdą obcą walutę z wpisami (EUR, GBP, CHF),
    ostatnia – „Podsumowanie moje”: ogół, także to, co poza rozliczeniem.
+   + strona „UKRYTE” (prywatność): zamiast kwot duży napis UKRYTE. Propozycja: pierwsza z lewej,
+     aplikacja pamięta ostatnio wybraną stronę (kto ukryje, ma ukryte też po ponownym uruchomieniu);
+     przy stronie UKRYTE okno Zarobione otwiera się normalnie po stuknięciu – do potwierdzenia.
 Ustalenia (odpowiedzi 19.12):
 A. Kafelek: „DO WYPŁATY” złote (duże), pod spodem suma zarobiona czerwona.
 B. Podstawa za miesiąc trafia RAZ do trasy aktywnej w dniu wypłaty, a jeśli wtedy nie ma trasy – do najbliższej
