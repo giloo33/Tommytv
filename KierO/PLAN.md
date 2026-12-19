@@ -913,3 +913,14 @@ Zasada: najpierw test na iPadzie (Codea), dopiero po akceptacji przenosimy na An
   Przyciski: „Nie” / „Tak, obie oddane” (przy jednej: „Tak, oddane”). Po Tak obie „Oddano ✓ w pauzie 10.12–14.12”.
 - To samo pytanie także po „Zmień koniec” istniejącej pauzy (tak można rozliczyć stare wpisy). Ręczne „Oddałem ✓” zostaje.
 - Drobne: linia przerywana do następnego miesiąca rysuje się w pustym polu pod siatką (listopad, kolumna Pt) – uprościć.
+
+## BZ. Pauzy u pracodawcy (19.12.2026) – czeka na „wprowadź”
+- Pulpit wybranego pracownika (nie „Firma”): w menu sekcja TACHOGRAF jak u kierowcy – „Pauzy tygodniowe”, „Kalendarz pauz”.
+  Osobne dane dla każdego pracownika (klucz emp-<id>-rests), pracodawca wpisuje i edytuje.
+- Główny kalendarz pracownika: 4. widok „Pauzy · Miesiąc” (przełączanie jak u kierowcy).
+- Okno dnia w kalendarzu pracownika: „Rozpocznij pauzę” / „Zakończ pauzę” pod Bonus/Zaliczka.
+- Działa też pytanie o rozliczenie oddania (BY) i opisy BW/BX.
+- Pulpit firmy – nowa pozycja menu „Pauzy do oddania”: spis wszystkich pracowników z niespłaconymi skróconymi pauzami:
+  Nazwisko I. · pauza od–do · do oddania (zaległe + 9 h) · zacznij najpóźniej · termin; najpilniejsze na górze,
+  czerwona ramka gdy ≤ 7 dni lub po terminie. Dotknięcie → okno tej pauzy u tego pracownika.
+- Pracodawca nie dostaje okien ALARM przy starcie za pauzy pracowników (ma spis).
