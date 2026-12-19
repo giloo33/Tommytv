@@ -702,10 +702,14 @@ local function drawTrip(top)
     box(18,y,354,83,ink)
     label("DNI W TRASIE",32,y+59,12,muted,true)
     if not activeTrip then
-        label("Brak aktywnej trasy",32,y+24,17,white,true)
+        fitLabel("Brak aktywnej trasy",32,y+24,17,white,true,164)
         if K.noTripButton then
         elseif K.readOnly() then box(232,y+21,126,41,{0.35,0.37,0.42,1}) fitLabel("Wygaszony",244,y+31,15,white,true,102) else
-        button(232,y+21,126,41,"Start trasy",blue,openTripFlow) end
+        box(204,y+16,158,51,blue,9)
+        target(204,y+16,158,51,openTripFlow)
+        local st=K.upperText(T("Start trasy"))
+        style.font("HelveticaNeue-Bold") style.fontSize(16)
+        fitLabel(st,283-math.min(textSize(st),142)/2,y+33,16,white,true,142) end
         return
     end
     local today = todayNoon()
@@ -1625,7 +1629,14 @@ local function drawRates(x,top,w)
         flowError=nil
         if K.carStep then K.carStep() else flow="date" end
     end)
-    button(x+92,top-481,w-102,42,tripDraft.selected>todayNoon() and "Zaplanuj trasę" or "Dalej",blue,function() activateTrip(false) end)
+    button(x+92,top-481,w-102,42,tripDraft.selected>todayNoon() and "Zaplanuj trasę" or "Dalej",blue,function()
+        -- CG: klawiatura zasłania pytania (pierwszy dzień, podstawa) – pierwsze „Dalej” tylko ją chowa.
+        if tripDraft.field and not tripDraft.asked then
+            tripDraft.field,tripDraft.asked,flowError=nil,true,nil
+            return
+        end
+        activateTrip(false)
+    end)
 end
 
 local function finishProblem(date)
@@ -2451,7 +2462,7 @@ function K.foreignLine(b)
 end
 function K.receiptExtra(trip)
     local n=#K.foreignBlocks(trip)
-    return n>0 and n*34+10 or 0
+    return n>0 and (n*30+10+(trip._orig and n*18 or 0)) or 0
 end
 function K.drawForeignSlim(x,y,w,blocks)
     if #blocks==0 then return 0 end
@@ -2466,8 +2477,9 @@ local function drawReceipt(x,top,w,trip,closing)
     local finish = trip.finish or todayNoon()
     local count,earned,base = tripTotals(trip,finish)
     local blocks=K.foreignBlocks(trip)
-    local fh=K.receiptExtra(trip)
-    box(x,top-361-fh,w,361+fh,ink)
+    local fh=#blocks>0 and #blocks*30+10 or 0
+    local mh=K.receiptExtra(trip)-fh
+    box(x,top-361-fh-mh,w,361+fh+mh,ink)
     local rates=receiptRates(trip)
     local regs=not trip.summary and K.tripRegs(trip) or ""
     -- AQ: pracodawca widzi na górze rozliczenia imię i nazwisko kierowcy.
@@ -2535,21 +2547,29 @@ local function drawReceipt(x,top,w,trip,closing)
     receiptRule(x,top-263,w)
     -- CE: obce waluty w paragonie, nad niebieskim polem; waluty oddzielone linią.
     for i,b in ipairs(blocks) do
-        local by=top-267-(i-1)*34
+        local by=top-266-(i-1)*30
         if i>1 then
             style.fill(table.unpack(contactShade))
             rect(x+16,by,w-32,1)
         end
-        label(b.code,x+16,by-18,13,K.gold,true)
+        label(b.code,x+16,by-16,13,K.gold,true)
         local tot=T("Razem").." = "..K.curMoney(b.total,b.code)
         style.font("HelveticaNeue-Bold") style.fontSize(13)
-        label(tot,x+w-16-textSize(tot),by-18,13,b.total<0 and K.red or K.gold,true)
+        label(tot,x+w-16-textSize(tot),by-16,13,b.total<0 and K.red or K.gold,true)
         fitLabel(T("Bonusy").." "..K.curMoney(b.bonuses,b.code).." · "..T("Zwroty").." "..K.curMoney(b.plus,b.code)
-            .." · "..T("Potrącenia").." "..K.curMoney(b.minus,b.code),x+16,by-32,10,muted,true,w-32)
+            .." · "..T("Potrącenia").." "..K.curMoney(b.minus,b.code),x+16,by-28,10,muted,true,w-32)
     end
     if fh>0 then receiptRule(x,top-263-fh,w) end
     top=top-fh
-    box(x+10,top-351,w-20,77,blue,10)
+    box(x+10,top-351-mh,w-20,77+mh,blue,10)
+    -- CG: „Podsumowanie moje” – kwoty innych walut pod sumą, o połowę mniejsze, białe.
+    if mh>0 then
+        style.font("HelveticaNeue-Bold") style.fontSize(14)
+        for i,b in ipairs(blocks) do
+            local v=K.curMoney(b.total,b.code)
+            label(v,x+w-22-textSize(v),top-339-i*18,14,white,true)
+        end
+    end
     if trip.summary or (K.isPaidAny(trip) and not closing) then
         -- AR/AU: Wypłata łączna · Wypłacono · Zostało do wypłaty.
         local total,paid,left
@@ -5280,8 +5300,10 @@ local function aggregate(first,last,today)
             for _,entry in ipairs(trip[kind.key] or {}) do
                 if entry.date>=a and entry.date<=b then
                     entries[#entries+1]=entry
-                    sums[kind.key]=(sums[kind.key] or 0)+entry.amount
-                    net=net+K.paySign(kind)*entry.amount
+                    if K.inSettle(entry) then
+                        sums[kind.key]=(sums[kind.key] or 0)+entry.amount
+                        net=net+K.paySign(kind)*entry.amount
+                    end
                 end
             end
         end
@@ -5300,7 +5322,7 @@ local function aggregate(first,last,today)
             if a>trip.start then before=before+(trip.bonus or 0) end
             for _,kind in ipairs(allKinds) do
                 for _,entry in ipairs(trip[kind.key] or {}) do
-                    if entry.date>=trip.start and entry.date<a then
+                    if entry.date>=trip.start and entry.date<a and K.inSettle(entry) then
                         before=before+K.paySign(kind)*entry.amount
                     end
                 end
@@ -5337,11 +5359,14 @@ local function drawSummary(top)
         centeredButton(28,top-467,334,"Anuluj",card,function() r.picker=nil end)
         return
     end
+    -- CE: okresy w jednym rzędzie – miejsce na waluty w paragonie.
+    local pw=(354-24)/4
     for i,title in ipairs(periods) do
         local mode=i
-        centeredButton(18+((i-1)%2)*181,top-108-math.floor((i-1)/2)*49,173,title,
+        centeredButton(18+(i-1)*(pw+8),top-108,pw,title,
             r.mode==i and blue or ink,function() r.mode=mode end)
     end
+    top=top+49
     local first,last,title=periodBounds(r.mode,r.anchor)
     if r.mode==1 then
         first,last,title=r.first,r.last,"Zakres własny"
@@ -5377,9 +5402,10 @@ local function drawSummary(top)
     local data=r.data
     data.period=title
     drawReceipt(18,top-225,354,data,false)
-    centeredButton(18,top-642,232,"Eksportuj PDF",blue,function() exportReceipt(data) end)
-    centeredButton(258,top-642,114,"CSV / Excel",green,function() K.exportCSV(data) end)
-    centeredButton(18,top-694,354,"Wróć",card,function()
+    local footer=math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
+    centeredButton(114,footer,136,"Eksportuj PDF",blue,function() exportReceipt(data) end)
+    centeredButton(258,footer,114,"CSV / Excel",green,function() K.exportCSV(data) end)
+    centeredButton(18,footer,88,"Wróć",card,function()
         local back=K.summaryBack
         K.summaryBack=nil
         if back=="Raporty" then K.leaveDriver("Raporty") else screen="Pulpit" end

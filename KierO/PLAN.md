@@ -1052,7 +1052,7 @@ Pracodawca: podstawa przy starcie trasy kierowcy (bez pytania o rozliczenie) + w
 - Okno: Masz podstawę? Tak/Nie, kwota, dzień wypłaty, „Dodać do rozliczenia?” (kierowca), Anuluj / Zapisz.
 - CE: w PDF waluty zostają pod niebieskim polem (strona PDF nie ma miejsca nad nim).
 
-## CG. Uwagi 19.12 (wieczór) – ZAPISANE, NIE ROBIĆ do „wprowadź”
+## CG. Uwagi 19.12 (wieczór) – WPROWADZONE w Codea (do testu), Android po teście
 1. Podsumowanie (zwykłe): ekran się nie mieści przy walutach – przyciski zachodzą na paragon.
    Gotowa poprawka (niezastosowana): scratchpad/podsumowanie_fix.patch – okresy w jednym rzędzie,
    Wróć | Eksportuj PDF | CSV w jednym rzędzie na dole, ciaśniejsze wiersze walut.
@@ -1065,3 +1065,5 @@ Pracodawca: podstawa przy starcie trasy kierowcy (bez pytania o rozliczenie) + w
    wpisujesz stawkę i od razu „Dalej” → trasa startuje, pytanie nigdy się nie pokazuje.
    Poprawka: pierwsze „Dalej” przy otwartej klawiaturze tylko ją chowa i pokazuje pytania (pierwszy dzień, podstawa);
    drugie „Dalej” startuje trasę. Dotyczy też „Dodaj starszą trasę” i pracodawcy.
+5. Błąd znaleziony przy teście: Podsumowanie (okres) liczyło „Zostało do wypłaty” z wpisami w obcych walutach
+   i poza rozliczeniem → poprawione (aggregate liczy tylko wpisy w rozliczeniu).
