@@ -954,6 +954,18 @@ Nie wchodzi: BN (zabezpieczenie przed kopiowaniem), BP (CMR JPG/PDF) – nie zro
 - Zmiana 19.12: przy zapisie notatki z zaznaczonym przypomnieniem (przed trasą / po uruchomieniu / danego dnia),
   gdy ten rodzaj alertu jest WYŁĄCZONY → duże okno: „Masz wyłączone przypomnienia z notatek – ta notatka się nie pokaże.
   Włączyć?” [Włącz] [Zostaw wyłączone]. To samo dla „Przed wyjazdem” i dla firmy (Przypomnienia firmy).
+- Ustalenia 19.12 (wersja ostateczna):
+  - Bez wyboru 7/14/30 – ostrzeżenie zawsze 30 dni. Sekcji ALARM nie ma.
+  - Alerty (kierowca): Dokumenty kierowcy · Przegląd auta · 24/45 – pauzy tygodniowe · Przypomnienia z notatek
+    („Przed wyjazdem” = „Przed nową trasą”, jeden przełącznik razem z „po uruchomieniu” i „danego dnia”).
+  - Pracodawca: Karty paliwowe · Przeglądy aut floty · 24/45 – pauzy pracowników · Przypomnienia firmy.
+  - ZABEZPIECZENIE DLA KAŻDEGO RODZAJU: gdy wpisujemy datę, której dotyczy wyłączony alert, od razu okno
+    „Masz wyłączone powiadomienia o …. Włączyć?” [Włącz] [Zostaw wyłączone]:
+    · dokument kierowcy z datą ważności → Dokumenty kierowcy
+    · data przeglądu auta → Przegląd auta
+    · karta (paliwowa itp.) z datą ważności → odpowiedni alert
+    · nowa pauza tygodniowa (Rozpocznij / Dodaj pauzę) → 24/45
+    · notatka z przypomnieniem → Przypomnienia z notatek
 - Wcześniejsza wersja opisu poniżej:
 - Przycisk „PIN” w Profilu zamieniamy na „Alerty” (obok Language) – zwalnia miejsce; PIN przenosimy do środka.
 - Ekran „Alerty” (kierowca), przełączniki WŁ/WYŁ:
