@@ -876,3 +876,14 @@
 876|¿Marcar como compensado?
 877|¿Marcar todos como compensados?
 878|Sí, todos compensados
+879|Enviar CMR como
+880|JPG (fotos)
+881|PDF (un archivo)
+882|JPG – cada página por separado · PDF – todas las páginas en un archivo
+883|Varias páginas como JPG o un solo PDF.
+884|Puedes escanear varias páginas.
+885|Escáner, JPG o PDF
+886|Escáner, fotos JPG
+887|%d página
+888|%d páginas
+889|%d páginas

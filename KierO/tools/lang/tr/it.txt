@@ -876,3 +876,14 @@
 876|Segnare come recuperato?
 877|Segnare tutti come recuperati?
 878|Sì, tutti recuperati
+879|Invia CMR come
+880|JPG (foto)
+881|PDF (un file)
+882|JPG – ogni pagina separata · PDF – tutte le pagine in un file
+883|Più pagine come JPG o un unico PDF.
+884|Puoi scansionare più pagine.
+885|Scanner, JPG o PDF
+886|Scanner, foto JPG
+887|%d pagina
+888|%d pagine
+889|%d pagine

@@ -876,3 +876,14 @@
 876|Telafi edildi olarak işaretle?
 877|Hepsini telafi edildi olarak işaretle?
 878|Evet, hepsi telafi edildi
+879|CMR'yi şu şekilde gönder
+880|JPG (fotoğraflar)
+881|PDF (tek dosya)
+882|JPG – her sayfa ayrı · PDF – tüm sayfalar tek dosyada
+883|Birden fazla sayfayı JPG veya tek PDF olarak gönder.
+884|Birden fazla sayfa tarayabilirsin.
+885|Tarayıcı, JPG veya PDF
+886|Tarayıcı, JPG fotoğraflar
+887|%d sayfa
+888|%d sayfa
+889|%d sayfa

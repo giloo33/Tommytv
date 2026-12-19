@@ -876,3 +876,14 @@
 876|Marchezi ca compensat?
 877|Marchezi toate ca compensate?
 878|Da, toate compensate
+879|Trimite CMR ca
+880|JPG (poze)
+881|PDF (un fișier)
+882|JPG – fiecare pagină separat · PDF – toate paginile într-un fișier
+883|Mai multe pagini ca JPG sau un singur PDF.
+884|Poți scana mai multe pagini.
+885|Scanner, JPG sau PDF
+886|Scanner, poze JPG
+887|%d pagină
+888|%d pagini
+889|%d pagini

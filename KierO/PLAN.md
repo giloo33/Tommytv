@@ -788,7 +788,7 @@ Zgłoszenie testera: aplikację wyodrębnioną z telefonu przeniósł przez OTG 
 - Zapomniany PIN: do ustalenia (kod odzyskiwania pokazany przy ustawianiu albo „zresetuj aplikację” = utrata danych).
 - Opcjonalnie Android: ukrycie podglądu aplikacji na liście ostatnich aplikacji (FLAG_SECURE).
 
-## BP. CMR – wysyłka jako JPG albo PDF (18.12.2026, zgłoszenie testera) – czeka na „wprowadź”
+## BP. CMR – wysyłka jako JPG albo PDF (18.12.2026, zgłoszenie testera) – WPROWADZONE 19.12 (Android: okno z podglądem, JPG/PDF)
 - Teraz: Android wysyła CMR zawsze jako PDF (czarno-biały „skan”), iPad (Codea) jako zdjęcia.
 - Zmiana: zdjęcie robimy jak dotąd (obróbka na wygląd skanu bez zmian), a przy „Wyślij” pytanie:
   „Wyślij jako: [ JPG (zdjęcia) ] [ PDF (jeden plik) ]”.

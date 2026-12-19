@@ -876,3 +876,14 @@
 876|Označiti kao nadoknađeno?
 877|Označiti sve kao nadoknađene?
 878|Da, svi nadoknađeni
+879|Pošalji CMR kao
+880|JPG (fotografije)
+881|PDF (jedan fajl)
+882|JPG – svaka strana posebno · PDF – sve strane u jednom fajlu
+883|Više strana šalješ kao JPG ili jedan PDF.
+884|Možeš skenirati više strana.
+885|Skener, JPG ili PDF
+886|Skener, JPG fotografije
+887|%d strana
+888|%d strane
+889|%d strana

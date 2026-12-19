@@ -876,3 +876,14 @@
 876|Oznaczyć jako oddaną?
 877|Oznaczyć wszystkie jako oddane?
 878|Tak, wszystkie oddane
+879|Wyślij CMR jako
+880|JPG (zdjęcia)
+881|PDF (jeden plik)
+882|JPG – każda strona osobno · PDF – wszystkie strony w jednym pliku
+883|Kilka stron wyślesz jako JPG albo jeden PDF.
+884|Możesz zeskanować kilka stron.
+885|Skaner, JPG lub PDF
+886|Skaner, zdjęcia JPG
+887|%d strona
+888|%d strony
+889|%d stron

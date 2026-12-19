@@ -876,3 +876,14 @@
 876|Pažymėti kaip kompensuotą?
 877|Pažymėti visus kaip kompensuotus?
 878|Taip, visi kompensuoti
+879|Siųsti CMR kaip
+880|JPG (nuotraukos)
+881|PDF (vienas failas)
+882|JPG – kiekvienas puslapis atskirai · PDF – visi puslapiai viename faile
+883|Kelis puslapius siųsite kaip JPG arba vieną PDF.
+884|Galite nuskaityti kelis puslapius.
+885|Skaneris, JPG arba PDF
+886|Skaneris, JPG nuotraukos
+887|%d puslapis
+888|%d puslapiai
+889|%d puslapių

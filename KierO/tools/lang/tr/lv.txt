@@ -876,3 +876,14 @@
 876|Atzīmēt kā kompensētu?
 877|Atzīmēt visas kā kompensētas?
 878|Jā, visas kompensētas
+879|Sūtīt CMR kā
+880|JPG (attēli)
+881|PDF (viens fails)
+882|JPG – katra lapa atsevišķi · PDF – visas lapas vienā failā
+883|Vairākas lapas nosūtīsi kā JPG vai vienu PDF.
+884|Vari skenēt vairākas lapas.
+885|Skeneris, JPG vai PDF
+886|Skeneris, JPG attēli
+887|%d lapa
+888|%d lapas
+889|%d lapu

@@ -883,6 +883,17 @@ TR.en = {
     ["Oznaczyć jako oddaną?"] = "Mark as made up?",
     ["Oznaczyć wszystkie jako oddane?"] = "Mark all as made up?",
     ["Tak, wszystkie oddane"] = "Yes, all made up",
+    ["Wyślij CMR jako"] = "Send CMR as",
+    ["JPG (zdjęcia)"] = "JPG (photos)",
+    ["PDF (jeden plik)"] = "PDF (one file)",
+    ["JPG – każda strona osobno · PDF – wszystkie strony w jednym pliku"] = "JPG – each page separately · PDF – all pages in one file",
+    ["Kilka stron wyślesz jako JPG albo jeden PDF."] = "Send several pages as JPG or one PDF.",
+    ["Możesz zeskanować kilka stron."] = "You can scan several pages.",
+    ["Skaner, JPG lub PDF"] = "Scanner, JPG or PDF",
+    ["Skaner, zdjęcia JPG"] = "Scanner, JPG photos",
+    ["%d strona"] = "%d page",
+    ["%d strony"] = "%d pages",
+    ["%d stron"] = "%d pages",
 }
 
 -- ===== de =====
@@ -1765,6 +1776,17 @@ TR.de = {
     ["Oznaczyć jako oddaną?"] = "Als nachgeholt markieren?",
     ["Oznaczyć wszystkie jako oddane?"] = "Alle als nachgeholt markieren?",
     ["Tak, wszystkie oddane"] = "Ja, alle nachgeholt",
+    ["Wyślij CMR jako"] = "CMR senden als",
+    ["JPG (zdjęcia)"] = "JPG (Fotos)",
+    ["PDF (jeden plik)"] = "PDF (eine Datei)",
+    ["JPG – każda strona osobno · PDF – wszystkie strony w jednym pliku"] = "JPG – jede Seite einzeln · PDF – alle Seiten in einer Datei",
+    ["Kilka stron wyślesz jako JPG albo jeden PDF."] = "Mehrere Seiten als JPG oder ein PDF senden.",
+    ["Możesz zeskanować kilka stron."] = "Du kannst mehrere Seiten scannen.",
+    ["Skaner, JPG lub PDF"] = "Scanner, JPG oder PDF",
+    ["Skaner, zdjęcia JPG"] = "Scanner, JPG-Fotos",
+    ["%d strona"] = "%d Seite",
+    ["%d strony"] = "%d Seiten",
+    ["%d stron"] = "%d Seiten",
 }
 
 -- ===== fr =====
@@ -2647,6 +2669,17 @@ TR.fr = {
     ["Oznaczyć jako oddaną?"] = "Marquer comme compensé ?",
     ["Oznaczyć wszystkie jako oddane?"] = "Tout marquer comme compensé ?",
     ["Tak, wszystkie oddane"] = "Oui, tous compensés",
+    ["Wyślij CMR jako"] = "Envoyer la CMR en",
+    ["JPG (zdjęcia)"] = "JPG (photos)",
+    ["PDF (jeden plik)"] = "PDF (un fichier)",
+    ["JPG – każda strona osobno · PDF – wszystkie strony w jednym pliku"] = "JPG – chaque page séparément · PDF – toutes les pages dans un fichier",
+    ["Kilka stron wyślesz jako JPG albo jeden PDF."] = "Plusieurs pages en JPG ou un seul PDF.",
+    ["Możesz zeskanować kilka stron."] = "Vous pouvez scanner plusieurs pages.",
+    ["Skaner, JPG lub PDF"] = "Scanner, JPG ou PDF",
+    ["Skaner, zdjęcia JPG"] = "Scanner, photos JPG",
+    ["%d strona"] = "%d page",
+    ["%d strony"] = "%d pages",
+    ["%d stron"] = "%d pages",
 }
 
 -- ===== es =====
@@ -3529,6 +3562,17 @@ TR.es = {
     ["Oznaczyć jako oddaną?"] = "¿Marcar como compensado?",
     ["Oznaczyć wszystkie jako oddane?"] = "¿Marcar todos como compensados?",
     ["Tak, wszystkie oddane"] = "Sí, todos compensados",
+    ["Wyślij CMR jako"] = "Enviar CMR como",
+    ["JPG (zdjęcia)"] = "JPG (fotos)",
+    ["PDF (jeden plik)"] = "PDF (un archivo)",
+    ["JPG – każda strona osobno · PDF – wszystkie strony w jednym pliku"] = "JPG – cada página por separado · PDF – todas las páginas en un archivo",
+    ["Kilka stron wyślesz jako JPG albo jeden PDF."] = "Varias páginas como JPG o un solo PDF.",
+    ["Możesz zeskanować kilka stron."] = "Puedes escanear varias páginas.",
+    ["Skaner, JPG lub PDF"] = "Escáner, JPG o PDF",
+    ["Skaner, zdjęcia JPG"] = "Escáner, fotos JPG",
+    ["%d strona"] = "%d página",
+    ["%d strony"] = "%d páginas",
+    ["%d stron"] = "%d páginas",
 }
 
 -- ===== pt =====
@@ -4411,6 +4455,17 @@ TR.pt = {
     ["Oznaczyć jako oddaną?"] = "Marcar como compensado?",
     ["Oznaczyć wszystkie jako oddane?"] = "Marcar todos como compensados?",
     ["Tak, wszystkie oddane"] = "Sim, todos compensados",
+    ["Wyślij CMR jako"] = "Enviar CMR como",
+    ["JPG (zdjęcia)"] = "JPG (fotos)",
+    ["PDF (jeden plik)"] = "PDF (um ficheiro)",
+    ["JPG – każda strona osobno · PDF – wszystkie strony w jednym pliku"] = "JPG – cada página em separado · PDF – todas as páginas num ficheiro",
+    ["Kilka stron wyślesz jako JPG albo jeden PDF."] = "Várias páginas como JPG ou um só PDF.",
+    ["Możesz zeskanować kilka stron."] = "Pode digitalizar várias páginas.",
+    ["Skaner, JPG lub PDF"] = "Digitalizador, JPG ou PDF",
+    ["Skaner, zdjęcia JPG"] = "Digitalizador, fotos JPG",
+    ["%d strona"] = "%d página",
+    ["%d strony"] = "%d páginas",
+    ["%d stron"] = "%d páginas",
 }
 
 -- ===== it =====
@@ -5293,6 +5348,17 @@ TR.it = {
     ["Oznaczyć jako oddaną?"] = "Segnare come recuperato?",
     ["Oznaczyć wszystkie jako oddane?"] = "Segnare tutti come recuperati?",
     ["Tak, wszystkie oddane"] = "Sì, tutti recuperati",
+    ["Wyślij CMR jako"] = "Invia CMR come",
+    ["JPG (zdjęcia)"] = "JPG (foto)",
+    ["PDF (jeden plik)"] = "PDF (un file)",
+    ["JPG – każda strona osobno · PDF – wszystkie strony w jednym pliku"] = "JPG – ogni pagina separata · PDF – tutte le pagine in un file",
+    ["Kilka stron wyślesz jako JPG albo jeden PDF."] = "Più pagine come JPG o un unico PDF.",
+    ["Możesz zeskanować kilka stron."] = "Puoi scansionare più pagine.",
+    ["Skaner, JPG lub PDF"] = "Scanner, JPG o PDF",
+    ["Skaner, zdjęcia JPG"] = "Scanner, foto JPG",
+    ["%d strona"] = "%d pagina",
+    ["%d strony"] = "%d pagine",
+    ["%d stron"] = "%d pagine",
 }
 
 -- ===== ro =====
@@ -6175,6 +6241,17 @@ TR.ro = {
     ["Oznaczyć jako oddaną?"] = "Marchezi ca compensat?",
     ["Oznaczyć wszystkie jako oddane?"] = "Marchezi toate ca compensate?",
     ["Tak, wszystkie oddane"] = "Da, toate compensate",
+    ["Wyślij CMR jako"] = "Trimite CMR ca",
+    ["JPG (zdjęcia)"] = "JPG (poze)",
+    ["PDF (jeden plik)"] = "PDF (un fișier)",
+    ["JPG – każda strona osobno · PDF – wszystkie strony w jednym pliku"] = "JPG – fiecare pagină separat · PDF – toate paginile într-un fișier",
+    ["Kilka stron wyślesz jako JPG albo jeden PDF."] = "Mai multe pagini ca JPG sau un singur PDF.",
+    ["Możesz zeskanować kilka stron."] = "Poți scana mai multe pagini.",
+    ["Skaner, JPG lub PDF"] = "Scanner, JPG sau PDF",
+    ["Skaner, zdjęcia JPG"] = "Scanner, poze JPG",
+    ["%d strona"] = "%d pagină",
+    ["%d strony"] = "%d pagini",
+    ["%d stron"] = "%d pagini",
 }
 
 -- ===== lt =====
@@ -7057,6 +7134,17 @@ TR.lt = {
     ["Oznaczyć jako oddaną?"] = "Pažymėti kaip kompensuotą?",
     ["Oznaczyć wszystkie jako oddane?"] = "Pažymėti visus kaip kompensuotus?",
     ["Tak, wszystkie oddane"] = "Taip, visi kompensuoti",
+    ["Wyślij CMR jako"] = "Siųsti CMR kaip",
+    ["JPG (zdjęcia)"] = "JPG (nuotraukos)",
+    ["PDF (jeden plik)"] = "PDF (vienas failas)",
+    ["JPG – każda strona osobno · PDF – wszystkie strony w jednym pliku"] = "JPG – kiekvienas puslapis atskirai · PDF – visi puslapiai viename faile",
+    ["Kilka stron wyślesz jako JPG albo jeden PDF."] = "Kelis puslapius siųsite kaip JPG arba vieną PDF.",
+    ["Możesz zeskanować kilka stron."] = "Galite nuskaityti kelis puslapius.",
+    ["Skaner, JPG lub PDF"] = "Skaneris, JPG arba PDF",
+    ["Skaner, zdjęcia JPG"] = "Skaneris, JPG nuotraukos",
+    ["%d strona"] = "%d puslapis",
+    ["%d strony"] = "%d puslapiai",
+    ["%d stron"] = "%d puslapių",
 }
 
 -- ===== lv =====
@@ -7939,6 +8027,17 @@ TR.lv = {
     ["Oznaczyć jako oddaną?"] = "Atzīmēt kā kompensētu?",
     ["Oznaczyć wszystkie jako oddane?"] = "Atzīmēt visas kā kompensētas?",
     ["Tak, wszystkie oddane"] = "Jā, visas kompensētas",
+    ["Wyślij CMR jako"] = "Sūtīt CMR kā",
+    ["JPG (zdjęcia)"] = "JPG (attēli)",
+    ["PDF (jeden plik)"] = "PDF (viens fails)",
+    ["JPG – każda strona osobno · PDF – wszystkie strony w jednym pliku"] = "JPG – katra lapa atsevišķi · PDF – visas lapas vienā failā",
+    ["Kilka stron wyślesz jako JPG albo jeden PDF."] = "Vairākas lapas nosūtīsi kā JPG vai vienu PDF.",
+    ["Możesz zeskanować kilka stron."] = "Vari skenēt vairākas lapas.",
+    ["Skaner, JPG lub PDF"] = "Skeneris, JPG vai PDF",
+    ["Skaner, zdjęcia JPG"] = "Skeneris, JPG attēli",
+    ["%d strona"] = "%d lapa",
+    ["%d strony"] = "%d lapas",
+    ["%d stron"] = "%d lapu",
 }
 
 -- ===== sr =====
@@ -8821,6 +8920,17 @@ TR.sr = {
     ["Oznaczyć jako oddaną?"] = "Označiti kao nadoknađeno?",
     ["Oznaczyć wszystkie jako oddane?"] = "Označiti sve kao nadoknađene?",
     ["Tak, wszystkie oddane"] = "Da, svi nadoknađeni",
+    ["Wyślij CMR jako"] = "Pošalji CMR kao",
+    ["JPG (zdjęcia)"] = "JPG (fotografije)",
+    ["PDF (jeden plik)"] = "PDF (jedan fajl)",
+    ["JPG – każda strona osobno · PDF – wszystkie strony w jednym pliku"] = "JPG – svaka strana posebno · PDF – sve strane u jednom fajlu",
+    ["Kilka stron wyślesz jako JPG albo jeden PDF."] = "Više strana šalješ kao JPG ili jedan PDF.",
+    ["Możesz zeskanować kilka stron."] = "Možeš skenirati više strana.",
+    ["Skaner, JPG lub PDF"] = "Skener, JPG ili PDF",
+    ["Skaner, zdjęcia JPG"] = "Skener, JPG fotografije",
+    ["%d strona"] = "%d strana",
+    ["%d strony"] = "%d strane",
+    ["%d stron"] = "%d strana",
 }
 
 -- ===== tr =====
@@ -9703,6 +9813,17 @@ TR.tr = {
     ["Oznaczyć jako oddaną?"] = "Telafi edildi olarak işaretle?",
     ["Oznaczyć wszystkie jako oddane?"] = "Hepsini telafi edildi olarak işaretle?",
     ["Tak, wszystkie oddane"] = "Evet, hepsi telafi edildi",
+    ["Wyślij CMR jako"] = "CMR'yi şu şekilde gönder",
+    ["JPG (zdjęcia)"] = "JPG (fotoğraflar)",
+    ["PDF (jeden plik)"] = "PDF (tek dosya)",
+    ["JPG – każda strona osobno · PDF – wszystkie strony w jednym pliku"] = "JPG – her sayfa ayrı · PDF – tüm sayfalar tek dosyada",
+    ["Kilka stron wyślesz jako JPG albo jeden PDF."] = "Birden fazla sayfayı JPG veya tek PDF olarak gönder.",
+    ["Możesz zeskanować kilka stron."] = "Birden fazla sayfa tarayabilirsin.",
+    ["Skaner, JPG lub PDF"] = "Tarayıcı, JPG veya PDF",
+    ["Skaner, zdjęcia JPG"] = "Tarayıcı, JPG fotoğraflar",
+    ["%d strona"] = "%d sayfa",
+    ["%d strony"] = "%d sayfa",
+    ["%d stron"] = "%d sayfa",
 }
 
 -- ===== uk =====
@@ -10585,6 +10706,17 @@ TR.uk = {
     ["Oznaczyć jako oddaną?"] = "Позначити як компенсований?",
     ["Oznaczyć wszystkie jako oddane?"] = "Позначити всі як компенсовані?",
     ["Tak, wszystkie oddane"] = "Так, усі компенсовано",
+    ["Wyślij CMR jako"] = "Надіслати CMR як",
+    ["JPG (zdjęcia)"] = "JPG (фото)",
+    ["PDF (jeden plik)"] = "PDF (один файл)",
+    ["JPG – każda strona osobno · PDF – wszystkie strony w jednym pliku"] = "JPG – кожна сторінка окремо · PDF – усі сторінки в одному файлі",
+    ["Kilka stron wyślesz jako JPG albo jeden PDF."] = "Кілька сторінок надішлеш як JPG або один PDF.",
+    ["Możesz zeskanować kilka stron."] = "Можна сканувати кілька сторінок.",
+    ["Skaner, JPG lub PDF"] = "Сканер, JPG або PDF",
+    ["Skaner, zdjęcia JPG"] = "Сканер, фото JPG",
+    ["%d strona"] = "%d сторінка",
+    ["%d strony"] = "%d сторінки",
+    ["%d stron"] = "%d сторінок",
 }
 
 -- ===== ru =====
@@ -11467,4 +11599,15 @@ TR.ru = {
     ["Oznaczyć jako oddaną?"] = "Отметить как компенсированный?",
     ["Oznaczyć wszystkie jako oddane?"] = "Отметить все как компенсированные?",
     ["Tak, wszystkie oddane"] = "Да, все компенсированы",
+    ["Wyślij CMR jako"] = "Отправить CMR как",
+    ["JPG (zdjęcia)"] = "JPG (фото)",
+    ["PDF (jeden plik)"] = "PDF (один файл)",
+    ["JPG – każda strona osobno · PDF – wszystkie strony w jednym pliku"] = "JPG – каждая страница отдельно · PDF – все страницы в одном файле",
+    ["Kilka stron wyślesz jako JPG albo jeden PDF."] = "Несколько страниц отправишь как JPG или один PDF.",
+    ["Możesz zeskanować kilka stron."] = "Можно отсканировать несколько страниц.",
+    ["Skaner, JPG lub PDF"] = "Сканер, JPG или PDF",
+    ["Skaner, zdjęcia JPG"] = "Сканер, фото JPG",
+    ["%d strona"] = "%d страница",
+    ["%d strony"] = "%d страницы",
+    ["%d stron"] = "%d страниц",
 }

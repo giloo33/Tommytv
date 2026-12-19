@@ -876,3 +876,14 @@
 876|Als nachgeholt markieren?
 877|Alle als nachgeholt markieren?
 878|Ja, alle nachgeholt
+879|CMR senden als
+880|JPG (Fotos)
+881|PDF (eine Datei)
+882|JPG – jede Seite einzeln · PDF – alle Seiten in einer Datei
+883|Mehrere Seiten als JPG oder ein PDF senden.
+884|Du kannst mehrere Seiten scannen.
+885|Scanner, JPG oder PDF
+886|Scanner, JPG-Fotos
+887|%d Seite
+888|%d Seiten
+889|%d Seiten

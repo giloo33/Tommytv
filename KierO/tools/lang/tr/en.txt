@@ -876,3 +876,14 @@
 876|Mark as made up?
 877|Mark all as made up?
 878|Yes, all made up
+879|Send CMR as
+880|JPG (photos)
+881|PDF (one file)
+882|JPG – each page separately · PDF – all pages in one file
+883|Send several pages as JPG or one PDF.
+884|You can scan several pages.
+885|Scanner, JPG or PDF
+886|Scanner, JPG photos
+887|%d page
+888|%d pages
+889|%d pages

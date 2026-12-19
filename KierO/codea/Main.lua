@@ -5800,6 +5800,40 @@ function K.jpegInfo(bytes)
         end
     end
 end
+-- BP: okno „Wyślij CMR jako” – podgląd pierwszej strony, JPG albo PDF (ostatni wybór podświetlony).
+function K.drawCmrAsk(top)
+    hits={}
+    local a=K.cmrAsk
+    style.fill(0,0,0,170) rect(0,0,390,designHeight)
+    target(0,0,390,designHeight,function() end)
+    local h=math.min(designHeight-80,620)
+    local y0=(designHeight-h)/2
+    box(18,y0,354,h,ink,14)
+    label("Wyślij CMR jako",34,y0+h-44,20,white,true)
+    local ph=h-250
+    if a.img and a.img.width then
+        local sc=math.min(322/a.img.width,ph/a.img.height)
+        local iw,ih=a.img.width*sc,a.img.height*sc
+        sprite(a.img,195,y0+h-64-ph/2,iw,ih)
+    end
+    if a.count>1 then
+        local t=TP(a.count,"%d strona","%d strony","%d stron")
+        style.font("HelveticaNeue-Bold") style.fontSize(13)
+        label(t,195-textSize(t)/2,y0+160,13,muted,true)
+    end
+    local last=storage.project["kiero-cmr-format"] or "pdf"
+    local half=(354-30)/2
+    local function pick(fmt)
+        storage.project["kiero-cmr-format"]=fmt
+        K.cmrAsk=nil
+        a.go(fmt)
+    end
+    centeredButton(28,y0+104,half,"JPG (zdjęcia)",last=="jpg" and blue or card,function() pick("jpg") end)
+    centeredButton(38+half,y0+104,half,"PDF (jeden plik)",last=="pdf" and blue or card,function() pick("pdf") end)
+    centeredButton(28,y0+14,334,"Anuluj",settingsShade,function() K.cmrAsk=nil end)
+    local hint=T("JPG – każda strona osobno · PDF – wszystkie strony w jednym pliku")
+    fitLabel(hint,30,y0+76,11,muted,false,330)
+end
 function K.imagesPDF(images)
     local parts,offsets,size={},{},0
     local function add(text) parts[#parts+1]=text size=size+#text end
@@ -5852,7 +5886,7 @@ local function caption(action,stamp)
 end
 
 local storeDocs
-local function shareImages(batch,signature,kind,name,doc)
+local function shareImages(batch,signature,kind,name,doc,format)
     -- Po powrocie z okna udostępniania: „✓ Dokument wysłano” i znacznik w spisie.
     local function sent()
         K.toast={text="✓ Dokument wysłano",at=nil}
@@ -5861,8 +5895,14 @@ local function shareImages(batch,signature,kind,name,doc)
     local items={}
     for _,img in ipairs(batch.images) do items[#items+1]=img end
     if #items==0 then return end
+    -- BP: CMR na Androidzie – najpierw podgląd i wybór JPG albo PDF.
+    if kind=="CMR" and LOVE_BRIDGE and not format then
+        local copy={images=items}
+        K.cmrAsk={img=items[1],count=#items,go=function(fmt) shareImages(copy,signature,kind,name,doc,fmt) end}
+        return
+    end
     local ok,err=pcall(function()
-        if kind=="CMR" and LOVE_BRIDGE then
+        if kind=="CMR" and LOVE_BRIDGE and format=="pdf" then
             local pdf=K.imagesPDF(items)
             if pdf then
                 LOVE_BRIDGE.shareFile((name or "CMR")..".pdf",pdf,"application/pdf",function(r)
@@ -6241,7 +6281,7 @@ drawAction=function(top,action)
     label(action.title,32,y-30,18,white,true)
     label(os.date("%d.%m.%Y · %H:%M",now),215,y-29,13,muted)
     label(shortenedNote(driverName(),180),32,y-56,13,white)
-    label(action.scan and "PDF" or T("Zdjęcia z podpisem"),32,y-78,11,muted,true)
+    label(action.scan and (LOVE_BRIDGE and "JPG / PDF" or "JPG") or T("Zdjęcia z podpisem"),32,y-78,11,muted,true)
     style.font("HelveticaNeue-Bold")
     style.fontSize(11)
     local fileName=K.docBase(action,now)
@@ -6283,7 +6323,7 @@ drawAction=function(top,action)
         centeredButton(330,footer+90,42,"›",ink,function() batch.page=math.min(count,batch.page+1) end)
     else
         label(action.scan and "Podgląd skanu" or "Podgląd zdjęć",34,low+height/2+4,16,white,true)
-        label(action.scan and "Kilka stron zapiszesz jako jeden PDF." or "Możesz dodać kilka zdjęć.",34,low+height/2-21,13,muted)
+        label(action.scan and (LOVE_BRIDGE and "Kilka stron wyślesz jako JPG albo jeden PDF." or "Możesz zeskanować kilka stron.") or "Możesz dodać kilka zdjęć.",34,low+height/2-21,13,muted)
     end
     if batch.error or batch.saved then label(batch.error or batch.saved,19,footer+59,12,white,true)
     elseif count>0 then label(TF(action.scan and "Strona %d z %d" or "Zdjęcie %d z %d",batch.page,count),18,footer+58,13,white,true) end
@@ -6361,7 +6401,7 @@ end -- Aparat i archiwum
 function K.drawSend(top)
     if K.sendKind then drawAction(top,actions[K.sendKind]) return end
     local colors={CMR=blue,loading=yellow,unloading=credit}
-    local notes={CMR="Skaner, jeden plik PDF",loading="Zdjęcia z podpisem",unloading="Zdjęcia z podpisem"}
+    local notes={CMR=LOVE_BRIDGE and "Skaner, JPG lub PDF" or "Skaner, zdjęcia JPG",loading="Zdjęcia z podpisem",unloading="Zdjęcia z podpisem"}
     for i,kind in ipairs(K.sendOrder) do
         local a=actions[kind]
         local y=top-56-i*84
@@ -6455,7 +6495,7 @@ function K.drawDivider(split)
 end
 function K.drawQuick(split)
     local footer=math.max(20,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
-    local tiles={{"CMR","SKAN CMR","Skaner, jeden plik PDF",blue,white},
+    local tiles={{"CMR","SKAN CMR",LOVE_BRIDGE and "Skaner, JPG lub PDF" or "Skaner, zdjęcia JPG",blue,white},
         {"loading","FOTKA ZAŁADUNEK","Zdjęcia z podpisem",yellow,ink},
         {"unloading","FOTKA ROZŁADUNEK","Zdjęcia z podpisem",credit,ink}}
     local gap=12
@@ -9456,6 +9496,7 @@ function draw()
     if K.firmAsk then K.drawFirmAsk(top) end
     if K.aboutOpen then K.drawAbout(top) end
     if K.empTrialAsk then K.drawEmpTrialAsk(top) end
+    if K.cmrAsk then K.drawCmrAsk(top) end
     if profile.helloPending and (screen=="Pulpit" or screen=="Pulpit firmy") and not welcome then K.drawHello(top) end
     if K.toast then
         K.toast.at=K.toast.at or os.time()
