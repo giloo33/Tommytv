@@ -887,3 +887,8 @@ Zasada: najpierw test na iPadzie (Codea), dopiero po akceptacji przenosimy na An
 - Wybór godziny pauzy: −/+ zmienia o 1 (minuty też, wcześniej co 5); dotknięcie liczby → wpisanie z klawiatury.
 - Do decyzji: przełącznik w Profilu „Jeżdżę w transporcie międzynarodowym” (bez niego 2 skrócone pod rząd = „niedozwolone”).
 - Do sprawdzenia przed premierą: interpretacja terminu oddania przy 2 skróconych (ITD / kadry).
+
+## BW. Termin oddania – jaśniejszy dopisek (19.12.2026) – czeka na „wprowadź”
+- Zamiast „termin Nd 20.12, 23:59” pisać pod „Zacznij oddawać najpóźniej: So 19.12, 20:59”:
+  „by skończyć w terminie: Nd 20.12, 23:59”.
+- Wszędzie: okno ostrzeżenia przy starcie, okno pauzy, karta pod kalendarzem pauz, ekran Pauzy tygodniowe.
