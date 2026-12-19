@@ -892,3 +892,10 @@ Zasada: najpierw test na iPadzie (Codea), dopiero po akceptacji przenosimy na An
 - Zamiast „termin Nd 20.12, 23:59” pisać pod „Zacznij oddawać najpóźniej: So 19.12, 20:59”:
   „by skończyć w terminie: Nd 20.12, 23:59”.
 - Wszędzie: okno ostrzeżenia przy starcie, okno pauzy, karta pod kalendarzem pauz, ekran Pauzy tygodniowe.
+
+## BX. Dwie skrócone pod rząd – start bloku (19.12.2026) – propozycja, czeka na decyzję
+- Art. 8(6) 561/2006 (po 2020/1054): oddanie za dwie skrócone ma POPRZEDZAĆ następną pauzę tygodniową,
+  a ta musi być regularna (45 h). Następna pauza tygodniowa: najpóźniej 144 h po końcu drugiej skróconej.
+- Przykład: 27 h (zaległe 18 h) + 30 h kończona Pt 18:00 (zaległe 15 h) → blok 33 h + 45 h = 78 h bez przerwy.
+- Teraz aplikacja: start bloku najpóźniej Cz 18:00 (koniec + 144 h).
+- Propozycja (ostrożnie): oddanie przed pauzą tygodniową → start najpóźniej Cz 18:00 − 33 h = Śr 09:00.
