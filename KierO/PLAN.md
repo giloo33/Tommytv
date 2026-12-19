@@ -1011,4 +1011,8 @@ Nie wchodzi: BN (zabezpieczenie przed kopiowaniem), BP (CMR JPG/PDF) – nie zro
    Wpisy w innej walucie nie mieszają się z główną kwotą. W oknie rozliczenia pod „Do wypłaty”: kreska,
    potem osobny blok na każdą obcą walutę (bonusy, koszty, potrącenia, mała apla „Razem =”), do 3 bloków.
    To samo na paragonach (ekran, PDF).
+7. Kafelek Zarobione na pulpicie przewijany w lewo/prawo (kropki-strony pod spodem):
+   strona 1 – waluta użytkownika (do wypłaty / zarobione / dni × stawka),
+   następne – po jednej na każdą obcą walutę z wpisami (EUR, GBP, CHF),
+   ostatnia – „Podsumowanie moje”: ogół, także to, co poza rozliczeniem.
 Do ustalenia: patrz pytania w rozmowie z 19.12.
