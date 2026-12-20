@@ -1162,3 +1162,8 @@ DO WYPŁATY = blok 2 + blok 3, pod spodem kwoty obcych walut. Ukryte/puste bloki
   Wypłata łączna / Wypłacono / Zostało do wypłaty.
 - Okno „Koniec trasy”: przy ponad 9 pozycjach – zbiorczo („+ Bonusy (4)”), żeby zmieścić przyciski.
 - Podsumowanie okresu (Podsumowanie) – bez zmian.
+
+## CO. Błąd: podstawa włączona w „Edytuj trasę” nie pokazywała się (20.12.2026) – POPRAWIONE w Codea
+- Trasa bez podstawy → Edytuj trasę → Podstawa „Tak” + kwota + dzień → Zapisz: lista miesięcy była pusta.
+- Teraz przy pustej liście miesiące wyliczają się od startu trasy (jak przy starcie z podstawą).
+- Zmiana kwoty podstawy: miesiące ze starą kwotą dostają nową.

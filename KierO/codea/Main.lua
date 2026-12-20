@@ -5574,10 +5574,21 @@ function K.drawTripEdit(x,top,w)
         if trip.cars and trip.cars[1] and trip.cars[1].from==trip.start then trip.cars[1].from=d.start end
         trip.start,trip.finish=d.start,d.finish
         if d.has then
+            local oldBase=trip.base or 0
             trip.base,trip.baseDay=base,day
             trip.baseIn,trip.baseSkip,trip.baseAdd=nil,nil,nil
             if d.months then
-                for _,e in ipairs(d.months) do e.date=K.payDate(e.y,e.m,day) end
+                for _,e in ipairs(d.months) do
+                    e.date=K.payDate(e.y,e.m,day)
+                    -- zmieniona kwota podstawy: miesiące ze starą kwotą dostają nową
+                    if oldBase>0 and e.amount==oldBase then e.amount=base end
+                end
+                -- CO: podstawa włączona dopiero w edycji – miesiące wyliczone od startu trasy.
+                if #d.months==0 then
+                    trip.baseMonths,trip.baseNo=nil,nil
+                    local _,l=K.baseLegacy(trip,trip.finish or todayNoon())
+                    d.months=l
+                end
                 trip.baseMonths,trip.baseNo=d.months,nil
             end
         else
