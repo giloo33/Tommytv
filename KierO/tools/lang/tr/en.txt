@@ -980,3 +980,16 @@
 980|− Advance
 981|+ To refund
 982|YOUR COST (INFO)
+983|Add the base to this trip?
+984|Add the next base (next month) in “Edit trip”.
+985|Base added
+986|You can exclude the base from the receipt
+987|in “My Receipt” → Edit.
+988|A second base (next month)
+989|is added in “Edit trip” →
+990|“Add another base”.
+991|+ Add another base
+992|Pick a month and tap “Add”. Tap an amount to change it.
+993|Untick the months not to count:
+994|Turn all on
+995|Turn all off

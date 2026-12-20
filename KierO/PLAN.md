@@ -1168,7 +1168,7 @@ DO WYPŁATY = blok 2 + blok 3, pod spodem kwoty obcych walut. Ukryte/puste bloki
 - Teraz przy pustej liście miesiące wyliczają się od startu trasy (jak przy starcie z podstawą).
 - Zmiana kwoty podstawy: miesiące ze starą kwotą dostają nową.
 
-## CP. Podstawa bez dnia wypłaty (20.12.2026) – PROPOZYCJA, czeka na „wprowadź”
+## CP. Podstawa bez dnia wypłaty (20.12.2026) – WPROWADZONE w Codea
 1. Start trasy: „Masz podstawę miesięczną?” → Tak → kwota → „Dodać podstawę do tej trasy?” Tak/Nie.
    Bez pytania o dzień wypłaty. Podstawa dostaje miesiąc startu trasy („Podstawa (Grudzień)”).
    Następna trasa: aplikacja pamięta ostatnią kwotę i podpowiada ją w polu (można zmienić / „Nie”).

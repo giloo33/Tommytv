@@ -980,3 +980,16 @@
 980|− Zaliczka
 981|+ Do zwrotu
 982|TWÓJ KOSZT (INFO)
+983|Dodać podstawę do tej trasy?
+984|Kolejną podstawę (następny miesiąc) dodasz w „Edytuj trasę”.
+985|Podstawa dodana
+986|Podstawę możesz wyłączyć z rachunku
+987|w „Mój Paragon” → Edytuj.
+988|Drugą podstawę (kolejny miesiąc)
+989|dodasz w „Edytuj trasę” →
+990|„Dodaj kolejną podstawę”.
+991|+ Dodaj kolejną podstawę
+992|Wybierz miesiąc i dotknij „Dodaj”. Kwotę zmienisz, dotykając jej.
+993|Odznacz miesiące, których nie liczyć:
+994|Włącz wszystkie
+995|Wyłącz wszystkie

@@ -980,3 +980,16 @@
 980|− Avansas
 981|+ Grąžintina
 982|TAVO IŠLAIDOS (INFO)
+983|Pridėti bazinį atlyginimą prie šio reiso?
+984|Kitą bazinį (kitas mėnuo) pridėsi „Redaguoti reisą“.
+985|Bazinis pridėtas
+986|Bazinį gali išjungti iš kvito
+987|„Mano kvitas“ → Redaguoti.
+988|Antrą bazinį (kitas mėnuo)
+989|pridėsi „Redaguoti reisą“ →
+990|„Pridėti kitą bazinį“.
+991|+ Pridėti kitą bazinį
+992|Pasirink mėnesį ir paliesk „Pridėti“. Paliesk sumą, kad ją pakeistum.
+993|Atžymėk mėnesius, kurių neskaičiuoti:
+994|Įjungti visus
+995|Išjungti visus

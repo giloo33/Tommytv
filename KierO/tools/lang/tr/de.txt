@@ -980,3 +980,16 @@
 980|− Vorschuss
 981|+ Zu erstatten
 982|DEINE KOSTEN (INFO)
+983|Grundgehalt zu dieser Tour hinzufügen?
+984|Das nächste Grundgehalt (nächster Monat) fügst du in „Tour bearbeiten“ hinzu.
+985|Grundgehalt hinzugefügt
+986|Du kannst das Grundgehalt aus der Abrechnung ausschließen
+987|in „Mein Beleg“ → Bearbeiten.
+988|Ein zweites Grundgehalt (nächster Monat)
+989|fügst du in „Tour bearbeiten“ →
+990|„Weiteres Grundgehalt hinzufügen“ hinzu.
+991|+ Weiteres Grundgehalt
+992|Monat wählen und „Hinzufügen“ tippen. Betrag antippen, um ihn zu ändern.
+993|Monate abwählen, die nicht zählen:
+994|Alle einschalten
+995|Alle ausschalten

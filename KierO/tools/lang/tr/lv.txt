@@ -980,3 +980,16 @@
 980|− Avanss
 981|+ Atmaksājams
 982|TAVAS IZMAKSAS (INFO)
+983|Pievienot pamatalgu šim reisam?
+984|Nākamo pamatalgu (nākamais mēnesis) pievieno sadaļā “Rediģēt reisu”.
+985|Pamatalga pievienota
+986|Pamatalgu vari izslēgt no čeka
+987|sadaļā “Mans čeks” → Rediģēt.
+988|Otro pamatalgu (nākamais mēnesis)
+989|pievieno sadaļā “Rediģēt reisu” →
+990|“Pievienot vēl pamatalgu”.
+991|+ Pievienot vēl pamatalgu
+992|Izvēlies mēnesi un pieskaries “Pievienot”. Pieskaries summai, lai to mainītu.
+993|Noņem atzīmi mēnešiem, ko neskaitīt:
+994|Ieslēgt visus
+995|Izslēgt visus

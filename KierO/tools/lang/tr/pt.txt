@@ -980,3 +980,16 @@
 980|− Adiantamento
 981|+ A reembolsar
 982|O SEU CUSTO (INFO)
+983|Adicionar o salário base a esta viagem?
+984|Adicione a próxima base (mês seguinte) em «Editar viagem».
+985|Base adicionada
+986|Pode excluir a base do recibo
+987|em «O meu recibo» → Editar.
+988|Uma segunda base (mês seguinte)
+989|adiciona-se em «Editar viagem» →
+990|«Adicionar outra base».
+991|+ Adicionar outra base
+992|Escolha um mês e toque em «Adicionar». Toque num valor para o alterar.
+993|Desmarque os meses a não contar:
+994|Ativar todas
+995|Desativar todas

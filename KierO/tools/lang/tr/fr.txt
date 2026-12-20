@@ -980,3 +980,16 @@
 980|− Avance
 981|+ À rembourser
 982|VOTRE COÛT (INFO)
+983|Ajouter le salaire de base à ce trajet ?
+984|Ajoutez le salaire suivant (mois suivant) dans « Modifier le trajet ».
+985|Salaire de base ajouté
+986|Vous pouvez exclure le salaire de base du reçu
+987|dans « Mon reçu » → Modifier.
+988|Un deuxième salaire (mois suivant)
+989|s'ajoute dans « Modifier le trajet » →
+990|« Ajouter un autre salaire ».
+991|+ Ajouter un autre salaire
+992|Choisissez un mois et touchez « Ajouter ». Touchez un montant pour le modifier.
+993|Décochez les mois à ne pas compter :
+994|Tout activer
+995|Tout désactiver

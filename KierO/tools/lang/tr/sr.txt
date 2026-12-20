@@ -980,3 +980,16 @@
 980|− Akontacija
 981|+ Za povraćaj
 982|TVOJ TROŠAK (INFO)
+983|Dodati osnovnu platu ovoj turi?
+984|Sledeću osnovnu platu (sledeći mesec) dodaješ u „Izmeni turu”.
+985|Osnovna plata dodata
+986|Osnovnu platu možeš isključiti iz računa
+987|u „Moj račun” → Izmeni.
+988|Drugu osnovnu platu (sledeći mesec)
+989|dodaješ u „Izmeni turu” →
+990|„Dodaj još jednu osnovnu platu”.
+991|+ Dodaj još jednu osnovnu platu
+992|Izaberi mesec i dodirni „Dodaj”. Dodirni iznos da ga promeniš.
+993|Odčekiraj mesece koje ne računaš:
+994|Uključi sve
+995|Isključi sve

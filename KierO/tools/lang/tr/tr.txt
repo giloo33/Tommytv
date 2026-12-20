@@ -980,3 +980,16 @@
 980|− Avans
 981|+ İade edilecek
 982|SENİN MASRAFIN (BİLGİ)
+983|Temel maaş bu sefere eklensin mi?
+984|Sonraki temel maaşı (sonraki ay) “Seferi düzenle” bölümünden eklersin.
+985|Temel maaş eklendi
+986|Temel maaşı fişten çıkarabilirsin
+987|“Benim fişim” → Düzenle.
+988|İkinci temel maaşı (sonraki ay)
+989|“Seferi düzenle” →
+990|“Başka temel maaş ekle” ile eklersin.
+991|+ Başka temel maaş ekle
+992|Ay seç ve “Ekle”ye dokun. Tutarı değiştirmek için dokun.
+993|Sayılmayacak ayların işaretini kaldır:
+994|Tümünü aç
+995|Tümünü kapat

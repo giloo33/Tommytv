@@ -980,3 +980,16 @@
 980|− Avans
 981|+ De rambursat
 982|COSTUL TĂU (INFO)
+983|Adaugi salariul de bază la această cursă?
+984|Următorul salariu de bază (luna următoare) îl adaugi în „Editează cursa”.
+985|Salariu de bază adăugat
+986|Poți exclude salariul de bază din chitanță
+987|în „Chitanța mea” → Editează.
+988|Al doilea salariu (luna următoare)
+989|o adaugi în „Editează cursa” →
+990|„Adaugă alt salariu de bază”.
+991|+ Adaugă alt salariu de bază
+992|Alege luna și atinge „Adaugă”. Atinge suma pentru a o schimba.
+993|Debifează lunile care nu se numără:
+994|Activează toate
+995|Dezactivează toate

@@ -494,11 +494,9 @@ function K.tripBase(trip,untilDate)
         end
     end
     if trip.baseMonths then
-        local last=math.min(untilDate,trip.finish or untilDate)
+        -- CP: każda podstawa z listy liczy się od razu (bez dnia wypłaty).
         local list,total={},0
-        for _,e in ipairs(trip.baseMonths) do
-            if e.date<=last then list[#list+1]=e total=total+e.amount end
-        end
+        for _,e in ipairs(trip.baseMonths) do list[#list+1]=e total=total+e.amount end
         return total,list
     end
     return K.baseLegacy(trip,untilDate)
@@ -1472,12 +1470,10 @@ local function activateTrip(ongoing)
     if tripDraft.hasBase then
         local base=parseRate(tripDraft.base or "")
         if not base or base==0 then flowError="Wpisz kwotę podstawy." tripDraft.baseDone=nil tripDraft.field="base" return end
-        local day=tonumber(tripDraft.baseDay or "")
-        if not day or day<1 or day>31 then flowError="Wpisz dzień wypłaty podstawy (1–31)." tripDraft.baseDone=nil tripDraft.field="baseDay" return end
-        trip.base,trip.baseDay=base,day
-        if not K.isEmployer() then
-            if tripDraft.baseAdd==false then trip.baseNo=true else trip.baseAdd=true end
-        end
+        -- CP: bez dnia wypłaty – podstawa za miesiąc startu (albo pusta lista przy „Nie”).
+        trip.base=base
+        local t=os.date("*t",trip.start)
+        trip.baseMonths=tripDraft.baseAdd==false and {} or {{y=t.year,m=t.month,amount=base}}
     end
     if tripDraft.car then
         trip.cars={{reg=tripDraft.car,from=trip.start}}
@@ -1540,7 +1536,7 @@ local function drawOngoing(x,top,w)
     label(T("Stawka dzienna").." · "..money(trip.rate),x+12,top-111,13,white,true)
     label(T("Pierwszy dzień").." · "..money(trip.firstRate),x+12,top-136,13,white,true)
     if (trip.base or 0)>0 then
-        local t=T("Podstawa miesięczna").." · "..money(trip.base).." · "..TF("Wypłata %s.",tostring(trip.baseDay or 1))
+        local t=T("Podstawa miesięczna").." · "..money(trip.base)
         fitLabel(t,x+12,top-158,13,white,true,w-24)
     end
     local conflict=startConflict(trip.start)
@@ -1586,16 +1582,11 @@ function K.drawBaseStart(x,top,w)
         if activeTrip and (activeTrip.base or 0)>0 then last=activeTrip end
         d.hasBase=last~=nil
         d.base=last and K.rawCents(last.base) or ""
-        d.baseDay=last and last.baseDay and tostring(last.baseDay) or ""
-        d.baseAdd=not (last and last.baseNo)
+        d.baseAdd=true
     end
     if d.field=="base" then
         K.keypadView(x,top,w,T("Podstawa miesięczna"),d.base,d.base=="" and K.basePrompt() or moneyInput(d.base),
-            function(v) d.base=v end,function() d.field=nil if d.baseDay=="" then d.field="baseDay" end end)
-        return
-    elseif d.field=="baseDay" then
-        K.keypadView(x,top,w,T("Dzień wypłaty podstawy (1–31)"),d.baseDay,K.dayShown(d.baseDay),
-            function(v) d.baseDay=v end,function() d.field=nil end,true)
+            function(v) d.base=v end,function() d.field=nil end)
         return
     end
     local half=(w-28)/2
@@ -1604,21 +1595,18 @@ function K.drawBaseStart(x,top,w)
     label("Masz podstawę miesięczną?",x+12,top-100,14,white,true)
     button(x+10,top-148,half,40,"Tak",d.hasBase and blue or card,function()
         d.hasBase,flowError=true,nil
-        if d.base=="" then d.field="base" elseif d.baseDay=="" then d.field="baseDay" end
+        if d.base=="" then d.field="base" end
     end)
     button(x+18+half,top-148,half,40,"Nie",not d.hasBase and blue or card,function() d.hasBase,flowError=false,nil end)
     if d.hasBase then
         label("Kwota podstawy",x+12,top-172,12,muted,true)
         button(x+10,top-214,w-20,38,d.base=="" and K.basePrompt() or moneyInput(d.base),card,function() d.field="base" end)
-        label("Dzień wypłaty",x+12,top-236,12,muted,true)
-        button(x+10,top-278,w-20,38,K.dayShown(d.baseDay),card,function() d.field="baseDay" end)
-        if not K.isEmployer() then
-            fitLabel("Dodać podstawę do zarobków z tej trasy?",x+12,top-302,13,white,true,w-24)
-            button(x+10,top-346,half,38,"Tak",d.baseAdd and blue or card,function() d.baseAdd=true end)
-            button(x+18+half,top-346,half,38,"Nie",not d.baseAdd and blue or card,function() d.baseAdd=false end)
-            if d.baseAdd then
-                fitLabel("Doliczy się w dniu wypłaty – o każdą kolejną aplikacja zapyta.",x+12,top-370,11,muted,true,w-24)
-            end
+        fitLabel("Dodać podstawę do tej trasy?",x+12,top-238,13,white,true,w-24)
+        button(x+10,top-282,half,38,"Tak",d.baseAdd and blue or card,function() d.baseAdd=true end)
+        button(x+18+half,top-282,half,38,"Nie",not d.baseAdd and blue or card,function() d.baseAdd=false end)
+        if d.baseAdd then
+            fitLabel(T("Podstawa").." ("..T(months[os.date("*t",d.selected).month])..")",x+12,top-306,13,lime,true,w-24)
+            fitLabel("Kolejną podstawę (następny miesiąc) dodasz w „Edytuj trasę”.",x+12,top-326,11,muted,true,w-24)
         end
     end
     if flowError then fitLabel(flowError,x+10,top-420,10,orange,true,w-20) end
@@ -1630,8 +1618,6 @@ function K.drawBaseStart(x,top,w)
         if d.hasBase then
             local base=parseRate(d.base or "")
             if not base or base==0 then flowError="Wpisz kwotę podstawy." return end
-            local day=tonumber(d.baseDay or "")
-            if not day or day<1 or day>31 then flowError="Wpisz dzień wypłaty podstawy (1–31)." return end
         end
         d.baseDone,d.field,flowError=true,nil,nil
     end)
@@ -1667,7 +1653,8 @@ function K.baseAskChain(nxt)
     if not t or K.isEmployer() then nxt() return end
     K.tripBase(t,todayNoon())
     K.baseMigrate(t)
-    local y,m,pay=K.basePending(t,todayNoon())
+    -- CP: bez pytań o kolejne podstawy – kolejną dodaje się w „Edytuj trasę”.
+    local y,m,pay
     if not y then persistTrips() nxt() return end
     K.baseQ={trip=t,y=y,m=m,pay=pay,raw=K.rawCents(t.base),next=function() K.baseAskChain(nxt) end}
     flow,flowError="baseAsk",nil
@@ -5106,7 +5093,13 @@ function K.myCopy(trip)
         c[key]=l
     end
     if h.bonuses then c.bonus=0 end
-    if h.base then c.baseNo=true end
+    if h.base then c.baseNo=true
+    elseif h.baseMonths and next(h.baseMonths) then
+        local _,l=K.tripBase(trip,todayNoon())
+        local f={}
+        for _,e in ipairs(l) do if not h.baseMonths[K.monthKey(e.y,e.m)] then f[#f+1]=e end end
+        c.baseMonths,c.baseAdd=f,nil
+    end
     if h.daily then c.rate,c.firstRate=0,0 if c.lastRate then c.lastRate=0 end end
     for _,line in ipairs(my.lines) do
         c[line.key]=c[line.key] or {}
@@ -5247,6 +5240,9 @@ function K.openMyEdit()
     local my=K.myData(activeTrip)
     local hide,lines={},{}
     for k,v in pairs(my.hide) do hide[k]=v end
+    local bm={}
+    for k,v in pairs(my.hide.baseMonths or {}) do bm[k]=v end
+    hide.baseMonths=bm
     for i,l in ipairs(my.lines) do lines[i]=l end
     K.myEd={hide=hide,lines=lines}
     flow,flowError="myEdit",nil
@@ -5255,6 +5251,42 @@ function K.drawMyEdit(x,top,w)
     local d=K.myEd
     if not d then flow=nil return end
     if d.line then K.drawMyLine(x,top,w) return end
+    -- CP: podstawy – każdy miesiąc osobno.
+    local _,bl=K.tripBase(activeTrip,todayNoon())
+    if d.baseList then
+        label("Podstawa",x+12,top-37,20,white,true)
+        fitLabel("Odznacz miesiące, których nie liczyć:",x+12,top-62,12,muted,true,w-24)
+        for i,e in ipairs(bl) do
+            if i>7 then break end
+            local key=K.monthKey(e.y,e.m)
+            local on=not d.hide.base and not d.hide.baseMonths[key]
+            local by=top-108-(i-1)*44
+            button(x+10,by,w-20,38,"",on and card or ink,function()
+                if d.hide.base then
+                    -- z „wszystkie wyłączone” → włącz tylko ten
+                    d.hide.base=nil
+                    for _,o in ipairs(bl) do d.hide.baseMonths[K.monthKey(o.y,o.m)]=true end
+                    d.hide.baseMonths[key]=nil
+                else d.hide.baseMonths[key]=on or nil end
+            end)
+            K.checkCircle(x+28,by+19,on)
+            fitLabel(T(months[e.m]).." "..e.y,x+46,by+12,14,on and white or muted,true,w-170)
+            style.font("HelveticaNeue-Bold") style.fontSize(14)
+            local v=money(e.amount)
+            label(v,x+w-24-textSize(v),by+12,14,on and white or muted,true)
+        end
+        local allOff=d.hide.base
+        if not allOff then
+            allOff=true
+            for _,e in ipairs(bl) do if not d.hide.baseMonths[K.monthKey(e.y,e.m)] then allOff=false end end
+        end
+        button(x+10,top-430,w-20,40,allOff and "Włącz wszystkie" or "Wyłącz wszystkie",settingsShade,function()
+            d.hide.baseMonths={}
+            d.hide.base=not allOff or nil
+        end)
+        button(x+10,top-481,w-20,42,"OK",blue,function() d.baseList=nil end)
+        return
+    end
     label("Mój Paragon",x+12,top-37,20,white,true)
     fitLabel("Odznacz, czego nie liczyć:",x+12,top-62,12,muted,true,w-24)
     local items={}
@@ -5265,9 +5297,16 @@ function K.drawMyEdit(x,top,w)
         local col,row=(i-1)%2,math.floor((i-1)/2)
         local bx,by=x+10+col*(half+8),top-108-row*44
         local on=not d.hide[it[1]]
-        button(bx,by,half,38,"",on and card or ink,function() d.hide[it[1]]=on or nil end)
+        local isBase=it[1]=="base" and #bl>1
+        local part=false
+        if isBase and on then
+            for _,e in ipairs(bl) do if d.hide.baseMonths[K.monthKey(e.y,e.m)] then part=true end end
+        end
+        button(bx,by,half,38,"",on and card or ink,function()
+            if isBase then d.baseList=true else d.hide[it[1]]=on or nil end
+        end)
         K.checkCircle(bx+18,by+19,on)
-        fitLabel(it[2],bx+36,by+12,14,on and white or muted,true,half-44)
+        fitLabel(isBase and T(it[2])..(part and " ½" or "").." ›" or it[2],bx+36,by+12,14,on and white or muted,true,half-44)
     end
     local y=top-108-math.ceil(#items/2)*44
     label("Własne linijki",x+12,y+14,12,muted,true)
@@ -5395,17 +5434,15 @@ end
 function K.openTripEdit(trip)
     local t=os.date("*t",trip.start)
     K.tripEd={trip=trip,rate=rawCents(trip.rate),full=(trip.firstRate or trip.rate)==trip.rate,
-        first=rawCents(trip.firstRate or trip.rate),has=(trip.base or 0)>0,base=rawCents(trip.base),
-        day=trip.baseDay and tostring(trip.baseDay) or "",
+        first=rawCents(trip.firstRate or trip.rate),base=rawCents(trip.base),
         start=trip.start,finish=trip.finish,cal={year=t.year,month=t.month}}
-    -- CI: lista podstaw (kierowca) – kopia do edycji.
-    if not K.isEmployer() then
-        K.baseMigrate(trip)
-        K.tripBase(trip,todayNoon())
-        local ms={}
-        for _,e in ipairs(trip.baseMonths or {}) do ms[#ms+1]={y=e.y,m=e.m,amount=e.amount,date=e.date} end
-        K.tripEd.months=ms
-    end
+    -- CI/CP: lista podstaw – kopia do edycji.
+    K.baseMigrate(trip)
+    local _,l=K.tripBase(trip,trip.finish or todayNoon())
+    local ms={}
+    for _,e in ipairs(l) do ms[#ms+1]={y=e.y,m=e.m,amount=e.amount} end
+    K.tripEd.months=ms
+    K.tripEd.has=#ms>0
     menu=false
     flow,flowError="tripEdit",nil
 end
@@ -5428,11 +5465,36 @@ function K.tripEditProblem(d,trip)
         end
     end
 end
+-- CP: pierwsza podstawa w edycji – miesiąc startu trasy + okno z informacją.
+function K.monthsSum(l) local t=0 for _,e in ipairs(l) do t=t+e.amount end return t end
+function K.editFirstBase(d)
+    if #d.months>0 then return end
+    local a=parseRate(d.base)
+    if not a or a==0 then return end
+    local t=os.date("*t",d.start)
+    d.months[1]={y=t.year,m=t.month,amount=a}
+    d.info=true
+end
 function K.drawTripEdit(x,top,w)
     local d=K.tripEd
     if not d then flow=nil return end
     local trip=d.trip
     local half=(w-28)/2
+    if d.info then
+        local e=d.months[1]
+        label("Podstawa dodana",x+12,top-40,20,white,true)
+        box(x+10,top-128,w-20,72,card,10)
+        fitLabel(T(months[e.m]).." "..e.y,x+24,top-80,14,muted,true,w-48)
+        fitLabel(money(e.amount),x+24,top-116,24,K.gold,true,w-48)
+        local y=top-168
+        for i,t in ipairs({"Podstawę możesz wyłączyć z rachunku","w „Mój Paragon” → Edytuj.","",
+            "Drugą podstawę (kolejny miesiąc)","dodasz w „Edytuj trasę” →","„Dodaj kolejną podstawę”."}) do
+            if t~="" then fitLabel(t,x+14,y,14,(i==2 or i==6) and lime or white,true,w-28) end
+            y=y-22
+        end
+        button(x+10,top-481,w-20,42,"OK",blue,function() d.info=nil end)
+        return
+    end
     if d.field=="start" or d.field=="finish" then
         local c=d.cal
         c.selected=d[d.field]
@@ -5458,6 +5520,7 @@ function K.drawTripEdit(x,top,w)
     end
     if d.field=="months" then
         label("Podstawy w trasie",x+12,top-37,20,white,true)
+        fitLabel("Wybierz miesiąc i dotknij „Dodaj”. Kwotę zmienisz, dotykając jej.",x+12,top-60,11,muted,true,w-24)
         local ms=d.months
         if #ms==0 then label("Brak podstaw w tej trasie.",x+12,top-80,13,muted,true) end
         for i=1,math.min(#ms,6) do
@@ -5482,7 +5545,7 @@ function K.drawTripEdit(x,top,w)
         button(x+170,ay,40,38,"›",card,function() d.addM=d.addM+1 if d.addM>12 then d.addM,d.addY=1,d.addY+1 end end)
         button(x+218,ay,w-228,38,"Dodaj",blue,function()
             for _,e in ipairs(ms) do if e.y==d.addY and e.m==d.addM then flowError="Ten miesiąc już jest." return end end
-            local a=parseRate(d.base) or trip.base or 0
+            local a=(ms[#ms] and ms[#ms].amount) or parseRate(d.base) or trip.base or 0
             if a==0 then flowError="Wpisz kwotę podstawy." return end
             ms[#ms+1]={y=d.addY,m=d.addM,amount=a}
             table.sort(ms,function(a1,b1) return a1.y*12+a1.m<b1.y*12+b1.m end)
@@ -5494,12 +5557,11 @@ function K.drawTripEdit(x,top,w)
     end
     if d.field then
         local f=d.field
-        local isDay=f=="day"
-        local titles={rate="Stawka dzienna",first="Pierwsza dniówka",base="Podstawa miesięczna",day="Dzień wypłaty podstawy (1–31)"}
+        local isDay=false
+        local titles={rate="Stawka dzienna",first="Pierwsza dniówka",base="Podstawa miesięczna"}
         label(titles[f],x+12,top-141,13,white,true)
         local v
-        if isDay then v=d.day~="" and TF("%s. dnia miesiąca",d.day) or ""
-        elseif f=="base" then v=d.base~="" and moneyInput(d.base) or K.basePrompt()
+        if f=="base" then v=d.base~="" and moneyInput(d.base) or K.basePrompt()
         else v=d[f]~="" and moneyInput(d[f]) or T("Wpisz kwotę") end
         button(x+10,top-187,w-20,39,v,blue,function() d[f]="" end)
         drawAmountKeys(x,top,w,d[f],function(raw)
@@ -5514,7 +5576,7 @@ function K.drawTripEdit(x,top,w)
         if flowError then fitLabel(flowError,x+10,top-428,10,orange,true,w-20) end
         button(x+10,top-481,w-20,42,"OK",blue,function()
             d.field=nil
-            if f=="base" and d.day=="" then d.field="day" end
+            if f=="base" then K.editFirstBase(d) end
         end)
         return
     end
@@ -5537,22 +5599,25 @@ function K.drawTripEdit(x,top,w)
     label("Podstawa miesięczna",x+12,top-236,12,muted,true)
     button(x+10,top-278,half,38,"Tak",d.has and blue or card,function()
         d.has=true
-        if d.base=="" then d.field="base" elseif d.day=="" then d.field="day" end
+        if d.base=="" then d.field="base" else K.editFirstBase(d) end
     end)
     button(x+18+half,top-278,half,38,"Nie",not d.has and blue or card,function() d.has=false end)
     if d.has then
-        button(x+10,top-322,half,38,d.base=="" and "Kwota podstawy" or moneyInput(d.base),card,function() d.field="base" end)
-        button(x+18+half,top-322,half,38,d.day=="" and "Dzień wypłaty" or TF("Wypłata %s.",d.day),card,function() d.field="day" end)
-        if d.months then
-            local names={}
-            for _,e in ipairs(d.months) do names[#names+1]=T(months[e.m]) end
-            label("Podstawy w trasie",x+12,top-344,12,muted,true)
-            button(x+10,top-386,w-20,38,#names>0 and table.concat(names,", ").." ›" or T("Brak – dodaj").." ›",card,function()
-                d.field,d.addY,flowError="months",nil,nil
-            end)
-        end
+        -- CP: lista podstaw (miesiące) + „Dodaj kolejną podstawę”.
+        local names={}
+        for _,e in ipairs(d.months) do names[#names+1]=T(months[e.m]) end
+        button(x+10,top-322,w-20,38,#names>0 and table.concat(names,", ").." · "..money(K.monthsSum(d.months)).." ›" or T("Brak – dodaj").." ›",card,function()
+            d.field,d.addY,flowError="months",nil,nil
+        end)
+        button(x+10,top-366,w-20,38,"+ Dodaj kolejną podstawę",green,function()
+            if #d.months==0 then
+                if d.base=="" then d.field="base" else K.editFirstBase(d) end
+                return
+            end
+            d.field,d.addY,flowError="months",nil,nil
+        end)
     end
-    if flowError then fitLabel(flowError,x+10,top-418,10,orange,true,w-20) end
+    if flowError then fitLabel(flowError,x+10,top-400,10,orange,true,w-20) end
     button(x+10,top-481,76,42,"Anuluj",card,function() flow,K.tripEd,flowError=nil,nil,nil end)
     button(x+96,top-481,w-106,42,"Zapisz",blue,function()
         local rate=parseRate(d.rate)
@@ -5560,12 +5625,11 @@ function K.drawTripEdit(x,top,w)
         if rate>K.rateLimit and d.rateOk~=rate then d.rateOk=rate flowError=K.rateWarn() return end
         local first=d.full and rate or parseRate(d.first)
         if not first or first>rate then flowError="Pierwsza dniówka: od 0 do pełnej stawki." return end
-        local base,day
+        local base
         if d.has then
             base=parseRate(d.base)
+            if #d.months>0 then base=base or d.months[1].amount end
             if not base or base==0 then flowError="Wpisz kwotę podstawy." d.field="base" return end
-            day=tonumber(d.day)
-            if not day or day<1 or day>31 then flowError="Wpisz dzień wypłaty podstawy (1–31)." d.field="day" return end
         end
         local problem=K.tripEditProblem(d,trip)
         if problem then flowError=problem return end
@@ -5574,26 +5638,14 @@ function K.drawTripEdit(x,top,w)
         if trip.cars and trip.cars[1] and trip.cars[1].from==trip.start then trip.cars[1].from=d.start end
         trip.start,trip.finish=d.start,d.finish
         if d.has then
-            local oldBase=trip.base or 0
-            trip.base,trip.baseDay=base,day
-            trip.baseIn,trip.baseSkip,trip.baseAdd=nil,nil,nil
-            if d.months then
-                for _,e in ipairs(d.months) do
-                    e.date=K.payDate(e.y,e.m,day)
-                    -- zmieniona kwota podstawy: miesiące ze starą kwotą dostają nową
-                    if oldBase>0 and e.amount==oldBase then e.amount=base end
-                end
-                -- CO: podstawa włączona dopiero w edycji – miesiące wyliczone od startu trasy.
-                if #d.months==0 then
-                    trip.baseMonths,trip.baseNo=nil,nil
-                    local _,l=K.baseLegacy(trip,trip.finish or todayNoon())
-                    d.months=l
-                end
-                trip.baseMonths,trip.baseNo=d.months,nil
-            end
+            -- CP: podstawy to lista miesięcy (bez dnia wypłaty).
+            if #d.months==0 then local t=os.date("*t",d.start) d.months[1]={y=t.year,m=t.month,amount=base} end
+            trip.base,trip.baseDay=base,nil
+            trip.baseIn,trip.baseSkip,trip.baseAdd,trip.baseNo,trip.baseAsked=nil,nil,nil,nil,nil
+            trip.baseMonths=d.months
         else
-            trip.base,trip.baseDay,trip.baseIn,trip.baseSkip=nil,nil,nil,nil
-            trip.baseMonths,trip.baseNo,trip.baseAdd,trip.baseAsked=nil,nil,nil,nil
+            trip.baseDay,trip.baseIn,trip.baseSkip,trip.baseAdd,trip.baseNo,trip.baseAsked=nil,nil,nil,nil,nil,nil
+            trip.baseMonths={}
         end
         table.sort(tripHistory,function(a,b) return a.start<b.start end)
         persistTrips()
