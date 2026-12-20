@@ -965,3 +965,6 @@
 965|se scade din bon
 966|+ Adaugă rând
 967|Introdu ziua (1–31)
+968|De rambursat
+969|%d × %s =
+970|1 × %s + %d × %s =

@@ -965,3 +965,6 @@
 965|si sottrae dalla ricevuta
 966|+ Aggiungi riga
 967|Inserisci il giorno (1–31)
+968|Da rimborsare
+969|%d × %s =
+970|1 × %s + %d × %s =

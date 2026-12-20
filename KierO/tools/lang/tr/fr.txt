@@ -965,3 +965,6 @@
 965|retiré du reçu
 966|+ Ajouter une ligne
 967|Saisir le jour (1–31)
+968|À rembourser
+969|%d × %s =
+970|1 × %s + %d × %s =

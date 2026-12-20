@@ -965,3 +965,6 @@
 965|subtrai do recibo
 966|+ Adicionar linha
 967|Insira o dia (1–31)
+968|A reembolsar
+969|%d × %s =
+970|1 × %s + %d × %s =

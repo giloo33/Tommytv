@@ -965,3 +965,6 @@
 965|subtracted from my receipt
 966|+ Add line
 967|Enter day (1–31)
+968|Refund
+969|%d × %s =
+970|1 × %s + %d × %s =

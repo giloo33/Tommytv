@@ -1125,7 +1125,7 @@ Odpowiedzi 20.12 (CI):
 5. Mój Paragon tylko dla trwającej trasy. Historia tras bez zmian.
 6. Pracodawca: tylko kalendarz + Zarobione (bez Mojego Paragonu).
 
-## CK. Uwagi 20.12 – ZAPISANE, NIE ROBIĆ do „wprowadź”
+## CK. Uwagi 20.12 – WPROWADZONE w Codea
 1. Mój Paragon → „+ Dodaj linijkę”: kolejność opis (np. Internet) → kwota (+waluta) → „Czyje to pieniądze?”
    tylko 2 opcje jak w „Dodatkowe koszty”: „Koszt do zwrotu · firma oddaje” (+) i „Potrącenie · firma odejmuje od pensji” (−).
    „Twój koszt · nikt nie oddaje” – usunięty w Moim Paragonie.

@@ -965,3 +965,6 @@
 965|atņemu no kvīts
 966|+ Pievienot rindu
 967|Ievadiet dienu (1–31)
+968|Atmaksāt
+969|%d × %s =
+970|1 × %s + %d × %s =

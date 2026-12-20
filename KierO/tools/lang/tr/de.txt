@@ -965,3 +965,6 @@
 965|vom Beleg abziehen
 966|+ Zeile hinzufügen
 967|Tag eingeben (1–31)
+968|Erstattung
+969|%d × %s =
+970|1 × %s + %d × %s =

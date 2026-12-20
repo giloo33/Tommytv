@@ -972,6 +972,9 @@ TR.en = {
     ["odejmuję od paragonu"] = "subtracted from my receipt",
     ["+ Dodaj linijkę"] = "+ Add line",
     ["Wpisz dzień (1–31)"] = "Enter day (1–31)",
+    ["Do zwrotu"] = "Refund",
+    ["%d × %s ="] = "%d × %s =",
+    ["1 × %s + %d × %s ="] = "1 × %s + %d × %s =",
 }
 
 -- ===== de =====
@@ -1943,6 +1946,9 @@ TR.de = {
     ["odejmuję od paragonu"] = "vom Beleg abziehen",
     ["+ Dodaj linijkę"] = "+ Zeile hinzufügen",
     ["Wpisz dzień (1–31)"] = "Tag eingeben (1–31)",
+    ["Do zwrotu"] = "Erstattung",
+    ["%d × %s ="] = "%d × %s =",
+    ["1 × %s + %d × %s ="] = "1 × %s + %d × %s =",
 }
 
 -- ===== fr =====
@@ -2914,6 +2920,9 @@ TR.fr = {
     ["odejmuję od paragonu"] = "retiré du reçu",
     ["+ Dodaj linijkę"] = "+ Ajouter une ligne",
     ["Wpisz dzień (1–31)"] = "Saisir le jour (1–31)",
+    ["Do zwrotu"] = "À rembourser",
+    ["%d × %s ="] = "%d × %s =",
+    ["1 × %s + %d × %s ="] = "1 × %s + %d × %s =",
 }
 
 -- ===== es =====
@@ -3885,6 +3894,9 @@ TR.es = {
     ["odejmuję od paragonu"] = "se resta del recibo",
     ["+ Dodaj linijkę"] = "+ Añadir línea",
     ["Wpisz dzień (1–31)"] = "Introduce el día (1–31)",
+    ["Do zwrotu"] = "A reembolsar",
+    ["%d × %s ="] = "%d × %s =",
+    ["1 × %s + %d × %s ="] = "1 × %s + %d × %s =",
 }
 
 -- ===== pt =====
@@ -4856,6 +4868,9 @@ TR.pt = {
     ["odejmuję od paragonu"] = "subtrai do recibo",
     ["+ Dodaj linijkę"] = "+ Adicionar linha",
     ["Wpisz dzień (1–31)"] = "Insira o dia (1–31)",
+    ["Do zwrotu"] = "A reembolsar",
+    ["%d × %s ="] = "%d × %s =",
+    ["1 × %s + %d × %s ="] = "1 × %s + %d × %s =",
 }
 
 -- ===== it =====
@@ -5827,6 +5842,9 @@ TR.it = {
     ["odejmuję od paragonu"] = "si sottrae dalla ricevuta",
     ["+ Dodaj linijkę"] = "+ Aggiungi riga",
     ["Wpisz dzień (1–31)"] = "Inserisci il giorno (1–31)",
+    ["Do zwrotu"] = "Da rimborsare",
+    ["%d × %s ="] = "%d × %s =",
+    ["1 × %s + %d × %s ="] = "1 × %s + %d × %s =",
 }
 
 -- ===== ro =====
@@ -6798,6 +6816,9 @@ TR.ro = {
     ["odejmuję od paragonu"] = "se scade din bon",
     ["+ Dodaj linijkę"] = "+ Adaugă rând",
     ["Wpisz dzień (1–31)"] = "Introdu ziua (1–31)",
+    ["Do zwrotu"] = "De rambursat",
+    ["%d × %s ="] = "%d × %s =",
+    ["1 × %s + %d × %s ="] = "1 × %s + %d × %s =",
 }
 
 -- ===== lt =====
@@ -7769,6 +7790,9 @@ TR.lt = {
     ["odejmuję od paragonu"] = "atimu iš kvito",
     ["+ Dodaj linijkę"] = "+ Pridėti eilutę",
     ["Wpisz dzień (1–31)"] = "Įveskite dieną (1–31)",
+    ["Do zwrotu"] = "Grąžinti",
+    ["%d × %s ="] = "%d × %s =",
+    ["1 × %s + %d × %s ="] = "1 × %s + %d × %s =",
 }
 
 -- ===== lv =====
@@ -8740,6 +8764,9 @@ TR.lv = {
     ["odejmuję od paragonu"] = "atņemu no kvīts",
     ["+ Dodaj linijkę"] = "+ Pievienot rindu",
     ["Wpisz dzień (1–31)"] = "Ievadiet dienu (1–31)",
+    ["Do zwrotu"] = "Atmaksāt",
+    ["%d × %s ="] = "%d × %s =",
+    ["1 × %s + %d × %s ="] = "1 × %s + %d × %s =",
 }
 
 -- ===== sr =====
@@ -9711,6 +9738,9 @@ TR.sr = {
     ["odejmuję od paragonu"] = "oduzimam od računa",
     ["+ Dodaj linijkę"] = "+ Dodaj stavku",
     ["Wpisz dzień (1–31)"] = "Unesi dan (1–31)",
+    ["Do zwrotu"] = "Za povraćaj",
+    ["%d × %s ="] = "%d × %s =",
+    ["1 × %s + %d × %s ="] = "1 × %s + %d × %s =",
 }
 
 -- ===== tr =====
@@ -10682,6 +10712,9 @@ TR.tr = {
     ["odejmuję od paragonu"] = "fişten düşülür",
     ["+ Dodaj linijkę"] = "+ Satır ekle",
     ["Wpisz dzień (1–31)"] = "Günü girin (1–31)",
+    ["Do zwrotu"] = "İade",
+    ["%d × %s ="] = "%d × %s =",
+    ["1 × %s + %d × %s ="] = "1 × %s + %d × %s =",
 }
 
 -- ===== uk =====
@@ -11653,6 +11686,9 @@ TR.uk = {
     ["odejmuję od paragonu"] = "віднімаю від чека",
     ["+ Dodaj linijkę"] = "+ Додати рядок",
     ["Wpisz dzień (1–31)"] = "Введіть день (1–31)",
+    ["Do zwrotu"] = "До повернення",
+    ["%d × %s ="] = "%d × %s =",
+    ["1 × %s + %d × %s ="] = "1 × %s + %d × %s =",
 }
 
 -- ===== ru =====
@@ -12624,4 +12660,7 @@ TR.ru = {
     ["odejmuję od paragonu"] = "вычитаю из чека",
     ["+ Dodaj linijkę"] = "+ Добавить строку",
     ["Wpisz dzień (1–31)"] = "Введите день (1–31)",
+    ["Do zwrotu"] = "К возврату",
+    ["%d × %s ="] = "%d × %s =",
+    ["1 × %s + %d × %s ="] = "1 × %s + %d × %s =",
 }

@@ -574,6 +574,30 @@ function K.settleCount(trip,key)
     for _,e in ipairs(trip[key] or {}) do if K.inSettle(e) then n=n+1 end end
     return n
 end
+-- CK: własne linijki Mojego Paragonu (e.my) – w paragonie osobno, poza zbiorczymi wierszami.
+function K.noMy(trip,key)
+    local t=key=="bonuses" and (trip.bonus or 0) or 0
+    for _,e in ipairs(trip[key] or {}) do if K.inSettle(e) and not e.my then t=t+e.amount end end
+    return t
+end
+function K.noMyCount(trip,key)
+    local n=0
+    for _,e in ipairs(trip[key] or {}) do if K.inSettle(e) and not e.my then n=n+1 end end
+    return n
+end
+function K.myLines(trip)
+    local out={}
+    for _,key in ipairs({"extrasPlus","extrasMinus"}) do
+        for _,e in ipairs(trip[key] or {}) do
+            if e.my then
+                local minus=key=="extrasMinus"
+                local name=(minus and T("Potrącenie") or T("Do zwrotu"))..": "..((e.note or "")~="" and e.note or T("Własna linijka"))
+                out[#out+1]={name=name,value=(minus and "−" or "+")..K.curMoney(e.amount,e.cur),minus=minus}
+            end
+        end
+    end
+    return out
+end
 -- Kwota w podanej walucie (EUR/GBP/CHF) albo w walucie użytkownika.
 function K.curMoney(cents,code)
     if not code then return money(cents) end
@@ -2399,15 +2423,22 @@ function K.drawEarnPage(high,low)
     local rows={}
     local function add(h,fn) rows[#rows+1]={h=h,draw=fn} end
     add(30,function(y) label("Zarobione",x+4,y+6,19,white,true) end)
-    add(74,function(y)
-        box(x,y+4,half+6,66,card) box(x+half+14,y+4,half+6,66,card)
-        label("DNI W TRASIE",x+10,y+50,10,muted,true)
-        label(count,x+10,y+16,20,white,true)
-        fitLabel("SUMA ZAROBIONA",x+half+24,y+50,10,muted,true,half-16)
-        local v=money(total)
-        style.font("HelveticaNeue-Bold") local size=15 style.fontSize(size)
-        while textSize(v)>half-16 and size>9 do size=size-1 style.fontSize(size) end
-        label(v,x+w-10-textSize(v),y+16,size,lime,true)
+    -- CK: jeden niski pasek: dni w trasie ⋮ suma dniówek (pod spodem „18 × 350 zł =”).
+    add(60,function(y)
+        box(x,y+4,w,52,card)
+        label("DNI W TRASIE",x+12,y+38,10,muted,true)
+        label(count,x+12,y+12,20,white,true)
+        for i=0,2 do dot(x+112,y+20+i*8,muted,3) end
+        local trip=activeTrip
+        local calc
+        if count<=0 then calc=""
+        elseif count==1 or (trip.firstRate or trip.rate)==trip.rate then calc=TF("%d × %s =",count,money(trip.rate))
+        else calc=TF("1 × %s + %d × %s =",money(trip.firstRate),count-1,money(trip.rate)) end
+        fitLabel(calc,x+126,y+37,12,K.red,true,w-138)
+        local v=money(earned-base)
+        style.font("HelveticaNeue-Bold") local size=20 style.fontSize(size)
+        while textSize(v)>w-140 and size>11 do size=size-1 style.fontSize(size) end
+        label(v,x+w-12-textSize(v),y+12,size,lime,true)
     end)
     for _,b in ipairs(select(2,K.tripBase(activeTrip,today))) do
         add(22,function(y) earningsRow(x-10,y+4,w+20,T("Podstawa").." ("..T(months[b.m])..")",b.amount,white,14) end)
@@ -2653,7 +2684,8 @@ function K.foreignLine(b)
 end
 function K.receiptExtra(trip)
     local n=#K.foreignBlocks(trip)
-    return n>0 and (n*30+10+(trip._orig and n*18 or 0)) or 0
+    local m=#K.myLines(trip)
+    return (n>0 and (n*30+10+(trip._orig and n*18 or 0)) or 0)+(m>0 and m*18+8 or 0)
 end
 function K.drawForeignSlim(x,y,w,blocks)
     if #blocks==0 then return 0 end
@@ -2669,8 +2701,10 @@ local function drawReceipt(x,top,w,trip,closing)
     local count,earned,base = tripTotals(trip,finish)
     local blocks=K.foreignBlocks(trip)
     local fh=#blocks>0 and #blocks*30+10 or 0
-    local mh=K.receiptExtra(trip)-fh
-    box(x,top-361-fh-mh,w,361+fh+mh,ink)
+    local ml=K.myLines(trip)
+    local myh=#ml>0 and #ml*18+8 or 0
+    local mh=K.receiptExtra(trip)-fh-myh
+    box(x,top-361-fh-mh-myh,w,361+fh+mh+myh,ink)
     local rates=receiptRates(trip)
     local regs=not trip.summary and K.tripRegs(trip) or ""
     -- AQ: pracodawca widzi na górze rozliczenia imię i nazwisko kierowcy.
@@ -2705,7 +2739,7 @@ local function drawReceipt(x,top,w,trip,closing)
     end
     receiptRule(x,top-122,w)
     local red = {255,104,104}
-    local function n(kind) return " ("..K.settleCount(trip,kind.key)..")" end
+    local function n(kind) return " ("..K.noMyCount(trip,kind.key)..")" end
     local rows = {}
     -- CB: podstawa zawsze na samej górze.
     if trip.summary then
@@ -2718,10 +2752,10 @@ local function drawReceipt(x,top,w,trip,closing)
     for _,row in ipairs({
         {"Dniówki",earned-(base or 0),white},
         {T("+ Bonusy")..n(bonusKind),entryTotal(trip,"bonuses"),yellow},
-        {T("− Potrącenia")..n(costMinus),entryTotal(trip,"extrasMinus"),red},
-        {"= Suma zarobiona",K.earnedTotal(trip,earned),white,true},
+        {T("− Potrącenia")..n(costMinus),K.noMy(trip,"extrasMinus"),red},
+        {"= Suma zarobiona",earned+K.noMy(trip,"bonuses")-K.noMy(trip,"extrasMinus"),white,true},
         {T("− Zaliczki")..n(advanceKind),entryTotal(trip,"advances"),red},
-        {T("+ Koszty do zwrotu")..n(costPlus),entryTotal(trip,"extrasPlus"),credit},
+        {T("+ Koszty do zwrotu")..n(costPlus),K.noMy(trip,"extrasPlus"),credit},
     }) do rows[#rows+1]=row end
     if entryTotal(trip,"costsOwn")>0 then
         rows[#rows+1]={T("Twój koszt (info)")..n(K.costOwn),entryTotal(trip,"costsOwn"),muted}
@@ -2736,6 +2770,18 @@ local function drawReceipt(x,top,w,trip,closing)
         earningsRow(x,ry,w,row[1],row[2],row[3],row[4] and 14 or 13)
     end
     receiptRule(x,top-263,w)
+    -- CK: własne linijki Mojego Paragonu – każda osobno, z opisem i walutą.
+    if myh>0 then
+        for i,l in ipairs(ml) do
+            local ly=top-263-i*18
+            style.font("HelveticaNeue-Bold") style.fontSize(13)
+            local vw=textSize(l.value)
+            fitLabel(l.name,x+16,ly,13,l.minus and red or credit,true,w-48-vw)
+            label(l.value,x+w-16-vw,ly,13,l.minus and red or credit,true)
+        end
+        receiptRule(x,top-263-myh,w)
+        top=top-myh
+    end
     -- CE: obce waluty w paragonie, nad niebieskim polem; waluty oddzielone linią.
     for i,b in ipairs(blocks) do
         local by=top-266-(i-1)*30
@@ -4694,11 +4740,11 @@ local function receiptPDF(trip,asOf)
     end
     rule(459)
     local function entryRow(y,kind,title,minus)
-        local amount = entryTotal(trip,kind.key)
+        local amount = K.noMy(trip,kind.key)
         local sign = minus and "- " or "+ "
         local color = minus and red or positive
         if amount==0 then sign,color="",grey end
-        row(y,T(title).." ("..K.settleCount(trip,kind.key)..")",sign..money(amount),color)
+        row(y,T(title).." ("..K.noMyCount(trip,kind.key)..")",sign..money(amount),color)
     end
     local own = entryTotal(trip,"costsOwn")
     local blist={}
@@ -4717,7 +4763,7 @@ local function receiptPDF(trip,asOf)
     emit("0.58 0.64 0.73 RG 0.6 w [] 0 d 101 "..py.." m 494 "..py.." l S")
     py=py-ps+4
     write(101,py,"SUMA ZAROBIONA",13,"F2")
-    right(py,money(K.earnedTotal(trip,earned)),14)
+    right(py,money(earned+K.noMy(trip,"bonuses")-K.noMy(trip,"extrasMinus")),14)
     py=py-ps
     entryRow(py,advanceKind,K.isEmployer() and "Wypłacone zaliczki" or "Zaliczki",true) py=py-ps
     entryRow(py,costPlus,"Koszty do zwrotu")
@@ -4748,7 +4794,14 @@ local function receiptPDF(trip,asOf)
     end
     local fb=K.foreignBlocks(trip)
     local ry=121
-    for i,b in ipairs(fb) do write(101,149-i*15,K.foreignLine(b),10,"F2",azure) ry=149-i*15-12 end
+    local fy=149
+    for _,b in ipairs(fb) do fy=fy-15 write(101,fy,K.foreignLine(b),10,"F2",azure) ry=fy-12 end
+    for _,l in ipairs(K.myLines(trip)) do
+        fy=fy-15
+        write(101,fy,l.name,10,"F2",l.minus and red or positive)
+        right(fy,l.value,10,l.minus and red or positive)
+        ry=fy-12
+    end
     rule(ry)
     write(101,ry-30,TD("Data eksportu  %d.%m.%Y"),10,"F1",grey)
     right(ry-30,"1 / 1",10,grey)
@@ -4968,14 +5021,14 @@ function K.drawMyPage(high,low)
         add(22,function(y) earningsRow(x-10,y+4,w+20,"− Potrącenia",sumOrig("extrasMinus"),orange,13) end)
     end
     if not h.advances then add(22,function(y) earningsRow(x-10,y+4,w+20,"− Zaliczki",sumOrig("advances"),orange,14) end) end
-    for _,line in ipairs(my.lines) do
-        if not line.cur or line.cur==main then
-            local sign=line.key=="extrasMinus" and "− " or "+ "
-            add(22,function(y)
-                local t=sign..(line.note~="" and line.note or T("Własna linijka"))
-                earningsRow(x-10,y+4,w+20,shortenedNote(t,200,14,true),line.amount,line.key=="extrasMinus" and orange or credit,14)
-            end)
-        end
+    for _,l in ipairs(K.myLines(c)) do
+        add(22,function(y)
+            local col=l.minus and orange or credit
+            style.font("HelveticaNeue-Bold") style.fontSize(14)
+            local vw=textSize(l.value)
+            fitLabel(l.name,x+6,y+4,14,col,true,w-24-vw)
+            label(l.value,x+w-6-vw,y+4,14,col,true)
+        end)
     end
     add(52,function(y) box(x,y+3,w,45,blue,9) earningsRow(x-10,y+14,w+20,"Do wypłaty",payout,white,20) end)
     local blocks=K.foreignBlocks(c)
@@ -5039,7 +5092,7 @@ function K.drawMyEdit(x,top,w)
     end
     if #d.lines<3 then
         button(x+10,y-math.max(1,#d.lines+1)*40-4,w-20,38,"+ Dodaj linijkę",green,function()
-            d.line={step="kind",note="",raw="",cur=currentCurrency().code}
+            d.line={step="form",note="",raw="",cur=currentCurrency().code}
         end)
     end
     button(x+10,top-481,76,42,"Anuluj",card,function() flow,K.myEd=nil,nil end)
@@ -5050,23 +5103,28 @@ function K.drawMyEdit(x,top,w)
         flow,K.myEd=nil,nil
     end)
 end
--- Własna linijka: rodzaj (jak w „Koszty”), opis, kwota, waluta.
+-- Własna linijka (CK): opis → kwota i waluta → „Czyje to pieniądze?” (jak w „Dodatkowe koszty”).
 function K.drawMyLine(x,top,w)
     local d=K.myEd
     local l=d.line
     if l.step=="kind" then
-        label("Własna linijka",x+12,top-42,20,white,true)
-        label("Jak liczyć tę kwotę?",x+12,top-80,14,white,true)
-        local y=top-100
-        for _,o in ipairs({{"extrasPlus","Dodatek","doliczam do paragonu",costPlus.stripe},{"extrasMinus","Wydatek","odejmuję od paragonu",costMinus.stripe}}) do
+        label("Dodatkowe koszty",x+12,top-42,20,white,true)
+        fitLabel(((l.note~="" and l.note) or T("Własna linijka")).." · "..K.curMoney(parseRate(l.raw) or 0,l.cur~=currentCurrency().code and l.cur or nil),x+12,top-76,14,lime,true,w-24)
+        label("Czyje to pieniądze?",x+12,top-110,14,white,true)
+        local y=top-130
+        for _,kind in ipairs({costPlus,costMinus}) do
             box(x+10,y-62,w-20,62,card,10)
-            box(x+10,y-62,8,62,o[4],4)
-            fitLabel(o[2],x+28,y-28,16,white,true,w-50)
-            fitLabel(o[3],x+28,y-50,12,muted,true,w-50)
-            target(x+10,y-62,w-20,62,function() l.key,l.step=o[1],"form" end)
+            box(x+10,y-62,8,62,kind.stripe,4)
+            fitLabel(kind.add,x+28,y-28,16,white,true,w-50)
+            fitLabel(kind.sub,x+28,y-50,12,muted,true,w-50)
+            local key=kind.key
+            target(x+10,y-62,w-20,62,function()
+                d.lines[#d.lines+1]={key=key,note=l.note,amount=parseRate(l.raw),cur=l.cur~=currentCurrency().code and l.cur or nil}
+                d.line,flowError=nil,nil
+            end)
             y=y-70
         end
-        centeredButton(x+10,y-50,w-20,"Wróć",card,function() d.line=nil end)
+        centeredButton(x+10,y-50,w-20,"Wróć",card,function() l.step="form" end)
         return
     end
     if l.step=="note" then
@@ -5084,7 +5142,7 @@ function K.drawMyLine(x,top,w)
         end)
         return
     end
-    label(l.key=="extrasMinus" and "Wydatek" or "Dodatek",x+12,top-37,20,white,true)
+    label("Własna linijka",x+12,top-37,20,white,true)
     button(x+10,top-90,w-20,40,l.note=="" and T("Opis, np. Internet") or l.note,card,function()
         l.step="note"
         keyboard.show()
@@ -5101,12 +5159,11 @@ function K.drawMyLine(x,top,w)
     end
     drawAmountKeys(x,top-20,w,l.raw,function(v) l.raw,flowError=v,nil end)
     if flowError then fitLabel(flowError,x+10,top-432,10,orange,true,w-20) end
-    button(x+10,top-481,76,42,"Wróć",card,function() l.step="kind" end)
-    button(x+96,top-481,w-106,42,"Dodaj",green,function()
+    button(x+10,top-481,76,42,"Wróć",card,function() d.line,flowError=nil,nil end)
+    button(x+96,top-481,w-106,42,"Dalej",blue,function()
         local a=parseRate(l.raw)
         if not a or a==0 then flowError="Wpisz kwotę większą od zera." return end
-        d.lines[#d.lines+1]={key=l.key,note=l.note,amount=a,cur=l.cur~=currentCurrency().code and l.cur or nil}
-        d.line,flowError=nil,nil
+        l.step,flowError="kind",nil
     end)
 end
 

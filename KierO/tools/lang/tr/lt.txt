@@ -965,3 +965,6 @@
 965|atimu iš kvito
 966|+ Pridėti eilutę
 967|Įveskite dieną (1–31)
+968|Grąžinti
+969|%d × %s =
+970|1 × %s + %d × %s =

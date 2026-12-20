@@ -965,3 +965,6 @@
 965|oduzimam od računa
 966|+ Dodaj stavku
 967|Unesi dan (1–31)
+968|Za povraćaj
+969|%d × %s =
+970|1 × %s + %d × %s =

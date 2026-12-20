@@ -965,3 +965,6 @@
 965|fişten düşülür
 966|+ Satır ekle
 967|Günü girin (1–31)
+968|İade
+969|%d × %s =
+970|1 × %s + %d × %s =

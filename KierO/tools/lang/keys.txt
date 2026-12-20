@@ -965,3 +965,6 @@
 965|odejmuję od paragonu
 966|+ Dodaj linijkę
 967|Wpisz dzień (1–31)
+968|Do zwrotu
+969|%d × %s =
+970|1 × %s + %d × %s =
