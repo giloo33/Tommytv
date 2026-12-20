@@ -5045,13 +5045,15 @@ function K.drawMyPage(high,low)
             add(22,function(y) earningsRow(x-10,y+4,w+20,T("Podstawa").." ("..T(months[b.m])..")",b.amount,white,14) end)
         end
     end
-    if not h.daily then add(22,function(y) earningsRow(x-10,y+4,w+20,"Dniówki",earned-base,white,14) end) end
-    if not h.bonuses then add(22,function(y) earningsRow(x-10,y+4,w+20,"+ Bonusy",sumOrig("bonuses"),white,14) end) end
+    -- Pozycje z kwotą 0 nie są pokazywane.
+    local function money0(t,v,col,size) if v~=0 then add(22,function(y) earningsRow(x-10,y+4,w+20,t,v,col,size) end) end end
+    if not h.daily then money0("Dniówki",earned-base,white,14) end
+    if not h.bonuses then money0("+ Bonusy",sumOrig("bonuses"),white,14) end
     if not h.costs then
-        add(22,function(y) earningsRow(x-10,y+4,w+20,"+ Koszty do zwrotu",sumOrig("extrasPlus"),credit,13) end)
-        add(22,function(y) earningsRow(x-10,y+4,w+20,"− Potrącenia",sumOrig("extrasMinus"),orange,13) end)
+        money0("+ Koszty do zwrotu",sumOrig("extrasPlus"),credit,13)
+        money0("− Potrącenia",sumOrig("extrasMinus"),orange,13)
     end
-    if not h.advances then add(22,function(y) earningsRow(x-10,y+4,w+20,"− Zaliczki",sumOrig("advances"),orange,14) end) end
+    if not h.advances then money0("− Zaliczki",sumOrig("advances"),orange,14) end
     for _,l in ipairs(K.myLines(c)) do
         add(22,function(y)
             local col=l.minus and orange or credit
@@ -5085,26 +5087,27 @@ function K.myModel(c,asOf)
     local rate=(c._orig or c).rate
     m.days=TF("%d dni × %s",count,money(rate))
     local function sec(title) local x={title=title,rows={}} m.secs[#m.secs+1]=x return x end
-    local function row(x,name,value,col) x.rows[#x.rows+1]={name,value,col} end
+    -- Pozycje z kwotą 0 nie są pokazywane.
+    local function row(x,name,value,col,amount) if amount~=0 then x.rows[#x.rows+1]={name,value,col} end end
     -- 1. Zarobek podstawowy
     local s1=sec("ZAROBEK PODSTAWOWY")
-    if not h.daily then row(s1,T("Dniówki").." ("..count.." × "..money(rate)..")",money(daily),"white") end
+    if not h.daily then row(s1,T("Dniówki").." ("..count.." × "..money(rate)..")",money(daily),"white",daily) end
     if not h.base then
-        for _,b in ipairs(select(2,K.tripBase(c,asOf))) do row(s1,T("Podstawa").." ("..T(months[b.m])..")",money(b.amount),"white") end
+        for _,b in ipairs(select(2,K.tripBase(c,asOf))) do row(s1,T("Podstawa").." ("..T(months[b.m])..")",money(b.amount),"white",b.amount) end
     end
     s1.total={"= Razem",money(earned)}
     -- 2. Bonusy i potrącenia
     local bon,minus=K.noMy(c,"bonuses"),K.noMy(c,"extrasMinus")
     local s2=sec("BONUSY I POTRĄCENIA")
-    if not h.bonuses then row(s2,T("+ Bonusy").." ("..K.noMyCount(c,"bonuses")..")",money(bon),"yellow") end
-    if not h.costs then row(s2,T("− Potrącenia").." ("..K.noMyCount(c,"extrasMinus")..")",money(minus),"red") end
+    if not h.bonuses then row(s2,T("+ Bonusy").." ("..K.noMyCount(c,"bonuses")..")",money(bon),"yellow",bon) end
+    if not h.costs then row(s2,T("− Potrącenia").." ("..K.noMyCount(c,"extrasMinus")..")",money(minus),"red",minus) end
     local earnedSum=earned+bon-minus
     s2.total={"= SUMA ZAROBIONA",money(earnedSum)}
     -- 3. Rozliczenie z firmą (+ własne linijki w walucie głównej)
     local s3=sec("ROZLICZENIE Z FIRMĄ")
     local adv,plus=K.noMy(c,"advances"),K.noMy(c,"extrasPlus")
-    if not h.advances then row(s3,T("− Zaliczki").." ("..K.noMyCount(c,"advances")..")",money(adv),"red") end
-    if not h.costs then row(s3,T("+ Koszty do zwrotu").." ("..K.noMyCount(c,"extrasPlus")..")",money(plus),"green") end
+    if not h.advances then row(s3,T("− Zaliczki").." ("..K.noMyCount(c,"advances")..")",money(adv),"red",adv) end
+    if not h.costs then row(s3,T("+ Koszty do zwrotu").." ("..K.noMyCount(c,"extrasPlus")..")",money(plus),"green",plus) end
     local t3=plus-adv
     local function mine(code)
         local out={}
@@ -5117,7 +5120,7 @@ function K.myModel(c,asOf)
     end
     for _,l in ipairs(mine(main)) do
         local nm=(l.minus and T("Potrącenie") or T("Do zwrotu"))..": "..((l.e.note or "")~="" and l.e.note or T("Własna linijka"))
-        row(s3,nm,(l.minus and "−" or "+")..money(l.e.amount),l.minus and "red" or "green")
+        row(s3,nm,(l.minus and "−" or "+")..money(l.e.amount),l.minus and "red" or "green",l.e.amount)
         t3=t3+(l.minus and -l.e.amount or l.e.amount)
     end
     if #s3.rows==0 then table.remove(m.secs) else s3.total={"= Razem",(t3>=0 and "+" or "−")..money(math.abs(t3))} end
@@ -5130,17 +5133,20 @@ function K.myModel(c,asOf)
         for key,f in pairs({bonuses="bonuses",extrasPlus="plus",extrasMinus="minus"}) do
             for _,e in ipairs(c[key] or {}) do if e.cur==b.code and not e.my then plain[f]=plain[f]+e.amount end end
         end
-        if plain.bonuses~=0 then row(s4,T("+ Bonusy"),cm(plain.bonuses),"yellow") end
-        if plain.plus~=0 then row(s4,T("+ Koszty do zwrotu"),cm(plain.plus),"green") end
-        if plain.minus~=0 then row(s4,T("− Potrącenia"),cm(plain.minus),"red") end
+        row(s4,T("+ Bonusy"),cm(plain.bonuses),"yellow",plain.bonuses)
+        row(s4,T("+ Koszty do zwrotu"),cm(plain.plus),"green",plain.plus)
+        row(s4,T("− Potrącenia"),cm(plain.minus),"red",plain.minus)
         for _,l in ipairs(mine(b.code)) do
             local nm=(l.minus and T("Potrącenie") or T("Do zwrotu"))..": "..((l.e.note or "")~="" and l.e.note or T("Własna linijka"))
-            row(s4,nm,(l.minus and "−" or "+")..cm(l.e.amount),l.minus and "red" or "green")
+            row(s4,nm,(l.minus and "−" or "+")..cm(l.e.amount),l.minus and "red" or "green",l.e.amount)
         end
         s4.total={"= Razem",cm(b.total)}
         m.foreign[#m.foreign+1]=cm(b.total)
     end
-    -- puste bloki 1–2 znikają
+    -- Bez bonusów i potrąceń: „Suma zarobiona” już w pierwszym bloku. Jedna pozycja w bloku 1 – bez „= Razem”.
+    if #s2.rows==0 then s1.total={"= SUMA ZAROBIONA",money(earned)}
+    elseif #s1.rows==1 then s1.total=nil end
+    -- puste bloki znikają
     for i=#m.secs,1,-1 do if #m.secs[i].rows==0 then table.remove(m.secs,i) end end
     m.pay=netPay(c,earned)
     return m
@@ -5160,7 +5166,7 @@ function K.drawMyFull(top)
     local m=K.myModel(c,todayNoon())
     local x,w=18,354
     local rows={}
-    local function add(hh,fn) rows[#rows+1]={h=hh,draw=function(y) box(x,y,w,hh,ink,0) fn(y) end} end
+    local function add(hh,fn) rows[#rows+1]={h=hh,draw=function(y) box(x,y-1,w,hh+2,ink,0) fn(y) end} end
     local function lr(y,l,r,size,cl,cr)
         style.font("HelveticaNeue-Bold") style.fontSize(size)
         local rw=textSize(r)

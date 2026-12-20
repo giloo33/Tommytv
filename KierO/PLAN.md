@@ -1143,3 +1143,7 @@ Nagłówek 3 linie: rejestracja | imię nazwisko; start – koniec/dziś; „18 
 3. ROZLICZENIE Z FIRMĄ: zaliczki, koszty do zwrotu, własne linijki w walucie głównej → Razem
 4. Każda obca waluta osobno: bonusy, zwroty, potrącenia, własne linijki → Razem
 DO WYPŁATY = blok 2 + blok 3, pod spodem kwoty obcych walut. Ukryte/puste bloki nie są pokazywane.
+
+## CM. Mój Paragon – bez pozycji z zerem (20.12.2026) – WPROWADZONE w Codea
+- Ekran Mój Paragon i „Szczegóły”/PDF: wiersze z kwotą 0 nie są pokazywane; puste bloki znikają.
+- Bez bonusów i potrąceń: „= SUMA ZAROBIONA” od razu pod zarobkiem podstawowym; jedna pozycja w bloku 1 – bez „= Razem”.
