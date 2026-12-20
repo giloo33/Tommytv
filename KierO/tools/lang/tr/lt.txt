@@ -1016,3 +1016,9 @@
 1016|Punkto pavadinimas
 1017|Įrašyk…
 1018|Įrašyk pavadinimą…
+1019|56 dienų taisyklė
+1020|dienų atgal
+1021|tiek dienų gali patikrinti kontrolė
+1022|Tikrinama nuo šios datos
+1023|Šiandiena tikrinama iki
+1024|Viskas iki %s tavęs nebeliečia.

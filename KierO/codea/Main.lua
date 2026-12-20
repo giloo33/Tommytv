@@ -11061,6 +11061,30 @@ function K.menuIcon(kind,cx,cy)
     end
     style.noStroke()
 end
+-- DB: kafel „Zasada 56 dni” na górze Tachografu – kontrola drogowa sięga 56 dni wstecz (+ dziś).
+function K.draw56(y)
+    local h=198
+    local today=todayNoon()
+    local from,till=today-56*86400,today+56*86400
+    box(18,y-h,354,h,ink,16)
+    box(18,y-h,8,h,{58,79,196},4)
+    fitLabel(K.upperText(T("Zasada 56 dni")),36,y-30,13,K.gold,true,320)
+    style.font("HelveticaNeue-Bold") style.fontSize(64)
+    label("56",36,y-104,64,white,true)
+    local nw=textSize("56")
+    fitLabel(K.upperText(T("dni wstecz")),44+nw,y-66,16,white,true,354-nw-40)
+    fitLabel(T("tyle dni może sprawdzić kontrola"),44+nw,y-88,12,muted,true,354-nw-40)
+    local function row(yy,t,d,col)
+        fitLabel(T(t),36,yy,13,muted,true,200)
+        local v=os.date("%d.%m.%Y",d)
+        style.font("HelveticaNeue-Bold") style.fontSize(17)
+        label(v,356-textSize(v),yy-2,17,col,true)
+    end
+    row(y-128,"Sprawdzą od tej daty",from,lime)
+    row(y-156,"Dzisiejszy dzień sprawdzą do",till,{120,190,255})
+    fitLabel(TF("Wszystko sprzed %s już Cię nie obejmuje.",os.date("%d.%m.%Y",from)),36,y-186,12,muted,true,320)
+    return h+12
+end
 local function drawMenu(top)
     hits = {}
     for i=0,79 do
@@ -11124,6 +11148,7 @@ local function drawMenu(top)
         label("Menu",77,top-36,28,white,true)
     end
     local y=top-64
+    if group and group.title=="TACHOGRAF" then y=y-K.draw56(y) end
     if group then
         -- lista pozycji grupy
         local n=#group.items

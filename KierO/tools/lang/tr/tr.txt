@@ -1016,3 +1016,9 @@
 1016|Öğe adı
 1017|Yaz…
 1018|Başlık yaz…
+1019|56 gün kuralı
+1020|gün geriye
+1021|bir denetimin bakabileceği gün sayısı
+1022|Bu tarihten itibaren kontrol
+1023|Bugün şu tarihe kadar kontrol edilir
+1024|%s öncesi artık seni kapsamaz.

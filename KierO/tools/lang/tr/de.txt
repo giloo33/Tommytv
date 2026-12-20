@@ -1016,3 +1016,9 @@
 1016|Name des Eintrags
 1017|Eingeben…
 1018|Titel eingeben…
+1019|56-Tage-Regel
+1020|Tage zurück
+1021|so weit reicht eine Kontrolle zurück
+1022|Geprüft ab diesem Datum
+1023|Heute prüfbar bis
+1024|Alles vor dem %s betrifft dich nicht mehr.

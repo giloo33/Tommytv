@@ -1016,3 +1016,9 @@
 1016|Nombre del elemento
 1017|Escribe…
 1018|Escribe un título…
+1019|Regla de los 56 días
+1020|días atrás
+1021|lo que puede revisar un control
+1022|Revisan desde esta fecha
+1023|Hoy se puede revisar hasta
+1024|Todo lo anterior al %s ya no te afecta.

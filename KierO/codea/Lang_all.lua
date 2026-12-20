@@ -1023,6 +1023,12 @@ TR.en = {
     ["Nazwa pozycji"] = "Item name",
     ["Wpisz…"] = "Type…",
     ["Wpisz tytuł…"] = "Type a title…",
+    ["Zasada 56 dni"] = "56-day rule",
+    ["dni wstecz"] = "days back",
+    ["tyle dni może sprawdzić kontrola"] = "this is how far a roadside check can look",
+    ["Sprawdzą od tej daty"] = "Checked from this date",
+    ["Dzisiejszy dzień sprawdzą do"] = "Today can be checked until",
+    ["Wszystko sprzed %s już Cię nie obejmuje."] = "Anything before %s is no longer covered.",
 }
 
 -- ===== de =====
@@ -2045,6 +2051,12 @@ TR.de = {
     ["Nazwa pozycji"] = "Name des Eintrags",
     ["Wpisz…"] = "Eingeben…",
     ["Wpisz tytuł…"] = "Titel eingeben…",
+    ["Zasada 56 dni"] = "56-Tage-Regel",
+    ["dni wstecz"] = "Tage zurück",
+    ["tyle dni może sprawdzić kontrola"] = "so weit reicht eine Kontrolle zurück",
+    ["Sprawdzą od tej daty"] = "Geprüft ab diesem Datum",
+    ["Dzisiejszy dzień sprawdzą do"] = "Heute prüfbar bis",
+    ["Wszystko sprzed %s już Cię nie obejmuje."] = "Alles vor dem %s betrifft dich nicht mehr.",
 }
 
 -- ===== fr =====
@@ -3067,6 +3079,12 @@ TR.fr = {
     ["Nazwa pozycji"] = "Nom de l’élément",
     ["Wpisz…"] = "Saisir…",
     ["Wpisz tytuł…"] = "Saisir un titre…",
+    ["Zasada 56 dni"] = "Règle des 56 jours",
+    ["dni wstecz"] = "jours en arrière",
+    ["tyle dni może sprawdzić kontrola"] = "jusqu’où remonte un contrôle",
+    ["Sprawdzą od tej daty"] = "Contrôlé depuis cette date",
+    ["Dzisiejszy dzień sprawdzą do"] = "Aujourd’hui contrôlable jusqu’au",
+    ["Wszystko sprzed %s już Cię nie obejmuje."] = "Tout ce qui précède le %s n’est plus concerné.",
 }
 
 -- ===== es =====
@@ -4089,6 +4107,12 @@ TR.es = {
     ["Nazwa pozycji"] = "Nombre del elemento",
     ["Wpisz…"] = "Escribe…",
     ["Wpisz tytuł…"] = "Escribe un título…",
+    ["Zasada 56 dni"] = "Regla de los 56 días",
+    ["dni wstecz"] = "días atrás",
+    ["tyle dni może sprawdzić kontrola"] = "lo que puede revisar un control",
+    ["Sprawdzą od tej daty"] = "Revisan desde esta fecha",
+    ["Dzisiejszy dzień sprawdzą do"] = "Hoy se puede revisar hasta",
+    ["Wszystko sprzed %s już Cię nie obejmuje."] = "Todo lo anterior al %s ya no te afecta.",
 }
 
 -- ===== pt =====
@@ -5111,6 +5135,12 @@ TR.pt = {
     ["Nazwa pozycji"] = "Nome do item",
     ["Wpisz…"] = "Escreve…",
     ["Wpisz tytuł…"] = "Escreve um título…",
+    ["Zasada 56 dni"] = "Regra dos 56 dias",
+    ["dni wstecz"] = "dias para trás",
+    ["tyle dni może sprawdzić kontrola"] = "o que um controlo pode verificar",
+    ["Sprawdzą od tej daty"] = "Verificado desde esta data",
+    ["Dzisiejszy dzień sprawdzą do"] = "Hoje verificável até",
+    ["Wszystko sprzed %s już Cię nie obejmuje."] = "Tudo antes de %s já não te abrange.",
 }
 
 -- ===== it =====
@@ -6133,6 +6163,12 @@ TR.it = {
     ["Nazwa pozycji"] = "Nome della voce",
     ["Wpisz…"] = "Scrivi…",
     ["Wpisz tytuł…"] = "Scrivi un titolo…",
+    ["Zasada 56 dni"] = "Regola dei 56 giorni",
+    ["dni wstecz"] = "giorni indietro",
+    ["tyle dni może sprawdzić kontrola"] = "quanto può verificare un controllo",
+    ["Sprawdzą od tej daty"] = "Controllato da questa data",
+    ["Dzisiejszy dzień sprawdzą do"] = "Oggi controllabile fino al",
+    ["Wszystko sprzed %s już Cię nie obejmuje."] = "Tutto prima del %s non ti riguarda più.",
 }
 
 -- ===== ro =====
@@ -7155,6 +7191,12 @@ TR.ro = {
     ["Nazwa pozycji"] = "Numele elementului",
     ["Wpisz…"] = "Scrie…",
     ["Wpisz tytuł…"] = "Scrie un titlu…",
+    ["Zasada 56 dni"] = "Regula celor 56 de zile",
+    ["dni wstecz"] = "zile în urmă",
+    ["tyle dni może sprawdzić kontrola"] = "cât poate verifica un control",
+    ["Sprawdzą od tej daty"] = "Verificat de la această dată",
+    ["Dzisiejszy dzień sprawdzą do"] = "Ziua de azi verificabilă până la",
+    ["Wszystko sprzed %s już Cię nie obejmuje."] = "Tot ce e înainte de %s nu te mai privește.",
 }
 
 -- ===== lt =====
@@ -8177,6 +8219,12 @@ TR.lt = {
     ["Nazwa pozycji"] = "Punkto pavadinimas",
     ["Wpisz…"] = "Įrašyk…",
     ["Wpisz tytuł…"] = "Įrašyk pavadinimą…",
+    ["Zasada 56 dni"] = "56 dienų taisyklė",
+    ["dni wstecz"] = "dienų atgal",
+    ["tyle dni może sprawdzić kontrola"] = "tiek dienų gali patikrinti kontrolė",
+    ["Sprawdzą od tej daty"] = "Tikrinama nuo šios datos",
+    ["Dzisiejszy dzień sprawdzą do"] = "Šiandiena tikrinama iki",
+    ["Wszystko sprzed %s już Cię nie obejmuje."] = "Viskas iki %s tavęs nebeliečia.",
 }
 
 -- ===== lv =====
@@ -9199,6 +9247,12 @@ TR.lv = {
     ["Nazwa pozycji"] = "Vienuma nosaukums",
     ["Wpisz…"] = "Ieraksti…",
     ["Wpisz tytuł…"] = "Ieraksti virsrakstu…",
+    ["Zasada 56 dni"] = "56 dienu noteikums",
+    ["dni wstecz"] = "dienas atpakaļ",
+    ["tyle dni może sprawdzić kontrola"] = "tik dienas var pārbaudīt kontrole",
+    ["Sprawdzą od tej daty"] = "Pārbauda no šī datuma",
+    ["Dzisiejszy dzień sprawdzą do"] = "Šodiena pārbaudāma līdz",
+    ["Wszystko sprzed %s już Cię nie obejmuje."] = "Viss pirms %s uz tevi vairs neattiecas.",
 }
 
 -- ===== sr =====
@@ -10221,6 +10275,12 @@ TR.sr = {
     ["Nazwa pozycji"] = "Naziv stavke",
     ["Wpisz…"] = "Upiši…",
     ["Wpisz tytuł…"] = "Upiši naslov…",
+    ["Zasada 56 dni"] = "Pravilo 56 dana",
+    ["dni wstecz"] = "dana unazad",
+    ["tyle dni może sprawdzić kontrola"] = "toliko dana kontrola može proveriti",
+    ["Sprawdzą od tej daty"] = "Proveravaju od ovog datuma",
+    ["Dzisiejszy dzień sprawdzą do"] = "Današnji dan proveravaju do",
+    ["Wszystko sprzed %s już Cię nie obejmuje."] = "Sve pre %s te više ne obuhvata.",
 }
 
 -- ===== tr =====
@@ -11243,6 +11303,12 @@ TR.tr = {
     ["Nazwa pozycji"] = "Öğe adı",
     ["Wpisz…"] = "Yaz…",
     ["Wpisz tytuł…"] = "Başlık yaz…",
+    ["Zasada 56 dni"] = "56 gün kuralı",
+    ["dni wstecz"] = "gün geriye",
+    ["tyle dni może sprawdzić kontrola"] = "bir denetimin bakabileceği gün sayısı",
+    ["Sprawdzą od tej daty"] = "Bu tarihten itibaren kontrol",
+    ["Dzisiejszy dzień sprawdzą do"] = "Bugün şu tarihe kadar kontrol edilir",
+    ["Wszystko sprzed %s już Cię nie obejmuje."] = "%s öncesi artık seni kapsamaz.",
 }
 
 -- ===== uk =====
@@ -12265,6 +12331,12 @@ TR.uk = {
     ["Nazwa pozycji"] = "Назва пункту",
     ["Wpisz…"] = "Введи…",
     ["Wpisz tytuł…"] = "Введи заголовок…",
+    ["Zasada 56 dni"] = "Правило 56 днів",
+    ["dni wstecz"] = "днів назад",
+    ["tyle dni może sprawdzić kontrola"] = "стільки днів може перевірити контроль",
+    ["Sprawdzą od tej daty"] = "Перевіряють від цієї дати",
+    ["Dzisiejszy dzień sprawdzą do"] = "Сьогоднішній день перевірять до",
+    ["Wszystko sprzed %s już Cię nie obejmuje."] = "Усе до %s тебе вже не стосується.",
 }
 
 -- ===== ru =====
@@ -13287,4 +13359,10 @@ TR.ru = {
     ["Nazwa pozycji"] = "Название пункта",
     ["Wpisz…"] = "Введи…",
     ["Wpisz tytuł…"] = "Введи заголовок…",
+    ["Zasada 56 dni"] = "Правило 56 дней",
+    ["dni wstecz"] = "дней назад",
+    ["tyle dni może sprawdzić kontrola"] = "столько дней может проверить контроль",
+    ["Sprawdzą od tej daty"] = "Проверяют с этой даты",
+    ["Dzisiejszy dzień sprawdzą do"] = "Сегодняшний день проверят до",
+    ["Wszystko sprzed %s już Cię nie obejmuje."] = "Всё до %s тебя уже не касается.",
 }

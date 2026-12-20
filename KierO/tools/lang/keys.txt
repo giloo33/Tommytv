@@ -1016,3 +1016,9 @@
 1016|Nazwa pozycji
 1017|Wpisz…
 1018|Wpisz tytuł…
+1019|Zasada 56 dni
+1020|dni wstecz
+1021|tyle dni może sprawdzić kontrola
+1022|Sprawdzą od tej daty
+1023|Dzisiejszy dzień sprawdzą do
+1024|Wszystko sprzed %s już Cię nie obejmuje.

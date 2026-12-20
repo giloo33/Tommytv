@@ -1016,3 +1016,9 @@
 1016|Nome do item
 1017|Escreve…
 1018|Escreve um título…
+1019|Regra dos 56 dias
+1020|dias para trás
+1021|o que um controlo pode verificar
+1022|Verificado desde esta data
+1023|Hoje verificável até
+1024|Tudo antes de %s já não te abrange.

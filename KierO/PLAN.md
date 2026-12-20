@@ -1265,3 +1265,8 @@ Pkt 2 i 3 – bez zmian (zakaz startu w dniu końca poprzedniej trasy zostaje).
   szara podpowiedź gdy puste; tekst zawija się, widać zawsze koniec.
 - Notatki do bonusu/zaliczki/kosztów, notatka i opis linijki w Mój Paragon, treść i tytuł w Notatkach,
   lista kontrolna, okno „Wpisz…”, imię i nazwisko w Profilu (ramka tylko na aktywnym polu).
+
+## DB. Kafel „Zasada 56 dni” (20.12.2026) – WPROWADZONE w Codea
+- Menu → Tachograf i pauzy: na górze kafel: ZASADA 56 DNI · duże „56 DNI WSTECZ”,
+  „Sprawdzą od tej daty” (dziś − 56 dni), „Dzisiejszy dzień sprawdzą do” (dziś + 56 dni),
+  „Wszystko sprzed … już Cię nie obejmuje.” Tylko informacja (bez kliknięcia).

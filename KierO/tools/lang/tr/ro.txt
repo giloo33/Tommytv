@@ -1016,3 +1016,9 @@
 1016|Numele elementului
 1017|Scrie…
 1018|Scrie un titlu…
+1019|Regula celor 56 de zile
+1020|zile în urmă
+1021|cât poate verifica un control
+1022|Verificat de la această dată
+1023|Ziua de azi verificabilă până la
+1024|Tot ce e înainte de %s nu te mai privește.

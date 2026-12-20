@@ -1016,3 +1016,9 @@
 1016|Item name
 1017|Type…
 1018|Type a title…
+1019|56-day rule
+1020|days back
+1021|this is how far a roadside check can look
+1022|Checked from this date
+1023|Today can be checked until
+1024|Anything before %s is no longer covered.

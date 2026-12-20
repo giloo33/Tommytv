@@ -1016,3 +1016,9 @@
 1016|Naziv stavke
 1017|Upiši…
 1018|Upiši naslov…
+1019|Pravilo 56 dana
+1020|dana unazad
+1021|toliko dana kontrola može proveriti
+1022|Proveravaju od ovog datuma
+1023|Današnji dan proveravaju do
+1024|Sve pre %s te više ne obuhvata.

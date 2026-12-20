@@ -1016,3 +1016,9 @@
 1016|Vienuma nosaukums
 1017|Ieraksti…
 1018|Ieraksti virsrakstu…
+1019|56 dienu noteikums
+1020|dienas atpakaļ
+1021|tik dienas var pārbaudīt kontrole
+1022|Pārbauda no šī datuma
+1023|Šodiena pārbaudāma līdz
+1024|Viss pirms %s uz tevi vairs neattiecas.

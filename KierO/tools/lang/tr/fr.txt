@@ -1016,3 +1016,9 @@
 1016|Nom de l’élément
 1017|Saisir…
 1018|Saisir un titre…
+1019|Règle des 56 jours
+1020|jours en arrière
+1021|jusqu’où remonte un contrôle
+1022|Contrôlé depuis cette date
+1023|Aujourd’hui contrôlable jusqu’au
+1024|Tout ce qui précède le %s n’est plus concerné.
