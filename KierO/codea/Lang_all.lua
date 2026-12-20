@@ -975,6 +975,12 @@ TR.en = {
     ["Do zwrotu"] = "Refund",
     ["%d × %s ="] = "%d × %s =",
     ["1 × %s + %d × %s ="] = "1 × %s + %d × %s =",
+    ["ZAROBEK PODSTAWOWY"] = "BASIC EARNINGS",
+    ["BONUSY I POTRĄCENIA"] = "BONUSES AND DEDUCTIONS",
+    ["ROZLICZENIE Z FIRMĄ"] = "SETTLEMENT WITH COMPANY",
+    ["= SUMA ZAROBIONA"] = "= TOTAL EARNED",
+    ["dziś"] = "today",
+    ["%d dni × %s"] = "%d days × %s",
 }
 
 -- ===== de =====
@@ -1949,6 +1955,12 @@ TR.de = {
     ["Do zwrotu"] = "Erstattung",
     ["%d × %s ="] = "%d × %s =",
     ["1 × %s + %d × %s ="] = "1 × %s + %d × %s =",
+    ["ZAROBEK PODSTAWOWY"] = "GRUNDVERDIENST",
+    ["BONUSY I POTRĄCENIA"] = "BONI UND ABZÜGE",
+    ["ROZLICZENIE Z FIRMĄ"] = "ABRECHNUNG MIT DER FIRMA",
+    ["= SUMA ZAROBIONA"] = "= GESAMTVERDIENST",
+    ["dziś"] = "heute",
+    ["%d dni × %s"] = "%d Tage × %s",
 }
 
 -- ===== fr =====
@@ -2923,6 +2935,12 @@ TR.fr = {
     ["Do zwrotu"] = "À rembourser",
     ["%d × %s ="] = "%d × %s =",
     ["1 × %s + %d × %s ="] = "1 × %s + %d × %s =",
+    ["ZAROBEK PODSTAWOWY"] = "GAINS DE BASE",
+    ["BONUSY I POTRĄCENIA"] = "BONUS ET RETENUES",
+    ["ROZLICZENIE Z FIRMĄ"] = "RÈGLEMENT AVEC L'ENTREPRISE",
+    ["= SUMA ZAROBIONA"] = "= TOTAL GAGNÉ",
+    ["dziś"] = "aujourd'hui",
+    ["%d dni × %s"] = "%d jours × %s",
 }
 
 -- ===== es =====
@@ -3897,6 +3915,12 @@ TR.es = {
     ["Do zwrotu"] = "A reembolsar",
     ["%d × %s ="] = "%d × %s =",
     ["1 × %s + %d × %s ="] = "1 × %s + %d × %s =",
+    ["ZAROBEK PODSTAWOWY"] = "GANANCIA BÁSICA",
+    ["BONUSY I POTRĄCENIA"] = "BONOS Y DEDUCCIONES",
+    ["ROZLICZENIE Z FIRMĄ"] = "LIQUIDACIÓN CON LA EMPRESA",
+    ["= SUMA ZAROBIONA"] = "= TOTAL GANADO",
+    ["dziś"] = "hoy",
+    ["%d dni × %s"] = "%d días × %s",
 }
 
 -- ===== pt =====
@@ -4871,6 +4895,12 @@ TR.pt = {
     ["Do zwrotu"] = "A reembolsar",
     ["%d × %s ="] = "%d × %s =",
     ["1 × %s + %d × %s ="] = "1 × %s + %d × %s =",
+    ["ZAROBEK PODSTAWOWY"] = "GANHO BASE",
+    ["BONUSY I POTRĄCENIA"] = "BÓNUS E DESCONTOS",
+    ["ROZLICZENIE Z FIRMĄ"] = "ACERTO COM A EMPRESA",
+    ["= SUMA ZAROBIONA"] = "= TOTAL GANHO",
+    ["dziś"] = "hoje",
+    ["%d dni × %s"] = "%d dias × %s",
 }
 
 -- ===== it =====
@@ -5845,6 +5875,12 @@ TR.it = {
     ["Do zwrotu"] = "Da rimborsare",
     ["%d × %s ="] = "%d × %s =",
     ["1 × %s + %d × %s ="] = "1 × %s + %d × %s =",
+    ["ZAROBEK PODSTAWOWY"] = "GUADAGNO BASE",
+    ["BONUSY I POTRĄCENIA"] = "BONUS E TRATTENUTE",
+    ["ROZLICZENIE Z FIRMĄ"] = "CONTEGGIO CON L'AZIENDA",
+    ["= SUMA ZAROBIONA"] = "= TOTALE GUADAGNATO",
+    ["dziś"] = "oggi",
+    ["%d dni × %s"] = "%d giorni × %s",
 }
 
 -- ===== ro =====
@@ -6819,6 +6855,12 @@ TR.ro = {
     ["Do zwrotu"] = "De rambursat",
     ["%d × %s ="] = "%d × %s =",
     ["1 × %s + %d × %s ="] = "1 × %s + %d × %s =",
+    ["ZAROBEK PODSTAWOWY"] = "CÂȘTIG DE BAZĂ",
+    ["BONUSY I POTRĄCENIA"] = "BONUSURI ȘI REȚINERI",
+    ["ROZLICZENIE Z FIRMĄ"] = "DECONT CU FIRMA",
+    ["= SUMA ZAROBIONA"] = "= TOTAL CÂȘTIGAT",
+    ["dziś"] = "azi",
+    ["%d dni × %s"] = "%d zile × %s",
 }
 
 -- ===== lt =====
@@ -7793,6 +7835,12 @@ TR.lt = {
     ["Do zwrotu"] = "Grąžinti",
     ["%d × %s ="] = "%d × %s =",
     ["1 × %s + %d × %s ="] = "1 × %s + %d × %s =",
+    ["ZAROBEK PODSTAWOWY"] = "PAGRINDINIS UŽDARBIS",
+    ["BONUSY I POTRĄCENIA"] = "PRIEDAI IR IŠSKAITOS",
+    ["ROZLICZENIE Z FIRMĄ"] = "ATSISKAITYMAS SU ĮMONE",
+    ["= SUMA ZAROBIONA"] = "= IŠ VISO UŽDIRBTA",
+    ["dziś"] = "šiandien",
+    ["%d dni × %s"] = "%d d. × %s",
 }
 
 -- ===== lv =====
@@ -8767,6 +8815,12 @@ TR.lv = {
     ["Do zwrotu"] = "Atmaksāt",
     ["%d × %s ="] = "%d × %s =",
     ["1 × %s + %d × %s ="] = "1 × %s + %d × %s =",
+    ["ZAROBEK PODSTAWOWY"] = "PAMATA IZPEĻŅA",
+    ["BONUSY I POTRĄCENIA"] = "PRĒMIJAS UN IETURĒJUMI",
+    ["ROZLICZENIE Z FIRMĄ"] = "NORĒĶINI AR UZŅĒMUMU",
+    ["= SUMA ZAROBIONA"] = "= KOPĀ NOPELNĪTS",
+    ["dziś"] = "šodien",
+    ["%d dni × %s"] = "%d dienas × %s",
 }
 
 -- ===== sr =====
@@ -9741,6 +9795,12 @@ TR.sr = {
     ["Do zwrotu"] = "Za povraćaj",
     ["%d × %s ="] = "%d × %s =",
     ["1 × %s + %d × %s ="] = "1 × %s + %d × %s =",
+    ["ZAROBEK PODSTAWOWY"] = "OSNOVNA ZARADA",
+    ["BONUSY I POTRĄCENIA"] = "BONUSI I ODBICI",
+    ["ROZLICZENIE Z FIRMĄ"] = "OBRAČUN SA FIRMOM",
+    ["= SUMA ZAROBIONA"] = "= UKUPNO ZARAĐENO",
+    ["dziś"] = "danas",
+    ["%d dni × %s"] = "%d dana × %s",
 }
 
 -- ===== tr =====
@@ -10715,6 +10775,12 @@ TR.tr = {
     ["Do zwrotu"] = "İade",
     ["%d × %s ="] = "%d × %s =",
     ["1 × %s + %d × %s ="] = "1 × %s + %d × %s =",
+    ["ZAROBEK PODSTAWOWY"] = "TEMEL KAZANÇ",
+    ["BONUSY I POTRĄCENIA"] = "PRİMLER VE KESİNTİLER",
+    ["ROZLICZENIE Z FIRMĄ"] = "ŞİRKETLE HESAPLAŞMA",
+    ["= SUMA ZAROBIONA"] = "= TOPLAM KAZANÇ",
+    ["dziś"] = "bugün",
+    ["%d dni × %s"] = "%d gün × %s",
 }
 
 -- ===== uk =====
@@ -11689,6 +11755,12 @@ TR.uk = {
     ["Do zwrotu"] = "До повернення",
     ["%d × %s ="] = "%d × %s =",
     ["1 × %s + %d × %s ="] = "1 × %s + %d × %s =",
+    ["ZAROBEK PODSTAWOWY"] = "ОСНОВНИЙ ЗАРОБІТОК",
+    ["BONUSY I POTRĄCENIA"] = "БОНУСИ ТА УТРИМАННЯ",
+    ["ROZLICZENIE Z FIRMĄ"] = "РОЗРАХУНОК З ФІРМОЮ",
+    ["= SUMA ZAROBIONA"] = "= УСЬОГО ЗАРОБЛЕНО",
+    ["dziś"] = "сьогодні",
+    ["%d dni × %s"] = "%d дн. × %s",
 }
 
 -- ===== ru =====
@@ -12663,4 +12735,10 @@ TR.ru = {
     ["Do zwrotu"] = "К возврату",
     ["%d × %s ="] = "%d × %s =",
     ["1 × %s + %d × %s ="] = "1 × %s + %d × %s =",
+    ["ZAROBEK PODSTAWOWY"] = "ОСНОВНОЙ ЗАРАБОТОК",
+    ["BONUSY I POTRĄCENIA"] = "БОНУСЫ И УДЕРЖАНИЯ",
+    ["ROZLICZENIE Z FIRMĄ"] = "РАСЧЁТ С ФИРМОЙ",
+    ["= SUMA ZAROBIONA"] = "= ВСЕГО ЗАРАБОТАНО",
+    ["dziś"] = "сегодня",
+    ["%d dni × %s"] = "%d дн. × %s",
 }

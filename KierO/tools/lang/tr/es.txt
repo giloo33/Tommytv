@@ -968,3 +968,9 @@
 968|A reembolsar
 969|%d × %s =
 970|1 × %s + %d × %s =
+971|GANANCIA BÁSICA
+972|BONOS Y DEDUCCIONES
+973|LIQUIDACIÓN CON LA EMPRESA
+974|= TOTAL GANADO
+975|hoy
+976|%d días × %s

@@ -968,3 +968,9 @@
 968|De rambursat
 969|%d × %s =
 970|1 × %s + %d × %s =
+971|CÂȘTIG DE BAZĂ
+972|BONUSURI ȘI REȚINERI
+973|DECONT CU FIRMA
+974|= TOTAL CÂȘTIGAT
+975|azi
+976|%d zile × %s

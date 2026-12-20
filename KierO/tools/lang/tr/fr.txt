@@ -968,3 +968,9 @@
 968|À rembourser
 969|%d × %s =
 970|1 × %s + %d × %s =
+971|GAINS DE BASE
+972|BONUS ET RETENUES
+973|RÈGLEMENT AVEC L'ENTREPRISE
+974|= TOTAL GAGNÉ
+975|aujourd'hui
+976|%d jours × %s

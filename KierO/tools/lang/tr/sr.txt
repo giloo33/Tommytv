@@ -968,3 +968,9 @@
 968|Za povraćaj
 969|%d × %s =
 970|1 × %s + %d × %s =
+971|OSNOVNA ZARADA
+972|BONUSI I ODBICI
+973|OBRAČUN SA FIRMOM
+974|= UKUPNO ZARAĐENO
+975|danas
+976|%d dana × %s

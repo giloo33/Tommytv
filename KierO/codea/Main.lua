@@ -4729,6 +4729,36 @@ local function receiptPDF(trip,asOf)
         write(101,672,status,13,"F2",azure)
     end
     rule(649)
+    if trip._orig then
+        -- CL: Mój Paragon – 4 bloki.
+        local m=K.myModel(trip,asOf)
+        local pc={white=navy,yellow="0.62 0.45 0.02",red=red,green=positive}
+        local n=3
+        for _,sc in ipairs(m.secs) do n=n+2+#sc.rows end
+        local st=math.max(12,math.min(20,math.floor(400/n)))
+        local fs=st<16 and 11 or 13
+        local y=625
+        row(y,m.dates,m.days) y=y-st-4
+        for _,sc in ipairs(m.secs) do
+            write(101,y,T(sc.title),fs-1,"F2",plum) y=y-st
+            for _,r in ipairs(sc.rows) do
+                write(101,y,r[1],fs,"F1",pc[r[3]]) right(y,r[2],fs,pc[r[3]]) y=y-st
+            end
+            if sc.total then
+                emit("0.58 0.64 0.73 RG 0.6 w [] 0 d 101 "..(y+st-4).." m 494 "..(y+st-4).." l S")
+                write(101,y,T(sc.total[1]),fs+1,"F2") right(y,sc.total[2],fs+1) y=y-st
+            end
+            rule(y+st/2) y=y-6
+        end
+        local bh=60+#m.foreign*16
+        emit(azure.." rg 88 "..(y-bh).." 419 "..bh.." re f")
+        write(101,y-24,"DO WYPŁATY",13,"F2","1 1 1")
+        right(y-48,money(m.pay),22,"1 1 1")
+        for i,f in ipairs(m.foreign) do right(y-48-i*16,f,13,"1 1 1") end
+        local ry=y-bh-14
+        write(101,ry-16,TD("Data eksportu  %d.%m.%Y"),10,"F1",grey)
+        right(ry-16,"1 / 1",10,grey)
+    else
     row(619,trip.summary and "Od" or "Start",os.date("%d.%m.%Y",trip.start))
     row(590,trip.summary and "Do" or trip.finish and "Koniec" or "Stan na",os.date("%d.%m.%Y",asOf))
     row(561,"Dni w trasie",tostring(count))
@@ -4805,6 +4835,7 @@ local function receiptPDF(trip,asOf)
     rule(ry)
     write(101,ry-30,TD("Data eksportu  %d.%m.%Y"),10,"F1",grey)
     right(ry-30,"1 / 1",10,grey)
+    end
 
     local stream = table.concat(commands,"\n").."\n"
     pdfFontData = pdfFontData or base64Decode(PDF_FONT.data)
@@ -5040,6 +5071,82 @@ function K.drawMyPage(high,low)
     end)
     K.drawRows(rows,high,low,K.myScroll)
 end
+-- CL: Mój Paragon w 4 blokach (model wspólny dla ekranu i PDF).
+function K.myModel(c,asOf)
+    local h=K.myData(c._orig or c).hide
+    local main=currentCurrency().code
+    local count,earned,base=tripTotals(c,asOf)
+    base=base or 0
+    local daily=earned-base
+    local m={secs={}}
+    local reg=K.tripRegs(c)
+    m.reg,m.name=reg~="" and reg or "",driverName()
+    m.dates=os.date("%d.%m.%Y",c.start).." – "..(c.finish and os.date("%d.%m.%Y",c.finish) or T("dziś").." "..os.date("%d.%m.%Y",asOf))
+    local rate=(c._orig or c).rate
+    m.days=TF("%d dni × %s",count,money(rate))
+    local function sec(title) local x={title=title,rows={}} m.secs[#m.secs+1]=x return x end
+    local function row(x,name,value,col) x.rows[#x.rows+1]={name,value,col} end
+    -- 1. Zarobek podstawowy
+    local s1=sec("ZAROBEK PODSTAWOWY")
+    if not h.daily then row(s1,T("Dniówki").." ("..count.." × "..money(rate)..")",money(daily),"white") end
+    if not h.base then
+        for _,b in ipairs(select(2,K.tripBase(c,asOf))) do row(s1,T("Podstawa").." ("..T(months[b.m])..")",money(b.amount),"white") end
+    end
+    s1.total={"= Razem",money(earned)}
+    -- 2. Bonusy i potrącenia
+    local bon,minus=K.noMy(c,"bonuses"),K.noMy(c,"extrasMinus")
+    local s2=sec("BONUSY I POTRĄCENIA")
+    if not h.bonuses then row(s2,T("+ Bonusy").." ("..K.noMyCount(c,"bonuses")..")",money(bon),"yellow") end
+    if not h.costs then row(s2,T("− Potrącenia").." ("..K.noMyCount(c,"extrasMinus")..")",money(minus),"red") end
+    local earnedSum=earned+bon-minus
+    s2.total={"= SUMA ZAROBIONA",money(earnedSum)}
+    -- 3. Rozliczenie z firmą (+ własne linijki w walucie głównej)
+    local s3=sec("ROZLICZENIE Z FIRMĄ")
+    local adv,plus=K.noMy(c,"advances"),K.noMy(c,"extrasPlus")
+    if not h.advances then row(s3,T("− Zaliczki").." ("..K.noMyCount(c,"advances")..")",money(adv),"red") end
+    if not h.costs then row(s3,T("+ Koszty do zwrotu").." ("..K.noMyCount(c,"extrasPlus")..")",money(plus),"green") end
+    local t3=plus-adv
+    local function mine(code)
+        local out={}
+        for _,key in ipairs({"extrasPlus","extrasMinus"}) do
+            for _,e in ipairs(c[key] or {}) do
+                if e.my and ((e.cur or main)==code) then out[#out+1]={e=e,minus=key=="extrasMinus"} end
+            end
+        end
+        return out
+    end
+    for _,l in ipairs(mine(main)) do
+        local nm=(l.minus and T("Potrącenie") or T("Do zwrotu"))..": "..((l.e.note or "")~="" and l.e.note or T("Własna linijka"))
+        row(s3,nm,(l.minus and "−" or "+")..money(l.e.amount),l.minus and "red" or "green")
+        t3=t3+(l.minus and -l.e.amount or l.e.amount)
+    end
+    if #s3.rows==0 then table.remove(m.secs) else s3.total={"= Razem",(t3>=0 and "+" or "−")..money(math.abs(t3))} end
+    -- 4. Każda obca waluta osobno
+    m.foreign={}
+    for _,b in ipairs(K.foreignBlocks(c)) do
+        local s4=sec(b.code)
+        local function cm(v) return K.curMoney(v,b.code) end
+        local plain={bonuses=0,plus=0,minus=0}
+        for key,f in pairs({bonuses="bonuses",extrasPlus="plus",extrasMinus="minus"}) do
+            for _,e in ipairs(c[key] or {}) do if e.cur==b.code and not e.my then plain[f]=plain[f]+e.amount end end
+        end
+        if plain.bonuses~=0 then row(s4,T("+ Bonusy"),cm(plain.bonuses),"yellow") end
+        if plain.plus~=0 then row(s4,T("+ Koszty do zwrotu"),cm(plain.plus),"green") end
+        if plain.minus~=0 then row(s4,T("− Potrącenia"),cm(plain.minus),"red") end
+        for _,l in ipairs(mine(b.code)) do
+            local nm=(l.minus and T("Potrącenie") or T("Do zwrotu"))..": "..((l.e.note or "")~="" and l.e.note or T("Własna linijka"))
+            row(s4,nm,(l.minus and "−" or "+")..cm(l.e.amount),l.minus and "red" or "green")
+        end
+        s4.total={"= Razem",cm(b.total)}
+        m.foreign[#m.foreign+1]=cm(b.total)
+    end
+    -- puste bloki 1–2 znikają
+    for i=#m.secs,1,-1 do if #m.secs[i].rows==0 then table.remove(m.secs,i) end end
+    m.pay=netPay(c,earned)
+    return m
+end
+function K.myCol(k) return ({white=white,yellow=yellow,red={255,104,104},green=credit})[k] end
+K.myFullScroll={offset=0}
 function K.myExport()
     local c=K.myCopy(activeTrip)
     local asOf=todayNoon()
@@ -5050,7 +5157,46 @@ function K.drawMyFull(top)
     local footer=math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
     if not activeTrip then screen="Pulpit" return end
     local c=K.myCopy(activeTrip)
-    drawReceipt(18,top-60,354,c,false)
+    local m=K.myModel(c,todayNoon())
+    local x,w=18,354
+    local rows={}
+    local function add(hh,fn) rows[#rows+1]={h=hh,draw=function(y) box(x,y,w,hh,ink,0) fn(y) end} end
+    local function lr(y,l,r,size,cl,cr)
+        style.font("HelveticaNeue-Bold") style.fontSize(size)
+        local rw=textSize(r)
+        fitLabel(l,x+16,y,size,cl,true,w-40-rw)
+        label(r,x+w-16-rw,y,size,cr or cl,true)
+    end
+    add(30,function(y) lr(y+6,m.reg,m.name,14,white,lime) end)
+    add(20,function(y) fitLabel(m.dates,x+16,y+3,13,muted,true,w-32) end)
+    add(24,function(y) fitLabel(m.days,x+16,y+6,13,white,true,w-32) end)
+    for _,sc in ipairs(m.secs) do
+        add(14,function(y) receiptRule(x,y+7,w) end)
+        add(22,function(y) fitLabel(T(sc.title),x+16,y+4,11,K.gold,true,w-32) end)
+        for _,r in ipairs(sc.rows) do
+            add(21,function(y) lr(y+4,r[1],r[2],13,K.myCol(r[3])) end)
+        end
+        if sc.total then
+            add(26,function(y)
+                style.fill(table.unpack(contactShade)) rect(x+16,y+22,w-32,1)
+                lr(y+5,T(sc.total[1]),sc.total[2],14,white)
+            end)
+        end
+    end
+    local fh=#m.foreign*18
+    add(14,function(y) end)
+    add(70+fh,function(y)
+        box(x+10,y+6,w-20,58+fh,blue,10)
+        label("DO WYPŁATY",x+24,y+40+fh,13,white,true)
+        local v=money(m.pay)
+        style.font("HelveticaNeue-Bold") style.fontSize(24)
+        label(v,x+w-24-textSize(v),y+16+fh,24,white,true)
+        for i,f in ipairs(m.foreign) do
+            style.fontSize(14)
+            label(f,x+w-24-textSize(f),y+16+fh-i*18,14,white,true)
+        end
+    end)
+    K.drawRows(rows,top-60,footer+108,K.myFullScroll)
     centeredButton(18,footer+52,354,"Eksport do PDF",blue,function() K.myExport() end)
     centeredButton(18,footer,354,"Wróć",card,function() screen="Pulpit" end)
 end

@@ -968,3 +968,9 @@
 968|Atmaksāt
 969|%d × %s =
 970|1 × %s + %d × %s =
+971|PAMATA IZPEĻŅA
+972|PRĒMIJAS UN IETURĒJUMI
+973|NORĒĶINI AR UZŅĒMUMU
+974|= KOPĀ NOPELNĪTS
+975|šodien
+976|%d dienas × %s

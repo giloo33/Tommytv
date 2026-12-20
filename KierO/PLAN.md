@@ -1135,7 +1135,7 @@ Odpowiedzi 20.12 (CI):
    lewo „DNI W TRASIE 18”, pionowe kropki, prawo suma samych dniówek; pod spodem małym czerwonym „18 × 350 zł =”.
    (Suma zarobiona jest niżej w rozpisce – nie powtarzamy.)
 
-## CL. Mój Paragon – nowy układ w 4 blokach (20.12.2026) – ZAPISANE, czeka na „wprowadź”
+## CL. Mój Paragon – nowy układ w 4 blokach (20.12.2026) – WPROWADZONE w Codea
 Tylko Mój Paragon (Szczegóły na cały ekran + PDF); zwykłe Rozliczenia bez zmian.
 Nagłówek 3 linie: rejestracja | imię nazwisko; start – koniec/dziś; „18 dni × 360,00 zł”.
 1. ZAROBEK PODSTAWOWY: dniówki (n × stawka), podstawa (miesiące) → Razem

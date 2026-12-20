@@ -968,3 +968,9 @@
 968|A reembolsar
 969|%d × %s =
 970|1 × %s + %d × %s =
+971|GANHO BASE
+972|BÓNUS E DESCONTOS
+973|ACERTO COM A EMPRESA
+974|= TOTAL GANHO
+975|hoje
+976|%d dias × %s

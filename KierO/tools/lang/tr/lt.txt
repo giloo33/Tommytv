@@ -968,3 +968,9 @@
 968|Grąžinti
 969|%d × %s =
 970|1 × %s + %d × %s =
+971|PAGRINDINIS UŽDARBIS
+972|PRIEDAI IR IŠSKAITOS
+973|ATSISKAITYMAS SU ĮMONE
+974|= IŠ VISO UŽDIRBTA
+975|šiandien
+976|%d d. × %s

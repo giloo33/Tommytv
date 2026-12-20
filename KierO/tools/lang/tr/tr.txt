@@ -968,3 +968,9 @@
 968|İade
 969|%d × %s =
 970|1 × %s + %d × %s =
+971|TEMEL KAZANÇ
+972|PRİMLER VE KESİNTİLER
+973|ŞİRKETLE HESAPLAŞMA
+974|= TOPLAM KAZANÇ
+975|bugün
+976|%d gün × %s

@@ -968,3 +968,9 @@
 968|Da rimborsare
 969|%d × %s =
 970|1 × %s + %d × %s =
+971|GUADAGNO BASE
+972|BONUS E TRATTENUTE
+973|CONTEGGIO CON L'AZIENDA
+974|= TOTALE GUADAGNATO
+975|oggi
+976|%d giorni × %s
