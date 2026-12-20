@@ -1167,3 +1167,16 @@ DO WYPŁATY = blok 2 + blok 3, pod spodem kwoty obcych walut. Ukryte/puste bloki
 - Trasa bez podstawy → Edytuj trasę → Podstawa „Tak” + kwota + dzień → Zapisz: lista miesięcy była pusta.
 - Teraz przy pustej liście miesiące wyliczają się od startu trasy (jak przy starcie z podstawą).
 - Zmiana kwoty podstawy: miesiące ze starą kwotą dostają nową.
+
+## CP. Podstawa bez dnia wypłaty (20.12.2026) – PROPOZYCJA, czeka na „wprowadź”
+1. Start trasy: „Masz podstawę miesięczną?” → Tak → kwota → „Dodać podstawę do tej trasy?” Tak/Nie.
+   Bez pytania o dzień wypłaty. Podstawa dostaje miesiąc startu trasy („Podstawa (Grudzień)”).
+   Następna trasa: aplikacja pamięta ostatnią kwotę i podpowiada ją w polu (można zmienić / „Nie”).
+2. Koniec automatycznego liczenia miesięcy i pytań przy uruchomieniu („minął dzień wypłaty podstawy…”).
+   Każda podstawa to osobna linijka z miesiącem; dwie podstawy → „Podstawa (Styczeń)”, pod nią „Podstawa (Luty)”.
+3. Edytuj trasę → Podstawa Tak → kwota → Zatwierdź → okno informacyjne:
+   „Podstawa dodana: Grudzień 3600 zł. Podstawę możesz wyłączyć z rachunku w Mój Paragon.
+    Drugą podstawę (kolejny miesiąc) dodasz w Edytuj trasę → Dodaj kolejną podstawę.” [OK]
+4. Edytuj trasę: lista podstaw (miesiąc + kwota, × usuń) i przycisk „Dodaj kolejną podstawę”
+   → kwota (podpowiedź: ostatnia) + miesiąc (domyślnie następny po ostatnim, ‹ › do zmiany).
+5. Stare trasy z dniem wypłaty: zachowują już wyliczone miesiące, dzień przestaje być używany.
