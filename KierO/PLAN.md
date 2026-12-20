@@ -1087,3 +1087,17 @@ Pracodawca: podstawa przy starcie trasy kierowcy (bez pytania o rozliczenie) + w
      – inaczej komunikat, jak przy końcu trasy („Późniejszy wpis w rozliczeniu · data”).
    - Propozycja: to samo okno dla zakończonych tras z Historii tras (przycisk „Edytuj trasę” w Rozliczeniach) – do potwierdzenia.
    - Przycisk „Podstawa miesięczna” w Rozliczeniach (CF) zostaje albo przechodzi do tego okna – do potwierdzenia.
+
+## CI. Nowa koncepcja pulpitu – 3 ekrany pod kreską (20.12.2026) – ZAPISANE, NIE ROBIĆ do „wprowadź”
+1. USUWAMY: menu „Podsumowanie moje” oraz stronę „Podsumowanie moje” w przewijanym kafelku zarobków.
+2. Pole kalendarza na pulpicie przewijane w lewo/prawo (kropki pod spodem), 3 ekrany:
+   - Ekran 1: kalendarz jak teraz.
+   - Ekran 2: „Zarobione” – zawartość obecnego okna Zarobione wbudowana w pulpit
+     (dni, suma zarobiona, podstawa, dniówki, bonusy, potrącenia, zaliczki, koszty, Do wypłaty,
+     bloki walut, przyciski Bonus/Zaliczka/Koszty, Szczegółowo).
+   - Ekran 3: „Mój Paragon” – rozliczenie skorygowane + przycisk „Edytuj”.
+3. „Edytuj” (nowe okno): lista pozycji finansów trasy z przełącznikiem (X) ukryj/pokaż:
+   Podstawa, Dniówki, Bonusy, Koszty, Zaliczki, EUR, GBP, CHF.
+   + „Dodaj”: własna linijka z opisem, kwotą i walutą (np. „Internet – 60 zł”), doliczana do Mojego Paragonu.
+   Po „Zapisz” Mój Paragon pokazuje rozliczenie tylko z zaznaczonych pozycji + własnych linijek.
+Do ustalenia: patrz pytania 20.12.
