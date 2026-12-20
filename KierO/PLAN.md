@@ -1246,3 +1246,9 @@ Pkt 2 i 3 – bez zmian (zakaz startu w dniu końca poprzedniej trasy zostaje).
   własna linijka, podstawa, stawka/pierwsza/ostatnia dniówka, Edytuj trasę).
 - Aktywne pole: niebieska ramka, jaśniejsze tło, migający kursor (za cyframi, przed „zł”).
 - Puste: szara podpowiedź „Wpisz kwotę” za kursorem. Dotknięcie pola świeci jak klawisz i czyści wartość.
+
+## CY. Przewijanie stron pulpitu za palcem (20.12.2026) – WPROWADZONE w Codea
+- Pole pod kreską (kalendarz · Zarobione · Mój Paragon): strona przesuwa się razem z palcem,
+  obok wjeżdża sąsiednia; po puszczeniu płynnie dosuwa się (0,22 s) albo wraca.
+- Na pierwszej/ostatniej stronie przesuwa się z oporem. Na tablecie boki poza kolumną są zasłonięte.
+- Kafelek zarobków (mały) – bez zmian (zmiana strony po przesunięciu).

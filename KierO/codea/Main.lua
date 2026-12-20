@@ -5526,6 +5526,18 @@ function K.dashPages()
     end
     return p
 end
+function K.pageOffset()
+    local sw=K.pageSwipe
+    if sw and sw.moved then return sw.dx or 0 end
+    local a=K.pageAnim
+    if a then
+        local p=(K.now()-a.t0)/0.22
+        if p>=1 then K.pageAnim=nil return 0 end
+        p=1-(1-p)^3
+        return a.from*(1-p)
+    end
+    return 0
+end
 function K.dashTurn(step)
     local n=#K.dashPages()
     K.dashPage=math.max(1,math.min(n,(K.dashPage or 1)+step))
@@ -5538,9 +5550,28 @@ function K.dashPagePart(top,calendarPart)
     K.pageArea={high=split-8,low=0}
     local page=pages[K.dashPage]
     local footer=math.max(10,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+6)
-    if page=="cal" then calendarPart()
-    elseif page=="earn" then K.drawEarnPage(split-14,footer)
-    else K.drawMyPage(split-14,footer) end
+    local function drawPage(p)
+        if p=="cal" then calendarPart()
+        elseif p=="earn" then K.drawEarnPage(split-14,footer)
+        else K.drawMyPage(split-14,footer) end
+    end
+    -- CY: strona jedzie za palcem; obok wjeżdża sąsiednia, po puszczeniu dosuwa się płynnie.
+    local off=K.pageOffset()
+    if off==0 then drawPage(page)
+    else
+        local mark=#hits
+        matrix.push() matrix.translate(off,0,0) drawPage(page) matrix.pop()
+        local nb=pages[K.dashPage+(off<0 and 1 or -1)]
+        if nb then matrix.push() matrix.translate(off+(off<0 and 390 or -390),0,0) drawPage(nb) matrix.pop() end
+        for i=#hits,mark+1,-1 do hits[i]=nil end
+        -- na tablecie zasłaniamy to, co wyjeżdża poza kolumnę telefonu
+        local side=left/uiScale+2
+        if side>2 then
+            style.fill(120,53,212)
+            rect(-side,-bottom/uiScale-2,side,split+bottom/uiScale+2)
+            rect(390,-bottom/uiScale-2,side,split+bottom/uiScale+2)
+        end
+    end
     K.pageDots=nil
     if #pages>1 then
         local n=#pages
@@ -11341,12 +11372,21 @@ function touched(touch)
             K.pageSwipe={id=touch.id,x=x,y=y}
         elseif sw and sw.id==touch.id then
             local dx,dy=x-sw.x,y-sw.y
-            if math.abs(dx)>24 and math.abs(dx)>math.abs(dy)*1.3 then sw.moved=true end
+            if math.abs(dx)>24 and math.abs(dx)>math.abs(dy)*1.3 then sw.moved=true K.pageAnim=nil end
+            -- CY: przesunięcie za palcem; na pierwszej/ostatniej stronie z oporem
+            local n=#K.dashPages()
+            local cur=K.dashPage or 1
+            local rdx=dx
+            if (dx>0 and cur<=1) or (dx<0 and cur>=n) then rdx=dx*0.3 end
+            sw.dx=math.max(-390,math.min(390,rdx))
             if touch.state==ENDED or touch.state==CANCELLED then
                 K.pageSwipe=nil
                 if sw.moved then
                     if scroll and scroll.drag and scroll.drag.id==touch.id then scroll.drag=nil end
+                    local before=K.dashPage or 1
                     if dx<-40 then K.dashTurn(1) elseif dx>40 then K.dashTurn(-1) end
+                    local step=(K.dashPage or 1)-before
+                    K.pageAnim={from=sw.dx+step*390,t0=K.now()}
                     return
                 end
             elseif sw.moved then return end
