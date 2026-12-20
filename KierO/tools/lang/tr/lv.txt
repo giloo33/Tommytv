@@ -993,3 +993,11 @@
 993|Noņem atzīmi mēnešiem, ko neskaitīt:
 994|Ieslēgt visus
 995|Izslēgt visus
+996|Reiss un alga
+997|Tahogrāfs un atpūta
+998|Auto un dokumenti
+999|CMR un foto
+1000|Profils un iestatījumi
+1001|Izvēlne
+1002|‹ Atpakaļ uz izvēlni
+1003|Reiss notiek

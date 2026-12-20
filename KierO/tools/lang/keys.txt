@@ -993,3 +993,11 @@
 993|Odznacz miesiące, których nie liczyć:
 994|Włącz wszystkie
 995|Wyłącz wszystkie
+996|Trasa i rozliczenia
+997|Tachograf i pauzy
+998|Auta i dokumenty
+999|CMR i zdjęcia
+1000|Profil i ustawienia
+1001|Menu
+1002|‹ Wróć do menu
+1003|Trasa w toku

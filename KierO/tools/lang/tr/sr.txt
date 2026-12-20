@@ -993,3 +993,11 @@
 993|Odčekiraj mesece koje ne računaš:
 994|Uključi sve
 995|Isključi sve
+996|Tura i obračun
+997|Tahograf i odmori
+998|Vozila i dokumenti
+999|CMR i fotografije
+1000|Profil i podešavanja
+1001|Meni
+1002|‹ Nazad na meni
+1003|Tura u toku

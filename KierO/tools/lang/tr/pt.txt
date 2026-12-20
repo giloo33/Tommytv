@@ -993,3 +993,11 @@
 993|Desmarque os meses a não contar:
 994|Ativar todas
 995|Desativar todas
+996|Viagem e pagamentos
+997|Tacógrafo e pausas
+998|Veículos e documentos
+999|CMR e fotos
+1000|Perfil e definições
+1001|Menu
+1002|‹ Voltar ao menu
+1003|Viagem em curso

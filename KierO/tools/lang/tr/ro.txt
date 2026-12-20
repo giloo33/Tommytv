@@ -993,3 +993,11 @@
 993|Debifează lunile care nu se numără:
 994|Activează toate
 995|Dezactivează toate
+996|Cursă și plată
+997|Tahograf și pauze
+998|Vehicule și documente
+999|CMR și poze
+1000|Profil și setări
+1001|Meniu
+1002|‹ Înapoi la meniu
+1003|Cursă în desfășurare

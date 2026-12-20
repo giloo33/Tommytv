@@ -1191,10 +1191,20 @@ DO WYPŁATY = blok 2 + blok 3, pod spodem kwoty obcych walut. Ukryte/puste bloki
 - AAB zbudowany z aktualnych plików Codea (Main.lua, Lang_all.lua identyczne – sprawdzone w paczce).
 - Zawiera wszystko do CQ włącznie (CA–CQ). Od teraz Android = Codea; dalsze poprawki robimy na Androidzie.
 
-## CR. Nowy wygląd menu – większe (20.12.2026) – PROJEKT, czeka na decyzję (robimy na Androidzie)
+## CR. Nowy wygląd menu – większe (20.12.2026) – WPROWADZONE w Codea (patrz CS)
 - Opinia testerów: obecne menu za drobne. Projekt: menu_projekt.png.
 - A. Menu na cały ekran: na górze niebieski pasek „Trasa w toku · 18 dni · auto → Pulpit ›”,
   pod nim 6 dużych kafelków 2×3 z ikoną: Trasa i rozliczenia, Tachograf i pauzy, Notatki,
   Auta i dokumenty, CMR i zdjęcia, Profil i ustawienia. Czerwona kropka = alarm (np. pauza do oddania).
 - B. Dotknięcie kafelka → duża lista (wiersze ~62 px, napisy 20 pt), u dołu „‹ Wróć do menu”.
   Koniec trasy na czerwono, aktualny ekran na niebiesko.
+
+## CS. Większe okna, błysk klawiszy, nowe menu (20.12.2026) – WPROWADZONE w Codea, do testu
+- Okna wyskakujące (bonus, zaliczka, koszty, notatka dnia, start/koniec/edycja trasy, kalendarze…):
+  na cały ekran (ciemne tło), całe okno powiększone ok. ×1,3 – większe napisy i przyciski.
+  Dotyk przeliczany na powiększenie (K.popXf / K.xf). Okna już szerokie (listy) bez zmian.
+- Klawiatura cyfr: cyfry wyśrodkowane, większe (19 pt); dotknięcie → jasnoszary blask, gaśnie ~0,3 s.
+- Menu (projekt CR): na cały ekran, pasek „Trasa w toku → Pulpit ›”, 6 kafelków z ikonami,
+  czerwona kropka = alarm pauz; kafelek → duża lista pozycji („Koniec trasy” czerwony),
+  „‹” / „‹ Wróć do menu” wraca do kafelków. Grupa z jedną pozycją (Notatki) otwiera ją od razu.
+  Pracodawca: te same kafelki (Firma, kierowca, Tachograf, Notatki, Profil i ustawienia).

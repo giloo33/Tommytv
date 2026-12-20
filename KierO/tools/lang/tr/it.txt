@@ -993,3 +993,11 @@
 993|Deseleziona i mesi da non contare:
 994|Attiva tutte
 995|Disattiva tutte
+996|Viaggio e paga
+997|Tachigrafo e riposi
+998|Veicoli e documenti
+999|CMR e foto
+1000|Profilo e impostazioni
+1001|Menu
+1002|‹ Torna al menu
+1003|Viaggio in corso

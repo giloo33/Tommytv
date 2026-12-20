@@ -993,3 +993,11 @@
 993|Untick the months not to count:
 994|Turn all on
 995|Turn all off
+996|Trip and pay
+997|Tachograph and rests
+998|Vehicles and documents
+999|CMR and photos
+1000|Profile and settings
+1001|Menu
+1002|‹ Back to menu
+1003|Trip in progress

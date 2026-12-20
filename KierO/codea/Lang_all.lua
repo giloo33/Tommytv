@@ -1000,6 +1000,14 @@ TR.en = {
     ["Odznacz miesiące, których nie liczyć:"] = "Untick the months not to count:",
     ["Włącz wszystkie"] = "Turn all on",
     ["Wyłącz wszystkie"] = "Turn all off",
+    ["Trasa i rozliczenia"] = "Trip and pay",
+    ["Tachograf i pauzy"] = "Tachograph and rests",
+    ["Auta i dokumenty"] = "Vehicles and documents",
+    ["CMR i zdjęcia"] = "CMR and photos",
+    ["Profil i ustawienia"] = "Profile and settings",
+    ["Menu"] = "Menu",
+    ["‹ Wróć do menu"] = "‹ Back to menu",
+    ["Trasa w toku"] = "Trip in progress",
 }
 
 -- ===== de =====
@@ -1999,6 +2007,14 @@ TR.de = {
     ["Odznacz miesiące, których nie liczyć:"] = "Monate abwählen, die nicht zählen:",
     ["Włącz wszystkie"] = "Alle einschalten",
     ["Wyłącz wszystkie"] = "Alle ausschalten",
+    ["Trasa i rozliczenia"] = "Tour und Abrechnung",
+    ["Tachograf i pauzy"] = "Tachograf und Ruhezeiten",
+    ["Auta i dokumenty"] = "Fahrzeuge und Dokumente",
+    ["CMR i zdjęcia"] = "CMR und Fotos",
+    ["Profil i ustawienia"] = "Profil und Einstellungen",
+    ["Menu"] = "Menü",
+    ["‹ Wróć do menu"] = "‹ Zurück zum Menü",
+    ["Trasa w toku"] = "Tour läuft",
 }
 
 -- ===== fr =====
@@ -2998,6 +3014,14 @@ TR.fr = {
     ["Odznacz miesiące, których nie liczyć:"] = "Décochez les mois à ne pas compter :",
     ["Włącz wszystkie"] = "Tout activer",
     ["Wyłącz wszystkie"] = "Tout désactiver",
+    ["Trasa i rozliczenia"] = "Trajet et paie",
+    ["Tachograf i pauzy"] = "Tachygraphe et repos",
+    ["Auta i dokumenty"] = "Véhicules et documents",
+    ["CMR i zdjęcia"] = "CMR et photos",
+    ["Profil i ustawienia"] = "Profil et réglages",
+    ["Menu"] = "Menu",
+    ["‹ Wróć do menu"] = "‹ Retour au menu",
+    ["Trasa w toku"] = "Trajet en cours",
 }
 
 -- ===== es =====
@@ -3997,6 +4021,14 @@ TR.es = {
     ["Odznacz miesiące, których nie liczyć:"] = "Desmarca los meses que no cuentan:",
     ["Włącz wszystkie"] = "Activar todas",
     ["Wyłącz wszystkie"] = "Desactivar todas",
+    ["Trasa i rozliczenia"] = "Viaje y pagos",
+    ["Tachograf i pauzy"] = "Tacógrafo y descansos",
+    ["Auta i dokumenty"] = "Vehículos y documentos",
+    ["CMR i zdjęcia"] = "CMR y fotos",
+    ["Profil i ustawienia"] = "Perfil y ajustes",
+    ["Menu"] = "Menú",
+    ["‹ Wróć do menu"] = "‹ Volver al menú",
+    ["Trasa w toku"] = "Viaje en curso",
 }
 
 -- ===== pt =====
@@ -4996,6 +5028,14 @@ TR.pt = {
     ["Odznacz miesiące, których nie liczyć:"] = "Desmarque os meses a não contar:",
     ["Włącz wszystkie"] = "Ativar todas",
     ["Wyłącz wszystkie"] = "Desativar todas",
+    ["Trasa i rozliczenia"] = "Viagem e pagamentos",
+    ["Tachograf i pauzy"] = "Tacógrafo e pausas",
+    ["Auta i dokumenty"] = "Veículos e documentos",
+    ["CMR i zdjęcia"] = "CMR e fotos",
+    ["Profil i ustawienia"] = "Perfil e definições",
+    ["Menu"] = "Menu",
+    ["‹ Wróć do menu"] = "‹ Voltar ao menu",
+    ["Trasa w toku"] = "Viagem em curso",
 }
 
 -- ===== it =====
@@ -5995,6 +6035,14 @@ TR.it = {
     ["Odznacz miesiące, których nie liczyć:"] = "Deseleziona i mesi da non contare:",
     ["Włącz wszystkie"] = "Attiva tutte",
     ["Wyłącz wszystkie"] = "Disattiva tutte",
+    ["Trasa i rozliczenia"] = "Viaggio e paga",
+    ["Tachograf i pauzy"] = "Tachigrafo e riposi",
+    ["Auta i dokumenty"] = "Veicoli e documenti",
+    ["CMR i zdjęcia"] = "CMR e foto",
+    ["Profil i ustawienia"] = "Profilo e impostazioni",
+    ["Menu"] = "Menu",
+    ["‹ Wróć do menu"] = "‹ Torna al menu",
+    ["Trasa w toku"] = "Viaggio in corso",
 }
 
 -- ===== ro =====
@@ -6994,6 +7042,14 @@ TR.ro = {
     ["Odznacz miesiące, których nie liczyć:"] = "Debifează lunile care nu se numără:",
     ["Włącz wszystkie"] = "Activează toate",
     ["Wyłącz wszystkie"] = "Dezactivează toate",
+    ["Trasa i rozliczenia"] = "Cursă și plată",
+    ["Tachograf i pauzy"] = "Tahograf și pauze",
+    ["Auta i dokumenty"] = "Vehicule și documente",
+    ["CMR i zdjęcia"] = "CMR și poze",
+    ["Profil i ustawienia"] = "Profil și setări",
+    ["Menu"] = "Meniu",
+    ["‹ Wróć do menu"] = "‹ Înapoi la meniu",
+    ["Trasa w toku"] = "Cursă în desfășurare",
 }
 
 -- ===== lt =====
@@ -7993,6 +8049,14 @@ TR.lt = {
     ["Odznacz miesiące, których nie liczyć:"] = "Atžymėk mėnesius, kurių neskaičiuoti:",
     ["Włącz wszystkie"] = "Įjungti visus",
     ["Wyłącz wszystkie"] = "Išjungti visus",
+    ["Trasa i rozliczenia"] = "Reisas ir atlyginimas",
+    ["Tachograf i pauzy"] = "Tachografas ir poilsis",
+    ["Auta i dokumenty"] = "Transportas ir dokumentai",
+    ["CMR i zdjęcia"] = "CMR ir nuotraukos",
+    ["Profil i ustawienia"] = "Profilis ir nustatymai",
+    ["Menu"] = "Meniu",
+    ["‹ Wróć do menu"] = "‹ Atgal į meniu",
+    ["Trasa w toku"] = "Reisas vyksta",
 }
 
 -- ===== lv =====
@@ -8992,6 +9056,14 @@ TR.lv = {
     ["Odznacz miesiące, których nie liczyć:"] = "Noņem atzīmi mēnešiem, ko neskaitīt:",
     ["Włącz wszystkie"] = "Ieslēgt visus",
     ["Wyłącz wszystkie"] = "Izslēgt visus",
+    ["Trasa i rozliczenia"] = "Reiss un alga",
+    ["Tachograf i pauzy"] = "Tahogrāfs un atpūta",
+    ["Auta i dokumenty"] = "Auto un dokumenti",
+    ["CMR i zdjęcia"] = "CMR un foto",
+    ["Profil i ustawienia"] = "Profils un iestatījumi",
+    ["Menu"] = "Izvēlne",
+    ["‹ Wróć do menu"] = "‹ Atpakaļ uz izvēlni",
+    ["Trasa w toku"] = "Reiss notiek",
 }
 
 -- ===== sr =====
@@ -9991,6 +10063,14 @@ TR.sr = {
     ["Odznacz miesiące, których nie liczyć:"] = "Odčekiraj mesece koje ne računaš:",
     ["Włącz wszystkie"] = "Uključi sve",
     ["Wyłącz wszystkie"] = "Isključi sve",
+    ["Trasa i rozliczenia"] = "Tura i obračun",
+    ["Tachograf i pauzy"] = "Tahograf i odmori",
+    ["Auta i dokumenty"] = "Vozila i dokumenti",
+    ["CMR i zdjęcia"] = "CMR i fotografije",
+    ["Profil i ustawienia"] = "Profil i podešavanja",
+    ["Menu"] = "Meni",
+    ["‹ Wróć do menu"] = "‹ Nazad na meni",
+    ["Trasa w toku"] = "Tura u toku",
 }
 
 -- ===== tr =====
@@ -10990,6 +11070,14 @@ TR.tr = {
     ["Odznacz miesiące, których nie liczyć:"] = "Sayılmayacak ayların işaretini kaldır:",
     ["Włącz wszystkie"] = "Tümünü aç",
     ["Wyłącz wszystkie"] = "Tümünü kapat",
+    ["Trasa i rozliczenia"] = "Sefer ve ödeme",
+    ["Tachograf i pauzy"] = "Takograf ve molalar",
+    ["Auta i dokumenty"] = "Araçlar ve belgeler",
+    ["CMR i zdjęcia"] = "CMR ve fotoğraflar",
+    ["Profil i ustawienia"] = "Profil ve ayarlar",
+    ["Menu"] = "Menü",
+    ["‹ Wróć do menu"] = "‹ Menüye dön",
+    ["Trasa w toku"] = "Sefer devam ediyor",
 }
 
 -- ===== uk =====
@@ -11989,6 +12077,14 @@ TR.uk = {
     ["Odznacz miesiące, których nie liczyć:"] = "Зніми позначку з місяців, які не рахувати:",
     ["Włącz wszystkie"] = "Увімкнути всі",
     ["Wyłącz wszystkie"] = "Вимкнути всі",
+    ["Trasa i rozliczenia"] = "Рейс і розрахунок",
+    ["Tachograf i pauzy"] = "Тахограф і відпочинок",
+    ["Auta i dokumenty"] = "Авто і документи",
+    ["CMR i zdjęcia"] = "CMR і фото",
+    ["Profil i ustawienia"] = "Профіль і налаштування",
+    ["Menu"] = "Меню",
+    ["‹ Wróć do menu"] = "‹ Назад до меню",
+    ["Trasa w toku"] = "Рейс триває",
 }
 
 -- ===== ru =====
@@ -12988,4 +13084,12 @@ TR.ru = {
     ["Odznacz miesiące, których nie liczyć:"] = "Сними отметку с месяцев, которые не считать:",
     ["Włącz wszystkie"] = "Включить все",
     ["Wyłącz wszystkie"] = "Выключить все",
+    ["Trasa i rozliczenia"] = "Рейс и расчёт",
+    ["Tachograf i pauzy"] = "Тахограф и отдых",
+    ["Auta i dokumenty"] = "Авто и документы",
+    ["CMR i zdjęcia"] = "CMR и фото",
+    ["Profil i ustawienia"] = "Профиль и настройки",
+    ["Menu"] = "Меню",
+    ["‹ Wróć do menu"] = "‹ Назад в меню",
+    ["Trasa w toku"] = "Рейс в процессе",
 }

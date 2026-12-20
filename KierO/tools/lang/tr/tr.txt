@@ -993,3 +993,11 @@
 993|Sayılmayacak ayların işaretini kaldır:
 994|Tümünü aç
 995|Tümünü kapat
+996|Sefer ve ödeme
+997|Takograf ve molalar
+998|Araçlar ve belgeler
+999|CMR ve fotoğraflar
+1000|Profil ve ayarlar
+1001|Menü
+1002|‹ Menüye dön
+1003|Sefer devam ediyor

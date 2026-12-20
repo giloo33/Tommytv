@@ -223,11 +223,18 @@ function setup()
     end
 end
 
+-- CS: okna powiększone (skala) – obszary dotyku przeliczane na ekran.
+function K.xf(x,y,w,h)
+    local f=K.popXf
+    if not f then return x,y,w,h end
+    return f.tx+(x-f.ox)*f.s,f.ty+(y-f.oy)*f.s,(w or 0)*f.s,(h or 0)*f.s
+end
 local function box(x,y,w,h,c,r)
     style.fill(table.unpack(c))
     rect(x,y,w,h,r or 14)
     local cap=K.cap
     if cap then
+        x,y,w,h=K.xf(x,y,w,h)
         cap.x1,cap.y1=math.min(cap.x1 or x,x),math.min(cap.y1 or y,y)
         cap.x2,cap.y2=math.max(cap.x2 or x+w,x+w),math.max(cap.y2 or y+h,y+h)
     end
@@ -373,7 +380,8 @@ local function drawEntryIcon(marker,x,y,size,foreground)
 end
 
 local function target(x,y,w,h,action)
-    hits[#hits+1] = {x=x,y=y,w=w,h=h,action=action}
+    x,y,w,h=K.xf(x,y,w,h)
+    hits[#hits+1] = {x=x,y=y,w=w,h=h,action=action,key=K.keyMark}
 end
 
 local function weekdayIndex(date)
@@ -1507,9 +1515,13 @@ end
 local function drawAmountKeys(x,top,w,rawValue,onChange)
     local keys = {"1","2","3","4","5","6","7","8","9",",","0","⌫"}
     local column = (w-32)/3
+    K.keyMark=true
     for index,key in ipairs(keys) do
-        button(x+10+((index-1)%3)*(column+6),top-279-math.floor((index-1)/3)*42,
-            column,37,key,card,function()
+        local kx,ky=x+10+((index-1)%3)*(column+6),top-279-math.floor((index-1)/3)*42
+        box(kx,ky,column,37,card,9)
+        style.font("HelveticaNeue-Bold") style.fontSize(19)
+        label(key,kx+column/2-textSize(key)/2,ky+8,19,white,true)
+        target(kx,ky,column,37,function()
                 local raw = rawValue
                 if key=="⌫" then
                     raw = raw:sub(1,-2)
@@ -1526,6 +1538,7 @@ local function drawAmountKeys(x,top,w,rawValue,onChange)
                 onChange(raw)
             end)
     end
+    K.keyMark=nil
 end
 
 local function drawOngoing(x,top,w)
@@ -3029,11 +3042,12 @@ end
 
 -- Przewijanie list w oknach (przeciąganie palcem obsługuje touched()).
 function K.listScroll(state,count,rowHeight,high,low)
-    state.step=rowHeight
     local visible=math.max(1,math.floor((high-low)/rowHeight))
     state.limit=math.max(0,count-visible)
     state.offset=math.min(state.offset or 0,state.limit)
-    state.high,state.low=high,low
+    local _,yh=K.xf(0,high) local _,yl=K.xf(0,low)
+    state.step=rowHeight*(K.popXf and K.popXf.s or 1)
+    state.high,state.low=yh,yl
     K.dragScroll=state
     if state.limit>0 then
         local track=high-low
@@ -4645,6 +4659,21 @@ local function drawTripFlow(top)
         if st then K.alertFrame(x-4,top-10-height-4,w+8,height+8,18,st) end
     end
     K.flowX,K.flowW=x,w
+    -- CS: zwykłe okno (278 szer.) powiększone na całą szerokość ekranu, tło na cały ekran.
+    if not K.wideFlows[flow] then
+        local footer=math.max(28,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+4)
+        local dayH=(entryDraft and entryDraft.fromWeek and (flow=="entryDay" or flow=="entryList" or flow=="entryDelete")) and K.dayHeaderHeight(entryDraft.selected) or 0
+        local lift=36
+        local sc=math.min(372/w,(top+lift-footer)/(height+dayH+10))
+        if sc>1.02 then
+            style.fill(table.unpack(ink)) rect(0,0,390,designHeight)
+            K.popXf={ox=x-2,oy=top,tx=9,ty=top+lift,s=sc}
+            matrix.push()
+            matrix.translate(K.popXf.tx,K.popXf.ty,0)
+            matrix.scale(sc,sc,1)
+            matrix.translate(-K.popXf.ox,-K.popXf.oy,0)
+        end
+    end
     local dayView=entryDraft and entryDraft.fromWeek and (flow=="entryDay" or flow=="entryList" or flow=="entryDelete")
     if dayView then
         local hh=K.dayHeaderHeight(entryDraft.selected)
@@ -4677,6 +4706,7 @@ local function drawTripFlow(top)
     elseif flow=="entryNote" then drawEntryNote(x,top,w)
     elseif flow=="entryList" or flow=="entryDelete" then drawEntryList(x,top,w)
     else drawFinish(x,top,w) end
+    if K.popXf then matrix.pop() K.popXf=nil end
     K.overlayEnd(nil,function()
         if flow=="entryForm" and entryDraft and ((entryDraft.amount or "")~="" or (entryDraft.note or "")~="") then
             return function() saveEntry() return false end
@@ -10722,12 +10752,104 @@ function K.drawRestCal(top)
     if y-53>=footer then K.restDayButton(18,y-49,354,c.selected) end
 end
 
+-- CS: wybór pozycji menu (wspólne dla kafelków i list).
+function K.menuPick(item,groupTitle)
+    local save,discard=actionPending(screen)
+    if save and item~=screen then
+        menu=false
+        K.askLeave(save,discard,function()
+            K.sendKind=nil
+            if item=="Start trasy" or item=="Koniec trasy" then openTripFlow() return end
+            if item=="Dodaj starszą trasę" then K.startOld() return end
+            if item=="Edytuj trasę" then K.openTripEdit(activeTrip) return end
+            if item=="CMR i fotki" then resetDocs() end
+            if item==memoScreen then memo={scroll={limit=0,offset=0,step=108}} end
+            screen=item
+        end)
+        return
+    end
+    if item=="Wyślij CMR i fotki" then K.sendKind,K.fromQuick=nil,nil end
+    if screen=="Profil" and item~="Profil" then leaveProfile() end
+    if item=="Start trasy" or item=="Koniec trasy" then
+        menu=false
+        openTripFlow()
+    elseif item=="Dodaj starszą trasę" then
+        menu=false
+        K.startOld()
+    elseif item=="Edytuj trasę" then
+        K.openTripEdit(activeTrip)
+    else
+        if item=="CMR i fotki" then resetDocs() else docs=nil end
+        if item==memoScreen then memo={scroll={limit=0,offset=0,step=108}} end
+        if item=="Podsumowanie" then report,K.summaryBack=nil,nil end
+        if item=="Auta" then K.carView,K.carsScroll,K.carBulk,K.carBulkConfirm=nil,nil,nil,nil end
+        if item=="Karty" then K.cardsScroll=nil end
+        if item=="Dokumenty" then K.idScroll=nil end
+        if item=="Kierowcy" then K.drvBulk=nil K.leaveDriver("Kierowcy") return end
+        if item=="Trasy" then K.firmTripScroll=nil K.leaveDriver("Trasy") return end
+        if item=="Rozliczenia" and groupTitle=="FIRMA" then K.firmSettleScroll=nil K.leaveDriver("Rozliczenia firmy") return end
+        if item=="Pulpit firmy" then K.leaveDriver() return end
+        if item=="Notatki" and groupTitle=="FIRMA" then
+            K.loadDriver(K.firmSelf())
+            memo={scroll={limit=0,offset=0,step=108}}
+            menu,screen=false,memoScreen
+            return
+        end
+        -- Z pulpitu firmy (podgląd kierowcy w kalendarzu) do innych ekranów firmy: bez kierowcy.
+        if screen=="Pulpit firmy" or (K.driver and K.driver.firm) then K.loadDriver(nil) end
+        if item=="Raporty" and K.rep then K.rep.cache=nil end
+        if item=="Historia tras" then historyScroll.offset,historyScroll.drag=0,nil end
+        settlementPage=1
+        menu,screen=false,item
+    end
+end
+-- CS: nowe menu – kafelki grup na cały ekran, po dotknięciu duża lista pozycji.
+K.menuLook={
+    ["TRASA I ROZLICZENIA"]={"Trasa i rozliczenia","truck",{26,140,240}},
+    ["TACHOGRAF"]={"Tachograf i pauzy","clock",{58,79,196}},
+    ["NOTATKI"]={"Notatki","note",{224,169,42}},
+    ["AUTA I DOKUMENTY"]={"Auta i dokumenty","card",{46,156,90}},
+    ["CMR I ZDJĘCIA"]={"CMR i zdjęcia","camera",{212,87,60}},
+    ["USTAWIENIA"]={"Profil i ustawienia","person",{91,100,120}},
+    ["FIRMA"]={"Firma","truck",{200,50,60}},
+}
+function K.menuIcon(kind,cx,cy)
+    local wcol={255,255,255}
+    style.noFill() style.stroke(255,255,255) style.strokeWidth(2.4)
+    if kind=="truck" then
+        rect(cx-11,cy-4,15,11,2) rect(cx+4,cy-4,7,7,2)
+        style.noStroke() dot(cx-6,cy-6,wcol,6) dot(cx+6,cy-6,wcol,6)
+    elseif kind=="clock" then
+        style.shapeMode(CENTER) ellipse(cx,cy,22,22) style.shapeMode(CORNER)
+        line(cx,cy,cx,cy+7) line(cx,cy,cx+5,cy-3)
+    elseif kind=="note" then
+        rect(cx-8,cy-11,16,22,2) line(cx-4,cy+3,cx+4,cy+3) line(cx-4,cy-3,cx+4,cy-3)
+    elseif kind=="card" then
+        rect(cx-11,cy-8,22,16,3) line(cx-6,cy+2,cx+3,cy+2) line(cx-6,cy-3,cx+6,cy-3)
+    elseif kind=="camera" then
+        rect(cx-11,cy-8,22,15,3) style.shapeMode(CENTER) ellipse(cx,cy-0.5,9,9) style.shapeMode(CORNER)
+    else
+        style.shapeMode(CENTER) ellipse(cx,cy+5,10,10) style.shapeMode(CORNER)
+        line(cx-8,cy-10,cx-5,cy-3) line(cx-5,cy-3,cx+5,cy-3) line(cx+5,cy-3,cx+8,cy-10)
+    end
+    style.noStroke()
+end
 local function drawMenu(top)
     hits = {}
-    target(0,0,390,designHeight,function() menu=false end)
-    style.fill(0,0,0,105)
-    rect(0,0,390,top-56)
-    local y = top-68
+    for i=0,79 do
+        local t=i/79
+        style.fill(117+46*t,54+5*t,211+8*t)
+        rect(0,i*designHeight/80,390,designHeight/80+0.5)
+    end
+    target(0,0,390,designHeight,function() end)
+    local function big(y,title,action)
+        box(18,y,354,56,{20,26,38},16)
+        style.font("HelveticaNeue-Bold") style.fontSize(19)
+        local t=T(title)
+        label(t,195-textSize(t)/2,y+17,19,white,true)
+        target(18,y,354,56,action)
+    end
+    local footer=math.max(28,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+8)
     local groups = {
         {title="TRASA I ROZLICZENIA",shade=ink,items=activeTrip and {"Pulpit","Edytuj trasę","Koniec trasy","Dodaj starszą trasę","Historia tras","Podsumowanie"}
             or {"Pulpit","Start trasy","Historia tras","Podsumowanie"}},
@@ -10737,26 +10859,7 @@ local function drawMenu(top)
         {title="CMR I ZDJĘCIA",shade=documentShade,items={"Wyślij CMR i fotki","CMR i fotki"}},
         {title="USTAWIENIA",shade=settingsShade,items={"Profil","Ustawienia"}}
     }
-    -- BH: zwijane sekcje (akordeon) – otwarta jedna; na start ta z bieżącym ekranem. Profil zawsze widoczny.
-    if not K.isEmployer() then
-        if K.menuAccScreen~=screen then
-            K.menuAccScreen=screen
-            K.menuAcc=groups[1].title
-            for _,g in ipairs(groups) do
-                for _,it in ipairs(g.items) do if it==screen then K.menuAcc=g.title end end
-            end
-        end
-        for i=1,#groups-1 do
-            local g=groups[i]
-            g.acc=true
-            if K.menuAcc~=g.title then
-                g.closed=true
-                -- „Pulpit” zawsze widoczny, nawet gdy sekcja jest zwinięta.
-                g.items=(i==1) and {"Pulpit"} or {}
-            end
-        end
-        if K.restAlert and K.alertOn("rests") and K.restAlert() then groups[2].dot=true end
-    end
+    if not K.isEmployer() and K.restAlert and K.alertOn("rests") and K.restAlert() then groups[2].dot=true end
     if K.isEmployer() then
         -- AC: grupa FIRMA na czerwono (nagłówek jaśniejszy), zawsze na samej górze (AA).
         local firmGroup={title="FIRMA",shade=routeRed,head={240,128,128},headInk=white,
@@ -10775,100 +10878,88 @@ local function drawMenu(top)
             groups={{title=K.upperText(K.driverLabel(K.driver)),shade=ink,items=items},
                 {title="TACHOGRAF",shade={35,45,68},items={"Pauzy tygodniowe","Kalendarz pauz"}},
                 {title="NOTATKI",shade={35,45,68},items={memoScreen}}}
-            firmGroup.fold=true
-            -- AV: zwinięta FIRMA – „Pulpit firmy” zostaje widoczny.
-            if not K.firmMenuOpen then firmGroup.items={"Pulpit firmy"} end
             groups[#groups+1]=firmGroup
         end
         groups[#groups+1]={title="USTAWIENIA",shade=settingsShade,items={"Profil","Ustawienia"}}
     end
-    local space=math.max(0,y-((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale-10)
-    local itemCount=0
-    for _,group in ipairs(groups) do itemCount=itemCount+#group.items end
-    local stride=math.min(46,math.floor((space-#groups*39)/math.max(1,itemCount)))
-    for _,group in ipairs(groups) do
-        box(18,y-27,246,27,group.head or group.shade,8)
-        label(group.title,29,y-20,10,group.headInk or muted,true)
-        if group.acc then
-            local open=not group.closed
-            if open then
-                K.strokeLine(238,y-11,244,y-17,2.2,white) K.strokeLine(244,y-17,250,y-11,2.2,white)
-            else
-                K.strokeLine(242,y-8,248,y-14,2.2,white) K.strokeLine(248,y-14,242,y-20,2.2,white)
-            end
-            if group.dot then dot(222,y-13.5,{235,64,52},9) end
-            local title=group.title
-            target(18,y-27,246,27,function() K.menuAcc=(K.menuAcc~=title) and title or nil end)
-        end
-        if group.fold then
-            -- Zwinięta FIRMA: strzałka i dotknięcie nagłówka.
-            local open=K.firmMenuOpen
-            if open then
-                K.strokeLine(238,y-11,244,y-17,2.2,white) K.strokeLine(244,y-17,250,y-11,2.2,white)
-            else
-                K.strokeLine(242,y-8,248,y-14,2.2,white) K.strokeLine(248,y-14,242,y-20,2.2,white)
-            end
-            target(18,y-27,246,27,function() K.firmMenuOpen=not K.firmMenuOpen end)
-        end
-        y = y-31
-        for _,item in ipairs(group.items) do
-            local firmNotes=K.driver and K.driver.firm and screen==memoScreen
-            local active=(screen==item and not (firmNotes and item==memoScreen)) or (item=="Rozliczenia" and screen=="Rozliczenia firmy" and group.title=="FIRMA")
-                or (item=="Notatki" and group.title=="FIRMA" and firmNotes)
-            button(18,y-stride+4,246,stride-4,item,active and blue or group.shade,function()
-                local save,discard=actionPending(screen)
-                if save and item~=screen then
-                    menu=false
-                    K.askLeave(save,discard,function()
-                        K.sendKind=nil
-                        if item=="Start trasy" or item=="Koniec trasy" then openTripFlow() return end
-                        if item=="Dodaj starszą trasę" then K.startOld() return end
-                        if item=="Edytuj trasę" then K.openTripEdit(activeTrip) return end
-                        if item=="CMR i fotki" then resetDocs() end
-                        if item==memoScreen then memo={scroll={limit=0,offset=0,step=108}} end
-                        screen=item
-                    end)
-                    return
-                end
-                if item=="Wyślij CMR i fotki" then K.sendKind,K.fromQuick=nil,nil end
-                if screen=="Profil" and item~="Profil" then leaveProfile() end
-                if item=="Start trasy" or item=="Koniec trasy" then
-                    menu=false
-                    openTripFlow()
-                elseif item=="Dodaj starszą trasę" then
-                    menu=false
-                    K.startOld()
-                elseif item=="Edytuj trasę" then
-                    K.openTripEdit(activeTrip)
-                else
-                    if item=="CMR i fotki" then resetDocs() else docs=nil end
-                    if item==memoScreen then memo={scroll={limit=0,offset=0,step=108}} end
-                    if item=="Podsumowanie" then report,K.summaryBack=nil,nil end
-                    if item=="Auta" then K.carView,K.carsScroll,K.carBulk,K.carBulkConfirm=nil,nil,nil,nil end
-                    if item=="Karty" then K.cardsScroll=nil end
-                    if item=="Dokumenty" then K.idScroll=nil end
-                    if item=="Kierowcy" then K.drvBulk=nil K.leaveDriver("Kierowcy") return end
-                    if item=="Trasy" then K.firmTripScroll=nil K.leaveDriver("Trasy") return end
-                    if item=="Rozliczenia" and group.title=="FIRMA" then K.firmSettleScroll=nil K.leaveDriver("Rozliczenia firmy") return end
-                    if item=="Pulpit firmy" then K.leaveDriver() return end
-                    if item=="Notatki" and group.title=="FIRMA" then
-                        K.loadDriver(K.firmSelf())
-                        memo={scroll={limit=0,offset=0,step=108}}
-                        menu,screen=false,memoScreen
-                        return
-                    end
-                    -- Z pulpitu firmy (podgląd kierowcy w kalendarzu) do innych ekranów firmy: bez kierowcy.
-                    if screen=="Pulpit firmy" or (K.driver and K.driver.firm) then K.loadDriver(nil) end
-                    if item=="Raporty" and K.rep then K.rep.cache=nil end
-                    if item=="Historia tras" then historyScroll.offset,historyScroll.drag=0,nil end
-                    settlementPage=1
-                    menu,screen=false,item
-                end
-            end)
-            y = y-stride
-        end
-        y = y-8
+    local group
+    for _,g in ipairs(groups) do if g.title==K.menuGroup then group=g end end
+    local function look(g) return K.menuLook[g.title] or {g.title,"truck",{26,140,240}} end
+    -- nagłówek
+    box(18,top-46,46,44,card)
+    if group then
+        K.strokeLine(45,top-14,36,top-24,3,white) K.strokeLine(36,top-24,45,top-34,3,white)
+        target(18,top-46,46,44,function() K.menuGroup=nil end)
+        fitLabel(T(look(group)[1]),77,top-36,26,white,true,295)
+    else
+        K.strokeLine(33,top-16,49,top-32,3,white) K.strokeLine(49,top-16,33,top-32,3,white)
+        target(18,top-46,46,44,function() menu=false end)
+        label("Menu",77,top-36,28,white,true)
     end
+    local y=top-64
+    if group then
+        -- lista pozycji grupy
+        local n=#group.items
+        local step=math.min(66,math.floor((y-footer-74)/math.max(1,n)))
+        for _,item in ipairs(group.items) do
+            local active=screen==item or (item=="Rozliczenia" and screen=="Rozliczenia firmy" and group.title=="FIRMA")
+            local col=active and blue or (item=="Koniec trasy" and routeRed) or card
+            box(18,y-step+6,354,step-6,col,14)
+            fitLabel(T(item),36,y-step+6+(step-6)/2-12,20,white,true,290)
+            K.strokeLine(350,y-step+6+(step-6)/2+6,356,y-step+6+(step-6)/2,2.6,white)
+            K.strokeLine(356,y-step+6+(step-6)/2,350,y-step+6+(step-6)/2-6,2.6,white)
+            local gt=group.title
+            target(18,y-step+6,354,step-6,function() K.menuPick(item,gt) end)
+            y=y-step
+        end
+        big(footer,"‹ Wróć do menu",function() K.menuGroup=nil end)
+        return
+    end
+    -- pasek „Pulpit”
+    local home=groups[1].items[1]
+    box(18,y-64,354,64,blue,16)
+    if K.isEmployer() and home=="Pulpit firmy" then
+        label(T("Pulpit firmy"),34,y-40,20,white,true)
+    elseif activeTrip then
+        local d=math.max(0,(tripTotals(activeTrip,todayNoon())))
+        label(T("Trasa w toku"),34,y-30,20,white,true)
+        local reg=K.tripRegs(activeTrip)
+        fitLabel(TF("%d dni",d)..(reg~="" and " · "..reg or ""),34,y-52,13,white,false,200)
+    else
+        label(T("Brak aktywnej trasy"),34,y-40,18,white,true)
+    end
+    style.font("HelveticaNeue-Bold") style.fontSize(19)
+    local pl=T(home).." ›"
+    label(pl,356-textSize(pl),y-40,19,white,true)
+    target(18,y-64,354,64,function() K.menuPick(home,groups[1].title) end)
+    y=y-76
+    -- kafelki
+    local cols=2
+    local tw=(354-12)/2
+    local rows=math.ceil(#groups/cols)
+    local th=math.min(124,math.floor((y-footer-76-(rows-1)*12)/rows))
+    for i,g in ipairs(groups) do
+        local c,r=(i-1)%cols,math.floor((i-1)/cols)
+        local tx,ty=18+c*(tw+12),y-th-r*(th+12)
+        local lk=look(g)
+        box(tx,ty,tw,th,card,18)
+        box(tx+14,ty+th-54,40,40,lk[3],12)
+        K.menuIcon(lk[2],tx+34,ty+th-34)
+        if g.dot then dot(tx+tw-18,ty+th-18,{255,90,90},14) end
+        local name=T(lk[1])
+        local a,b2=name:match("^(.-)%s+(%S+%s+%S+)$")
+        if a and a~="" and #name>12 then
+            fitLabel(a,tx+14,ty+34,19,white,true,tw-24)
+            fitLabel(b2,tx+14,ty+12,19,white,true,tw-24)
+        else
+            fitLabel(name,tx+14,ty+12,19,white,true,tw-24)
+        end
+        local items,gt=g.items,g.title
+        target(tx,ty,tw,th,function()
+            if #items==1 then K.menuPick(items[1],gt) else K.menuGroup=gt end
+        end)
+    end
+    big(footer,"Zamknij",function() menu=false end)
 end
 
 function draw()
@@ -10990,8 +11081,9 @@ function draw()
         end
     end
 
-    if menu then drawMenu(top) end
+    if menu then drawMenu(top) else K.menuGroup=nil end
     target(18,top-46,46,44,function()
+        if menu and K.menuGroup then K.menuGroup=nil return end
         if docs and docs.confirm then return end
         if profileField then readProfileField() keyboard.hide() profileField=nil end
         if screen==memoScreen and memo.confirm then return end
@@ -11032,6 +11124,16 @@ function draw()
     if K.pinOn() and K.lastFrame and nowT-K.lastFrame>=60 and not K.pinMode then K.pinMode="unlock" end
     K.lastFrame=nowT
     if K.pinMode then K.drawPin(top) end
+    -- CS: ślad dotknięcia klawisza cyfr – jasny szary blask, gaśnie po puszczeniu.
+    local fl=K.flash
+    if fl then
+        local age=fl.up and K.now()-fl.up or 0
+        if age>0.3 then K.flash=nil else
+            local a=1-age/0.3
+            style.fill(235,238,245,60*a) rect(fl.x-4,fl.y-4,fl.w+8,fl.h+8,13)
+            style.fill(235,238,245,120*a) rect(fl.x,fl.y,fl.w,fl.h,9)
+        end
+    end
 
     style.pop()
     matrix.pop()
@@ -11040,6 +11142,17 @@ end
 function touched(touch)
     if not uiScale then return end
     local x,y=(touch.x-left)/uiScale,(touch.y-bottom)/uiScale
+    if touch.state==BEGAN then
+        for i=#hits,1,-1 do
+            local h=hits[i]
+            if x>=h.x and x<=h.x+h.w and y>=h.y and y<=h.y+h.h then
+                if h.key then K.flash={x=h.x,y=h.y,w=h.w,h=h.h,id=touch.id} end
+                break
+            end
+        end
+    elseif K.flash and K.flash.id==touch.id and not K.flash.up and (touch.state==ENDED or touch.state==CANCELLED) then
+        K.flash.up=K.now()
+    end
     local inMemos=screen==memoScreen and not memo.draft and not memo.picker and not memo.confirm
     local inDocs=screen=="CMR i fotki" and docs and not docs.confirm and not docs.doc
     local scroll = K.dragScroll or inDocs and docs.scroll or inMemos and memo.scroll or (screen=="Historia tras" and historyScroll or noteScroll)

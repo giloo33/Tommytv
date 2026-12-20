@@ -993,3 +993,11 @@
 993|Atžymėk mėnesius, kurių neskaičiuoti:
 994|Įjungti visus
 995|Išjungti visus
+996|Reisas ir atlyginimas
+997|Tachografas ir poilsis
+998|Transportas ir dokumentai
+999|CMR ir nuotraukos
+1000|Profilis ir nustatymai
+1001|Meniu
+1002|‹ Atgal į meniu
+1003|Reisas vyksta

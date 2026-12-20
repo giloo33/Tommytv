@@ -993,3 +993,11 @@
 993|Monate abwählen, die nicht zählen:
 994|Alle einschalten
 995|Alle ausschalten
+996|Tour und Abrechnung
+997|Tachograf und Ruhezeiten
+998|Fahrzeuge und Dokumente
+999|CMR und Fotos
+1000|Profil und Einstellungen
+1001|Menü
+1002|‹ Zurück zum Menü
+1003|Tour läuft
