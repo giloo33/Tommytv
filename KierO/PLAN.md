@@ -1112,3 +1112,8 @@ Decyzje 20.12:
      Gdy aplikacja nie była włączana – pytanie przy następnym uruchomieniu lub najpóźniej przy „Koniec trasy”.
   c) W „Edytuj trasę” lista podstaw z miesiącami: dodaj / usuń / zmień kwotę.
   d) Ustawienia podstawy (kwota, dzień) zapamiętane – przy następnej trasie już wpisane.
+
+## CJ. Pola kwot – dotknięcie czyści (20.12.2026) – WPROWADZONE w Codea
+- Każde pole kwoty/dnia z klawiaturą liczbową: dotknięcie pola czyści wartość, wpisujesz od nowa i potwierdzasz OK/Zapisz na dole
+  (stawka, pierwsza/ostatnia dniówka, podstawa, dzień wypłaty, bonus/zaliczka/koszt, raty, Edytuj trasę).
+- Pola tekstowe (notatki, nazwy) – bez zmian, czeka na decyzję.

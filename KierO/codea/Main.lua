@@ -1561,7 +1561,11 @@ local function drawRates(x,top,w)
         end
     end
     button(x+10,top-112,w-20,41,(tripDraft.rate=="" and (tripDraft.field=="rate" and "" or "Wpisz stawkę dzienną") or moneyInput(tripDraft.rate)),
-        tripDraft.field=="rate" and blue or card,function() tripDraft.field="rate" end)
+        tripDraft.field=="rate" and blue or card,function()
+            -- Dotknięcie pola: zaznacza je, a dotknięcie zaznaczonego czyści wartość (wpisujesz od nowa).
+            if tripDraft.field=="rate" then tripDraft.rate="" end
+            tripDraft.field,flowError="rate",nil
+        end)
     -- CB: podstawa – domyślnie jak w ostatniej trasie.
     if tripDraft.hasBase==nil then
         local last=activeTrip or tripHistory[#tripHistory]
@@ -1577,7 +1581,7 @@ local function drawRates(x,top,w)
     if tripDraft.field=="base" then
         -- Wpisywanie podstawy: pole w miejscu pytania o pierwszy dzień, pod spodem klawiatura.
         label("Podstawa miesięczna",x+12,top-141,13,white,true)
-        button(x+10,top-187,w-20,39,tripDraft.base=="" and K.basePrompt() or moneyInput(tripDraft.base),blue,function() tripDraft.field=nil end)
+        button(x+10,top-187,w-20,39,tripDraft.base=="" and K.basePrompt() or moneyInput(tripDraft.base),blue,function() tripDraft.base="" end)
         drawAmountKeys(x,top,w,tripDraft.base,function(raw) tripDraft.base,flowError=raw,nil end)
         if flowError then label(flowError,x+10,top-428,10,orange,true) end
         button(x+10,top-481,w-20,42,"OK",blue,function()
@@ -1589,7 +1593,7 @@ local function drawRates(x,top,w)
     if tripDraft.field=="baseDay" then
         -- CC: dzień miesiąca, w którym wypłacana jest podstawa.
         label("Dzień wypłaty podstawy (1–31)",x+12,top-141,13,white,true)
-        button(x+10,top-187,w-20,39,tripDraft.baseDay=="" and "" or TF("%s. dnia miesiąca",tripDraft.baseDay),blue,function() tripDraft.field=nil end)
+        button(x+10,top-187,w-20,39,tripDraft.baseDay=="" and "" or TF("%s. dnia miesiąca",tripDraft.baseDay),blue,function() tripDraft.baseDay="" end)
         drawAmountKeys(x,top,w,tripDraft.baseDay,function(raw)
             if raw:find(",") then return end
             local n=tonumber(raw)
@@ -1629,7 +1633,10 @@ local function drawRates(x,top,w)
     if not tripDraft.full then
         local title = tripDraft.firstRate=="" and (tripDraft.field=="firstRate" and "" or "Kwota pierwszej dniówki") or moneyInput(tripDraft.firstRate)
         button(x+10,top-234,w-20,39,title,tripDraft.field=="firstRate" and blue or card,
-            function() tripDraft.field="firstRate" end)
+            function()
+                if tripDraft.field=="firstRate" then tripDraft.firstRate="" end
+                tripDraft.field="firstRate"
+            end)
     end
     if tripDraft.field then
         local field=tripDraft.field
@@ -1727,6 +1734,7 @@ local function drawFinishRate(x,top,w)
     if not d.full then
         local title=d.raw=="" and (d.focused and "" or "Kwota ostatniej dniówki") or moneyInput(d.raw)
         button(x+10,top-234,w-20,39,title,d.focused and blue or card,function()
+            if d.focused then d.raw="" end
             d.focused,flowError=true,nil
         end)
         if d.focused then
@@ -2056,6 +2064,7 @@ local function drawEntryForm(x,top,w)
     end
     box(x+10,top-127,w-20,45,card)
     label(entryDraft.amount=="" and "Wpisz kwotę" or moneyInput(entryDraft.amount),x+20,top-111,15,white,true)
+    target(x+10,top-127,w-20,45,function() entryDraft.amount,flowError="",nil end)
     label(entryDraft.kind.note,x+12,top-153,13,white,true)
     local preview = entryDraft.note=="" and "Dodaj notatkę" or shortenedNote(entryDraft.note,w-44)
     button(x+10,top-206,w-20,41,preview,card,function()
@@ -2466,6 +2475,7 @@ local function drawPayment(x,top,w)
     button(x+138,top-174,w-148,36,"Popraw sumę",p.edit and blue or card,function() switch(true) end)
     box(x+10,top-232,w-20,46,card,9)
     label(p.raw=="" and (p.edit and "Łącznie otrzymano" or "Kwota nowej raty") or moneyInput(p.raw),x+20,top-217,15,white,true)
+    target(x+10,top-232,w-20,46,function() p.raw,p.error="",nil end)
     drawAmountKeys(x,top,w,p.raw,function(value) p.raw,p.error=value,nil end)
     if p.error then label(p.error,x+12,top-426,12,orange,true) end
     button(x+10,top-481,80,42,"Wróć",card,back)
@@ -4795,7 +4805,7 @@ function K.drawBaseEdit(x,top,w)
         local isDay=d.field=="day"
         label(isDay and "Dzień wypłaty podstawy (1–31)" or "Podstawa miesięczna",x+12,top-141,13,white,true)
         local v=isDay and (d.day~="" and TF("%s. dnia miesiąca",d.day) or "") or (d.base~="" and moneyInput(d.base) or K.basePrompt())
-        button(x+10,top-187,w-20,39,v,blue,function() d.field=nil end)
+        button(x+10,top-187,w-20,39,v,blue,function() if isDay then d.day="" else d.base="" end end)
         drawAmountKeys(x,top,w,isDay and d.day or d.base,function(raw)
             if isDay then
                 if raw:find(",") then return end
@@ -4902,8 +4912,8 @@ function K.drawTripEdit(x,top,w)
         local v
         if isDay then v=d.day~="" and TF("%s. dnia miesiąca",d.day) or ""
         elseif f=="base" then v=d.base~="" and moneyInput(d.base) or K.basePrompt()
-        else v=moneyInput(d[f]) end
-        button(x+10,top-187,w-20,39,v,blue,function() d.field=nil end)
+        else v=d[f]~="" and moneyInput(d[f]) or T("Wpisz kwotę") end
+        button(x+10,top-187,w-20,39,v,blue,function() d[f]="" end)
         drawAmountKeys(x,top,w,d[f],function(raw)
             if isDay then
                 if raw:find(",") then return end
