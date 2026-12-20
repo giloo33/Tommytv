@@ -1022,3 +1022,4 @@
 1022|Controllato da questa data
 1023|Oggi controllabile fino al
 1024|Tutto prima del %s non ti riguarda più.
+1025|Al controllo su strada non verificano i giorni prima del %s.

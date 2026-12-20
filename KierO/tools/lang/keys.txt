@@ -1022,3 +1022,4 @@
 1022|Sprawdzą od tej daty
 1023|Dzisiejszy dzień sprawdzą do
 1024|Wszystko sprzed %s już Cię nie obejmuje.
+1025|Na kontroli drogowej nie sprawdzą dni sprzed %s.

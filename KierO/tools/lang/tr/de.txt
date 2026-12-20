@@ -1022,3 +1022,4 @@
 1022|Geprüft ab diesem Datum
 1023|Heute prüfbar bis
 1024|Alles vor dem %s betrifft dich nicht mehr.
+1025|Bei einer Straßenkontrolle werden Tage vor dem %s nicht geprüft.

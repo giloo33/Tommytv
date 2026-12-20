@@ -1022,3 +1022,4 @@
 1022|Checked from this date
 1023|Today can be checked until
 1024|Anything before %s is no longer covered.
+1025|A roadside check won’t look at days before %s.

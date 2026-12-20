@@ -1022,3 +1022,4 @@
 1022|Revisan desde esta fecha
 1023|Hoy se puede revisar hasta
 1024|Todo lo anterior al %s ya no te afecta.
+1025|En un control en carretera no revisan días anteriores al %s.

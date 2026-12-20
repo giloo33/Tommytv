@@ -1022,3 +1022,4 @@
 1022|Bu tarihten itibaren kontrol
 1023|Bugün şu tarihe kadar kontrol edilir
 1024|%s öncesi artık seni kapsamaz.
+1025|Yol kontrolünde %s öncesi günlere bakılmaz.

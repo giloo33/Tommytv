@@ -1022,3 +1022,4 @@
 1022|Proveravaju od ovog datuma
 1023|Današnji dan proveravaju do
 1024|Sve pre %s te više ne obuhvata.
+1025|Na kontroli na putu ne proveravaju dane pre %s.

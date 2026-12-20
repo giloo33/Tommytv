@@ -1029,6 +1029,7 @@ TR.en = {
     ["Sprawdzą od tej daty"] = "Checked from this date",
     ["Dzisiejszy dzień sprawdzą do"] = "Today can be checked until",
     ["Wszystko sprzed %s już Cię nie obejmuje."] = "Anything before %s is no longer covered.",
+    ["Na kontroli drogowej nie sprawdzą dni sprzed %s."] = "A roadside check won’t look at days before %s.",
 }
 
 -- ===== de =====
@@ -2057,6 +2058,7 @@ TR.de = {
     ["Sprawdzą od tej daty"] = "Geprüft ab diesem Datum",
     ["Dzisiejszy dzień sprawdzą do"] = "Heute prüfbar bis",
     ["Wszystko sprzed %s już Cię nie obejmuje."] = "Alles vor dem %s betrifft dich nicht mehr.",
+    ["Na kontroli drogowej nie sprawdzą dni sprzed %s."] = "Bei einer Straßenkontrolle werden Tage vor dem %s nicht geprüft.",
 }
 
 -- ===== fr =====
@@ -3085,6 +3087,7 @@ TR.fr = {
     ["Sprawdzą od tej daty"] = "Contrôlé depuis cette date",
     ["Dzisiejszy dzień sprawdzą do"] = "Aujourd’hui contrôlable jusqu’au",
     ["Wszystko sprzed %s już Cię nie obejmuje."] = "Tout ce qui précède le %s n’est plus concerné.",
+    ["Na kontroli drogowej nie sprawdzą dni sprzed %s."] = "Un contrôle routier ne vérifie pas les jours avant le %s.",
 }
 
 -- ===== es =====
@@ -4113,6 +4116,7 @@ TR.es = {
     ["Sprawdzą od tej daty"] = "Revisan desde esta fecha",
     ["Dzisiejszy dzień sprawdzą do"] = "Hoy se puede revisar hasta",
     ["Wszystko sprzed %s już Cię nie obejmuje."] = "Todo lo anterior al %s ya no te afecta.",
+    ["Na kontroli drogowej nie sprawdzą dni sprzed %s."] = "En un control en carretera no revisan días anteriores al %s.",
 }
 
 -- ===== pt =====
@@ -5141,6 +5145,7 @@ TR.pt = {
     ["Sprawdzą od tej daty"] = "Verificado desde esta data",
     ["Dzisiejszy dzień sprawdzą do"] = "Hoje verificável até",
     ["Wszystko sprzed %s już Cię nie obejmuje."] = "Tudo antes de %s já não te abrange.",
+    ["Na kontroli drogowej nie sprawdzą dni sprzed %s."] = "Numa fiscalização na estrada não verificam dias antes de %s.",
 }
 
 -- ===== it =====
@@ -6169,6 +6174,7 @@ TR.it = {
     ["Sprawdzą od tej daty"] = "Controllato da questa data",
     ["Dzisiejszy dzień sprawdzą do"] = "Oggi controllabile fino al",
     ["Wszystko sprzed %s już Cię nie obejmuje."] = "Tutto prima del %s non ti riguarda più.",
+    ["Na kontroli drogowej nie sprawdzą dni sprzed %s."] = "Al controllo su strada non verificano i giorni prima del %s.",
 }
 
 -- ===== ro =====
@@ -7197,6 +7203,7 @@ TR.ro = {
     ["Sprawdzą od tej daty"] = "Verificat de la această dată",
     ["Dzisiejszy dzień sprawdzą do"] = "Ziua de azi verificabilă până la",
     ["Wszystko sprzed %s już Cię nie obejmuje."] = "Tot ce e înainte de %s nu te mai privește.",
+    ["Na kontroli drogowej nie sprawdzą dni sprzed %s."] = "La un control în trafic nu verifică zilele dinainte de %s.",
 }
 
 -- ===== lt =====
@@ -8225,6 +8232,7 @@ TR.lt = {
     ["Sprawdzą od tej daty"] = "Tikrinama nuo šios datos",
     ["Dzisiejszy dzień sprawdzą do"] = "Šiandiena tikrinama iki",
     ["Wszystko sprzed %s już Cię nie obejmuje."] = "Viskas iki %s tavęs nebeliečia.",
+    ["Na kontroli drogowej nie sprawdzą dni sprzed %s."] = "Kelių patikrinimo metu dienų iki %s netikrina.",
 }
 
 -- ===== lv =====
@@ -9253,6 +9261,7 @@ TR.lv = {
     ["Sprawdzą od tej daty"] = "Pārbauda no šī datuma",
     ["Dzisiejszy dzień sprawdzą do"] = "Šodiena pārbaudāma līdz",
     ["Wszystko sprzed %s już Cię nie obejmuje."] = "Viss pirms %s uz tevi vairs neattiecas.",
+    ["Na kontroli drogowej nie sprawdzą dni sprzed %s."] = "Ceļa kontrolē dienas pirms %s nepārbauda.",
 }
 
 -- ===== sr =====
@@ -10281,6 +10290,7 @@ TR.sr = {
     ["Sprawdzą od tej daty"] = "Proveravaju od ovog datuma",
     ["Dzisiejszy dzień sprawdzą do"] = "Današnji dan proveravaju do",
     ["Wszystko sprzed %s już Cię nie obejmuje."] = "Sve pre %s te više ne obuhvata.",
+    ["Na kontroli drogowej nie sprawdzą dni sprzed %s."] = "Na kontroli na putu ne proveravaju dane pre %s.",
 }
 
 -- ===== tr =====
@@ -11309,6 +11319,7 @@ TR.tr = {
     ["Sprawdzą od tej daty"] = "Bu tarihten itibaren kontrol",
     ["Dzisiejszy dzień sprawdzą do"] = "Bugün şu tarihe kadar kontrol edilir",
     ["Wszystko sprzed %s już Cię nie obejmuje."] = "%s öncesi artık seni kapsamaz.",
+    ["Na kontroli drogowej nie sprawdzą dni sprzed %s."] = "Yol kontrolünde %s öncesi günlere bakılmaz.",
 }
 
 -- ===== uk =====
@@ -12337,6 +12348,7 @@ TR.uk = {
     ["Sprawdzą od tej daty"] = "Перевіряють від цієї дати",
     ["Dzisiejszy dzień sprawdzą do"] = "Сьогоднішній день перевірять до",
     ["Wszystko sprzed %s już Cię nie obejmuje."] = "Усе до %s тебе вже не стосується.",
+    ["Na kontroli drogowej nie sprawdzą dni sprzed %s."] = "На дорожній перевірці не перевірять дні до %s.",
 }
 
 -- ===== ru =====
@@ -13365,4 +13377,5 @@ TR.ru = {
     ["Sprawdzą od tej daty"] = "Проверяют с этой даты",
     ["Dzisiejszy dzień sprawdzą do"] = "Сегодняшний день проверят до",
     ["Wszystko sprzed %s już Cię nie obejmuje."] = "Всё до %s тебя уже не касается.",
+    ["Na kontroli drogowej nie sprawdzą dni sprzed %s."] = "На дорожной проверке не проверят дни до %s.",
 }

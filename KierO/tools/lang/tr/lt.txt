@@ -1022,3 +1022,4 @@
 1022|Tikrinama nuo šios datos
 1023|Šiandiena tikrinama iki
 1024|Viskas iki %s tavęs nebeliečia.
+1025|Kelių patikrinimo metu dienų iki %s netikrina.

@@ -11063,7 +11063,7 @@ function K.menuIcon(kind,cx,cy)
 end
 -- DB: kafel „Zasada 56 dni” na górze Tachografu – kontrola drogowa sięga 56 dni wstecz (+ dziś).
 function K.draw56(y)
-    local h=198
+    local h=216
     local today=todayNoon()
     local from,till=today-56*86400,today+56*86400
     box(18,y-h,354,h,ink,16)
@@ -11082,7 +11082,8 @@ function K.draw56(y)
     end
     row(y-128,"Sprawdzą od tej daty",from,lime)
     row(y-156,"Dzisiejszy dzień sprawdzą do",till,{120,190,255})
-    fitLabel(TF("Wszystko sprzed %s już Cię nie obejmuje.",os.date("%d.%m.%Y",from)),36,y-186,12,muted,true,320)
+    fitLabel(TF("Na kontroli drogowej nie sprawdzą dni sprzed %s.",os.date("%d.%m.%Y",from)),36,y-186,12,muted,true,320)
+    fitLabel("Rozp. (UE) 165/2014, art. 36 (zm. 2020/1054)",36,y-206,10,{130,138,160},false,320)
     return h+12
 end
 local function drawMenu(top)

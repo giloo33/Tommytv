@@ -1022,3 +1022,4 @@
 1022|Pārbauda no šī datuma
 1023|Šodiena pārbaudāma līdz
 1024|Viss pirms %s uz tevi vairs neattiecas.
+1025|Ceļa kontrolē dienas pirms %s nepārbauda.

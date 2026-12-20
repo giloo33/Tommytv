@@ -1269,4 +1269,5 @@ Pkt 2 i 3 – bez zmian (zakaz startu w dniu końca poprzedniej trasy zostaje).
 ## DB. Kafel „Zasada 56 dni” (20.12.2026) – WPROWADZONE w Codea
 - Menu → Tachograf i pauzy: na górze kafel: ZASADA 56 DNI · duże „56 DNI WSTECZ”,
   „Sprawdzą od tej daty” (dziś − 56 dni), „Dzisiejszy dzień sprawdzą do” (dziś + 56 dni),
-  „Wszystko sprzed … już Cię nie obejmuje.” Tylko informacja (bez kliknięcia).
+  „Na kontroli drogowej nie sprawdzą dni sprzed ….” + pod spodem „Rozp. (UE) 165/2014, art. 36 (zm. 2020/1054)”.
+  Ciekawostka – tylko informacja (bez kliknięcia).

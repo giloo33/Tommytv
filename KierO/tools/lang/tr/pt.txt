@@ -1022,3 +1022,4 @@
 1022|Verificado desde esta data
 1023|Hoje verificável até
 1024|Tudo antes de %s já não te abrange.
+1025|Numa fiscalização na estrada não verificam dias antes de %s.

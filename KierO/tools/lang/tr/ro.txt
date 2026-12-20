@@ -1022,3 +1022,4 @@
 1022|Verificat de la această dată
 1023|Ziua de azi verificabilă până la
 1024|Tot ce e înainte de %s nu te mai privește.
+1025|La un control în trafic nu verifică zilele dinainte de %s.
