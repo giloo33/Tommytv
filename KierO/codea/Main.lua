@@ -1517,6 +1517,36 @@ local function activateTrip(ongoing)
     flow,tripDraft,flowError,menu,screen = nil,nil,nil,false,"Pulpit"
 end
 
+-- CX: pole kwoty z wyraźnym „czuciem”: aktywne = niebieska ramka, jaśniejsze tło i migający kursor;
+-- puste – szara podpowiedź; dotknięcie świeci jak klawisz i czyści wartość (wpisujesz od nowa).
+function K.amountField(x,y,w,h,raw,shown,active,onTap)
+    if active then
+        box(x,y,w,h,{64,156,255},10)
+        box(x+2,y+2,w-4,h-4,{22,42,76},8)
+    else
+        box(x,y,w,h,card,10)
+    end
+    local empty=raw==nil or raw==""
+    local size=empty and 15 or 18
+    style.font(empty and "HelveticaNeue" or "HelveticaNeue-Bold") style.fontSize(size)
+    while size>11 and textSize(shown)>w-34 do size=size-1 style.fontSize(size) end
+    local ty=y+h/2-size*0.62
+    local tx=(active and empty) and x+24 or x+14
+    local tw=label(shown,tx,ty,size,empty and muted or white,not empty)
+    if active then
+        local t=K.now and K.now() or os.clock()
+        if t%1<0.55 then
+            style.fill(120,190,255)
+            -- kursor zaraz za cyframi (przed „zł”), gdy napis zaczyna się od wpisanych cyfr
+            local cw=tw or textSize(shown)
+            if not empty and shown:sub(1,#raw)==raw then cw=textSize(raw) end
+            rect(empty and x+14 or x+16+cw,y+h/2-11,2,22)
+        end
+    end
+    K.keyMark=true
+    target(x,y,w,h,onTap)
+    K.keyMark=nil
+end
 local function drawAmountKeys(x,top,w,rawValue,onChange)
     local keys = {"1","2","3","4","5","6","7","8","9",",","0","⌫"}
     local column = (w-32)/3
@@ -1576,7 +1606,7 @@ end
 -- CI: klawiatura liczbowa w oknie: pole (dotknięcie czyści), klawisze, OK.
 function K.keypadView(x,top,w,title,raw,shown,onChange,onOk,isDay)
     label(title,x+12,top-141,13,white,true)
-    button(x+10,top-187,w-20,39,shown,blue,function() onChange("") end)
+    K.amountField(x+10,top-187,w-20,39,raw,T(shown),true,function() onChange("") end)
     drawAmountKeys(x,top,w,raw,function(v)
         if isDay then
             if v:find(",") then return end
@@ -1735,8 +1765,8 @@ local function drawRates(x,top,w)
             end)
         end
     end
-    button(x+10,top-112,w-20,41,(tripDraft.rate=="" and (tripDraft.field=="rate" and "" or "Wpisz stawkę dzienną") or moneyInput(tripDraft.rate)),
-        tripDraft.field=="rate" and blue or card,function()
+    K.amountField(x+10,top-112,w-20,41,tripDraft.rate,tripDraft.rate=="" and T("Wpisz stawkę dzienną") or moneyInput(tripDraft.rate),
+        tripDraft.field=="rate",function()
             -- Dotknięcie pola: zaznacza je, a dotknięcie zaznaczonego czyści wartość (wpisujesz od nowa).
             if tripDraft.field=="rate" then tripDraft.rate="" end
             tripDraft.field,flowError="rate",nil
@@ -1750,8 +1780,8 @@ local function drawRates(x,top,w)
         tripDraft.full,tripDraft.field,flowError=false,nil,nil
     end)
     if not tripDraft.full then
-        local title = tripDraft.firstRate=="" and (tripDraft.field=="firstRate" and "" or "Kwota pierwszej dniówki") or moneyInput(tripDraft.firstRate)
-        button(x+10,top-234,w-20,39,title,tripDraft.field=="firstRate" and blue or card,
+        local title = tripDraft.firstRate=="" and T("Kwota pierwszej dniówki") or moneyInput(tripDraft.firstRate)
+        K.amountField(x+10,top-234,w-20,39,tripDraft.firstRate,title,tripDraft.field=="firstRate",
             function()
                 if tripDraft.field=="firstRate" then tripDraft.firstRate="" end
                 tripDraft.field="firstRate"
@@ -1851,8 +1881,8 @@ local function drawFinishRate(x,top,w)
         d.full,flowError=false,nil
     end)
     if not d.full then
-        local title=d.raw=="" and (d.focused and "" or "Kwota ostatniej dniówki") or moneyInput(d.raw)
-        button(x+10,top-234,w-20,39,title,d.focused and blue or card,function()
+        local title=d.raw=="" and T("Kwota ostatniej dniówki") or moneyInput(d.raw)
+        K.amountField(x+10,top-234,w-20,39,d.raw,title,d.focused,function()
             if d.focused then d.raw="" end
             d.focused,flowError=true,nil
         end)
@@ -2171,9 +2201,8 @@ local function drawEntryForm(x,top,w)
         text(T(kind.hint),x+22,top-241,w-34,30)
         style.textAlign(LEFT | BOTTOM)
     end
-    box(x+10,top-127,w-20,45,card)
-    label(entryDraft.amount=="" and "Wpisz kwotę" or moneyInput(entryDraft.amount),x+20,top-111,15,white,true)
-    target(x+10,top-127,w-20,45,function() entryDraft.amount,flowError="",nil end)
+    K.amountField(x+10,top-127,w-20,45,entryDraft.amount,entryDraft.amount=="" and T("Wpisz kwotę") or moneyInput(entryDraft.amount),true,
+        function() entryDraft.amount,flowError="",nil end)
     label(entryDraft.kind.note,x+12,top-153,13,white,true)
     local preview = entryDraft.note=="" and "Dodaj notatkę" or shortenedNote(entryDraft.note,w-44)
     button(x+10,top-206,w-20,41,preview,card,function()
@@ -2659,9 +2688,8 @@ local function drawPayment(x,top,w)
         button(x+10,top-174,121,36,"Dodaj ratę",not p.edit and blue or card,function() switch(false) end)
     end
     button(x+138,top-174,w-148,36,"Popraw sumę",p.edit and blue or card,function() switch(true) end)
-    box(x+10,top-232,w-20,46,card,9)
-    label(p.raw=="" and (p.edit and "Łącznie otrzymano" or "Kwota nowej raty") or moneyInput(p.raw),x+20,top-217,15,white,true)
-    target(x+10,top-232,w-20,46,function() p.raw,p.error="",nil end)
+    K.amountField(x+10,top-232,w-20,46,p.raw,p.raw=="" and T(p.edit and "Łącznie otrzymano" or "Kwota nowej raty") or moneyInput(p.raw),true,
+        function() p.raw,p.error="",nil end)
     drawAmountKeys(x,top,w,p.raw,function(value) p.raw,p.error=value,nil end)
     if p.error then label(p.error,x+12,top-426,12,orange,true) end
     button(x+10,top-481,80,42,"Wróć",card,back)
@@ -5470,9 +5498,8 @@ function K.drawMyLine(x,top,w)
         keyboard.show()
         keyboard.text=l.note
     end)
-    box(x+10,top-140,w-20,42,blue,9)
-    fitLabel(l.raw=="" and T("Wpisz kwotę") or K.curMoney(parseRate(l.raw) or 0,l.cur),x+20,top-126,16,white,true,w-40)
-    target(x+10,top-140,w-20,42,function() l.raw="" end)
+    K.amountField(x+10,top-140,w-20,42,l.raw,l.raw=="" and T("Wpisz kwotę") or K.curMoney(parseRate(l.raw) or 0,l.cur),true,
+        function() l.raw="" end)
     local codes={currentCurrency().code}
     for _,c in ipairs(K.myCodes()) do codes[#codes+1]=c end
     local bw=(w-20-(#codes-1)*8)/#codes
@@ -5658,7 +5685,7 @@ function K.drawTripEdit(x,top,w)
         local v
         if f=="base" then v=d.base~="" and moneyInput(d.base) or K.basePrompt()
         else v=d[f]~="" and moneyInput(d[f]) or T("Wpisz kwotę") end
-        button(x+10,top-187,w-20,39,v,blue,function() d[f]="" end)
+        K.amountField(x+10,top-187,w-20,39,d[f],v,true,function() d[f]="" end)
         drawAmountKeys(x,top,w,d[f],function(raw)
             if isDay then
                 if raw:find(",") then return end

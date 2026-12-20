@@ -1240,3 +1240,9 @@ Pkt 2 i 3 – bez zmian (zakaz startu w dniu końca poprzedniej trasy zostaje).
 
 ## CW. Kafelek zarobków – strona ukryta (20.12.2026) – WPROWADZONE w Codea
 - Zamiast napisu „ZAROBIONE / UKRYTE” logo KierO na środku kafelka.
+
+## CX. „Czucie” pól kwoty (20.12.2026) – WPROWADZONE w Codea
+- Wspólne pole K.amountField we wszystkich okienkach z klawiaturą (bonus, zaliczka, koszty, raty wypłaty,
+  własna linijka, podstawa, stawka/pierwsza/ostatnia dniówka, Edytuj trasę).
+- Aktywne pole: niebieska ramka, jaśniejsze tło, migający kursor (za cyframi, przed „zł”).
+- Puste: szara podpowiedź „Wpisz kwotę” za kursorem. Dotknięcie pola świeci jak klawisz i czyści wartość.
