@@ -1011,3 +1011,5 @@
 1011|Termínalo en el calendario de descansos
 1012|o en la ventana del día del panel.
 1013|OK, continuar
+1014|+ Añadir nota
+1015|Ej.: 239 km recorridos

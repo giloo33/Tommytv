@@ -1011,3 +1011,5 @@
 1011|Termina-o no calendário de repousos
 1012|ou na janela do dia no painel.
 1013|OK, continuar
+1014|+ Adicionar nota
+1015|Ex.: 239 km percorridos

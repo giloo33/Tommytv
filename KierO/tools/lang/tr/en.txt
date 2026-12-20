@@ -1011,3 +1011,5 @@
 1011|End it in the Rest calendar
 1012|or in the day window on the Dashboard.
 1013|OK, continue
+1014|+ Add note
+1015|E.g. driven 239 km

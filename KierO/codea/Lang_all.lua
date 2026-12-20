@@ -1018,6 +1018,8 @@ TR.en = {
     ["Zakończysz ją w Kalendarzu pauz"] = "End it in the Rest calendar",
     ["albo w oknie dnia na Pulpicie."] = "or in the day window on the Dashboard.",
     ["OK, dalej"] = "OK, continue",
+    ["+ Dodaj notatkę"] = "+ Add note",
+    ["Np. przejechane 239 km"] = "E.g. driven 239 km",
 }
 
 -- ===== de =====
@@ -2035,6 +2037,8 @@ TR.de = {
     ["Zakończysz ją w Kalendarzu pauz"] = "Beende sie im Ruhezeit-Kalender",
     ["albo w oknie dnia na Pulpicie."] = "oder im Tagesfenster auf dem Dashboard.",
     ["OK, dalej"] = "OK, weiter",
+    ["+ Dodaj notatkę"] = "+ Notiz hinzufügen",
+    ["Np. przejechane 239 km"] = "Z. B. 239 km gefahren",
 }
 
 -- ===== fr =====
@@ -3052,6 +3056,8 @@ TR.fr = {
     ["Zakończysz ją w Kalendarzu pauz"] = "Termine-le dans le calendrier des repos",
     ["albo w oknie dnia na Pulpicie."] = "ou dans la fenêtre du jour du tableau de bord.",
     ["OK, dalej"] = "OK, continuer",
+    ["+ Dodaj notatkę"] = "+ Ajouter une note",
+    ["Np. przejechane 239 km"] = "Ex. : 239 km parcourus",
 }
 
 -- ===== es =====
@@ -4069,6 +4075,8 @@ TR.es = {
     ["Zakończysz ją w Kalendarzu pauz"] = "Termínalo en el calendario de descansos",
     ["albo w oknie dnia na Pulpicie."] = "o en la ventana del día del panel.",
     ["OK, dalej"] = "OK, continuar",
+    ["+ Dodaj notatkę"] = "+ Añadir nota",
+    ["Np. przejechane 239 km"] = "Ej.: 239 km recorridos",
 }
 
 -- ===== pt =====
@@ -5086,6 +5094,8 @@ TR.pt = {
     ["Zakończysz ją w Kalendarzu pauz"] = "Termina-o no calendário de repousos",
     ["albo w oknie dnia na Pulpicie."] = "ou na janela do dia no painel.",
     ["OK, dalej"] = "OK, continuar",
+    ["+ Dodaj notatkę"] = "+ Adicionar nota",
+    ["Np. przejechane 239 km"] = "Ex.: 239 km percorridos",
 }
 
 -- ===== it =====
@@ -6103,6 +6113,8 @@ TR.it = {
     ["Zakończysz ją w Kalendarzu pauz"] = "Terminalo nel calendario dei riposi",
     ["albo w oknie dnia na Pulpicie."] = "o nella finestra del giorno sulla bacheca.",
     ["OK, dalej"] = "OK, avanti",
+    ["+ Dodaj notatkę"] = "+ Aggiungi nota",
+    ["Np. przejechane 239 km"] = "Es. 239 km percorsi",
 }
 
 -- ===== ro =====
@@ -7120,6 +7132,8 @@ TR.ro = {
     ["Zakończysz ją w Kalendarzu pauz"] = "O închei în calendarul repausurilor",
     ["albo w oknie dnia na Pulpicie."] = "sau în fereastra zilei de pe panou.",
     ["OK, dalej"] = "OK, continuă",
+    ["+ Dodaj notatkę"] = "+ Adaugă notă",
+    ["Np. przejechane 239 km"] = "Ex.: 239 km parcurși",
 }
 
 -- ===== lt =====
@@ -8137,6 +8151,8 @@ TR.lt = {
     ["Zakończysz ją w Kalendarzu pauz"] = "Baik jį poilsio kalendoriuje",
     ["albo w oknie dnia na Pulpicie."] = "arba dienos lange skydelyje.",
     ["OK, dalej"] = "Gerai, toliau",
+    ["+ Dodaj notatkę"] = "+ Pridėti pastabą",
+    ["Np. przejechane 239 km"] = "Pvz., nuvažiuota 239 km",
 }
 
 -- ===== lv =====
@@ -9154,6 +9170,8 @@ TR.lv = {
     ["Zakończysz ją w Kalendarzu pauz"] = "Beidz to atpūtas kalendārā",
     ["albo w oknie dnia na Pulpicie."] = "vai dienas logā panelī.",
     ["OK, dalej"] = "Labi, tālāk",
+    ["+ Dodaj notatkę"] = "+ Pievienot piezīmi",
+    ["Np. przejechane 239 km"] = "Piem., nobraukti 239 km",
 }
 
 -- ===== sr =====
@@ -10171,6 +10189,8 @@ TR.sr = {
     ["Zakończysz ją w Kalendarzu pauz"] = "Završi ga u kalendaru odmora",
     ["albo w oknie dnia na Pulpicie."] = "ili u prozoru dana na kontrolnoj tabli.",
     ["OK, dalej"] = "U redu, dalje",
+    ["+ Dodaj notatkę"] = "+ Dodaj belešku",
+    ["Np. przejechane 239 km"] = "Npr. pređeno 239 km",
 }
 
 -- ===== tr =====
@@ -11188,6 +11208,8 @@ TR.tr = {
     ["Zakończysz ją w Kalendarzu pauz"] = "Mola takviminde bitir",
     ["albo w oknie dnia na Pulpicie."] = "veya panodaki gün penceresinde.",
     ["OK, dalej"] = "Tamam, devam",
+    ["+ Dodaj notatkę"] = "+ Not ekle",
+    ["Np. przejechane 239 km"] = "Örn. 239 km yol",
 }
 
 -- ===== uk =====
@@ -12205,6 +12227,8 @@ TR.uk = {
     ["Zakończysz ją w Kalendarzu pauz"] = "Заверши його в календарі відпочинку",
     ["albo w oknie dnia na Pulpicie."] = "або у вікні дня на панелі.",
     ["OK, dalej"] = "Гаразд, далі",
+    ["+ Dodaj notatkę"] = "+ Додати нотатку",
+    ["Np. przejechane 239 km"] = "Напр., проїхано 239 км",
 }
 
 -- ===== ru =====
@@ -13222,4 +13246,6 @@ TR.ru = {
     ["Zakończysz ją w Kalendarzu pauz"] = "Заверши его в календаре отдыха",
     ["albo w oknie dnia na Pulpicie."] = "или в окне дня на панели.",
     ["OK, dalej"] = "Хорошо, дальше",
+    ["+ Dodaj notatkę"] = "+ Добавить заметку",
+    ["Np. przejechane 239 km"] = "Напр., проехано 239 км",
 }

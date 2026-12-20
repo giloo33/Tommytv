@@ -1011,3 +1011,5 @@
 1011|Termine-le dans le calendrier des repos
 1012|ou dans la fenêtre du jour du tableau de bord.
 1013|OK, continuer
+1014|+ Ajouter une note
+1015|Ex. : 239 km parcourus

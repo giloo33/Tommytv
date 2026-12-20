@@ -1230,3 +1230,10 @@ Decyzja (20.12): pkt 1 – start trasy przy trwającej pauzie: okno „TRWA PAUZ
 ZAKOŃCZYĆ PAUZĘ PRZED STARTEM TRASY?” [Zakończ pauzę teraz] [Zacznij trasę z pauzą] [Wróć].
 „Zacznij trasę z pauzą” → okno UWAGA! ⚠ ZACZYNASZ TRASĘ Z USTAWIONĄ PAUZĄ [OK, dalej] [Wróć].
 Pkt 2 i 3 – bez zmian (zakaz startu w dniu końca poprzedniej trasy zostaje).
+
+## CV. Notatka na paragonie (20.12.2026) – WPROWADZONE w Codea
+- Mój Paragon → Edytuj: pod „+ Dodaj linijkę” przycisk „+ Dodaj notatkę” (np. „przejechane 239 km”).
+  Gdy notatka jest: ✎ tekst (klik = edycja) i ✕ (usuń). Zapis przyciskiem „Zapisz”.
+- Notatka pokazuje się pod niebieskim polem „Do wypłaty” jako ciemnoszara apla, biały tekst drukowanymi:
+  Mój Paragon (pulpit i Szczegóły), zwykły paragon (Rozliczenia, koniec trasy) i PDF.
+- Notatka należy do trasy (trip.my.note) – zostaje w historii.

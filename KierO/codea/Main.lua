@@ -2734,6 +2734,7 @@ function K.modelRows(m,x,w,opt)
                 lr(ly,T(l[1]),l[2],l[3],white)
             end
         end)
+        if m.note then rows[#rows+1]=K.myNoteRow(m.note,x,w) end
         return rows
     end
     add(66+fh,function(y)
@@ -2751,6 +2752,7 @@ function K.modelRows(m,x,w,opt)
             label(f,x+w-24-textSize(f),y+14+fh-i*18,14,white,true)
         end
     end)
+    if m.note then rows[#rows+1]=K.myNoteRow(m.note,x,w) end
     return rows
 end
 -- CN: zwykły paragon z modelu; przy wielu pozycjach – zbiorczo, żeby zmieścić przyciski.
@@ -4876,6 +4878,20 @@ local function receiptPDF(trip,asOf)
             for i,f in ipairs(m.foreign) do right(y-48-i*16,f,13,"1 1 1") end
         end
         local ry=y-bh-14
+        if m.note then
+            -- CV: notatka Mój Paragonu – ciemnoszara apla, biały tekst drukowanymi.
+            local nl,cur={},""
+            for word in K.upperText(m.note):gmatch("%S+") do
+                if #cur>0 and select(2,(cur.." "..word):gsub("[^\128-\191]",""))>58 then nl[#nl+1]=cur cur=word
+                else cur=#cur>0 and cur.." "..word or word end
+            end
+            if #cur>0 then nl[#nl+1]=cur end
+            while #nl>6 do table.remove(nl) end
+            local nh=#nl*15+14
+            emit("0.25 0.27 0.31 rg 88 "..(ry-nh+6).." 419 "..nh.." re f")
+            for i,l in ipairs(nl) do write(101,ry+6-4-i*15,l,11,"F2","1 1 1") end
+            ry=ry-nh-4
+        end
         write(101,ry-16,TD("Data eksportu  %d.%m.%Y"),10,"F1",grey)
         right(ry-16,"1 / 1",10,grey)
     else
@@ -5136,7 +5152,17 @@ function K.myCopy(trip)
         c[line.key]=c[line.key] or {}
         table.insert(c[line.key],{date=todayNoon(),amount=line.amount,note=line.note,cur=line.cur,my=true})
     end
+    c.myNote=(my.note or "")~="" and my.note or nil
     return c
+end
+-- CV: notatka Mój Paragonu – ciemnoszara apla pod „Do wypłaty”, biały tekst drukowanymi.
+function K.myNoteRow(note,x,w)
+    local ls=K.wrapText(K.upperText(note),w-44,15,8)
+    local h=#ls*20+20
+    return {h=h+6,draw=function(y)
+        box(x+10,y+4,w-20,h,{58,62,72},10)
+        for i,l in ipairs(ls) do label(l,x+22,y+4+h-10-i*20,14,white,true) end
+    end}
 end
 function K.myCodes()
     local out={}
@@ -5243,6 +5269,9 @@ function K.receiptModel(c,asOf,opt)
     for i=#m.secs,1,-1 do if #m.secs[i].rows==0 then table.remove(m.secs,i) end end
     m.pay=netPay(c,earned)
     m.earned=earned
+    -- CV: notatka (Mój Paragon → Edytuj) – też na zwykłym paragonie.
+    local own=(c._orig or c).my
+    m.note=c.myNote or (own and (own.note or "")~="" and own.note) or nil
     return m
 end
 function K.myModel(c,asOf) return K.receiptModel(c,asOf) end
@@ -5275,13 +5304,29 @@ function K.openMyEdit()
     for k,v in pairs(my.hide.baseMonths or {}) do bm[k]=v end
     hide.baseMonths=bm
     for i,l in ipairs(my.lines) do lines[i]=l end
-    K.myEd={hide=hide,lines=lines}
+    K.myEd={hide=hide,lines=lines,note=my.note or ""}
     flow,flowError="myEdit",nil
 end
 function K.drawMyEdit(x,top,w)
     local d=K.myEd
     if not d then flow=nil return end
     if d.line then K.drawMyLine(x,top,w) return end
+    if d.noteEdit then
+        label("Notatka",x+12,top-38,17,white,true)
+        fitLabel("Np. przejechane 239 km",x+12,top-60,12,muted,true,w-24)
+        box(x+10,top-170,w-20,100,card)
+        style.font("HelveticaNeue") style.fontSize(13) style.fill(table.unpack(white))
+        style.textAlign(LEFT | TOP)
+        text(keyboard.text or "",x+18,top-163,w-36,84)
+        style.textAlign(LEFT | BOTTOM)
+        button(x+10,top-221,85,41,"Anuluj",card,function() keyboard.hide() d.noteEdit=nil end)
+        button(x+105,top-221,w-115,41,"Zapisz notatkę",blue,function()
+            d.note=(keyboard.text or ""):match("^%s*(.-)%s*$")
+            keyboard.hide()
+            d.noteEdit=nil
+        end)
+        return
+    end
     -- CP: podstawy – każdy miesiąc osobno.
     local _,bl=K.tripBase(activeTrip,todayNoon())
     if d.baseList then
@@ -5348,15 +5393,29 @@ function K.drawMyEdit(x,top,w)
         fitLabel(sign.." "..(l.note~="" and l.note or T("Własna linijka")).." · "..K.curMoney(l.amount,l.cur),x+14,ly+12,13,white,true,w-90)
         button(x+w-62,ly,52,34,"✕",routeRed,function() table.remove(d.lines,i) end)
     end
+    local ny=y-math.min(#d.lines,3)*40-44
     if #d.lines<3 then
         button(x+10,y-math.max(1,#d.lines+1)*40-4,w-20,38,"+ Dodaj linijkę",green,function()
             d.line={step="form",note="",raw="",cur=currentCurrency().code}
         end)
+        ny=ny-46
+    end
+    -- CV: notatka pod „Dodaj linijkę”.
+    ny=math.max(ny,top-434)
+    local function openNote() d.noteEdit=true keyboard.show() keyboard.text=d.note end
+    if d.note=="" then
+        button(x+10,ny,w-20,36,"+ Dodaj notatkę",settingsShade,openNote)
+    else
+        button(x+10,ny,w-72,36,"",settingsShade,openNote)
+        local nl=K.wrapText("✎ "..d.note,w-110,14,2)
+        fitLabel((nl[1] or "")..(#nl>1 and "…" or ""),x+22,ny+11,14,white,true,w-96)
+        button(x+w-62,ny,52,36,"✕",routeRed,function() d.note="" end)
     end
     button(x+10,top-481,76,42,"Anuluj",card,function() flow,K.myEd=nil,nil end)
     button(x+96,top-481,w-106,42,"Zapisz",blue,function()
         local my=K.myData(activeTrip)
         my.hide,my.lines=d.hide,d.lines
+        my.note=d.note~="" and d.note or nil
         persistTrips()
         flow,K.myEd=nil,nil
     end)

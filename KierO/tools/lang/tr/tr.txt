@@ -1011,3 +1011,5 @@
 1011|Mola takviminde bitir
 1012|veya panodaki gün penceresinde.
 1013|Tamam, devam
+1014|+ Not ekle
+1015|Örn. 239 km yol

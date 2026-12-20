@@ -1011,3 +1011,5 @@
 1011|Terminalo nel calendario dei riposi
 1012|o nella finestra del giorno sulla bacheca.
 1013|OK, avanti
+1014|+ Aggiungi nota
+1015|Es. 239 km percorsi

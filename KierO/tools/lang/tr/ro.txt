@@ -1011,3 +1011,5 @@
 1011|O închei în calendarul repausurilor
 1012|sau în fereastra zilei de pe panou.
 1013|OK, continuă
+1014|+ Adaugă notă
+1015|Ex.: 239 km parcurși

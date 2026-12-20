@@ -1011,3 +1011,5 @@
 1011|Zakończysz ją w Kalendarzu pauz
 1012|albo w oknie dnia na Pulpicie.
 1013|OK, dalej
+1014|+ Dodaj notatkę
+1015|Np. przejechane 239 km

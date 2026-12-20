@@ -1011,3 +1011,5 @@
 1011|Beende sie im Ruhezeit-Kalender
 1012|oder im Tagesfenster auf dem Dashboard.
 1013|OK, weiter
+1014|+ Notiz hinzufügen
+1015|Z. B. 239 km gefahren

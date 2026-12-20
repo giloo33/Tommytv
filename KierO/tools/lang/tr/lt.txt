@@ -1011,3 +1011,5 @@
 1011|Baik jį poilsio kalendoriuje
 1012|arba dienos lange skydelyje.
 1013|Gerai, toliau
+1014|+ Pridėti pastabą
+1015|Pvz., nuvažiuota 239 km

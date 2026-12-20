@@ -1011,3 +1011,5 @@
 1011|Beidz to atpūtas kalendārā
 1012|vai dienas logā panelī.
 1013|Labi, tālāk
+1014|+ Pievienot piezīmi
+1015|Piem., nobraukti 239 km
