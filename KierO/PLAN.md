@@ -1183,3 +1183,6 @@ DO WYPŁATY = blok 2 + blok 3, pod spodem kwoty obcych walut. Ukryte/puste bloki
 6. Mój Paragon → Edytuj: przy „Podstawa” strzałka › → rozwija listę podstaw tej trasy
    (Styczeń, Luty, Marzec…), każda z własnym przełącznikiem (X). Można wyłączyć jedną, kilka albo wszystkie.
    Główny przełącznik „Podstawa” = wszystkie naraz. Zapis: my.hide.baseMonths={["2027-1"]=true,…}.
+
+## CQ. Zarobione na pulpicie – pasek dni (20.12.2026) – WPROWADZONE w Codea
+- Usunięte: kropki i czerwone „18 × 360,00 zł =” po prawej. Teraz: „18 × 360,00 zł” (stawka czerwona) przy liczbie dni.

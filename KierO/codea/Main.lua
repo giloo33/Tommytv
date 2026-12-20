@@ -2414,14 +2414,11 @@ function K.drawEarnPage(high,low)
     add(60,function(y)
         box(x,y+4,w,52,card)
         label("DNI W TRASIE",x+12,y+38,10,muted,true)
-        label(count,x+12,y+12,20,white,true)
-        for i=0,2 do dot(x+112,y+20+i*8,muted,3) end
-        local trip=activeTrip
-        local calc
-        if count<=0 then calc=""
-        elseif count==1 or (trip.firstRate or trip.rate)==trip.rate then calc=TF("%d × %s =",count,money(trip.rate))
-        else calc=TF("1 × %s + %d × %s =",money(trip.firstRate),count-1,money(trip.rate)) end
-        fitLabel(calc,x+126,y+37,12,K.red,true,w-138)
+        -- CQ: „18 × 360,00 zł” – stawka czerwona zaraz przy liczbie dni.
+        local cw=label(count,x+12,y+12,20,white,true)
+        if count>0 then
+            fitLabel("× "..money(activeTrip.rate),x+20+cw,y+13,17,K.red,true,w-170-cw)
+        end
         local v=money(earned-base)
         style.font("HelveticaNeue-Bold") local size=20 style.fontSize(size)
         while textSize(v)>w-140 and size>11 do size=size-1 style.fontSize(size) end
