@@ -1124,3 +1124,13 @@ Odpowiedzi 20.12 (CI):
 4. Mój Paragon: Eksport do PDF + „Szczegóły” – podgląd paragonu na cały ekran.
 5. Mój Paragon tylko dla trwającej trasy. Historia tras bez zmian.
 6. Pracodawca: tylko kalendarz + Zarobione (bez Mojego Paragonu).
+
+## CK. Uwagi 20.12 – ZAPISANE, NIE ROBIĆ do „wprowadź”
+1. Mój Paragon → „+ Dodaj linijkę”: kolejność opis (np. Internet) → kwota (+waluta) → „Czyje to pieniądze?”
+   tylko 2 opcje jak w „Dodatkowe koszty”: „Koszt do zwrotu · firma oddaje” (+) i „Potrącenie · firma odejmuje od pensji” (−).
+   „Twój koszt · nikt nie oddaje” – usunięty w Moim Paragonie.
+   „Szczegóły” (cały ekran) + PDF: każda własna linijka osobno: „Do zwrotu: Internet +35,00 €” / „Potrącenie: Internet −35,00 €”
+   (także w obcej walucie).
+2. Ekran Zarobione (pulpit): dwa kafelki „Dni w trasie” + „Suma zarobiona” → jeden niski pasek:
+   lewo „DNI W TRASIE 18”, pionowe kropki, prawo suma samych dniówek; pod spodem małym czerwonym „18 × 350 zł =”.
+   (Suma zarobiona jest niżej w rozpisce – nie powtarzamy.)
