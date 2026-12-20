@@ -1101,3 +1101,14 @@ Pracodawca: podstawa przy starcie trasy kierowcy (bez pytania o rozliczenie) + w
    + „Dodaj”: własna linijka z opisem, kwotą i walutą (np. „Internet – 60 zł”), doliczana do Mojego Paragonu.
    Po „Zapisz” Mój Paragon pokazuje rozliczenie tylko z zaznaczonych pozycji + własnych linijek.
 Do ustalenia: patrz pytania 20.12.
+Decyzje 20.12:
+- USUWAMY pytanie „Dodać do rozliczenia?” wszędzie (bonusy, koszty, podstawa) – do rozliczenia idzie wszystko, jak dawniej.
+- Start trasy: NOWE osobne okno „Podstawa miesięczna” przed stawką dzienną:
+  „Masz podstawę miesięczną?” Tak/Nie → Tak: kwota, dzień wypłaty, „Dodać podstawę do zarobków z tej trasy?” Tak/Nie.
+- Kolejna podstawa w trakcie trasy (minął dzień wypłaty) – PROPOZYCJA (czeka na decyzję):
+  a) trip.baseMonths: lista potwierdzonych podstaw {miesiąc, kwota}; start z „Tak” = pierwsza pozycja.
+  b) Gdy w trasie minie dzień wypłaty → przy uruchomieniu okno: „Dzień wypłaty podstawy · 6.01.
+     Dodać podstawę za styczeń (3600 zł) do tej trasy?” [Tak] [Nie] [Zmień kwotę].
+     Gdy aplikacja nie była włączana – pytanie przy następnym uruchomieniu lub najpóźniej przy „Koniec trasy”.
+  c) W „Edytuj trasę” lista podstaw z miesiącami: dodaj / usuń / zmień kwotę.
+  d) Ustawienia podstawy (kwota, dzień) zapamiętane – przy następnej trasie już wpisane.
