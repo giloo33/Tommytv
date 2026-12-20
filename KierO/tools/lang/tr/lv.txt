@@ -939,3 +939,29 @@
 939|Brauciena beigas ir pirms sākuma.
 940|Agrāks ieraksts norēķinā · %d.%m.%Y
 941|Cita summa
+942|Šajā braucienā nav pamatalgas.
+943|Nav – pievienot
+944|Piemaksa
+945|Pievienot šim braucienam?
+946|Pievienot pamatalgu šī brauciena izpeļņai?
+947|Pieskaita algas dienā – lietotne jautās par katru nākamo.
+948|Algas diena · %d.%m.%Y
+949|Kā skaitīt šo summu?
+950|Katru pamatalgu var labot sadaļā „Rediģēt braucienu”.
+951|Mana kvīts
+952|Noņemiet atzīmi, ko neskaitīt:
+953|Apraksts
+954|Apraksts, piem. Internets
+955|Pamatalga par %s
+956|Pamatalgas braucienā
+957|Sīkāk
+958|Šis mēnesis jau ir.
+959|Izdevums
+960|Sava rinda
+961|Savas rindas
+962|Saglabāt aprakstu
+963|Mainīt summu
+964|pieskaitu kvītij
+965|atņemu no kvīts
+966|+ Pievienot rindu
+967|Ievadiet dienu (1–31)

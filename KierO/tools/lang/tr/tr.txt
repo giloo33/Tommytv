@@ -939,3 +939,29 @@
 939|Sefer sonu başlangıçtan önce.
 940|Hesapta daha önceki kayıt · %d.%m.%Y
 941|Başka tutar
+942|Bu seferde taban ücret yok.
+943|Yok – ekle
+944|Ek
+945|Bu sefere eklensin mi?
+946|Taban ücret bu seferin kazancına eklensin mi?
+947|Ödeme gününde eklenir – uygulama her sonrakini sorar.
+948|Ödeme günü · %d.%m.%Y
+949|Bu tutar nasıl sayılsın?
+950|Her taban ücreti „Seferi düzenle”de düzeltebilirsin.
+951|Fişim
+952|Sayılmayacakları kaldır:
+953|Açıklama
+954|Açıklama, ör. İnternet
+955|%s taban ücreti
+956|Seferdeki taban ücretler
+957|Ayrıntılar
+958|Bu ay zaten var.
+959|Gider
+960|Kendi satırım
+961|Kendi satırlarım
+962|Açıklamayı kaydet
+963|Tutarı değiştir
+964|fişe eklenir
+965|fişten düşülür
+966|+ Satır ekle
+967|Günü girin (1–31)

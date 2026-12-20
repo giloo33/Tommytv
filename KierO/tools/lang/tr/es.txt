@@ -939,3 +939,29 @@
 939|El fin de la ruta es anterior al inicio.
 940|Entrada anterior en la liquidación · %d.%m.%Y
 941|Otro importe
+942|Sin salario base en esta ruta.
+943|Ninguno – añadir
+944|Añadido
+945|¿Añadirla a esta ruta?
+946|¿Añadir el salario base a las ganancias de esta ruta?
+947|Se suma el día de pago – la app preguntará por cada siguiente.
+948|Día de pago · %d.%m.%Y
+949|¿Cómo contar este importe?
+950|Puedes corregir cada base luego en «Editar ruta».
+951|Mi recibo
+952|Desmarca lo que no cuenta:
+953|Descripción
+954|Descripción, p. ej. Internet
+955|Base de %s
+956|Bases de la ruta
+957|Detalles
+958|Este mes ya está.
+959|Gasto
+960|Línea propia
+961|Líneas propias
+962|Guardar descripción
+963|Cambiar importe
+964|se suma al recibo
+965|se resta del recibo
+966|+ Añadir línea
+967|Introduce el día (1–31)

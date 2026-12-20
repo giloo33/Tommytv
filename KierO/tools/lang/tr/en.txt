@@ -939,3 +939,29 @@
 939|Trip end is before the start.
 940|Earlier entry in settlement · %d.%m.%Y
 941|Other amount
+942|No base pay in this trip.
+943|None – add
+944|Addition
+945|Add it to this trip?
+946|Add base pay to this trip's earnings?
+947|Added on payday – the app will ask about each next one.
+948|Payday · %d.%m.%Y
+949|How to count this amount?
+950|You can fix each base pay later in "Edit trip".
+951|My Receipt
+952|Untick what not to count:
+953|Description
+954|Description, e.g. Internet
+955|Base pay for %s
+956|Base pay in trip
+957|Details
+958|This month is already there.
+959|Expense
+960|Own line
+961|Own lines
+962|Save description
+963|Change amount
+964|added to my receipt
+965|subtracted from my receipt
+966|+ Add line
+967|Enter day (1–31)

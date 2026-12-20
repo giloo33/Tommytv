@@ -939,3 +939,29 @@
 939|Kraj ture je pre početka.
 940|Raniji unos u obračunu · %d.%m.%Y
 941|Drugi iznos
+942|Nema osnovice u ovoj turi.
+943|Nema – dodaj
+944|Dodatak
+945|Dodati je ovoj turi?
+946|Dodati osnovicu zaradi ove ture?
+947|Dodaje se na dan isplate – aplikacija pita za svaku sledeću.
+948|Dan isplate · %d.%m.%Y
+949|Kako računati ovaj iznos?
+950|Svaku osnovicu možeš ispraviti u „Izmeni turu”.
+951|Moj račun
+952|Odčekiraj šta se ne računa:
+953|Opis
+954|Opis, npr. Internet
+955|Osnovica za %s
+956|Osnovice u turi
+957|Detalji
+958|Ovaj mesec već postoji.
+959|Trošak
+960|Sopstvena stavka
+961|Sopstvene stavke
+962|Sačuvaj opis
+963|Promeni iznos
+964|dodajem na račun
+965|oduzimam od računa
+966|+ Dodaj stavku
+967|Unesi dan (1–31)

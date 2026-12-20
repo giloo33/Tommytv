@@ -939,3 +939,29 @@
 939|Fahrtende liegt vor dem Start.
 940|Früherer Eintrag in der Abrechnung · %d.%m.%Y
 941|Anderer Betrag
+942|Kein Grundgehalt in dieser Fahrt.
+943|Keine – hinzufügen
+944|Zuschlag
+945|Zu dieser Fahrt hinzufügen?
+946|Grundgehalt zum Verdienst dieser Fahrt hinzufügen?
+947|Wird am Zahltag addiert – die App fragt bei jedem weiteren nach.
+948|Zahltag · %d.%m.%Y
+949|Wie soll der Betrag zählen?
+950|Jedes Grundgehalt kannst du später unter „Fahrt bearbeiten“ korrigieren.
+951|Mein Beleg
+952|Abwählen, was nicht zählen soll:
+953|Beschreibung
+954|Beschreibung, z. B. Internet
+955|Grundgehalt für %s
+956|Grundgehalt in der Fahrt
+957|Details
+958|Dieser Monat ist schon da.
+959|Ausgabe
+960|Eigene Zeile
+961|Eigene Zeilen
+962|Beschreibung speichern
+963|Betrag ändern
+964|zum Beleg addieren
+965|vom Beleg abziehen
+966|+ Zeile hinzufügen
+967|Tag eingeben (1–31)

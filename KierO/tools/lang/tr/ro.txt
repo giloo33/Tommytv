@@ -939,3 +939,29 @@
 939|Sfârșitul cursei este înainte de start.
 940|Înregistrare anterioară în decont · %d.%m.%Y
 941|Altă sumă
+942|Fără salariu de bază în această cursă.
+943|Niciuna – adaugă
+944|Adaos
+945|O adaugi la această cursă?
+946|Adaugi salariul de bază la câștigurile acestei curse?
+947|Se adaugă în ziua de plată – aplicația întreabă de fiecare dată.
+948|Zi de plată · %d.%m.%Y
+949|Cum se socotește suma?
+950|Poți corecta fiecare bază în „Editează cursa”.
+951|Bonul meu
+952|Debifează ce nu se socotește:
+953|Descriere
+954|Descriere, ex. Internet
+955|Bază pentru %s
+956|Baze în cursă
+957|Detalii
+958|Luna aceasta există deja.
+959|Cheltuială
+960|Rând propriu
+961|Rânduri proprii
+962|Salvează descrierea
+963|Schimbă suma
+964|se adaugă la bon
+965|se scade din bon
+966|+ Adaugă rând
+967|Introdu ziua (1–31)

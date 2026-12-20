@@ -939,3 +939,29 @@
 939|La fine del viaggio è prima dell'inizio.
 940|Voce precedente nel conteggio · %d.%m.%Y
 941|Altro importo
+942|Nessuna base in questo viaggio.
+943|Nessuna – aggiungi
+944|Aggiunta
+945|Aggiungerla a questo viaggio?
+946|Aggiungere la base ai guadagni di questo viaggio?
+947|Si aggiunge il giorno di paga – l'app chiederà per ogni successiva.
+948|Giorno di paga · %d.%m.%Y
+949|Come contare questo importo?
+950|Puoi correggere ogni base in «Modifica viaggio».
+951|La mia ricevuta
+952|Deseleziona ciò che non conta:
+953|Descrizione
+954|Descrizione, es. Internet
+955|Base di %s
+956|Basi del viaggio
+957|Dettagli
+958|Questo mese c'è già.
+959|Spesa
+960|Riga personale
+961|Righe personali
+962|Salva descrizione
+963|Cambia importo
+964|si aggiunge alla ricevuta
+965|si sottrae dalla ricevuta
+966|+ Aggiungi riga
+967|Inserisci il giorno (1–31)

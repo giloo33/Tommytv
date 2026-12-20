@@ -939,3 +939,29 @@
 939|Koniec trasy przed startem.
 940|Wcześniejszy wpis w rozliczeniu · %d.%m.%Y
 941|Inna kwota
+942|Brak podstaw w tej trasie.
+943|Brak – dodaj
+944|Dodatek
+945|Dodać ją do tej trasy?
+946|Dodać podstawę do zarobków z tej trasy?
+947|Doliczy się w dniu wypłaty – o każdą kolejną aplikacja zapyta.
+948|Dzień wypłaty · %d.%m.%Y
+949|Jak liczyć tę kwotę?
+950|Każdą podstawę możesz później poprawić w „Edytuj trasę”.
+951|Mój Paragon
+952|Odznacz, czego nie liczyć:
+953|Opis
+954|Opis, np. Internet
+955|Podstawa za %s
+956|Podstawy w trasie
+957|Szczegóły
+958|Ten miesiąc już jest.
+959|Wydatek
+960|Własna linijka
+961|Własne linijki
+962|Zapisz opis
+963|Zmień kwotę
+964|doliczam do paragonu
+965|odejmuję od paragonu
+966|+ Dodaj linijkę
+967|Wpisz dzień (1–31)

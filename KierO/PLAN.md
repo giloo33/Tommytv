@@ -1088,7 +1088,7 @@ Pracodawca: podstawa przy starcie trasy kierowcy (bez pytania o rozliczenie) + w
    - Propozycja: to samo okno dla zakończonych tras z Historii tras (przycisk „Edytuj trasę” w Rozliczeniach) – do potwierdzenia.
    - Przycisk „Podstawa miesięczna” w Rozliczeniach (CF) zostaje albo przechodzi do tego okna – do potwierdzenia.
 
-## CI. Nowa koncepcja pulpitu – 3 ekrany pod kreską (20.12.2026) – ZAPISANE, NIE ROBIĆ do „wprowadź”
+## CI. Nowa koncepcja pulpitu – 3 ekrany pod kreską (20.12.2026) – WPROWADZONE w Codea
 1. USUWAMY: menu „Podsumowanie moje” oraz stronę „Podsumowanie moje” w przewijanym kafelku zarobków.
 2. Pole kalendarza na pulpicie przewijane w lewo/prawo (kropki pod spodem), 3 ekrany:
    - Ekran 1: kalendarz jak teraz.

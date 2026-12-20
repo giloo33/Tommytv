@@ -939,3 +939,29 @@
 939|La fin du trajet est avant le début.
 940|Entrée antérieure dans le décompte · %d.%m.%Y
 941|Autre montant
+942|Aucun salaire de base sur ce trajet.
+943|Aucun – ajouter
+944|Ajout
+945|L'ajouter à ce trajet ?
+946|Ajouter le salaire de base aux gains de ce trajet ?
+947|Ajouté le jour de paie – l'appli demandera pour chaque suivant.
+948|Jour de paie · %d.%m.%Y
+949|Comment compter ce montant ?
+950|Vous pourrez corriger chaque base dans « Modifier le trajet ».
+951|Mon reçu
+952|Décochez ce qu'il ne faut pas compter :
+953|Description
+954|Description, ex. Internet
+955|Base pour %s
+956|Bases du trajet
+957|Détails
+958|Ce mois existe déjà.
+959|Dépense
+960|Ligne perso
+961|Lignes perso
+962|Enregistrer
+963|Modifier le montant
+964|ajouté au reçu
+965|retiré du reçu
+966|+ Ajouter une ligne
+967|Saisir le jour (1–31)

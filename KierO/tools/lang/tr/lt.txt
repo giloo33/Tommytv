@@ -939,3 +939,29 @@
 939|Reiso pabaiga yra prieš pradžią.
 940|Ankstesnis įrašas atsiskaityme · %d.%m.%Y
 941|Kita suma
+942|Šiame reise bazinės sumos nėra.
+943|Nėra – pridėti
+944|Priedas
+945|Pridėti prie šio reiso?
+946|Pridėti bazinę sumą prie šio reiso uždarbio?
+947|Pridedama mokėjimo dieną – programa paklaus apie kiekvieną kitą.
+948|Mokėjimo diena · %d.%m.%Y
+949|Kaip skaičiuoti šią sumą?
+950|Kiekvieną bazinę sumą pataisysite „Redaguoti reisą“.
+951|Mano kvitas
+952|Atžymėkite, ko neskaičiuoti:
+953|Aprašymas
+954|Aprašymas, pvz. Internetas
+955|Bazinė suma už %s
+956|Bazinės sumos reise
+957|Išsamiau
+958|Šis mėnuo jau yra.
+959|Išlaida
+960|Sava eilutė
+961|Savos eilutės
+962|Išsaugoti aprašymą
+963|Keisti sumą
+964|pridedu prie kvito
+965|atimu iš kvito
+966|+ Pridėti eilutę
+967|Įveskite dieną (1–31)

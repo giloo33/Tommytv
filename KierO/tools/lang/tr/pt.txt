@@ -939,3 +939,29 @@
 939|O fim da viagem é antes do início.
 940|Registo anterior no acerto · %d.%m.%Y
 941|Outro valor
+942|Sem salário base nesta viagem.
+943|Nenhum – adicionar
+944|Acréscimo
+945|Adicioná-lo a esta viagem?
+946|Adicionar o salário base aos ganhos desta viagem?
+947|Soma-se no dia de pagamento – a app pergunta por cada seguinte.
+948|Dia de pagamento · %d.%m.%Y
+949|Como contar este valor?
+950|Pode corrigir cada base depois em «Editar viagem».
+951|O meu recibo
+952|Desmarque o que não contar:
+953|Descrição
+954|Descrição, ex. Internet
+955|Base de %s
+956|Bases da viagem
+957|Detalhes
+958|Este mês já existe.
+959|Despesa
+960|Linha própria
+961|Linhas próprias
+962|Guardar descrição
+963|Alterar valor
+964|soma ao recibo
+965|subtrai do recibo
+966|+ Adicionar linha
+967|Insira o dia (1–31)
