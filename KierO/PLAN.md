@@ -1117,3 +1117,10 @@ Decyzje 20.12:
 - Każde pole kwoty/dnia z klawiaturą liczbową: dotknięcie pola czyści wartość, wpisujesz od nowa i potwierdzasz OK/Zapisz na dole
   (stawka, pierwsza/ostatnia dniówka, podstawa, dzień wypłaty, bonus/zaliczka/koszt, raty, Edytuj trasę).
 - Pola tekstowe (notatki, nazwy) – bez zmian, czeka na decyzję.
+Odpowiedzi 20.12 (CI):
+1. Własna linijka w Moim Paragonie: wybór rodzaju jak w oknie „Koszty” (firma oddaje / potrącenie itd.) + opis, kwota, waluta.
+2. Usunąć WSZYSTKIE pytania „Dodać do rozliczenia?” (bonusy, koszty, podstawa przy edycji) – wszystko idzie do rozliczenia.
+3. Ekran Zarobione w polu kalendarza – przewijany w górę/dół, przyciski na dole.
+4. Mój Paragon: Eksport do PDF + „Szczegóły” – podgląd paragonu na cały ekran.
+5. Mój Paragon tylko dla trwającej trasy. Historia tras bez zmian.
+6. Pracodawca: tylko kalendarz + Zarobione (bez Mojego Paragonu).
