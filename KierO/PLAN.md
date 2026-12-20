@@ -1259,3 +1259,9 @@ Pkt 2 i 3 – bez zmian (zakaz startu w dniu końca poprzedniej trasy zostaje).
 - „Wypłacono” / „Częściowo rozliczone” tylko na oryginale.
 - Mój Paragon zakończonej trasy liczony na dzień końca trasy (podstawy, daty własnych linijek).
 - Do decyzji: znaczek „✎ Mój Paragon” na karcie w Historii, przełącznik Oryginał/Mój w Podsumowaniu.
+
+## DA. „Czucie” pól tekstowych (20.12.2026) – WPROWADZONE w Codea
+- Wspólne pole K.textArea: niebieska ramka, jaśniejsze tło, migający kursor za ostatnim znakiem,
+  szara podpowiedź gdy puste; tekst zawija się, widać zawsze koniec.
+- Notatki do bonusu/zaliczki/kosztów, notatka i opis linijki w Mój Paragon, treść i tytuł w Notatkach,
+  lista kontrolna, okno „Wpisz…”, imię i nazwisko w Profilu (ramka tylko na aktywnym polu).

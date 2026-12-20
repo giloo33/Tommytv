@@ -1013,3 +1013,6 @@
 1013|OK, continue
 1014|+ Add note
 1015|E.g. driven 239 km
+1016|Item name
+1017|Type…
+1018|Type a title…

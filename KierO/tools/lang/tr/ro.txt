@@ -1013,3 +1013,6 @@
 1013|OK, continuă
 1014|+ Adaugă notă
 1015|Ex.: 239 km parcurși
+1016|Numele elementului
+1017|Scrie…
+1018|Scrie un titlu…

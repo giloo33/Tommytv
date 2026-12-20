@@ -1013,3 +1013,6 @@
 1013|Tamam, devam
 1014|+ Not ekle
 1015|Örn. 239 km yol
+1016|Öğe adı
+1017|Yaz…
+1018|Başlık yaz…

@@ -1013,3 +1013,6 @@
 1013|U redu, dalje
 1014|+ Dodaj belešku
 1015|Npr. pređeno 239 km
+1016|Naziv stavke
+1017|Upiši…
+1018|Upiši naslov…

@@ -1013,3 +1013,6 @@
 1013|OK, dalej
 1014|+ Dodaj notatkę
 1015|Np. przejechane 239 km
+1016|Nazwa pozycji
+1017|Wpisz…
+1018|Wpisz tytuł…

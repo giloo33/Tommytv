@@ -1013,3 +1013,6 @@
 1013|Gerai, toliau
 1014|+ Pridėti pastabą
 1015|Pvz., nuvažiuota 239 km
+1016|Punkto pavadinimas
+1017|Įrašyk…
+1018|Įrašyk pavadinimą…

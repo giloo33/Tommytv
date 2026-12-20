@@ -2219,13 +2219,7 @@ end
 
 local function drawEntryNote(x,top,w)
     label(entryDraft.kind.note,x+12,top-38,17,white,true)
-    box(x+10,top-150,w-20,92,card)
-    style.font("HelveticaNeue")
-    style.fontSize(13)
-    style.fill(table.unpack(white))
-    style.textAlign(LEFT | TOP)
-    text(keyboard.text or "",x+18,top-143,w-36,76)
-    style.textAlign(LEFT | BOTTOM)
+    K.textArea(x+10,top-150,w-20,92,keyboard.text,"Wpisz notatkę…")
     button(x+10,top-201,85,41,"Anuluj",card,function() keyboard.hide() flow="entryForm" end)
     button(x+105,top-201,w-115,41,"Zapisz notatkę",blue,function()
         entryDraft.note=(keyboard.text or ""):match("^%s*(.-)%s*$")
@@ -3396,8 +3390,7 @@ function K.drawChecklistEditor(top)
         e.text=keyboard.text or e.text
         box(18,top-200,354,140,ink)
         label(e.typing=="new" and "Nowa pozycja" or "Zmień nazwę",32,top-94,16,white,true)
-        box(30,top-150,330,40,card,9)
-        label(shortenedNote((e.text or "").."|",310,14),42,top-138,14,white)
+        K.textArea(30,top-150,330,40,e.text,"Nazwa pozycji",true,{single=true})
         local function close() keyboard.hide() e.typing=nil end
         centeredButton(30,top-198+0,150,"Anuluj",card,close)
         centeredButton(190,top-198+0,170,"Gotowe",blue,function()
@@ -3693,8 +3686,7 @@ function K.drawInput(x,top,w)
     e.text=keyboard.text or e.text
     box(x,top-160,w,150,ink)
     label(e.title,x+14,top-44,16,white,true)
-    box(x+12,top-104,w-24,42,card,9)
-    label(K.tailText(e.text,w-52,15).."|",x+24,top-91,15,white)
+    K.textArea(x+12,top-104,w-24,42,e.text,"Wpisz…",true,{single=true,size=15})
     local half=(w-34)/2
     centeredButton(x+12,top-158,half,"Anuluj",card,K.closeInput)
     centeredButton(x+22+half,top-158,half,"Gotowe",blue,function()
@@ -5351,11 +5343,7 @@ function K.drawMyEdit(x,top,w)
     if d.noteEdit then
         label("Notatka",x+12,top-38,17,white,true)
         fitLabel("Np. przejechane 239 km",x+12,top-60,12,muted,true,w-24)
-        box(x+10,top-170,w-20,100,card)
-        style.font("HelveticaNeue") style.fontSize(13) style.fill(table.unpack(white))
-        style.textAlign(LEFT | TOP)
-        text(keyboard.text or "",x+18,top-163,w-36,84)
-        style.textAlign(LEFT | BOTTOM)
+        K.textArea(x+10,top-170,w-20,100,keyboard.text,"Wpisz notatkę…")
         button(x+10,top-221,85,41,"Anuluj",card,function() keyboard.hide() d.noteEdit=nil end)
         button(x+105,top-221,w-115,41,"Zapisz notatkę",blue,function()
             d.note=(keyboard.text or ""):match("^%s*(.-)%s*$")
@@ -5484,11 +5472,7 @@ function K.drawMyLine(x,top,w)
     end
     if l.step=="note" then
         label("Opis",x+12,top-38,17,white,true)
-        box(x+10,top-150,w-20,92,card)
-        style.font("HelveticaNeue") style.fontSize(13) style.fill(table.unpack(white))
-        style.textAlign(LEFT | TOP)
-        text(keyboard.text or "",x+18,top-143,w-36,76)
-        style.textAlign(LEFT | BOTTOM)
+        K.textArea(x+10,top-150,w-20,92,keyboard.text,"Opis, np. Internet")
         button(x+10,top-201,85,41,"Anuluj",card,function() keyboard.hide() l.step="form" end)
         button(x+105,top-201,w-115,41,"Zapisz opis",blue,function()
             l.note=(keyboard.text or ""):match("^%s*(.-)%s*$")
@@ -6264,10 +6248,9 @@ local function drawProfile(top)
         local y=top-151-(i-1)*85
         local focused=profileField==key
         label(i==1 and "Imię" or "Nazwisko",34,y+52,13,muted,true)
-        box(32,y,326,44,focused and blue or card,9)
         local value=profileDraft[key]
         local hint=i==1 and "Wpisz imię" or "Wpisz nazwisko"
-        label(value=="" and (focused and "|" or hint) or shortenedNote(value,298),44,y+14,13,white)
+        K.textArea(32,y,326,44,value,hint,focused,{single=true})
         target(32,y,326,44,function()
             readProfileField()
             profileField=key
@@ -6608,6 +6591,42 @@ local function memoLines(body,width)
         lines[#lines+1]=line
     end
     return lines
+end
+-- CX: pole tekstowe z „czuciem”: aktywne = niebieska ramka i migający kursor na końcu tekstu,
+-- puste – szara podpowiedź; opt.single – jedna linia (widać koniec tekstu).
+function K.textArea(x,y,w,h,txt,placeholder,active,opt)
+    opt=opt or {}
+    txt=txt or ""
+    if active~=false then
+        box(x,y,w,h,{64,156,255},10)
+        box(x+2,y+2,w-4,h-4,{22,42,76},8)
+    else
+        box(x,y,w,h,card,10)
+    end
+    local size=opt.size or 14
+    local color=opt.color or white
+    local empty=txt==""
+    local lines
+    if opt.single then lines={K.tailText(txt,w-34,size)}
+    else lines=memoLines(txt,w-28) end
+    local lh=size+5
+    local maxN=math.max(1,math.floor((h-12)/lh))
+    local first=math.max(1,#lines-maxN+1)
+    local ty=opt.single and (y+h/2-size*0.62) or (y+h-8-lh)
+    local cx,cy=x+14,ty
+    if empty then
+        label(T(placeholder or ""),x+(active~=false and 22 or 14),ty,size,muted)
+    else
+        for k=first,#lines do
+            local ly=ty-(k-first)*lh
+            local lw=label(lines[k],x+14,ly,size,color)
+            cx,cy=x+14+lw,ly
+        end
+    end
+    if active~=false and (K.now and K.now() or os.clock())%1<0.55 then
+        style.fill(120,190,255)
+        rect(empty and x+14 or cx+2,cy-2,2,size+6)
+    end
 end
 
 -- Formularz notatki: zamknięcie, wykrycie zmian i zapis (też z pytania Odrzuć / Zapisz / Wróć).
@@ -7220,12 +7239,8 @@ local function drawMemoPage(top)
             box(18,y-198,354,198,ink)
             label(key=="title" and "Tytuł notatki" or "Treść notatki",32,y-34,16,white,true)
             centeredButton(238,y-48,122,"Gotowe",blue,finishInput)
-            box(30,y-184,330,124,card,9)
-            local lines=memoLines(d[key],300)
-            local first=math.max(1,#lines-5)
-            for j=first,#lines do
-                label(lines[j]..(j==#lines and "|" or ""),42,y-85-(j-first)*18,14,key=="title" and memoColor(d) or white)
-            end
+            K.textArea(30,y-184,330,124,d[key],key=="title" and "Wpisz tytuł…" or "Wpisz notatkę…",true,
+                {color=key=="title" and memoColor(d) or white})
             return
         end
         local function typeIn(key)

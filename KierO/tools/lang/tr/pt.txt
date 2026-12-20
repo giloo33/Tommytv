@@ -1013,3 +1013,6 @@
 1013|OK, continuar
 1014|+ Adicionar nota
 1015|Ex.: 239 km percorridos
+1016|Nome do item
+1017|Escreve…
+1018|Escreve um título…

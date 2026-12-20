@@ -1020,6 +1020,9 @@ TR.en = {
     ["OK, dalej"] = "OK, continue",
     ["+ Dodaj notatkę"] = "+ Add note",
     ["Np. przejechane 239 km"] = "E.g. driven 239 km",
+    ["Nazwa pozycji"] = "Item name",
+    ["Wpisz…"] = "Type…",
+    ["Wpisz tytuł…"] = "Type a title…",
 }
 
 -- ===== de =====
@@ -2039,6 +2042,9 @@ TR.de = {
     ["OK, dalej"] = "OK, weiter",
     ["+ Dodaj notatkę"] = "+ Notiz hinzufügen",
     ["Np. przejechane 239 km"] = "Z. B. 239 km gefahren",
+    ["Nazwa pozycji"] = "Name des Eintrags",
+    ["Wpisz…"] = "Eingeben…",
+    ["Wpisz tytuł…"] = "Titel eingeben…",
 }
 
 -- ===== fr =====
@@ -3058,6 +3064,9 @@ TR.fr = {
     ["OK, dalej"] = "OK, continuer",
     ["+ Dodaj notatkę"] = "+ Ajouter une note",
     ["Np. przejechane 239 km"] = "Ex. : 239 km parcourus",
+    ["Nazwa pozycji"] = "Nom de l’élément",
+    ["Wpisz…"] = "Saisir…",
+    ["Wpisz tytuł…"] = "Saisir un titre…",
 }
 
 -- ===== es =====
@@ -4077,6 +4086,9 @@ TR.es = {
     ["OK, dalej"] = "OK, continuar",
     ["+ Dodaj notatkę"] = "+ Añadir nota",
     ["Np. przejechane 239 km"] = "Ej.: 239 km recorridos",
+    ["Nazwa pozycji"] = "Nombre del elemento",
+    ["Wpisz…"] = "Escribe…",
+    ["Wpisz tytuł…"] = "Escribe un título…",
 }
 
 -- ===== pt =====
@@ -5096,6 +5108,9 @@ TR.pt = {
     ["OK, dalej"] = "OK, continuar",
     ["+ Dodaj notatkę"] = "+ Adicionar nota",
     ["Np. przejechane 239 km"] = "Ex.: 239 km percorridos",
+    ["Nazwa pozycji"] = "Nome do item",
+    ["Wpisz…"] = "Escreve…",
+    ["Wpisz tytuł…"] = "Escreve um título…",
 }
 
 -- ===== it =====
@@ -6115,6 +6130,9 @@ TR.it = {
     ["OK, dalej"] = "OK, avanti",
     ["+ Dodaj notatkę"] = "+ Aggiungi nota",
     ["Np. przejechane 239 km"] = "Es. 239 km percorsi",
+    ["Nazwa pozycji"] = "Nome della voce",
+    ["Wpisz…"] = "Scrivi…",
+    ["Wpisz tytuł…"] = "Scrivi un titolo…",
 }
 
 -- ===== ro =====
@@ -7134,6 +7152,9 @@ TR.ro = {
     ["OK, dalej"] = "OK, continuă",
     ["+ Dodaj notatkę"] = "+ Adaugă notă",
     ["Np. przejechane 239 km"] = "Ex.: 239 km parcurși",
+    ["Nazwa pozycji"] = "Numele elementului",
+    ["Wpisz…"] = "Scrie…",
+    ["Wpisz tytuł…"] = "Scrie un titlu…",
 }
 
 -- ===== lt =====
@@ -8153,6 +8174,9 @@ TR.lt = {
     ["OK, dalej"] = "Gerai, toliau",
     ["+ Dodaj notatkę"] = "+ Pridėti pastabą",
     ["Np. przejechane 239 km"] = "Pvz., nuvažiuota 239 km",
+    ["Nazwa pozycji"] = "Punkto pavadinimas",
+    ["Wpisz…"] = "Įrašyk…",
+    ["Wpisz tytuł…"] = "Įrašyk pavadinimą…",
 }
 
 -- ===== lv =====
@@ -9172,6 +9196,9 @@ TR.lv = {
     ["OK, dalej"] = "Labi, tālāk",
     ["+ Dodaj notatkę"] = "+ Pievienot piezīmi",
     ["Np. przejechane 239 km"] = "Piem., nobraukti 239 km",
+    ["Nazwa pozycji"] = "Vienuma nosaukums",
+    ["Wpisz…"] = "Ieraksti…",
+    ["Wpisz tytuł…"] = "Ieraksti virsrakstu…",
 }
 
 -- ===== sr =====
@@ -10191,6 +10218,9 @@ TR.sr = {
     ["OK, dalej"] = "U redu, dalje",
     ["+ Dodaj notatkę"] = "+ Dodaj belešku",
     ["Np. przejechane 239 km"] = "Npr. pređeno 239 km",
+    ["Nazwa pozycji"] = "Naziv stavke",
+    ["Wpisz…"] = "Upiši…",
+    ["Wpisz tytuł…"] = "Upiši naslov…",
 }
 
 -- ===== tr =====
@@ -11210,6 +11240,9 @@ TR.tr = {
     ["OK, dalej"] = "Tamam, devam",
     ["+ Dodaj notatkę"] = "+ Not ekle",
     ["Np. przejechane 239 km"] = "Örn. 239 km yol",
+    ["Nazwa pozycji"] = "Öğe adı",
+    ["Wpisz…"] = "Yaz…",
+    ["Wpisz tytuł…"] = "Başlık yaz…",
 }
 
 -- ===== uk =====
@@ -12229,6 +12262,9 @@ TR.uk = {
     ["OK, dalej"] = "Гаразд, далі",
     ["+ Dodaj notatkę"] = "+ Додати нотатку",
     ["Np. przejechane 239 km"] = "Напр., проїхано 239 км",
+    ["Nazwa pozycji"] = "Назва пункту",
+    ["Wpisz…"] = "Введи…",
+    ["Wpisz tytuł…"] = "Введи заголовок…",
 }
 
 -- ===== ru =====
@@ -13248,4 +13284,7 @@ TR.ru = {
     ["OK, dalej"] = "Хорошо, дальше",
     ["+ Dodaj notatkę"] = "+ Добавить заметку",
     ["Np. przejechane 239 km"] = "Напр., проехано 239 км",
+    ["Nazwa pozycji"] = "Название пункта",
+    ["Wpisz…"] = "Введи…",
+    ["Wpisz tytuł…"] = "Введи заголовок…",
 }

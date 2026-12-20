@@ -1013,3 +1013,6 @@
 1013|OK, weiter
 1014|+ Notiz hinzufügen
 1015|Z. B. 239 km gefahren
+1016|Name des Eintrags
+1017|Eingeben…
+1018|Titel eingeben…

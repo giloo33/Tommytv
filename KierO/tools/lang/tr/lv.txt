@@ -1013,3 +1013,6 @@
 1013|Labi, tālāk
 1014|+ Pievienot piezīmi
 1015|Piem., nobraukti 239 km
+1016|Vienuma nosaukums
+1017|Ieraksti…
+1018|Ieraksti virsrakstu…
