@@ -1271,3 +1271,9 @@ Pkt 2 i 3 – bez zmian (zakaz startu w dniu końca poprzedniej trasy zostaje).
   „Sprawdzą od tej daty” (dziś − 56 dni), „Dzisiejszy dzień sprawdzą do” (dziś + 56 dni),
   „Na kontroli drogowej nie sprawdzą dni sprzed ….” + pod spodem „Rozp. (UE) 165/2014, art. 36 (zm. 2020/1054)”.
   Ciekawostka – tylko informacja (bez kliknięcia).
+
+## Android 1.0 (33) (20.12.2026) – zbudowane
+- Wszystkie zmiany z Codea od wersji 32: CS (menu kafelki, pełnoekranowe okna, blask klawiszy), CT waluty,
+  CU pauza przy starcie trasy, CV notatka na paragonie, CW logo w kafelku, CX pole kwoty, CY przewijanie
+  za palcem, CZ Mój Paragon w Rozliczeniach, DA pola tekstowe, DB kafel 56 dni.
+- Main.lua, Lang.lua, Lang_all.lua w AAB identyczne z codea/.
