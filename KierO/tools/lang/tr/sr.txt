@@ -1001,3 +1001,13 @@
 1001|Meni
 1002|‹ Nazad na meni
 1003|Tura u toku
+1004|Odmor u toku
+1005|Od %s
+1006|Završiti odmor pre početka ture?
+1007|Završi odmor sada
+1008|Započni turu sa odmorom
+1009|Počinješ turu sa odmorom u toku
+1010|Odmor od %s
+1011|Završi ga u kalendaru odmora
+1012|ili u prozoru dana na kontrolnoj tabli.
+1013|U redu, dalje

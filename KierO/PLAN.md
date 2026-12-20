@@ -1214,7 +1214,7 @@ DO WYPŁATY = blok 2 + blok 3, pod spodem kwoty obcych walut. Ukryte/puste bloki
 - Zmiana tylko w Lang.lua (CURRENCIES: GBP bez „before”, GBP i CHF z przecinkiem).
 - Sprawdzone: przypomnienie „po następnym uruchomieniu” zostaje po końcu trasy i pokazuje się przy kolejnym pełnym uruchomieniu (po alarmach).
 
-## CU. Trwająca pauza a koniec/start trasy (20.12.2026) – propozycja, czeka na decyzję
+## CU. Trwająca pauza a koniec/start trasy (20.12.2026) – pkt 1 WPROWADZONY w Codea
 Stan obecny (sprawdzone w kodzie):
 - Pauzę można włączyć w trasie i po jej końcu. Gdy pauza trwa, nie ma żadnego osobnego alertu
   (alarmy przy starcie dotyczą tylko zaległych godzin i terminu następnej pauzy tygodniowej).
@@ -1226,3 +1226,7 @@ Propozycja:
 2. Przy uruchomieniu aplikacji, gdy pauza trwa → mała informacja „Pauza trwa od … · X h” (bez alarmu).
 3. Ten sam dzień: zostaje zakaz (dzień końca liczy się do starej trasy) – albo pozwolić startować
    od dnia następnego automatycznie podpowiadając datę.
+Decyzja (20.12): pkt 1 – start trasy przy trwającej pauzie: okno „TRWA PAUZA · od … · RAZEM X H ·
+ZAKOŃCZYĆ PAUZĘ PRZED STARTEM TRASY?” [Zakończ pauzę teraz] [Zacznij trasę z pauzą] [Wróć].
+„Zacznij trasę z pauzą” → okno UWAGA! ⚠ ZACZYNASZ TRASĘ Z USTAWIONĄ PAUZĄ [OK, dalej] [Wróć].
+Pkt 2 i 3 – bez zmian (zakaz startu w dniu końca poprzedniej trasy zostaje).

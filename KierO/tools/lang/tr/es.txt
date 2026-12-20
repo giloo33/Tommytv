@@ -1001,3 +1001,13 @@
 1001|Menú
 1002|‹ Volver al menú
 1003|Viaje en curso
+1004|Descanso en curso
+1005|Desde %s
+1006|¿Terminar el descanso antes de iniciar la ruta?
+1007|Terminar descanso ahora
+1008|Iniciar ruta con descanso en curso
+1009|Inicias la ruta con un descanso en curso
+1010|Descanso desde %s
+1011|Termínalo en el calendario de descansos
+1012|o en la ventana del día del panel.
+1013|OK, continuar

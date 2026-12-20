@@ -1001,3 +1001,13 @@
 1001|Menu
 1002|‹ Retour au menu
 1003|Trajet en cours
+1004|Repos en cours
+1005|Depuis %s
+1006|Terminer le repos avant de partir ?
+1007|Terminer le repos maintenant
+1008|Partir avec le repos en cours
+1009|Tu pars avec un repos en cours
+1010|Repos en cours depuis %s
+1011|Termine-le dans le calendrier des repos
+1012|ou dans la fenêtre du jour du tableau de bord.
+1013|OK, continuer

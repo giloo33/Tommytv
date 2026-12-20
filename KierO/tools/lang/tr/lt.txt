@@ -1001,3 +1001,13 @@
 1001|Meniu
 1002|‹ Atgal į meniu
 1003|Reisas vyksta
+1004|Vyksta poilsis
+1005|Nuo %s
+1006|Baigti poilsį prieš reisą?
+1007|Baigti poilsį dabar
+1008|Pradėti reisą su poilsiu
+1009|Pradedi reisą su vykstančiu poilsiu
+1010|Poilsis nuo %s
+1011|Baik jį poilsio kalendoriuje
+1012|arba dienos lange skydelyje.
+1013|Gerai, toliau

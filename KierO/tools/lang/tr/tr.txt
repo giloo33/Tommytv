@@ -1001,3 +1001,13 @@
 1001|Menü
 1002|‹ Menüye dön
 1003|Sefer devam ediyor
+1004|Mola sürüyor
+1005|%s itibarıyla
+1006|Sefer öncesi mola bitirilsin mi?
+1007|Molayı şimdi bitir
+1008|Molayla sefere başla
+1009|Devam eden molayla sefere başlıyorsun
+1010|Mola %s itibarıyla
+1011|Mola takviminde bitir
+1012|veya panodaki gün penceresinde.
+1013|Tamam, devam

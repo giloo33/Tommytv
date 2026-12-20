@@ -1001,3 +1001,13 @@
 1001|Meniu
 1002|‹ Înapoi la meniu
 1003|Cursă în desfășurare
+1004|Repaus în curs
+1005|Din %s
+1006|Închei repausul înainte de cursă?
+1007|Închei repausul acum
+1008|Pornește cursa cu repausul activ
+1009|Pornești cursa cu un repaus activ
+1010|Repaus din %s
+1011|O închei în calendarul repausurilor
+1012|sau în fereastra zilei de pe panou.
+1013|OK, continuă

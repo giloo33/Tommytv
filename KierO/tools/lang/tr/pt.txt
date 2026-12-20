@@ -1001,3 +1001,13 @@
 1001|Menu
 1002|‹ Voltar ao menu
 1003|Viagem em curso
+1004|Repouso em curso
+1005|Desde %s
+1006|Terminar o repouso antes de iniciar a viagem?
+1007|Terminar repouso agora
+1008|Iniciar viagem com repouso em curso
+1009|Inicias a viagem com um repouso em curso
+1010|Repouso desde %s
+1011|Termina-o no calendário de repousos
+1012|ou na janela do dia no painel.
+1013|OK, continuar

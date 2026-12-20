@@ -1001,3 +1001,13 @@
 1001|Menu
 1002|‹ Wróć do menu
 1003|Trasa w toku
+1004|Trwa pauza
+1005|Od %s
+1006|Zakończyć pauzę przed startem trasy?
+1007|Zakończ pauzę teraz
+1008|Zacznij trasę z pauzą
+1009|Zaczynasz trasę z ustawioną pauzą
+1010|Pauza trwa od %s
+1011|Zakończysz ją w Kalendarzu pauz
+1012|albo w oknie dnia na Pulpicie.
+1013|OK, dalej

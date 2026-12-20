@@ -1001,3 +1001,13 @@
 1001|Menu
 1002|‹ Torna al menu
 1003|Viaggio in corso
+1004|Riposo in corso
+1005|Dal %s
+1006|Terminare il riposo prima di partire?
+1007|Termina riposo ora
+1008|Parti con riposo in corso
+1009|Parti con un riposo in corso
+1010|Riposo dal %s
+1011|Terminalo nel calendario dei riposi
+1012|o nella finestra del giorno sulla bacheca.
+1013|OK, avanti

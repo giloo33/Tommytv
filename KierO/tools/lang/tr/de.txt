@@ -1001,3 +1001,13 @@
 1001|Menü
 1002|‹ Zurück zum Menü
 1003|Tour läuft
+1004|Ruhezeit läuft
+1005|Seit %s
+1006|Ruhezeit vor Tourstart beenden?
+1007|Ruhezeit jetzt beenden
+1008|Tour mit laufender Ruhezeit starten
+1009|Du startest die Tour mit laufender Ruhezeit
+1010|Ruhezeit läuft seit %s
+1011|Beende sie im Ruhezeit-Kalender
+1012|oder im Tagesfenster auf dem Dashboard.
+1013|OK, weiter

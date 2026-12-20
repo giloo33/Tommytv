@@ -3076,6 +3076,10 @@ function K.startNow()
 end
 function K.afterDate()
     local d=tripDraft
+    -- CU: trwająca pauza przy starcie nowej trasy – pytamy, czy ją zakończyć.
+    if not d.old and not d.restAsked and K.restAllowed() and K.restOngoing() then
+        flow="restOngoingStart" return
+    end
     d.preTrip=not K.isEmployer() and not d.old and not K.isBackfill(d.selected)
     if d.preTrip then
         if #K.beforeMemos()>0 and K.alertOn("notes") then flow="beforeTrip" else flow="checklist" end
@@ -10398,6 +10402,48 @@ function K.drawRestPay(x,top,w)
 end
 K.wideFlows.restEdit=function(x,top,w) K.drawRestEdit(x,top,w) end
 K.wideFlows.restTime=function(x,top,w) K.drawRestTime(x,top,w) end
+-- CU: start trasy przy trwającej pauzie.
+function K.drawRestOngoingStart(x,top,w)
+    local r=K.restOngoing()
+    if not r then tripDraft.restAsked=true K.afterDate() return end
+    local cx,up=x+w/2,function(t) return K.upperText(T(t)) end
+    local light={120,190,255}
+    K.alertText(up("Trwa pauza"),top-60,26,white,cx,w)
+    K.alertText(K.upperText(TF("Od %s",os.date("%d.%m.%Y %H:%M",r.start))),top-95,15,muted,cx,w)
+    K.alertText(K.upperText(TF("razem %s",K.hm(os.time()-r.start))),top-150,38,light,cx,w)
+    K.alertText(up("Zakończyć pauzę przed startem trasy?"),top-195,15,white,cx,w)
+    centeredButton(x+10,top-270,w-20,"Zakończ pauzę teraz",blue,function()
+        r.finish=os.time()
+        K.saveRests()
+        K.alertCheck("rests")
+        tripDraft.restAsked=true
+        K.afterDate()
+    end)
+    centeredButton(x+10,top-322,w-20,"Zacznij trasę z pauzą",card,function()
+        tripDraft.restAsked=true
+        flow="restOngoingInfo"
+    end)
+    centeredButton(x+10,K.flowBottom+12,w-20,"Wróć",card,function() flow="date" end)
+end
+function K.drawRestOngoingInfo(x,top,w)
+    local r=K.restOngoing()
+    local cx=x+w/2
+    local y=top-30
+    K.alertText(K.upperText(T("Uwaga!")),y-28,26,orange,cx,w)
+    style.font("HelveticaNeue-Bold") style.fontSize(56)
+    label("⚠",cx-textSize("⚠")/2,y-110,56,yellow,true)
+    y=y-130
+    K.alertText(K.upperText(T("Zaczynasz trasę z ustawioną pauzą")),y-22,20,white,cx,w)
+    if r then
+        K.alertText(K.upperText(TF("Pauza trwa od %s",os.date("%d.%m %H:%M",r.start))),y-60,15,{120,190,255},cx,w)
+    end
+    K.alertText(T("Zakończysz ją w Kalendarzu pauz"),y-100,14,muted,cx,w)
+    K.alertText(T("albo w oknie dnia na Pulpicie."),y-120,14,muted,cx,w)
+    centeredButton(x+10,K.flowBottom+64,w-20,"OK, dalej",blue,function() K.afterDate() end)
+    centeredButton(x+10,K.flowBottom+12,w-20,"Wróć",card,function() flow="restOngoingStart" end)
+end
+K.wideFlows.restOngoingStart=function(x,top,w) K.drawRestOngoingStart(x,top,w) end
+K.wideFlows.restOngoingInfo=function(x,top,w) K.drawRestOngoingInfo(x,top,w) end
 K.wideFlows.restPay=function(x,top,w) K.drawRestPay(x,top,w) end
 
 -- BI: Kalendarz pauz (TACHOGRAF) – dni pauzy jasnoczerwone, start ●, koniec ┤ (ciemnoniebieskie).

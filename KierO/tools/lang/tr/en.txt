@@ -1001,3 +1001,13 @@
 1001|Menu
 1002|‹ Back to menu
 1003|Trip in progress
+1004|Rest in progress
+1005|Since %s
+1006|End the rest before starting the trip?
+1007|End rest now
+1008|Start trip with rest running
+1009|You are starting a trip with a rest running
+1010|Rest running since %s
+1011|End it in the Rest calendar
+1012|or in the day window on the Dashboard.
+1013|OK, continue

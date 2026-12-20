@@ -1008,6 +1008,16 @@ TR.en = {
     ["Menu"] = "Menu",
     ["‹ Wróć do menu"] = "‹ Back to menu",
     ["Trasa w toku"] = "Trip in progress",
+    ["Trwa pauza"] = "Rest in progress",
+    ["Od %s"] = "Since %s",
+    ["Zakończyć pauzę przed startem trasy?"] = "End the rest before starting the trip?",
+    ["Zakończ pauzę teraz"] = "End rest now",
+    ["Zacznij trasę z pauzą"] = "Start trip with rest running",
+    ["Zaczynasz trasę z ustawioną pauzą"] = "You are starting a trip with a rest running",
+    ["Pauza trwa od %s"] = "Rest running since %s",
+    ["Zakończysz ją w Kalendarzu pauz"] = "End it in the Rest calendar",
+    ["albo w oknie dnia na Pulpicie."] = "or in the day window on the Dashboard.",
+    ["OK, dalej"] = "OK, continue",
 }
 
 -- ===== de =====
@@ -2015,6 +2025,16 @@ TR.de = {
     ["Menu"] = "Menü",
     ["‹ Wróć do menu"] = "‹ Zurück zum Menü",
     ["Trasa w toku"] = "Tour läuft",
+    ["Trwa pauza"] = "Ruhezeit läuft",
+    ["Od %s"] = "Seit %s",
+    ["Zakończyć pauzę przed startem trasy?"] = "Ruhezeit vor Tourstart beenden?",
+    ["Zakończ pauzę teraz"] = "Ruhezeit jetzt beenden",
+    ["Zacznij trasę z pauzą"] = "Tour mit laufender Ruhezeit starten",
+    ["Zaczynasz trasę z ustawioną pauzą"] = "Du startest die Tour mit laufender Ruhezeit",
+    ["Pauza trwa od %s"] = "Ruhezeit läuft seit %s",
+    ["Zakończysz ją w Kalendarzu pauz"] = "Beende sie im Ruhezeit-Kalender",
+    ["albo w oknie dnia na Pulpicie."] = "oder im Tagesfenster auf dem Dashboard.",
+    ["OK, dalej"] = "OK, weiter",
 }
 
 -- ===== fr =====
@@ -3022,6 +3042,16 @@ TR.fr = {
     ["Menu"] = "Menu",
     ["‹ Wróć do menu"] = "‹ Retour au menu",
     ["Trasa w toku"] = "Trajet en cours",
+    ["Trwa pauza"] = "Repos en cours",
+    ["Od %s"] = "Depuis %s",
+    ["Zakończyć pauzę przed startem trasy?"] = "Terminer le repos avant de partir ?",
+    ["Zakończ pauzę teraz"] = "Terminer le repos maintenant",
+    ["Zacznij trasę z pauzą"] = "Partir avec le repos en cours",
+    ["Zaczynasz trasę z ustawioną pauzą"] = "Tu pars avec un repos en cours",
+    ["Pauza trwa od %s"] = "Repos en cours depuis %s",
+    ["Zakończysz ją w Kalendarzu pauz"] = "Termine-le dans le calendrier des repos",
+    ["albo w oknie dnia na Pulpicie."] = "ou dans la fenêtre du jour du tableau de bord.",
+    ["OK, dalej"] = "OK, continuer",
 }
 
 -- ===== es =====
@@ -4029,6 +4059,16 @@ TR.es = {
     ["Menu"] = "Menú",
     ["‹ Wróć do menu"] = "‹ Volver al menú",
     ["Trasa w toku"] = "Viaje en curso",
+    ["Trwa pauza"] = "Descanso en curso",
+    ["Od %s"] = "Desde %s",
+    ["Zakończyć pauzę przed startem trasy?"] = "¿Terminar el descanso antes de iniciar la ruta?",
+    ["Zakończ pauzę teraz"] = "Terminar descanso ahora",
+    ["Zacznij trasę z pauzą"] = "Iniciar ruta con descanso en curso",
+    ["Zaczynasz trasę z ustawioną pauzą"] = "Inicias la ruta con un descanso en curso",
+    ["Pauza trwa od %s"] = "Descanso desde %s",
+    ["Zakończysz ją w Kalendarzu pauz"] = "Termínalo en el calendario de descansos",
+    ["albo w oknie dnia na Pulpicie."] = "o en la ventana del día del panel.",
+    ["OK, dalej"] = "OK, continuar",
 }
 
 -- ===== pt =====
@@ -5036,6 +5076,16 @@ TR.pt = {
     ["Menu"] = "Menu",
     ["‹ Wróć do menu"] = "‹ Voltar ao menu",
     ["Trasa w toku"] = "Viagem em curso",
+    ["Trwa pauza"] = "Repouso em curso",
+    ["Od %s"] = "Desde %s",
+    ["Zakończyć pauzę przed startem trasy?"] = "Terminar o repouso antes de iniciar a viagem?",
+    ["Zakończ pauzę teraz"] = "Terminar repouso agora",
+    ["Zacznij trasę z pauzą"] = "Iniciar viagem com repouso em curso",
+    ["Zaczynasz trasę z ustawioną pauzą"] = "Inicias a viagem com um repouso em curso",
+    ["Pauza trwa od %s"] = "Repouso desde %s",
+    ["Zakończysz ją w Kalendarzu pauz"] = "Termina-o no calendário de repousos",
+    ["albo w oknie dnia na Pulpicie."] = "ou na janela do dia no painel.",
+    ["OK, dalej"] = "OK, continuar",
 }
 
 -- ===== it =====
@@ -6043,6 +6093,16 @@ TR.it = {
     ["Menu"] = "Menu",
     ["‹ Wróć do menu"] = "‹ Torna al menu",
     ["Trasa w toku"] = "Viaggio in corso",
+    ["Trwa pauza"] = "Riposo in corso",
+    ["Od %s"] = "Dal %s",
+    ["Zakończyć pauzę przed startem trasy?"] = "Terminare il riposo prima di partire?",
+    ["Zakończ pauzę teraz"] = "Termina riposo ora",
+    ["Zacznij trasę z pauzą"] = "Parti con riposo in corso",
+    ["Zaczynasz trasę z ustawioną pauzą"] = "Parti con un riposo in corso",
+    ["Pauza trwa od %s"] = "Riposo dal %s",
+    ["Zakończysz ją w Kalendarzu pauz"] = "Terminalo nel calendario dei riposi",
+    ["albo w oknie dnia na Pulpicie."] = "o nella finestra del giorno sulla bacheca.",
+    ["OK, dalej"] = "OK, avanti",
 }
 
 -- ===== ro =====
@@ -7050,6 +7110,16 @@ TR.ro = {
     ["Menu"] = "Meniu",
     ["‹ Wróć do menu"] = "‹ Înapoi la meniu",
     ["Trasa w toku"] = "Cursă în desfășurare",
+    ["Trwa pauza"] = "Repaus în curs",
+    ["Od %s"] = "Din %s",
+    ["Zakończyć pauzę przed startem trasy?"] = "Închei repausul înainte de cursă?",
+    ["Zakończ pauzę teraz"] = "Închei repausul acum",
+    ["Zacznij trasę z pauzą"] = "Pornește cursa cu repausul activ",
+    ["Zaczynasz trasę z ustawioną pauzą"] = "Pornești cursa cu un repaus activ",
+    ["Pauza trwa od %s"] = "Repaus din %s",
+    ["Zakończysz ją w Kalendarzu pauz"] = "O închei în calendarul repausurilor",
+    ["albo w oknie dnia na Pulpicie."] = "sau în fereastra zilei de pe panou.",
+    ["OK, dalej"] = "OK, continuă",
 }
 
 -- ===== lt =====
@@ -8057,6 +8127,16 @@ TR.lt = {
     ["Menu"] = "Meniu",
     ["‹ Wróć do menu"] = "‹ Atgal į meniu",
     ["Trasa w toku"] = "Reisas vyksta",
+    ["Trwa pauza"] = "Vyksta poilsis",
+    ["Od %s"] = "Nuo %s",
+    ["Zakończyć pauzę przed startem trasy?"] = "Baigti poilsį prieš reisą?",
+    ["Zakończ pauzę teraz"] = "Baigti poilsį dabar",
+    ["Zacznij trasę z pauzą"] = "Pradėti reisą su poilsiu",
+    ["Zaczynasz trasę z ustawioną pauzą"] = "Pradedi reisą su vykstančiu poilsiu",
+    ["Pauza trwa od %s"] = "Poilsis nuo %s",
+    ["Zakończysz ją w Kalendarzu pauz"] = "Baik jį poilsio kalendoriuje",
+    ["albo w oknie dnia na Pulpicie."] = "arba dienos lange skydelyje.",
+    ["OK, dalej"] = "Gerai, toliau",
 }
 
 -- ===== lv =====
@@ -9064,6 +9144,16 @@ TR.lv = {
     ["Menu"] = "Izvēlne",
     ["‹ Wróć do menu"] = "‹ Atpakaļ uz izvēlni",
     ["Trasa w toku"] = "Reiss notiek",
+    ["Trwa pauza"] = "Notiek atpūta",
+    ["Od %s"] = "Kopš %s",
+    ["Zakończyć pauzę przed startem trasy?"] = "Beigt atpūtu pirms reisa?",
+    ["Zakończ pauzę teraz"] = "Beigt atpūtu tagad",
+    ["Zacznij trasę z pauzą"] = "Sākt reisu ar atpūtu",
+    ["Zaczynasz trasę z ustawioną pauzą"] = "Sāc reisu ar notiekošu atpūtu",
+    ["Pauza trwa od %s"] = "Atpūta kopš %s",
+    ["Zakończysz ją w Kalendarzu pauz"] = "Beidz to atpūtas kalendārā",
+    ["albo w oknie dnia na Pulpicie."] = "vai dienas logā panelī.",
+    ["OK, dalej"] = "Labi, tālāk",
 }
 
 -- ===== sr =====
@@ -10071,6 +10161,16 @@ TR.sr = {
     ["Menu"] = "Meni",
     ["‹ Wróć do menu"] = "‹ Nazad na meni",
     ["Trasa w toku"] = "Tura u toku",
+    ["Trwa pauza"] = "Odmor u toku",
+    ["Od %s"] = "Od %s",
+    ["Zakończyć pauzę przed startem trasy?"] = "Završiti odmor pre početka ture?",
+    ["Zakończ pauzę teraz"] = "Završi odmor sada",
+    ["Zacznij trasę z pauzą"] = "Započni turu sa odmorom",
+    ["Zaczynasz trasę z ustawioną pauzą"] = "Počinješ turu sa odmorom u toku",
+    ["Pauza trwa od %s"] = "Odmor od %s",
+    ["Zakończysz ją w Kalendarzu pauz"] = "Završi ga u kalendaru odmora",
+    ["albo w oknie dnia na Pulpicie."] = "ili u prozoru dana na kontrolnoj tabli.",
+    ["OK, dalej"] = "U redu, dalje",
 }
 
 -- ===== tr =====
@@ -11078,6 +11178,16 @@ TR.tr = {
     ["Menu"] = "Menü",
     ["‹ Wróć do menu"] = "‹ Menüye dön",
     ["Trasa w toku"] = "Sefer devam ediyor",
+    ["Trwa pauza"] = "Mola sürüyor",
+    ["Od %s"] = "%s itibarıyla",
+    ["Zakończyć pauzę przed startem trasy?"] = "Sefer öncesi mola bitirilsin mi?",
+    ["Zakończ pauzę teraz"] = "Molayı şimdi bitir",
+    ["Zacznij trasę z pauzą"] = "Molayla sefere başla",
+    ["Zaczynasz trasę z ustawioną pauzą"] = "Devam eden molayla sefere başlıyorsun",
+    ["Pauza trwa od %s"] = "Mola %s itibarıyla",
+    ["Zakończysz ją w Kalendarzu pauz"] = "Mola takviminde bitir",
+    ["albo w oknie dnia na Pulpicie."] = "veya panodaki gün penceresinde.",
+    ["OK, dalej"] = "Tamam, devam",
 }
 
 -- ===== uk =====
@@ -12085,6 +12195,16 @@ TR.uk = {
     ["Menu"] = "Меню",
     ["‹ Wróć do menu"] = "‹ Назад до меню",
     ["Trasa w toku"] = "Рейс триває",
+    ["Trwa pauza"] = "Триває відпочинок",
+    ["Od %s"] = "З %s",
+    ["Zakończyć pauzę przed startem trasy?"] = "Завершити відпочинок перед рейсом?",
+    ["Zakończ pauzę teraz"] = "Завершити відпочинок зараз",
+    ["Zacznij trasę z pauzą"] = "Почати рейс з відпочинком",
+    ["Zaczynasz trasę z ustawioną pauzą"] = "Ти починаєш рейс з активним відпочинком",
+    ["Pauza trwa od %s"] = "Відпочинок з %s",
+    ["Zakończysz ją w Kalendarzu pauz"] = "Заверши його в календарі відпочинку",
+    ["albo w oknie dnia na Pulpicie."] = "або у вікні дня на панелі.",
+    ["OK, dalej"] = "Гаразд, далі",
 }
 
 -- ===== ru =====
@@ -13092,4 +13212,14 @@ TR.ru = {
     ["Menu"] = "Меню",
     ["‹ Wróć do menu"] = "‹ Назад в меню",
     ["Trasa w toku"] = "Рейс в процессе",
+    ["Trwa pauza"] = "Идёт отдых",
+    ["Od %s"] = "С %s",
+    ["Zakończyć pauzę przed startem trasy?"] = "Завершить отдых перед рейсом?",
+    ["Zakończ pauzę teraz"] = "Завершить отдых сейчас",
+    ["Zacznij trasę z pauzą"] = "Начать рейс с отдыхом",
+    ["Zaczynasz trasę z ustawioną pauzą"] = "Ты начинаешь рейс с идущим отдыхом",
+    ["Pauza trwa od %s"] = "Отдых с %s",
+    ["Zakończysz ją w Kalendarzu pauz"] = "Заверши его в календаре отдыха",
+    ["albo w oknie dnia na Pulpicie."] = "или в окне дня на панели.",
+    ["OK, dalej"] = "Хорошо, дальше",
 }

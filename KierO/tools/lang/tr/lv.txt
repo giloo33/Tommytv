@@ -1001,3 +1001,13 @@
 1001|Izvēlne
 1002|‹ Atpakaļ uz izvēlni
 1003|Reiss notiek
+1004|Notiek atpūta
+1005|Kopš %s
+1006|Beigt atpūtu pirms reisa?
+1007|Beigt atpūtu tagad
+1008|Sākt reisu ar atpūtu
+1009|Sāc reisu ar notiekošu atpūtu
+1010|Atpūta kopš %s
+1011|Beidz to atpūtas kalendārā
+1012|vai dienas logā panelī.
+1013|Labi, tālāk
