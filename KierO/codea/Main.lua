@@ -1070,6 +1070,7 @@ function K.drawEarnTile(x,y)
         -- Ukryte kwoty: zamiast napisu „UKRYTE” logo KierO na środku kafelka.
         if entryIcons.logo then
             local lw=126
+            style.spriteMode(CENTER)
             sprite(entryIcons.logo,x+85.5,y+38,lw,lw*69/239)
         else
             big(T("UKRYTE"),white,y+18,26)
