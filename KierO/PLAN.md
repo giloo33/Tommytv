@@ -1252,3 +1252,10 @@ Pkt 2 i 3 – bez zmian (zakaz startu w dniu końca poprzedniej trasy zostaje).
   obok wjeżdża sąsiednia; po puszczeniu płynnie dosuwa się (0,22 s) albo wraca.
 - Na pierwszej/ostatniej stronie przesuwa się z oporem. Na tablecie boki poza kolumną są zasłonięte.
 - Kafelek zarobków (mały) – bez zmian (zmiana strony po przesunięciu).
+
+## CZ. Mój Paragon po końcu trasy (20.12.2026) – WPROWADZONE w Codea
+- Jedna historia tras. W Rozliczeniach (trwająca i zakończona trasa, kierowca) zakładki
+  [Rozliczenie | Mój Paragon]. Mój Paragon: paragon po korektach + Edytuj + Eksport do PDF.
+- „Wypłacono” / „Częściowo rozliczone” tylko na oryginale.
+- Mój Paragon zakończonej trasy liczony na dzień końca trasy (podstawy, daty własnych linijek).
+- Do decyzji: znaczek „✎ Mój Paragon” na karcie w Historii, przełącznik Oryginał/Mój w Podsumowaniu.

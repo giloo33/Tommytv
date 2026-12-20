@@ -5163,6 +5163,7 @@ function K.myCopy(trip)
     local my=K.myData(trip)
     local h=my.hide
     local c=K.mineCopy(trip)
+    local asOf=trip.finish or todayNoon()
     local main=currentCurrency().code
     local group={bonuses="bonuses",extrasPlus="costs",extrasMinus="costs",costsOwn="costs",advances="advances"}
     for key,g in pairs(group) do
@@ -5176,7 +5177,7 @@ function K.myCopy(trip)
     if h.bonuses then c.bonus=0 end
     if h.base then c.baseNo=true
     elseif h.baseMonths and next(h.baseMonths) then
-        local _,l=K.tripBase(trip,todayNoon())
+        local _,l=K.tripBase(trip,asOf)
         local f={}
         for _,e in ipairs(l) do if not h.baseMonths[K.monthKey(e.y,e.m)] then f[#f+1]=e end end
         c.baseMonths,c.baseAdd=f,nil
@@ -5184,7 +5185,7 @@ function K.myCopy(trip)
     if h.daily then c.rate,c.firstRate=0,0 if c.lastRate then c.lastRate=0 end end
     for _,line in ipairs(my.lines) do
         c[line.key]=c[line.key] or {}
-        table.insert(c[line.key],{date=todayNoon(),amount=line.amount,note=line.note,cur=line.cur,my=true})
+        table.insert(c[line.key],{date=asOf,amount=line.amount,note=line.note,cur=line.cur,my=true})
     end
     c.myNote=(my.note or "")~="" and my.note or nil
     return c
@@ -5313,9 +5314,10 @@ function K.myModel(c,asOf) return K.receiptModel(c,asOf) end
 function K.modelRowCount(m) local n=0 for _,sc in ipairs(m.secs) do n=n+#sc.rows end return n end
 function K.myCol(k) return ({white=white,yellow=yellow,red={255,104,104},green=credit,muted=muted})[k] end
 K.myFullScroll={offset=0}
-function K.myExport()
-    local c=K.myCopy(activeTrip)
-    local asOf=todayNoon()
+function K.myExport(trip)
+    trip=trip or activeTrip
+    local c=K.myCopy(trip)
+    local asOf=trip.finish or todayNoon()
     K.shareData(T("Mój Paragon"):gsub(" ","_").."_"..receiptFilename(c,asOf),function() return receiptPDF(c,asOf) end,"application/pdf")
 end
 -- „Szczegóły”: Mój Paragon na cały ekran.
@@ -5330,15 +5332,16 @@ function K.drawMyFull(top)
     centeredButton(18,footer,354,"Wróć",card,function() screen="Pulpit" end)
 end
 -- „Edytuj”: pokaż/ukryj pozycje + własne linijki.
-function K.openMyEdit()
-    local my=K.myData(activeTrip)
+function K.openMyEdit(trip)
+    trip=trip or activeTrip
+    local my=K.myData(trip)
     local hide,lines={},{}
     for k,v in pairs(my.hide) do hide[k]=v end
     local bm={}
     for k,v in pairs(my.hide.baseMonths or {}) do bm[k]=v end
     hide.baseMonths=bm
     for i,l in ipairs(my.lines) do lines[i]=l end
-    K.myEd={hide=hide,lines=lines,note=my.note or ""}
+    K.myEd={hide=hide,lines=lines,note=my.note or "",trip=trip}
     flow,flowError="myEdit",nil
 end
 function K.drawMyEdit(x,top,w)
@@ -5362,7 +5365,8 @@ function K.drawMyEdit(x,top,w)
         return
     end
     -- CP: podstawy – każdy miesiąc osobno.
-    local _,bl=K.tripBase(activeTrip,todayNoon())
+    local et=d.trip or activeTrip
+    local _,bl=K.tripBase(et,et.finish or todayNoon())
     if d.baseList then
         label("Podstawa",x+12,top-37,20,white,true)
         fitLabel("Odznacz miesiące, których nie liczyć:",x+12,top-62,12,muted,true,w-24)
@@ -5447,7 +5451,7 @@ function K.drawMyEdit(x,top,w)
     end
     button(x+10,top-481,76,42,"Anuluj",card,function() flow,K.myEd=nil,nil end)
     button(x+96,top-481,w-106,42,"Zapisz",blue,function()
-        local my=K.myData(activeTrip)
+        local my=K.myData(d.trip or activeTrip)
         my.hide,my.lines=d.hide,d.lines
         my.note=d.note~="" and d.note or nil
         persistTrips()
@@ -5807,6 +5811,22 @@ function K.drawTripEdit(x,top,w)
     end)
 end
 
+-- CZ: Rozliczenia – przełącznik [Rozliczenie | Mój Paragon] (kierowca; nie dla podsumowania).
+K.settleMy={}
+function K.settleHasTabs(trip)
+    return trip and not trip.summary and not K.isEmployer()
+end
+function K.settleMyOn(trip)
+    return K.settleHasTabs(trip) and K.settleMy[trip.start]==true
+end
+function K.settleTabs(top,trip)
+    if not K.settleHasTabs(trip) then return false end
+    local my=K.settleMy[trip.start]==true
+    local half=(354-8)/2
+    button(18,top-96,half,36,"Rozliczenie",not my and blue or card,function() K.settleMy[trip.start]=nil end)
+    button(26+half,top-96,half,36,"Mój Paragon",my and blue or card,function() K.settleMy[trip.start]=true end)
+    return true
+end
 local function drawSettlement(top,trip)
     if not trip then
         label("Brak rozliczeń",18,top-108,17,white,true)
@@ -5815,8 +5835,31 @@ local function drawSettlement(top,trip)
     if trip.summary then
         drawReceipt(18,top-60,354,trip,false)
         top=top-K.receiptExtra(trip)
+    elseif K.settleMyOn(trip) then
+        -- CZ: zakładka „Mój Paragon” w Rozliczeniach (także po końcu trasy).
+        K.settleTabs(top,trip)
+        local c=K.myCopy(trip)
+        local m=K.receiptModel(c,trip.finish or todayNoon())
+        local rows=K.modelRows(m,18,354,{})
+        local h=8 for _,r in ipairs(rows) do h=h+r.h end
+        local footer=math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
+        local H=math.min(h,math.max(200,(top-104)-(footer+52)-51))
+        box(18,top-104-H,354,H,ink)
+        K.settleScroll=K.settleScroll or {offset=0}
+        if K.settleScroll.key~=trip.start.."my" then K.settleScroll={offset=0,key=trip.start.."my"} end
+        K.drawRows(rows,top-108,top-100-H,K.settleScroll)
+        local by=top-104-H-51
+        if not K.readOnly() then
+            centeredButton(18,by,173,"Edytuj",settingsShade,function() K.openMyEdit(trip) end)
+            centeredButton(199,by,173,"Eksport do PDF",blue,function() K.myExport(trip) end)
+        else
+            centeredButton(18,by,354,"Eksport do PDF",blue,function() K.myExport(trip) end)
+        end
+        return
     else
         -- CN: paragon przewijany, przyciski zawsze widoczne pod nim.
+        local tabs=K.settleTabs(top,trip)
+        if tabs then top=top-44 end
         local m,opt,h=K.receiptBuild(trip,false)
         local footer=math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
         local need=trip.finish and 153 or (K.readOnly() and 51 or 102)
