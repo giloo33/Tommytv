@@ -974,3 +974,9 @@
 974|= TOTAL CÂȘTIGAT
 975|azi
 976|%d zile × %s
+977|CÂȘTIG
+978|+ Bonus
+979|− Reținere
+980|− Avans
+981|+ De rambursat
+982|COSTUL TĂU (INFO)

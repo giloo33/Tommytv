@@ -1147,3 +1147,18 @@ DO WYPŁATY = blok 2 + blok 3, pod spodem kwoty obcych walut. Ukryte/puste bloki
 ## CM. Mój Paragon – bez pozycji z zerem (20.12.2026) – WPROWADZONE w Codea
 - Ekran Mój Paragon i „Szczegóły”/PDF: wiersze z kwotą 0 nie są pokazywane; puste bloki znikają.
 - Bez bonusów i potrąceń: „= SUMA ZAROBIONA” od razu pod zarobkiem podstawowym; jedna pozycja w bloku 1 – bez „= Razem”.
+
+## CN. Nowy układ paragonu – zwykły paragon i Mój Paragon (20.12.2026) – WPROWADZONE w Codea
+- Jeden wspólny model (K.receiptModel) dla: ekranu Rozliczenia, okna „Koniec trasy”, Mojego Paragonu
+  (strona 3 pulpitu i „Szczegóły”) oraz PDF.
+- Nagłówek: rejestracja | imię i nazwisko; daty „start – koniec / dziś”; „n dni × stawka”
+  (+ pierwsza/ostatnia dniówka małym, gdy inna).
+- Bloki: ZAROBEK (dniówki, podstawy, każdy bonus „+ Bonus: opis”, każde „− Potrącenie: opis”,
+  „= SUMA ZAROBIONA”), ROZLICZENIE Z FIRMĄ („− Zaliczka: …”, „+ Do zwrotu: …”, „= Razem”),
+  TWÓJ KOSZT (INFO), potem każda obca waluta osobno z „= Razem”.
+- Pozycja bez opisu → data, np. „+ Bonus (12.12)”. Kolory: bonus żółty, potrącenie/zaliczka czerwony, zwrot zielony.
+- Własne linijki Mojego Paragonu wchodzą do bloków jak zwykłe pozycje. Pozycje z zerem i puste bloki znikają.
+- Rozliczenia: paragon przewijany, przyciski zawsze widoczne pod nim. Po wypłacie w niebieskim polu:
+  Wypłata łączna / Wypłacono / Zostało do wypłaty.
+- Okno „Koniec trasy”: przy ponad 9 pozycjach – zbiorczo („+ Bonusy (4)”), żeby zmieścić przyciski.
+- Podsumowanie okresu (Podsumowanie) – bez zmian.

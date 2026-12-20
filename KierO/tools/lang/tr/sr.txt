@@ -974,3 +974,9 @@
 974|= UKUPNO ZARAĐENO
 975|danas
 976|%d dana × %s
+977|ZARADA
+978|+ Bonus
+979|− Odbitak
+980|− Akontacija
+981|+ Za povraćaj
+982|TVOJ TROŠAK (INFO)

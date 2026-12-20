@@ -974,3 +974,9 @@
 974|= TOTALE GUADAGNATO
 975|oggi
 976|%d giorni × %s
+977|GUADAGNO
+978|+ Bonus
+979|− Trattenuta
+980|− Anticipo
+981|+ Da rimborsare
+982|TUO COSTO (INFO)

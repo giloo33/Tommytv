@@ -981,6 +981,12 @@ TR.en = {
     ["= SUMA ZAROBIONA"] = "= TOTAL EARNED",
     ["dziś"] = "today",
     ["%d dni × %s"] = "%d days × %s",
+    ["ZAROBEK"] = "EARNINGS",
+    ["+ Bonus"] = "+ Bonus",
+    ["− Potrącenie"] = "− Deduction",
+    ["− Zaliczka"] = "− Advance",
+    ["+ Do zwrotu"] = "+ To refund",
+    ["TWÓJ KOSZT (INFO)"] = "YOUR COST (INFO)",
 }
 
 -- ===== de =====
@@ -1961,6 +1967,12 @@ TR.de = {
     ["= SUMA ZAROBIONA"] = "= GESAMTVERDIENST",
     ["dziś"] = "heute",
     ["%d dni × %s"] = "%d Tage × %s",
+    ["ZAROBEK"] = "VERDIENST",
+    ["+ Bonus"] = "+ Bonus",
+    ["− Potrącenie"] = "− Abzug",
+    ["− Zaliczka"] = "− Vorschuss",
+    ["+ Do zwrotu"] = "+ Zu erstatten",
+    ["TWÓJ KOSZT (INFO)"] = "DEINE KOSTEN (INFO)",
 }
 
 -- ===== fr =====
@@ -2941,6 +2953,12 @@ TR.fr = {
     ["= SUMA ZAROBIONA"] = "= TOTAL GAGNÉ",
     ["dziś"] = "aujourd'hui",
     ["%d dni × %s"] = "%d jours × %s",
+    ["ZAROBEK"] = "GAINS",
+    ["+ Bonus"] = "+ Prime",
+    ["− Potrącenie"] = "− Retenue",
+    ["− Zaliczka"] = "− Avance",
+    ["+ Do zwrotu"] = "+ À rembourser",
+    ["TWÓJ KOSZT (INFO)"] = "VOTRE COÛT (INFO)",
 }
 
 -- ===== es =====
@@ -3921,6 +3939,12 @@ TR.es = {
     ["= SUMA ZAROBIONA"] = "= TOTAL GANADO",
     ["dziś"] = "hoy",
     ["%d dni × %s"] = "%d días × %s",
+    ["ZAROBEK"] = "GANANCIAS",
+    ["+ Bonus"] = "+ Bonificación",
+    ["− Potrącenie"] = "− Deducción",
+    ["− Zaliczka"] = "− Anticipo",
+    ["+ Do zwrotu"] = "+ A reembolsar",
+    ["TWÓJ KOSZT (INFO)"] = "TU COSTE (INFO)",
 }
 
 -- ===== pt =====
@@ -4901,6 +4925,12 @@ TR.pt = {
     ["= SUMA ZAROBIONA"] = "= TOTAL GANHO",
     ["dziś"] = "hoje",
     ["%d dni × %s"] = "%d dias × %s",
+    ["ZAROBEK"] = "GANHOS",
+    ["+ Bonus"] = "+ Bónus",
+    ["− Potrącenie"] = "− Dedução",
+    ["− Zaliczka"] = "− Adiantamento",
+    ["+ Do zwrotu"] = "+ A reembolsar",
+    ["TWÓJ KOSZT (INFO)"] = "O SEU CUSTO (INFO)",
 }
 
 -- ===== it =====
@@ -5881,6 +5911,12 @@ TR.it = {
     ["= SUMA ZAROBIONA"] = "= TOTALE GUADAGNATO",
     ["dziś"] = "oggi",
     ["%d dni × %s"] = "%d giorni × %s",
+    ["ZAROBEK"] = "GUADAGNO",
+    ["+ Bonus"] = "+ Bonus",
+    ["− Potrącenie"] = "− Trattenuta",
+    ["− Zaliczka"] = "− Anticipo",
+    ["+ Do zwrotu"] = "+ Da rimborsare",
+    ["TWÓJ KOSZT (INFO)"] = "TUO COSTO (INFO)",
 }
 
 -- ===== ro =====
@@ -6861,6 +6897,12 @@ TR.ro = {
     ["= SUMA ZAROBIONA"] = "= TOTAL CÂȘTIGAT",
     ["dziś"] = "azi",
     ["%d dni × %s"] = "%d zile × %s",
+    ["ZAROBEK"] = "CÂȘTIG",
+    ["+ Bonus"] = "+ Bonus",
+    ["− Potrącenie"] = "− Reținere",
+    ["− Zaliczka"] = "− Avans",
+    ["+ Do zwrotu"] = "+ De rambursat",
+    ["TWÓJ KOSZT (INFO)"] = "COSTUL TĂU (INFO)",
 }
 
 -- ===== lt =====
@@ -7841,6 +7883,12 @@ TR.lt = {
     ["= SUMA ZAROBIONA"] = "= IŠ VISO UŽDIRBTA",
     ["dziś"] = "šiandien",
     ["%d dni × %s"] = "%d d. × %s",
+    ["ZAROBEK"] = "UŽDARBIS",
+    ["+ Bonus"] = "+ Premija",
+    ["− Potrącenie"] = "− Išskaita",
+    ["− Zaliczka"] = "− Avansas",
+    ["+ Do zwrotu"] = "+ Grąžintina",
+    ["TWÓJ KOSZT (INFO)"] = "TAVO IŠLAIDOS (INFO)",
 }
 
 -- ===== lv =====
@@ -8821,6 +8869,12 @@ TR.lv = {
     ["= SUMA ZAROBIONA"] = "= KOPĀ NOPELNĪTS",
     ["dziś"] = "šodien",
     ["%d dni × %s"] = "%d dienas × %s",
+    ["ZAROBEK"] = "IZPEĻŅA",
+    ["+ Bonus"] = "+ Prēmija",
+    ["− Potrącenie"] = "− Ieturējums",
+    ["− Zaliczka"] = "− Avanss",
+    ["+ Do zwrotu"] = "+ Atmaksājams",
+    ["TWÓJ KOSZT (INFO)"] = "TAVAS IZMAKSAS (INFO)",
 }
 
 -- ===== sr =====
@@ -9801,6 +9855,12 @@ TR.sr = {
     ["= SUMA ZAROBIONA"] = "= UKUPNO ZARAĐENO",
     ["dziś"] = "danas",
     ["%d dni × %s"] = "%d dana × %s",
+    ["ZAROBEK"] = "ZARADA",
+    ["+ Bonus"] = "+ Bonus",
+    ["− Potrącenie"] = "− Odbitak",
+    ["− Zaliczka"] = "− Akontacija",
+    ["+ Do zwrotu"] = "+ Za povraćaj",
+    ["TWÓJ KOSZT (INFO)"] = "TVOJ TROŠAK (INFO)",
 }
 
 -- ===== tr =====
@@ -10781,6 +10841,12 @@ TR.tr = {
     ["= SUMA ZAROBIONA"] = "= TOPLAM KAZANÇ",
     ["dziś"] = "bugün",
     ["%d dni × %s"] = "%d gün × %s",
+    ["ZAROBEK"] = "KAZANÇ",
+    ["+ Bonus"] = "+ Prim",
+    ["− Potrącenie"] = "− Kesinti",
+    ["− Zaliczka"] = "− Avans",
+    ["+ Do zwrotu"] = "+ İade edilecek",
+    ["TWÓJ KOSZT (INFO)"] = "SENİN MASRAFIN (BİLGİ)",
 }
 
 -- ===== uk =====
@@ -11761,6 +11827,12 @@ TR.uk = {
     ["= SUMA ZAROBIONA"] = "= УСЬОГО ЗАРОБЛЕНО",
     ["dziś"] = "сьогодні",
     ["%d dni × %s"] = "%d дн. × %s",
+    ["ZAROBEK"] = "ЗАРОБІТОК",
+    ["+ Bonus"] = "+ Бонус",
+    ["− Potrącenie"] = "− Утримання",
+    ["− Zaliczka"] = "− Аванс",
+    ["+ Do zwrotu"] = "+ До повернення",
+    ["TWÓJ KOSZT (INFO)"] = "ТВОЇ ВИТРАТИ (ІНФО)",
 }
 
 -- ===== ru =====
@@ -12741,4 +12813,10 @@ TR.ru = {
     ["= SUMA ZAROBIONA"] = "= ВСЕГО ЗАРАБОТАНО",
     ["dziś"] = "сегодня",
     ["%d dni × %s"] = "%d дн. × %s",
+    ["ZAROBEK"] = "ЗАРАБОТОК",
+    ["+ Bonus"] = "+ Бонус",
+    ["− Potrącenie"] = "− Удержание",
+    ["− Zaliczka"] = "− Аванс",
+    ["+ Do zwrotu"] = "+ К возврату",
+    ["TWÓJ KOSZT (INFO)"] = "ТВОИ РАСХОДЫ (ИНФО)",
 }

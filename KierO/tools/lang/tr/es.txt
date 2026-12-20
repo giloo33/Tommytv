@@ -974,3 +974,9 @@
 974|= TOTAL GANADO
 975|hoy
 976|%d días × %s
+977|GANANCIAS
+978|+ Bonificación
+979|− Deducción
+980|− Anticipo
+981|+ A reembolsar
+982|TU COSTE (INFO)

@@ -974,3 +974,9 @@
 974|= TOTAL GANHO
 975|hoje
 976|%d dias × %s
+977|GANHOS
+978|+ Bónus
+979|− Dedução
+980|− Adiantamento
+981|+ A reembolsar
+982|O SEU CUSTO (INFO)

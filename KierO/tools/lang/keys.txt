@@ -974,3 +974,9 @@
 974|= SUMA ZAROBIONA
 975|dziś
 976|%d dni × %s
+977|ZAROBEK
+978|+ Bonus
+979|− Potrącenie
+980|− Zaliczka
+981|+ Do zwrotu
+982|TWÓJ KOSZT (INFO)

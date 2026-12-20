@@ -974,3 +974,9 @@
 974|= TOTAL EARNED
 975|today
 976|%d days × %s
+977|EARNINGS
+978|+ Bonus
+979|− Deduction
+980|− Advance
+981|+ To refund
+982|YOUR COST (INFO)

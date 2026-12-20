@@ -974,3 +974,9 @@
 974|= IŠ VISO UŽDIRBTA
 975|šiandien
 976|%d d. × %s
+977|UŽDARBIS
+978|+ Premija
+979|− Išskaita
+980|− Avansas
+981|+ Grąžintina
+982|TAVO IŠLAIDOS (INFO)

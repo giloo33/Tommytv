@@ -974,3 +974,9 @@
 974|= TOTAL GAGNÉ
 975|aujourd'hui
 976|%d jours × %s
+977|GAINS
+978|+ Prime
+979|− Retenue
+980|− Avance
+981|+ À rembourser
+982|VOTRE COÛT (INFO)

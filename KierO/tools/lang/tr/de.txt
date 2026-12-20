@@ -974,3 +974,9 @@
 974|= GESAMTVERDIENST
 975|heute
 976|%d Tage × %s
+977|VERDIENST
+978|+ Bonus
+979|− Abzug
+980|− Vorschuss
+981|+ Zu erstatten
+982|DEINE KOSTEN (INFO)

@@ -2683,6 +2683,7 @@ function K.foreignLine(b)
         .." · "..T("Zwroty").." "..K.curMoney(b.plus,b.code).." · "..T("Potrącenia").." "..K.curMoney(b.minus,b.code)..")"
 end
 function K.receiptExtra(trip)
+    if not trip.summary then local _,_,h=K.receiptBuild(trip,trip==(tripDraft and tripDraft.preview)) return h-361 end
     local n=#K.foreignBlocks(trip)
     local m=#K.myLines(trip)
     return (n>0 and (n*30+10+(trip._orig and n*18 or 0)) or 0)+(m>0 and m*18+8 or 0)
@@ -2696,7 +2697,93 @@ function K.drawForeignSlim(x,y,w,blocks)
     return 6+#blocks*18
 end
 
+-- CN: wiersze paragonu z modelu: {h, draw(yDół)}. opt.bg – tło każdego wiersza (lista przewijana);
+-- opt.paid – {linie wypłaty}; opt.status – tekst statusu w niebieskim polu.
+function K.modelRows(m,x,w,opt)
+    opt=opt or {}
+    local rows={}
+    local function add(hh,fn) rows[#rows+1]={h=hh,draw=function(y) if opt.bg then box(x,y-1,w,hh+2,ink,0) end fn(y) end} end
+    local function lr(y,l,r,size,cl,cr)
+        style.font("HelveticaNeue-Bold") style.fontSize(size)
+        local rw=textSize(r)
+        fitLabel(l,x+16,y,size,cl,true,w-40-rw)
+        label(r,x+w-16-rw,y,size,cr or cl,true)
+    end
+    add(28,function(y) lr(y+6,m.reg,m.name,14,white,lime) end)
+    add(18,function(y) fitLabel(m.dates,x+16,y+3,13,muted,true,w-32) end)
+    add(20,function(y) fitLabel(m.days,x+16,y+4,13,white,true,w-32) end)
+    for _,r in ipairs(m.rates) do add(17,function(y) lr(y+3,r[1],r[2],12,muted) end) end
+    for _,sc in ipairs(m.secs) do
+        add(12,function(y) receiptRule(x,y+6,w) end)
+        add(19,function(y) fitLabel(T(sc.title),x+16,y+3,11,K.gold,true,w-32) end)
+        for _,r in ipairs(sc.rows) do
+            add(19,function(y) lr(y+3,r[1],r[2],13,K.myCol(r[3])) end)
+        end
+        if sc.total then
+            add(24,function(y)
+                style.fill(table.unpack(contactShade)) rect(x+16,y+20,w-32,1)
+                lr(y+4,T(sc.total[1]),sc.total[2],14,white)
+            end)
+        end
+    end
+    local fh=#m.foreign*18
+    add(10,function(y) receiptRule(x,y+5,w) end)
+    if opt.paid then
+        local ph=#opt.paid*21
+        add(ph+22,function(y)
+            box(x+10,y+4,w-20,ph+14,blue,10)
+            for i,l in ipairs(opt.paid) do
+                local ly=y+ph+12-i*21+4
+                lr(ly,T(l[1]),l[2],l[3],white)
+            end
+        end)
+        return rows
+    end
+    add(66+fh,function(y)
+        box(x+10,y+4,w-20,58+fh,blue,10)
+        label("DO WYPŁATY",x+24,y+40+fh,13,white,true)
+        local avail=w-48
+        if opt.status then avail=avail-label(opt.status,x+24,y+15+fh,12,white,true)-12 end
+        local v=money(m.pay)
+        local size=24
+        style.font("HelveticaNeue-Bold") style.fontSize(size)
+        while size>12 and textSize(v)>avail do size=size-1 style.fontSize(size) end
+        label(v,x+w-24-textSize(v),y+14+fh,size,white,true)
+        for i,f in ipairs(m.foreign) do
+            style.fontSize(14)
+            label(f,x+w-24-textSize(f),y+14+fh-i*18,14,white,true)
+        end
+    end)
+    return rows
+end
+-- CN: zwykły paragon z modelu; przy wielu pozycjach – zbiorczo, żeby zmieścić przyciski.
+function K.receiptBuild(trip,closing)
+    local asOf=trip.finish or todayNoon()
+    local m=K.receiptModel(trip,asOf,{closing=closing})
+    if closing and K.modelRowCount(m)>9 then m=K.receiptModel(trip,asOf,{closing=closing,agg=true}) end
+    local opt={}
+    if K.isPaidAny(trip) and not closing then
+        local total,paid,left=K.paidInfo(trip,m.earned)
+        local pl=T("Wypłacono")
+        if trip.settled and trip.paidDate then pl=pl.." · "..os.date("%d.%m.%Y",trip.paidDate)
+        elseif not trip.settled then pl=pl.." ("..T("częściowo")..")" end
+        opt.paid={{"Wypłata łączna",money(total),13},{pl,money(paid),13},{"Zostało do wypłaty",money(left),16}}
+        for _,f in ipairs(m.foreign) do opt.paid[#opt.paid+1]={"",f,14} end
+    elseif trip.finish and not closing then opt.status=T(paymentStatus(trip)) end
+    local rows=K.modelRows(m,0,354,opt)
+    local h=8 for _,r in ipairs(rows) do h=h+r.h end
+    return m,opt,h
+end
 local function drawReceipt(x,top,w,trip,closing)
+    if not trip.summary then
+        local m,opt=K.receiptBuild(trip,closing)
+        local rows=K.modelRows(m,x,w,opt)
+        local h=8 for _,r in ipairs(rows) do h=h+r.h end
+        box(x,top-h,w,h,ink)
+        local y=top-4
+        for _,r in ipairs(rows) do y=y-r.h r.draw(y) end
+        return
+    end
     local finish = trip.finish or todayNoon()
     local count,earned,base = tripTotals(trip,finish)
     local blocks=K.foreignBlocks(trip)
@@ -4729,16 +4816,21 @@ local function receiptPDF(trip,asOf)
         write(101,672,status,13,"F2",azure)
     end
     rule(649)
-    if trip._orig then
-        -- CL: Mój Paragon – 4 bloki.
-        local m=K.myModel(trip,asOf)
-        local pc={white=navy,yellow="0.62 0.45 0.02",red=red,green=positive}
-        local n=3
-        for _,sc in ipairs(m.secs) do n=n+2+#sc.rows end
-        local st=math.max(12,math.min(20,math.floor(400/n)))
+    if not trip.summary then
+        -- CN: paragon z modelu – każda pozycja osobno (przy bardzo wielu – zbiorczo).
+        local m=K.receiptModel(trip,asOf)
+        local function lines(mm) local n=3+#mm.rates for _,sc in ipairs(mm.secs) do n=n+1+#sc.rows+(sc.total and 1 or 0) end return n end
+        if lines(m)>34 then m=K.receiptModel(trip,asOf,{agg=true}) end
+        local pc={white=navy,yellow="0.62 0.45 0.02",red=red,green=positive,muted=grey}
+        local paid=K.isPaidAny(trip) and not trip._orig
+        local bh=(paid and 82 or 60)+#m.foreign*16
+        local n=lines(m)
+        local st=math.max(11,math.min(20,math.floor((600-bh-160-#m.secs*6)/n)))
         local fs=st<16 and 11 or 13
         local y=625
-        row(y,m.dates,m.days) y=y-st-4
+        row(y,m.dates,m.days) y=y-st
+        for _,r in ipairs(m.rates) do write(101,y,r[1],fs,"F1",grey) right(y,r[2],fs,grey) y=y-st end
+        y=y-4
         for _,sc in ipairs(m.secs) do
             write(101,y,T(sc.title),fs-1,"F2",plum) y=y-st
             for _,r in ipairs(sc.rows) do
@@ -4750,11 +4842,21 @@ local function receiptPDF(trip,asOf)
             end
             rule(y+st/2) y=y-6
         end
-        local bh=60+#m.foreign*16
         emit(azure.." rg 88 "..(y-bh).." 419 "..bh.." re f")
-        write(101,y-24,"DO WYPŁATY",13,"F2","1 1 1")
-        right(y-48,money(m.pay),22,"1 1 1")
-        for i,f in ipairs(m.foreign) do right(y-48-i*16,f,13,"1 1 1") end
+        if paid then
+            local total,pd,left=K.paidInfo(trip,m.earned)
+            local pl=T("Wypłacono")
+            if trip.settled and trip.paidDate then pl=pl.." · "..os.date("%d.%m.%Y",trip.paidDate) end
+            row(y-22,"Wypłata łączna",money(total),"1 1 1")
+            row(y-42,pl,money(pd),"1 1 1")
+            write(101,y-70,"ZOSTAŁO DO WYPŁATY",13,"F2","1 1 1")
+            right(y-70,money(left),20,"1 1 1")
+            for i,f in ipairs(m.foreign) do right(y-70-i*16,f,13,"1 1 1") end
+        else
+            write(101,y-24,"DO WYPŁATY",13,"F2","1 1 1")
+            right(y-48,money(m.pay),22,"1 1 1")
+            for i,f in ipairs(m.foreign) do right(y-48-i*16,f,13,"1 1 1") end
+        end
         local ry=y-bh-14
         write(101,ry-16,TD("Data eksportu  %d.%m.%Y"),10,"F1",grey)
         right(ry-16,"1 / 1",10,grey)
@@ -5020,52 +5122,16 @@ end
 K.myScroll={offset=0}
 function K.drawMyPage(high,low)
     local x,w=18,354
-    local trip=activeTrip
-    local my=K.myData(trip)
-    local h=my.hide
-    local c=K.myCopy(trip)
+    local c=K.myCopy(activeTrip)
     local today=todayNoon()
-    local main=currentCurrency().code
-    local _,earned,base=tripTotals(c,today)
-    base=base or 0
-    local payout=netPay(c,earned)
-    local function sumOrig(key)
-        local t=0
-        for _,e in ipairs(c[key] or {}) do if not e.my and K.inSettle(e) then t=t+e.amount end end
-        return t+(key=="bonuses" and (c.bonus or 0) or 0)
-    end
     local rows={}
     local function add(hh,fn) rows[#rows+1]={h=hh,draw=fn} end
     add(46,function(y)
         label("Mój Paragon",x+4,y+12,19,white,true)
         button(x+w-110,y+4,110,38,"Edytuj",settingsShade,function() K.openMyEdit() end)
     end)
-    if not h.base then
-        for _,b in ipairs(select(2,K.tripBase(c,today))) do
-            add(22,function(y) earningsRow(x-10,y+4,w+20,T("Podstawa").." ("..T(months[b.m])..")",b.amount,white,14) end)
-        end
-    end
-    -- Pozycje z kwotą 0 nie są pokazywane.
-    local function money0(t,v,col,size) if v~=0 then add(22,function(y) earningsRow(x-10,y+4,w+20,t,v,col,size) end) end end
-    if not h.daily then money0("Dniówki",earned-base,white,14) end
-    if not h.bonuses then money0("+ Bonusy",sumOrig("bonuses"),white,14) end
-    if not h.costs then
-        money0("+ Koszty do zwrotu",sumOrig("extrasPlus"),credit,13)
-        money0("− Potrącenia",sumOrig("extrasMinus"),orange,13)
-    end
-    if not h.advances then money0("− Zaliczki",sumOrig("advances"),orange,14) end
-    for _,l in ipairs(K.myLines(c)) do
-        add(22,function(y)
-            local col=l.minus and orange or credit
-            style.font("HelveticaNeue-Bold") style.fontSize(14)
-            local vw=textSize(l.value)
-            fitLabel(l.name,x+6,y+4,14,col,true,w-24-vw)
-            label(l.value,x+w-6-vw,y+4,14,col,true)
-        end)
-    end
-    add(52,function(y) box(x,y+3,w,45,blue,9) earningsRow(x-10,y+14,w+20,"Do wypłaty",payout,white,20) end)
-    local blocks=K.foreignBlocks(c)
-    if #blocks>0 then add(K.foreignHeight(blocks),function(y) K.drawForeignBlocks(x-10,y+K.foreignHeight(blocks),w+20,blocks) end) end
+    -- CN: ten sam układ co paragon (każda pozycja osobno).
+    for _,r in ipairs(K.modelRows(K.receiptModel(c,today),x,w,{bg=true})) do rows[#rows+1]=r end
     add(50,function(y)
         local half=(w-8)/2
         button(x,y+4,half,42,"Eksport do PDF",blue,function() K.myExport() end)
@@ -5073,85 +5139,92 @@ function K.drawMyPage(high,low)
     end)
     K.drawRows(rows,high,low,K.myScroll)
 end
--- CL: Mój Paragon w 4 blokach (model wspólny dla ekranu i PDF).
-function K.myModel(c,asOf)
-    local h=K.myData(c._orig or c).hide
+-- CN: wspólny model paragonu (zwykły paragon, Mój Paragon, PDF).
+-- Każda pozycja osobno z opisem (lub datą); opt.agg – zbiorczo per rodzaj (mało miejsca).
+function K.entryName(prefix,e)
+    if (e.note or "")~="" then return T(prefix)..": "..e.note end
+    return T(prefix).." ("..os.date("%d.%m",e.date)..")"
+end
+function K.receiptModel(c,asOf,opt)
+    opt=opt or {}
     local main=currentCurrency().code
     local count,earned,base=tripTotals(c,asOf)
     base=base or 0
-    local daily=earned-base
-    local m={secs={}}
+    local m={secs={},count=count}
     local reg=K.tripRegs(c)
-    m.reg,m.name=reg~="" and reg or "",driverName()
-    m.dates=os.date("%d.%m.%Y",c.start).." – "..(c.finish and os.date("%d.%m.%Y",c.finish) or T("dziś").." "..os.date("%d.%m.%Y",asOf))
+    m.reg=reg~="" and reg or ""
+    m.name=K.isEmployer() and K.driver and not K.driver.firm and K.driverLabel(K.driver) or driverName()
+    local endDate=c.finish or (opt.closing and asOf)
+    m.dates=os.date("%d.%m.%Y",c.start).." – "..(endDate and os.date("%d.%m.%Y",endDate) or T("dziś").." "..os.date("%d.%m.%Y",asOf))
     local rate=(c._orig or c).rate
-    m.days=TF("%d dni × %s",count,money(rate))
+    if count==0 then m.days=T("Zaplanowana") else m.days=TF("%d dni × %s",count,money(rate)) end
+    m.rates={}
+    for i,r in ipairs(receiptRates(c._orig or c)) do if i>1 then m.rates[#m.rates+1]={T(r[1]),money(r[2])} end end
     local function sec(title) local x={title=title,rows={}} m.secs[#m.secs+1]=x return x end
     -- Pozycje z kwotą 0 nie są pokazywane.
     local function row(x,name,value,col,amount) if amount~=0 then x.rows[#x.rows+1]={name,value,col} end end
-    -- 1. Zarobek podstawowy
-    local s1=sec("ZAROBEK PODSTAWOWY")
-    if not h.daily then row(s1,T("Dniówki").." ("..count.." × "..money(rate)..")",money(daily),"white",daily) end
-    if not h.base then
-        for _,b in ipairs(select(2,K.tripBase(c,asOf))) do row(s1,T("Podstawa").." ("..T(months[b.m])..")",money(b.amount),"white",b.amount) end
-    end
-    s1.total={"= Razem",money(earned)}
-    -- 2. Bonusy i potrącenia
-    local bon,minus=K.noMy(c,"bonuses"),K.noMy(c,"extrasMinus")
-    local s2=sec("BONUSY I POTRĄCENIA")
-    if not h.bonuses then row(s2,T("+ Bonusy").." ("..K.noMyCount(c,"bonuses")..")",money(bon),"yellow",bon) end
-    if not h.costs then row(s2,T("− Potrącenia").." ("..K.noMyCount(c,"extrasMinus")..")",money(minus),"red",minus) end
-    local earnedSum=earned+bon-minus
-    s2.total={"= SUMA ZAROBIONA",money(earnedSum)}
-    -- 3. Rozliczenie z firmą (+ własne linijki w walucie głównej)
-    local s3=sec("ROZLICZENIE Z FIRMĄ")
-    local adv,plus=K.noMy(c,"advances"),K.noMy(c,"extrasPlus")
-    if not h.advances then row(s3,T("− Zaliczki").." ("..K.noMyCount(c,"advances")..")",money(adv),"red",adv) end
-    if not h.costs then row(s3,T("+ Koszty do zwrotu").." ("..K.noMyCount(c,"extrasPlus")..")",money(plus),"green",plus) end
-    local t3=plus-adv
-    local function mine(code)
+    local function list(key,code)
         local out={}
-        for _,key in ipairs({"extrasPlus","extrasMinus"}) do
-            for _,e in ipairs(c[key] or {}) do
-                if e.my and ((e.cur or main)==code) then out[#out+1]={e=e,minus=key=="extrasMinus"} end
-            end
+        for _,e in ipairs(c[key] or {}) do
+            if (code==main and K.inSettle(e)) or (code~=main and e.cur==code) then out[#out+1]=e end
         end
+        table.sort(out,function(p,q) return (p.date or 0)<(q.date or 0) end)
         return out
     end
-    for _,l in ipairs(mine(main)) do
-        local nm=(l.minus and T("Potrącenie") or T("Do zwrotu"))..": "..((l.e.note or "")~="" and l.e.note or T("Własna linijka"))
-        row(s3,nm,(l.minus and "−" or "+")..money(l.e.amount),l.minus and "red" or "green",l.e.amount)
-        t3=t3+(l.minus and -l.e.amount or l.e.amount)
+    -- pozycje danego rodzaju: osobno albo (opt.agg) jedną linią z liczbą
+    local function items(x,key,code,prefix,many,sign,col,cm)
+        local l=list(key,code)
+        if opt.agg and #l>1 then
+            local t=0 for _,e in ipairs(l) do t=t+e.amount end
+            row(x,T(many).." ("..#l..")",sign..cm(t),col,t)
+        else
+            for _,e in ipairs(l) do row(x,K.entryName(prefix,e),sign..cm(e.amount),col,e.amount) end
+        end
     end
-    if #s3.rows==0 then table.remove(m.secs) else s3.total={"= Razem",(t3>=0 and "+" or "−")..money(math.abs(t3))} end
-    -- 4. Każda obca waluta osobno
+    local function sum(key,code) local t=0 for _,e in ipairs(list(key,code)) do t=t+e.amount end return t end
+    -- 1. Zarobek
+    local s1=sec("ZAROBEK")
+    local daily=earned-base
+    local rl=(c._orig or c)
+    local same=rl.firstRate==rl.rate and (not rl.lastRate or rl.lastRate==rl.rate)
+    row(s1,same and T("Dniówki").." ("..count.." × "..money(rate)..")" or T("Dniówki").." ("..count..")",money(daily),"white",daily)
+    for _,b in ipairs(select(2,K.tripBase(c,asOf))) do row(s1,T("Podstawa").." ("..T(months[b.m])..")",money(b.amount),"white",b.amount) end
+    row(s1,T("+ Bonusy"),money(c.bonus or 0),"yellow",c.bonus or 0)
+    local mm=money
+    items(s1,"bonuses",main,"+ Bonus","+ Bonusy","","yellow",mm)
+    items(s1,"extrasMinus",main,"− Potrącenie","− Potrącenia","−","red",mm)
+    local bon,minus=sum("bonuses",main)+(c.bonus or 0),sum("extrasMinus",main)
+    if #s1.rows>1 then s1.total={"= SUMA ZAROBIONA",money(earned+bon-minus)} end
+    -- 2. Rozliczenie z firmą
+    local s2=sec("ROZLICZENIE Z FIRMĄ")
+    items(s2,"advances",main,"− Zaliczka","− Zaliczki","−","red",mm)
+    items(s2,"extrasPlus",main,"+ Do zwrotu","+ Koszty do zwrotu","+","green",mm)
+    local t2=sum("extrasPlus",main)-sum("advances",main)
+    if #s2.rows>1 then s2.total={"= Razem",(t2>=0 and "+" or "−")..money(math.abs(t2))} end
+    -- Twój koszt – tylko informacja, nie wpływa na sumy.
+    local s3=sec("TWÓJ KOSZT (INFO)")
+    items(s3,"costsOwn",main,"Twój koszt","Twój koszt","","muted",mm)
+    -- 3. Każda obca waluta osobno
     m.foreign={}
     for _,b in ipairs(K.foreignBlocks(c)) do
         local s4=sec(b.code)
         local function cm(v) return K.curMoney(v,b.code) end
-        local plain={bonuses=0,plus=0,minus=0}
-        for key,f in pairs({bonuses="bonuses",extrasPlus="plus",extrasMinus="minus"}) do
-            for _,e in ipairs(c[key] or {}) do if e.cur==b.code and not e.my then plain[f]=plain[f]+e.amount end end
-        end
-        row(s4,T("+ Bonusy"),cm(plain.bonuses),"yellow",plain.bonuses)
-        row(s4,T("+ Koszty do zwrotu"),cm(plain.plus),"green",plain.plus)
-        row(s4,T("− Potrącenia"),cm(plain.minus),"red",plain.minus)
-        for _,l in ipairs(mine(b.code)) do
-            local nm=(l.minus and T("Potrącenie") or T("Do zwrotu"))..": "..((l.e.note or "")~="" and l.e.note or T("Własna linijka"))
-            row(s4,nm,(l.minus and "−" or "+")..cm(l.e.amount),l.minus and "red" or "green",l.e.amount)
-        end
-        s4.total={"= Razem",cm(b.total)}
+        items(s4,"bonuses",b.code,"+ Bonus","+ Bonusy","","yellow",cm)
+        items(s4,"extrasPlus",b.code,"+ Do zwrotu","+ Koszty do zwrotu","+","green",cm)
+        items(s4,"extrasMinus",b.code,"− Potrącenie","− Potrącenia","−","red",cm)
+        if #s4.rows>1 then s4.total={"= Razem",cm(b.total)} end
         m.foreign[#m.foreign+1]=cm(b.total)
     end
-    -- Bez bonusów i potrąceń: „Suma zarobiona” już w pierwszym bloku. Jedna pozycja w bloku 1 – bez „= Razem”.
-    if #s2.rows==0 then s1.total={"= SUMA ZAROBIONA",money(earned)}
-    elseif #s1.rows==1 then s1.total=nil end
     -- puste bloki znikają
     for i=#m.secs,1,-1 do if #m.secs[i].rows==0 then table.remove(m.secs,i) end end
     m.pay=netPay(c,earned)
+    m.earned=earned
     return m
 end
-function K.myCol(k) return ({white=white,yellow=yellow,red={255,104,104},green=credit})[k] end
+function K.myModel(c,asOf) return K.receiptModel(c,asOf) end
+-- Liczba wierszy pozycji (do decyzji: osobno czy zbiorczo).
+function K.modelRowCount(m) local n=0 for _,sc in ipairs(m.secs) do n=n+#sc.rows end return n end
+function K.myCol(k) return ({white=white,yellow=yellow,red={255,104,104},green=credit,muted=muted})[k] end
 K.myFullScroll={offset=0}
 function K.myExport()
     local c=K.myCopy(activeTrip)
@@ -5163,45 +5236,8 @@ function K.drawMyFull(top)
     local footer=math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
     if not activeTrip then screen="Pulpit" return end
     local c=K.myCopy(activeTrip)
-    local m=K.myModel(c,todayNoon())
-    local x,w=18,354
-    local rows={}
-    local function add(hh,fn) rows[#rows+1]={h=hh,draw=function(y) box(x,y-1,w,hh+2,ink,0) fn(y) end} end
-    local function lr(y,l,r,size,cl,cr)
-        style.font("HelveticaNeue-Bold") style.fontSize(size)
-        local rw=textSize(r)
-        fitLabel(l,x+16,y,size,cl,true,w-40-rw)
-        label(r,x+w-16-rw,y,size,cr or cl,true)
-    end
-    add(30,function(y) lr(y+6,m.reg,m.name,14,white,lime) end)
-    add(20,function(y) fitLabel(m.dates,x+16,y+3,13,muted,true,w-32) end)
-    add(24,function(y) fitLabel(m.days,x+16,y+6,13,white,true,w-32) end)
-    for _,sc in ipairs(m.secs) do
-        add(14,function(y) receiptRule(x,y+7,w) end)
-        add(22,function(y) fitLabel(T(sc.title),x+16,y+4,11,K.gold,true,w-32) end)
-        for _,r in ipairs(sc.rows) do
-            add(21,function(y) lr(y+4,r[1],r[2],13,K.myCol(r[3])) end)
-        end
-        if sc.total then
-            add(26,function(y)
-                style.fill(table.unpack(contactShade)) rect(x+16,y+22,w-32,1)
-                lr(y+5,T(sc.total[1]),sc.total[2],14,white)
-            end)
-        end
-    end
-    local fh=#m.foreign*18
-    add(14,function(y) end)
-    add(70+fh,function(y)
-        box(x+10,y+6,w-20,58+fh,blue,10)
-        label("DO WYPŁATY",x+24,y+40+fh,13,white,true)
-        local v=money(m.pay)
-        style.font("HelveticaNeue-Bold") style.fontSize(24)
-        label(v,x+w-24-textSize(v),y+16+fh,24,white,true)
-        for i,f in ipairs(m.foreign) do
-            style.fontSize(14)
-            label(f,x+w-24-textSize(f),y+16+fh-i*18,14,white,true)
-        end
-    end)
+    local m=K.receiptModel(c,todayNoon())
+    local rows=K.modelRows(m,18,354,{bg=true})
     K.drawRows(rows,top-60,footer+108,K.myFullScroll)
     centeredButton(18,footer+52,354,"Eksport do PDF",blue,function() K.myExport() end)
     centeredButton(18,footer,354,"Wróć",card,function() screen="Pulpit" end)
@@ -5559,8 +5595,21 @@ local function drawSettlement(top,trip)
         label("Brak rozliczeń",18,top-108,17,white,true)
         return
     end
-    drawReceipt(18,top-60,354,trip,false)
-    top=top-K.receiptExtra(trip)
+    if trip.summary then
+        drawReceipt(18,top-60,354,trip,false)
+        top=top-K.receiptExtra(trip)
+    else
+        -- CN: paragon przewijany, przyciski zawsze widoczne pod nim.
+        local m,opt,h=K.receiptBuild(trip,false)
+        local footer=math.max(38,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+10)
+        local need=trip.finish and 153 or (K.readOnly() and 51 or 102)
+        local H=math.min(h,math.max(200,(top-60)-(footer+52)-need))
+        box(18,top-60-H,354,H,ink)
+        K.settleScroll=K.settleScroll or {offset=0}
+        if K.settleScroll.key~=trip.start then K.settleScroll={offset=0,key=trip.start} end
+        K.drawRows(K.modelRows(m,18,354,opt),top-64,top-56-H,K.settleScroll)
+        top=top-(H-361)
+    end
     if trip.finish then
         local _,earned=tripTotals(trip,trip.finish)
         local total=netPay(trip,earned)

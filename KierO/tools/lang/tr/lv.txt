@@ -974,3 +974,9 @@
 974|= KOPĀ NOPELNĪTS
 975|šodien
 976|%d dienas × %s
+977|IZPEĻŅA
+978|+ Prēmija
+979|− Ieturējums
+980|− Avanss
+981|+ Atmaksājams
+982|TAVAS IZMAKSAS (INFO)

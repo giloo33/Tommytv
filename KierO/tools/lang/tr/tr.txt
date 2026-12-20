@@ -974,3 +974,9 @@
 974|= TOPLAM KAZANÇ
 975|bugün
 976|%d gün × %s
+977|KAZANÇ
+978|+ Prim
+979|− Kesinti
+980|− Avans
+981|+ İade edilecek
+982|SENİN MASRAFIN (BİLGİ)
