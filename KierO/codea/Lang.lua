@@ -26,8 +26,8 @@ LANGS = {
 CURRENCIES = {
     {code="PLN",symbol="zł",dec=","},
     {code="EUR",symbol="€",dec=","},
-    {code="GBP",symbol="£",before=true,dec="."},
-    {code="CHF",symbol="CHF",dec="."},
+    {code="GBP",symbol="£",dec=","},
+    {code="CHF",symbol="CHF",dec=","},
     {code="CZK",symbol="Kč",dec=","},
     {code="HUF",symbol="Ft",dec=","},
     {code="RON",symbol="lei",dec=","},
@@ -83,7 +83,7 @@ function TP(n,one,few,many)
     return TF(many,n)
 end
 
--- Kwota z groszy, np. "1250,00 zł", "£12.50", "₺12,50".
+-- Kwota z groszy, np. "1250,00 zł", "12,50 £", "12,50 CHF" (CT: wspólny zapis – kwota, przecinek, symbol).
 function moneyText(cents)
     local sign=cents<0 and "−" or ""
     cents=math.abs(cents)

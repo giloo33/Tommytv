@@ -1208,3 +1208,8 @@ DO WYPŁATY = blok 2 + blok 3, pod spodem kwoty obcych walut. Ukryte/puste bloki
   czerwona kropka = alarm pauz; kafelek → duża lista pozycji („Koniec trasy” czerwony),
   „‹” / „‹ Wróć do menu” wraca do kafelków. Grupa z jedną pozycją (Notatki) otwiera ją od razu.
   Pracodawca: te same kafelki (Firma, kierowca, Tachograf, Notatki, Profil i ustawienia).
+
+## CT. Wspólny zapis walut (20.12.2026) – WPROWADZONE w Codea
+- Wszystkie waluty: kwota, przecinek, spacja, symbol na końcu: 70,00 € · 30,00 £ · 350,00 zł · 25,00 CHF.
+- Zmiana tylko w Lang.lua (CURRENCIES: GBP bez „before”, GBP i CHF z przecinkiem).
+- Sprawdzone: przypomnienie „po następnym uruchomieniu” zostaje po końcu trasy i pokazuje się przy kolejnym pełnym uruchomieniu (po alarmach).
