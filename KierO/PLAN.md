@@ -1190,3 +1190,11 @@ DO WYPŁATY = blok 2 + blok 3, pod spodem kwoty obcych walut. Ukryte/puste bloki
 ## Android 1.0 (32) – 20.12.2026
 - AAB zbudowany z aktualnych plików Codea (Main.lua, Lang_all.lua identyczne – sprawdzone w paczce).
 - Zawiera wszystko do CQ włącznie (CA–CQ). Od teraz Android = Codea; dalsze poprawki robimy na Androidzie.
+
+## CR. Nowy wygląd menu – większe (20.12.2026) – PROJEKT, czeka na decyzję (robimy na Androidzie)
+- Opinia testerów: obecne menu za drobne. Projekt: menu_projekt.png.
+- A. Menu na cały ekran: na górze niebieski pasek „Trasa w toku · 18 dni · auto → Pulpit ›”,
+  pod nim 6 dużych kafelków 2×3 z ikoną: Trasa i rozliczenia, Tachograf i pauzy, Notatki,
+  Auta i dokumenty, CMR i zdjęcia, Profil i ustawienia. Czerwona kropka = alarm (np. pauza do oddania).
+- B. Dotknięcie kafelka → duża lista (wiersze ~62 px, napisy 20 pt), u dołu „‹ Wróć do menu”.
+  Koniec trasy na czerwono, aktualny ekran na niebiesko.
