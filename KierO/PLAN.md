@@ -1186,3 +1186,7 @@ DO WYPŁATY = blok 2 + blok 3, pod spodem kwoty obcych walut. Ukryte/puste bloki
 
 ## CQ. Zarobione na pulpicie – pasek dni (20.12.2026) – WPROWADZONE w Codea
 - Usunięte: kropki i czerwone „18 × 360,00 zł =” po prawej. Teraz: „18 × 360,00 zł” (stawka czerwona) przy liczbie dni.
+
+## Android 1.0 (32) – 20.12.2026
+- AAB zbudowany z aktualnych plików Codea (Main.lua, Lang_all.lua identyczne – sprawdzone w paczce).
+- Zawiera wszystko do CQ włącznie (CA–CQ). Od teraz Android = Codea; dalsze poprawki robimy na Androidzie.
