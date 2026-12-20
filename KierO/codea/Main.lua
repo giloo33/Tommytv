@@ -1067,8 +1067,13 @@ function K.drawEarnTile(x,y)
         label(v,x+14,yy,size,color,true)
     end
     if page=="hidden" then
-        fitLabel("ZAROBIONE",x+14,y+54,12,muted,true,145)
-        big(T("UKRYTE"),white,y+18,26)
+        -- Ukryte kwoty: zamiast napisu „UKRYTE” logo KierO na środku kafelka.
+        if entryIcons.logo then
+            local lw=126
+            sprite(entryIcons.logo,x+85.5,y+38,lw,lw*69/239)
+        else
+            big(T("UKRYTE"),white,y+18,26)
+        end
     elseif page=="main" then
         local count,earned,base=tripTotals(activeTrip,today)
         local net=netPay(activeTrip,earned)

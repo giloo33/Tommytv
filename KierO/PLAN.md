@@ -1237,3 +1237,6 @@ Pkt 2 i 3 – bez zmian (zakaz startu w dniu końca poprzedniej trasy zostaje).
 - Notatka pokazuje się pod niebieskim polem „Do wypłaty” jako ciemnoszara apla, biały tekst drukowanymi:
   Mój Paragon (pulpit i Szczegóły), zwykły paragon (Rozliczenia, koniec trasy) i PDF.
 - Notatka należy do trasy (trip.my.note) – zostaje w historii.
+
+## CW. Kafelek zarobków – strona ukryta (20.12.2026) – WPROWADZONE w Codea
+- Zamiast napisu „ZAROBIONE / UKRYTE” logo KierO na środku kafelka.
