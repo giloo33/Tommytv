@@ -4880,7 +4880,7 @@ local function receiptPDF(trip,asOf)
         for _,sc in ipairs(m.secs) do
             write(101,y,T(sc.title),fs-1,"F2",plum) y=y-st
             for _,r in ipairs(sc.rows) do
-                write(101,y,r[1],fs,"F1",pc[r[3]]) right(y,r[2],fs,pc[r[3]]) y=y-st
+                write(101,y,(r[1]:gsub("^✎ ","")),fs,"F1",pc[r[3]]) right(y,r[2],fs,pc[r[3]]) y=y-st
             end
             if sc.total then
                 emit("0.58 0.64 0.73 RG 0.6 w [] 0 d 101 "..(y+st-4).." m 494 "..(y+st-4).." l S")
