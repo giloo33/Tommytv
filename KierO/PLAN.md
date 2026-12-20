@@ -1134,3 +1134,12 @@ Odpowiedzi 20.12 (CI):
 2. Ekran Zarobione (pulpit): dwa kafelki „Dni w trasie” + „Suma zarobiona” → jeden niski pasek:
    lewo „DNI W TRASIE 18”, pionowe kropki, prawo suma samych dniówek; pod spodem małym czerwonym „18 × 350 zł =”.
    (Suma zarobiona jest niżej w rozpisce – nie powtarzamy.)
+
+## CL. Mój Paragon – nowy układ w 4 blokach (20.12.2026) – ZAPISANE, czeka na „wprowadź”
+Tylko Mój Paragon (Szczegóły na cały ekran + PDF); zwykłe Rozliczenia bez zmian.
+Nagłówek 3 linie: rejestracja | imię nazwisko; start – koniec/dziś; „18 dni × 360,00 zł”.
+1. ZAROBEK PODSTAWOWY: dniówki (n × stawka), podstawa (miesiące) → Razem
+2. BONUSY I POTRĄCENIA (waluta główna) → SUMA ZAROBIONA
+3. ROZLICZENIE Z FIRMĄ: zaliczki, koszty do zwrotu, własne linijki w walucie głównej → Razem
+4. Każda obca waluta osobno: bonusy, zwroty, potrącenia, własne linijki → Razem
+DO WYPŁATY = blok 2 + blok 3, pod spodem kwoty obcych walut. Ukryte/puste bloki nie są pokazywane.
