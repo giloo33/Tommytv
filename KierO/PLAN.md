@@ -1213,3 +1213,16 @@ DO WYPŁATY = blok 2 + blok 3, pod spodem kwoty obcych walut. Ukryte/puste bloki
 - Wszystkie waluty: kwota, przecinek, spacja, symbol na końcu: 70,00 € · 30,00 £ · 350,00 zł · 25,00 CHF.
 - Zmiana tylko w Lang.lua (CURRENCIES: GBP bez „before”, GBP i CHF z przecinkiem).
 - Sprawdzone: przypomnienie „po następnym uruchomieniu” zostaje po końcu trasy i pokazuje się przy kolejnym pełnym uruchomieniu (po alarmach).
+
+## CU. Trwająca pauza a koniec/start trasy (20.12.2026) – propozycja, czeka na decyzję
+Stan obecny (sprawdzone w kodzie):
+- Pauzę można włączyć w trasie i po jej końcu. Gdy pauza trwa, nie ma żadnego osobnego alertu
+  (alarmy przy starcie dotyczą tylko zaległych godzin i terminu następnej pauzy tygodniowej).
+- Nowej trasy NIE da się zacząć w dniu, w którym skończyła się poprzednia („W tych dniach byłeś już w trasie”).
+- Start nowej trasy przy trwającej pauzie: brak sprawdzenia, pauza dalej „trwa”.
+Propozycja:
+1. Start trasy przy trwającej pauzie → okno „Trwa pauza od …, razem X h. Zakończyć pauzę?”
+   [Zakończ teraz] [Inna godzina] [Wróć].
+2. Przy uruchomieniu aplikacji, gdy pauza trwa → mała informacja „Pauza trwa od … · X h” (bez alarmu).
+3. Ten sam dzień: zostaje zakaz (dzień końca liczy się do starej trasy) – albo pozwolić startować
+   od dnia następnego automatycznie podpowiadając datę.
