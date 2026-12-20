@@ -1180,3 +1180,6 @@ DO WYPŁATY = blok 2 + blok 3, pod spodem kwoty obcych walut. Ukryte/puste bloki
 4. Edytuj trasę: lista podstaw (miesiąc + kwota, × usuń) i przycisk „Dodaj kolejną podstawę”
    → kwota (podpowiedź: ostatnia) + miesiąc (domyślnie następny po ostatnim, ‹ › do zmiany).
 5. Stare trasy z dniem wypłaty: zachowują już wyliczone miesiące, dzień przestaje być używany.
+6. Mój Paragon → Edytuj: przy „Podstawa” strzałka › → rozwija listę podstaw tej trasy
+   (Styczeń, Luty, Marzec…), każda z własnym przełącznikiem (X). Można wyłączyć jedną, kilka albo wszystkie.
+   Główny przełącznik „Podstawa” = wszystkie naraz. Zapis: my.hide.baseMonths={["2027-1"]=true,…}.
