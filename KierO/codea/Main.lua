@@ -5219,8 +5219,10 @@ end
 -- CN: wspólny model paragonu (zwykły paragon, Mój Paragon, PDF).
 -- Każda pozycja osobno z opisem (lub datą); opt.agg – zbiorczo per rodzaj (mało miejsca).
 function K.entryName(prefix,e)
-    if (e.note or "")~="" then return T(prefix)..": "..e.note end
-    return T(prefix).." ("..os.date("%d.%m",e.date)..")"
+    -- DC: własna linijka Mój Paragonu oznaczona „✎” (odróżnia od wpisów z kalendarza).
+    local mark=e.my and "✎ " or ""
+    if (e.note or "")~="" then return mark..T(prefix)..": "..e.note end
+    return mark..T(prefix).." ("..os.date("%d.%m",e.date)..")"
 end
 function K.receiptModel(c,asOf,opt)
     opt=opt or {}

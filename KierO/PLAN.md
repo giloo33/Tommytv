@@ -1277,3 +1277,7 @@ Pkt 2 i 3 – bez zmian (zakaz startu w dniu końca poprzedniej trasy zostaje).
   CU pauza przy starcie trasy, CV notatka na paragonie, CW logo w kafelku, CX pole kwoty, CY przewijanie
   za palcem, CZ Mój Paragon w Rozliczeniach, DA pola tekstowe, DB kafel 56 dni.
 - Main.lua, Lang.lua, Lang_all.lua w AAB identyczne z codea/.
+
+## DC. Własne linijki oznaczone ✎ (21.12.2026) – WPROWADZONE w Codea
+- W Mój Paragon (ekran, Szczegóły, PDF) własne linijki mają „✎” przed nazwą – odróżniają się od
+  kosztów/bonusów dodanych w kalendarzu (te są też w oryginalnym rozliczeniu).
