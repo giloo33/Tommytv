@@ -1306,3 +1306,7 @@ Pkt 2 i 3 – bez zmian (zakaz startu w dniu końca poprzedniej trasy zostaje).
 - Po dodaniu nowego auta (start trasy, Auta, karta kierowcy u pracodawcy) i nowej karty (karty kierowcy) najpierw pytanie:
   „Data przeglądu auta / Data ważności karty – Chcesz teraz dodać datę? Możesz to zrobić też później.” → Nie teraz / Tak, dodaj.
 - Kalendarz otwiera się tylko po „Tak, dodaj”. „Edytuj przegląd” działa jak dawniej (od razu kalendarz).
+
+## Android 1.0 (34) – 21.12.2026 – ZBUDOWANE
+- Zawiera DC (✎ własne wpisy), DD (przewijanie Zarobione / Mój Paragon), DE (Wróć w menu), DF, DG (Tylko w Mój Paragon), DH (data przeglądu / karty jako wybór).
+- Main.lua, Lang.lua, Lang_all.lua w AAB identyczne z codea/.
