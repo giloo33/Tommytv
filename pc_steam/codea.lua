@@ -657,6 +657,9 @@ function text(str, x, y)
     local wrap = (ST.wrap or 0) > 0 and ST.wrap * k or nil
     local w, n = layout(f, str, wrap)
     local hgt = n * f:getHeight()
+    if C.onText and targetS == C.S and targetPH == C.PH then
+        C.onText(str, M[1] * x + M[3] * y + M[5], M[2] * x + M[4] * y + M[6])
+    end
     applyM(); setBlend(false); setFill()
     lg.setFont(f)
     local inv = 1 / k

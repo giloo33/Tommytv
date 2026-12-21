@@ -95,4 +95,5 @@ return {
     "StoryPreview.lua",
     "StoryChapterPreview.lua",
     "DeveloperScreen.lua",
+    "PCInput.lua",  -- PC: sterowanie mysz/klawiatura (tylko wersja PC)
 }

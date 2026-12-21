@@ -1,4 +1,5 @@
 -- main.lua | 2026-12-21
+-- PC V2 | sterowanie PC: PPM, kolko, klawisze -> PCInput.lua; napisy przyciskow -> C.onText
 -- PC V1 | Windows/Steam: bez licznika FPS, tylko lewy przycisk myszy, Alt+Enter / F11 = pelny ekran
 -- Hooligan Numer Jeden by Tomasz Ortyl
 -- LOVE PORT | start gry: pliki Codea w kolejnosci z Info.plist, setup(), draw(), dotyk, pauza
@@ -41,6 +42,12 @@ local function computeScale()
     if not s or s <= 0 then s = 1 end
     C.resize(pw, ph, s)
 end
+
+-- PC: pomocnicze funkcje dla PCInput.lua (karta gry)
+PC_RESCALE = function() computeScale() end
+PC_TOUCH = function(id, cx, cy, state) C.touch(id, cx * C.S, C.PH - cy * C.S, state) end
+PC_MOUSE_CODEA = function() local x, y = love.mouse.getPosition(); return x / C.S, (C.PH - y) / C.S end
+C.onText = function(s, x, y) if PCInput then PCInput:onText(s, x, y) end end
 
 function love.load(args)
     love.filesystem.setIdentity(os.getenv("CODEA_SIM") and "HooliganSim" or "HooliganNumberOne")
@@ -106,6 +113,7 @@ function love.draw()
         setupDone = true
         if setup then guard(setup) end
     end
+    if PCInput then guard(PCInput.frame, PCInput, DeltaTime) end
     local tD = love.timer.getTime()
     if draw then guard(draw) end
     tD = love.timer.getTime() - tD
@@ -135,9 +143,22 @@ function love.touchpressed(id, x, y) C.touch(id, x, y, BEGAN) end
 function love.touchmoved(id, x, y) C.touch(id, x, y, MOVING) end
 function love.touchreleased(id, x, y) C.touch(id, x, y, ENDED) end
 local mouseDown = false
-function love.mousepressed(x, y, b, istouch) if istouch or b ~= 1 then return end; mouseDown = true; C.touch("mouse", x, y, BEGAN) end
+PC_MOUSE_DOWN = function() return mouseDown end
+PC_MOUSE_RELEASE_SILENT = function() mouseDown = false end
+function love.mousepressed(x, y, b, istouch)
+    if istouch then return end
+    if b == 2 then if PCInput then guard(PCInput.rightDown, PCInput) end; return end
+    if b ~= 1 then return end
+    mouseDown = true; C.touch("mouse", x, y, BEGAN)
+end
 function love.mousemoved(x, y, dx, dy, istouch) if istouch or not mouseDown then return end; C.touch("mouse", x, y, MOVING) end
-function love.mousereleased(x, y, b, istouch) if istouch or b ~= 1 or not mouseDown then return end; mouseDown = false; C.touch("mouse", x, y, ENDED) end
+function love.mousereleased(x, y, b, istouch)
+    if istouch then return end
+    if b == 2 then if PCInput then guard(PCInput.rightUp, PCInput) end; return end
+    if b ~= 1 or not mouseDown then return end
+    mouseDown = false; C.touch("mouse", x, y, ENDED)
+end
+function love.wheelmoved(x, y) if PCInput and y ~= 0 then guard(PCInput.wheel, PCInput, y) end end
 
 -- pauza: minimalizacja / powrot (jak appDidPause w wersji Android)
 function love.focus(f)
@@ -155,13 +176,15 @@ end
 function love.quit() C.flushData(true); return false end
 
 -- PC: Alt+Enter lub F11 = pelny ekran / okno
-function love.keypressed(key)
+function love.keypressed(key, scancode, isrepeat)
     local alt = love.keyboard.isDown("lalt") or love.keyboard.isDown("ralt")
     if key == "f11" or ((key == "return" or key == "kpenter") and alt) then
-        local fs = love.window.getFullscreen()
-        love.window.setFullscreen(not fs, "desktop")
-        computeScale()
+        if PCInput then guard(PCInput.toggleFullscreen, PCInput)
+        else love.window.setFullscreen(not love.window.getFullscreen(), "desktop"); computeScale() end
+        return
     end
+    if isrepeat or not setupDone then return end
+    if PCInput then guard(PCInput.key, PCInput, key) end
 end
 
 ------------------------------------------------------------------------
