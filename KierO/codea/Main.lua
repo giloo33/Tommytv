@@ -5550,9 +5550,10 @@ function K.dashPagePart(top,calendarPart)
     if off==0 then drawPage(page)
     else
         local mark=#hits
-        matrix.push() matrix.translate(off,0,0) drawPage(page) matrix.pop()
+        -- najpierw sąsiednia, potem bieżąca – przewijanie w pionie zostaje przy bieżącej stronie (DD)
         local nb=pages[K.dashPage+(off<0 and 1 or -1)]
         if nb then matrix.push() matrix.translate(off+(off<0 and 390 or -390),0,0) drawPage(nb) matrix.pop() end
+        matrix.push() matrix.translate(off,0,0) drawPage(page) matrix.pop()
         for i=#hits,mark+1,-1 do hits[i]=nil end
         -- na tablecie zasłaniamy to, co wyjeżdża poza kolumnę telefonu
         local side=left/uiScale+2
@@ -11513,7 +11514,8 @@ function touched(touch)
         end
     end
     if (K.dragScroll or free) and scroll.limit>0 then
-        if touch.state==BEGAN and x>=18 and x<=372 and y>=scroll.low and y<=scroll.high and not scroll.drag then
+        -- DD: nowe dotknięcie zawsze zaczyna przewijanie (stare, niezakończone nie blokuje).
+        if touch.state==BEGAN and x>=18 and x<=372 and y>=scroll.low and y<=scroll.high then
             scroll.drag = {id=touch.id,y=y,offset=scroll.offset}
         elseif scroll.drag and scroll.drag.id==touch.id then
             local drag = scroll.drag
