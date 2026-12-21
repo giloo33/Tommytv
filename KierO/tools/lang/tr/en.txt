@@ -1026,3 +1026,6 @@
 1026|Only in My Receipt
 1027|Not settled with the company.
 1028|Add entries just for yourself in the calendar: Bonus / Costs → "Only in My Receipt".
+1029|Vehicle inspection date
+1030|Card expiry date
+1031|Add the date now? You can also do it later.

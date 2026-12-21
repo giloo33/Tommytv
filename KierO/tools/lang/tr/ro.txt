@@ -1026,3 +1026,6 @@
 1026|Doar în Bonul meu
 1027|Nu se decontează cu firma.
 1028|Intrările doar pentru tine le adaugi în calendar: Bonus / Costuri → „Doar în Bonul meu”.
+1029|Data ITP
+1030|Data expirării cardului
+1031|Adaugi data acum? O poți face și mai târziu.

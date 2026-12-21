@@ -1026,3 +1026,6 @@
 1026|Tikai „Mana kvīts“
 1027|Netiek norēķināts ar uzņēmumu.
 1028|Ierakstus tikai sev pievieno kalendārā: Bonuss / Izmaksas → “Tikai „Mana kvīts“”.
+1029|Tehniskās apskates datums
+1030|Kartes derīguma termiņš
+1031|Pievienot datumu tagad? To var izdarīt arī vēlāk.

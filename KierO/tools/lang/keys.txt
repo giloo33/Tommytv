@@ -1026,3 +1026,6 @@
 1026|Tylko w Mój Paragon
 1027|Nie do rozliczenia z firmą.
 1028|Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”.
+1029|Data przeglądu auta
+1030|Data ważności karty
+1031|Chcesz teraz dodać datę? Możesz to zrobić też później.

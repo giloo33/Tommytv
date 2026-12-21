@@ -1026,3 +1026,6 @@
 1026|Nur in Mein Beleg
 1027|Nicht mit der Firma abgerechnet.
 1028|Einträge nur für dich fügst du im Kalender hinzu: Bonus / Kosten → „Nur in Mein Beleg“.
+1029|Datum der Fahrzeugprüfung
+1030|Ablaufdatum der Karte
+1031|Datum jetzt hinzufügen? Das geht auch später.

@@ -1026,3 +1026,6 @@
 1026|Só em O meu recibo
 1027|Não entra no acerto com a empresa.
 1028|Entradas só para ti adicionas no calendário: Bónus / Custos → «Só em O meu recibo».
+1029|Data da inspeção
+1030|Data de validade do cartão
+1031|Adicionar a data agora? Também podes fazê-lo mais tarde.

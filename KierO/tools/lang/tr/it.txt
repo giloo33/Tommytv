@@ -1026,3 +1026,6 @@
 1026|Solo in La mia ricevuta
 1027|Non conteggiato con l'azienda.
 1028|Le voci solo per te si aggiungono nel calendario: Bonus / Costi → «Solo in La mia ricevuta».
+1029|Data della revisione
+1030|Data di scadenza della carta
+1031|Aggiungere la data ora? Puoi farlo anche più tardi.

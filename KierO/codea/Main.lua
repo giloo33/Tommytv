@@ -3715,7 +3715,7 @@ end
 
 -- Po wyborze auta: nowe → „Przegląd do”, przegląd po terminie → pytanie.
 function K.afterCar(car,isNew,continue)
-    if isNew then K.inspectFor(car,continue) return end
+    if isNew then K.inspectAsk(car,continue) return end
     -- BB: kończący się (30 dni) albo miniony przegląd → okno ostrzeżenia / ALARM.
     if K.carWarning(car) then
         K.carCtx={car=car,next=continue,chain=true}
@@ -3723,6 +3723,23 @@ function K.afterCar(car,isNew,continue)
         return
     end
     continue()
+end
+-- DH: przy nowym aucie / karcie data jest dobrowolna – najpierw pytanie Tak / Nie teraz.
+function K.inspectAsk(car,continue)
+    K.optAsk={title="Data przeglądu auta",name=car.reg,
+        yes=function() K.inspectFor(car,continue) end,no=continue}
+    flow="optAsk"
+end
+function K.drawOptAsk(x,top,w)
+    local a=K.optAsk
+    if not a then flow=nil return end
+    label(T(a.title),x+12,top-40,20,white,true)
+    fitLabel(a.name or "",x+12,top-72,16,lime,true,w-24)
+    local ls=K.wrapText(T("Chcesz teraz dodać datę? Możesz to zrobić też później."),w-24,14,3)
+    for i,l in ipairs(ls) do label(l,x+12,top-106-(i-1)*19,14,white) end
+    local half=(w-30)/2
+    centeredButton(x+10,K.flowBottom+12,half,"Nie teraz",card,function() K.optAsk=nil a.no() end)
+    centeredButton(x+20+half,K.flowBottom+12,half,"Tak, dodaj",blue,function() K.optAsk=nil a.yes() end)
 end
 function K.inspectFor(car,continue,back)
     local base=car.inspection or todayNoon()
@@ -4124,7 +4141,7 @@ function K.drawCarPick(x,top,w)
             if K.carName(text)=="" then return end
             local car,isNew=K.addCar(text)
             K.saveCars()
-            if isNew then K.inspectFor(car,function() K.chooseCar(car) end)
+            if isNew then K.inspectAsk(car,function() K.chooseCar(car) end)
             else K.carGuard(car.reg,function() K.chooseCar(car) end) end
         end)
     end)
@@ -4275,7 +4292,7 @@ function K.drawCarsScreen(top)
             K.saveCars()
             K.carView,K.carViewScroll=c.reg,{offset=0}
             -- BC: nowe auto – na dole „Zapisz” (wraca do listy aut).
-            if isNew then K.carNew=c.reg K.inspectFor(c,function() flow=nil end) end
+            if isNew then K.carNew=c.reg K.inspectAsk(c,function() flow=nil end) end
         end)
     end)
 end
@@ -4641,6 +4658,7 @@ K.wideFlows={
     tripNotesAsk=function(x,top,w) K.drawTripNotesAsk(x,top,w) end,
     tripNotes=function(x,top,w) K.drawTripNotes(x,top,w) end,
 }
+K.wideFlows.optAsk=function(x,top,w) K.drawOptAsk(x,top,w) end
 
 -- Nagłówek okna dnia (z kalendarza na Pulpicie): trasa zakończona / trwa / dzień wolny.
 -- Zwraca wysokość; kliknięcie nagłówka trasy otwiera jej rozliczenie.
@@ -9112,7 +9130,10 @@ function K.drawDriverCards(x,top,w)
             local c=K.addCard(text)
             s.cards[c.id]=true
             -- DF: nowa karta – od razu „Ważna do” (jak przegląd przy nowym aucie; „Bez daty” pomija).
-            K.cardDateFor(c,function() flow="drvCards" end)
+            K.optAsk={title="Data ważności karty",name=c.name,
+                yes=function() K.cardDateFor(c,function() flow="drvCards" end) end,
+                no=function() flow="drvCards" end}
+            flow="optAsk"
         end)
     end)
     centeredButton(x+10,K.flowBottom+12,w-20,"Gotowe",blue,function() s.done() end)
@@ -9233,7 +9254,7 @@ function K.drawDriverCar(x,top,w)
             local c,isNew=K.addCar(text)
             K.saveCars()
             e.reg=c.reg
-            if isNew then K.inspectFor(c,function() flow="drvEdit" end) else flow="drvEdit" end
+            if isNew then K.inspectAsk(c,function() flow="drvEdit" end) else flow="drvEdit" end
         end)
     end)
     centeredButton(x+10,K.flowBottom+12,w-20,"Wróć",card,function() flow="drvEdit" end)

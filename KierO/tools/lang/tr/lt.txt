@@ -1026,3 +1026,6 @@
 1026|Tik „Mano kvitas“
 1027|Neatsiskaitoma su įmone.
 1028|Įrašus tik sau pridėsi kalendoriuje: Premija / Išlaidos → „Tik „Mano kvitas““.
+1029|Techninės apžiūros data
+1030|Kortelės galiojimo data
+1031|Pridėti datą dabar? Gali tai padaryti ir vėliau.

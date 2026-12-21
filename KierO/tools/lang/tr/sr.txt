@@ -1026,3 +1026,6 @@
 1026|Samo u Mom računu
 1027|Ne obračunava se sa firmom.
 1028|Unose samo za sebe dodaješ u kalendaru: Bonus / Troškovi → „Samo u Mom računu”.
+1029|Datum tehničkog pregleda
+1030|Datum isteka kartice
+1031|Dodati datum sada? Možeš i kasnije.

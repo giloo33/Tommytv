@@ -1301,3 +1301,8 @@ Pkt 2 i 3 – bez zmian (zakaz startu w dniu końca poprzedniej trasy zostaje).
 - Taki wpis: nie liczy się do rozliczenia, obcych walut ani liczników BONUS/KOSZTY; w Mój Paragon z „✎”. W oknie wpisu dnia napis „✎ Tylko w Mój Paragon”.
 - „+ Dodaj linijkę” usunięte z edycji Mój Paragon (zostaje „+ Dodaj notatkę” i podpowiedź).
 - Dawne własne linijki przenoszone automatycznie do wpisów trasy (dzień: dziś lub koniec trasy).
+
+## DH. Data przeglądu / ważności karty – dobrowolna (21.12.2026) – ZROBIONE (Codea)
+- Po dodaniu nowego auta (start trasy, Auta, karta kierowcy u pracodawcy) i nowej karty (karty kierowcy) najpierw pytanie:
+  „Data przeglądu auta / Data ważności karty – Chcesz teraz dodać datę? Możesz to zrobić też później.” → Nie teraz / Tak, dodaj.
+- Kalendarz otwiera się tylko po „Tak, dodaj”. „Edytuj przegląd” działa jak dawniej (od razu kalendarz).

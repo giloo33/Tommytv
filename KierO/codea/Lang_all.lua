@@ -1033,6 +1033,9 @@ TR.en = {
     ["Tylko w Mój Paragon"] = "Only in My Receipt",
     ["Nie do rozliczenia z firmą."] = "Not settled with the company.",
     ["Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”."] = "Add entries just for yourself in the calendar: Bonus / Costs → \"Only in My Receipt\".",
+    ["Data przeglądu auta"] = "Vehicle inspection date",
+    ["Data ważności karty"] = "Card expiry date",
+    ["Chcesz teraz dodać datę? Możesz to zrobić też później."] = "Add the date now? You can also do it later.",
 }
 
 -- ===== de =====
@@ -2065,6 +2068,9 @@ TR.de = {
     ["Tylko w Mój Paragon"] = "Nur in Mein Beleg",
     ["Nie do rozliczenia z firmą."] = "Nicht mit der Firma abgerechnet.",
     ["Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”."] = "Einträge nur für dich fügst du im Kalender hinzu: Bonus / Kosten → „Nur in Mein Beleg“.",
+    ["Data przeglądu auta"] = "Datum der Fahrzeugprüfung",
+    ["Data ważności karty"] = "Ablaufdatum der Karte",
+    ["Chcesz teraz dodać datę? Możesz to zrobić też później."] = "Datum jetzt hinzufügen? Das geht auch später.",
 }
 
 -- ===== fr =====
@@ -3097,6 +3103,9 @@ TR.fr = {
     ["Tylko w Mój Paragon"] = "Uniquement dans Mon reçu",
     ["Nie do rozliczenia z firmą."] = "Non réglé avec l'entreprise.",
     ["Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”."] = "Ajoute les entrées pour toi seul dans le calendrier : Bonus / Frais → « Uniquement dans Mon reçu ».",
+    ["Data przeglądu auta"] = "Date du contrôle technique",
+    ["Data ważności karty"] = "Date d'expiration de la carte",
+    ["Chcesz teraz dodać datę? Możesz to zrobić też później."] = "Ajouter la date maintenant ? Tu peux aussi le faire plus tard.",
 }
 
 -- ===== es =====
@@ -4129,6 +4138,9 @@ TR.es = {
     ["Tylko w Mój Paragon"] = "Solo en Mi recibo",
     ["Nie do rozliczenia z firmą."] = "No se liquida con la empresa.",
     ["Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”."] = "Las entradas solo para ti se añaden en el calendario: Bono / Gastos → «Solo en Mi recibo».",
+    ["Data przeglądu auta"] = "Fecha de la ITV",
+    ["Data ważności karty"] = "Fecha de caducidad de la tarjeta",
+    ["Chcesz teraz dodać datę? Możesz to zrobić też później."] = "¿Añadir la fecha ahora? También puedes hacerlo más tarde.",
 }
 
 -- ===== pt =====
@@ -5161,6 +5173,9 @@ TR.pt = {
     ["Tylko w Mój Paragon"] = "Só em O meu recibo",
     ["Nie do rozliczenia z firmą."] = "Não entra no acerto com a empresa.",
     ["Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”."] = "Entradas só para ti adicionas no calendário: Bónus / Custos → «Só em O meu recibo».",
+    ["Data przeglądu auta"] = "Data da inspeção",
+    ["Data ważności karty"] = "Data de validade do cartão",
+    ["Chcesz teraz dodać datę? Możesz to zrobić też później."] = "Adicionar a data agora? Também podes fazê-lo mais tarde.",
 }
 
 -- ===== it =====
@@ -6193,6 +6208,9 @@ TR.it = {
     ["Tylko w Mój Paragon"] = "Solo in La mia ricevuta",
     ["Nie do rozliczenia z firmą."] = "Non conteggiato con l'azienda.",
     ["Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”."] = "Le voci solo per te si aggiungono nel calendario: Bonus / Costi → «Solo in La mia ricevuta».",
+    ["Data przeglądu auta"] = "Data della revisione",
+    ["Data ważności karty"] = "Data di scadenza della carta",
+    ["Chcesz teraz dodać datę? Możesz to zrobić też później."] = "Aggiungere la data ora? Puoi farlo anche più tardi.",
 }
 
 -- ===== ro =====
@@ -7225,6 +7243,9 @@ TR.ro = {
     ["Tylko w Mój Paragon"] = "Doar în Bonul meu",
     ["Nie do rozliczenia z firmą."] = "Nu se decontează cu firma.",
     ["Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”."] = "Intrările doar pentru tine le adaugi în calendar: Bonus / Costuri → „Doar în Bonul meu”.",
+    ["Data przeglądu auta"] = "Data ITP",
+    ["Data ważności karty"] = "Data expirării cardului",
+    ["Chcesz teraz dodać datę? Możesz to zrobić też później."] = "Adaugi data acum? O poți face și mai târziu.",
 }
 
 -- ===== lt =====
@@ -8257,6 +8278,9 @@ TR.lt = {
     ["Tylko w Mój Paragon"] = "Tik „Mano kvitas“",
     ["Nie do rozliczenia z firmą."] = "Neatsiskaitoma su įmone.",
     ["Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”."] = "Įrašus tik sau pridėsi kalendoriuje: Premija / Išlaidos → „Tik „Mano kvitas““.",
+    ["Data przeglądu auta"] = "Techninės apžiūros data",
+    ["Data ważności karty"] = "Kortelės galiojimo data",
+    ["Chcesz teraz dodać datę? Możesz to zrobić też później."] = "Pridėti datą dabar? Gali tai padaryti ir vėliau.",
 }
 
 -- ===== lv =====
@@ -9289,6 +9313,9 @@ TR.lv = {
     ["Tylko w Mój Paragon"] = "Tikai „Mana kvīts“",
     ["Nie do rozliczenia z firmą."] = "Netiek norēķināts ar uzņēmumu.",
     ["Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”."] = "Ierakstus tikai sev pievieno kalendārā: Bonuss / Izmaksas → “Tikai „Mana kvīts“”.",
+    ["Data przeglądu auta"] = "Tehniskās apskates datums",
+    ["Data ważności karty"] = "Kartes derīguma termiņš",
+    ["Chcesz teraz dodać datę? Możesz to zrobić też później."] = "Pievienot datumu tagad? To var izdarīt arī vēlāk.",
 }
 
 -- ===== sr =====
@@ -10321,6 +10348,9 @@ TR.sr = {
     ["Tylko w Mój Paragon"] = "Samo u Mom računu",
     ["Nie do rozliczenia z firmą."] = "Ne obračunava se sa firmom.",
     ["Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”."] = "Unose samo za sebe dodaješ u kalendaru: Bonus / Troškovi → „Samo u Mom računu”.",
+    ["Data przeglądu auta"] = "Datum tehničkog pregleda",
+    ["Data ważności karty"] = "Datum isteka kartice",
+    ["Chcesz teraz dodać datę? Możesz to zrobić też później."] = "Dodati datum sada? Možeš i kasnije.",
 }
 
 -- ===== tr =====
@@ -11353,6 +11383,9 @@ TR.tr = {
     ["Tylko w Mój Paragon"] = "Yalnızca Fişim",
     ["Nie do rozliczenia z firmą."] = "Firmayla hesaplaşmaya girmez.",
     ["Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”."] = "Sadece kendin için kayıtları takvimde eklersin: Bonus / Masraflar → „Yalnızca Fişim”.",
+    ["Data przeglądu auta"] = "Muayene tarihi",
+    ["Data ważności karty"] = "Kart son kullanma tarihi",
+    ["Chcesz teraz dodać datę? Możesz to zrobić też później."] = "Tarihi şimdi eklemek ister misin? Daha sonra da ekleyebilirsin.",
 }
 
 -- ===== uk =====
@@ -12385,6 +12418,9 @@ TR.uk = {
     ["Tylko w Mój Paragon"] = "Лише в Мій чек",
     ["Nie do rozliczenia z firmą."] = "Не для розрахунку з фірмою.",
     ["Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”."] = "Записи лише для себе додаєш у календарі: Бонус / Витрати → «Лише в Мій чек».",
+    ["Data przeglądu auta"] = "Дата техогляду",
+    ["Data ważności karty"] = "Термін дії картки",
+    ["Chcesz teraz dodać datę? Możesz to zrobić też później."] = "Додати дату зараз? Можна зробити це й пізніше.",
 }
 
 -- ===== ru =====
@@ -13417,4 +13453,7 @@ TR.ru = {
     ["Tylko w Mój Paragon"] = "Только в Мой чек",
     ["Nie do rozliczenia z firmą."] = "Не для расчёта с фирмой.",
     ["Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”."] = "Записи только для себя добавляешь в календаре: Бонус / Расходы → «Только в Мой чек».",
+    ["Data przeglądu auta"] = "Дата техосмотра",
+    ["Data ważności karty"] = "Срок действия карты",
+    ["Chcesz teraz dodać datę? Możesz to zrobić też później."] = "Добавить дату сейчас? Можно сделать это и позже.",
 }

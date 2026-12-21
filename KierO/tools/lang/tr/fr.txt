@@ -1026,3 +1026,6 @@
 1026|Uniquement dans Mon reçu
 1027|Non réglé avec l'entreprise.
 1028|Ajoute les entrées pour toi seul dans le calendrier : Bonus / Frais → « Uniquement dans Mon reçu ».
+1029|Date du contrôle technique
+1030|Date d'expiration de la carte
+1031|Ajouter la date maintenant ? Tu peux aussi le faire plus tard.

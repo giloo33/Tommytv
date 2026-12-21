@@ -1026,3 +1026,6 @@
 1026|Solo en Mi recibo
 1027|No se liquida con la empresa.
 1028|Las entradas solo para ti se añaden en el calendario: Bono / Gastos → «Solo en Mi recibo».
+1029|Fecha de la ITV
+1030|Fecha de caducidad de la tarjeta
+1031|¿Añadir la fecha ahora? También puedes hacerlo más tarde.

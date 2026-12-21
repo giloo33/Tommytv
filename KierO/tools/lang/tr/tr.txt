@@ -1026,3 +1026,6 @@
 1026|Yalnızca Fişim
 1027|Firmayla hesaplaşmaya girmez.
 1028|Sadece kendin için kayıtları takvimde eklersin: Bonus / Masraflar → „Yalnızca Fişim”.
+1029|Muayene tarihi
+1030|Kart son kullanma tarihi
+1031|Tarihi şimdi eklemek ister misin? Daha sonra da ekleyebilirsin.
