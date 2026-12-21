@@ -8244,6 +8244,7 @@ end
 
 -- Powrót na Pulpit; przy niezapisanych zmianach pytanie Odrzuć / Zapisz / Wróć.
 function K.goHome()
+    local prev=screen
     local function proceed()
         leaveProfile()
         if memo and memo.typing then keyboard.hide() end
@@ -8253,6 +8254,7 @@ function K.goHome()
         docs,memo=nil,nil
         screen="Pulpit"
         if K.isEmployer() then K.leaveDriver() end
+        K.menuReturn(prev)
     end
     if screen=="Profil" and K.profileChanged() then
         K.askLeave(K.saveProfile,leaveProfile,proceed)
@@ -8410,10 +8412,21 @@ function K.tripDays(st)
 end
 -- Ekrany menu pracodawcy: duży „Wróć” na samym dole (do Pulpitu firmy); zwraca nowy dół.
 -- AA: „Wróć” do Pulpitu (kierowca; pracodawca – Pulpit otwartego kierowcy, w notatkach firmy – Pulpit firmy).
+-- DE: ekran otwarty z listy grupy menu – „Wróć” otwiera z powrotem tę listę.
+function K.menuReturn(prev)
+    local b=K.menuBack
+    K.menuBack=nil
+    if b and b.screen==prev and not (K.driver and K.driver.firm) then
+        menu,K.menuGroup=true,b.group
+        return true
+    end
+end
 function K.homeBack(footer)
     centeredButton(18,footer,354,"Wróć",card,function()
         menu=false
+        local prev=screen
         if K.driver and K.driver.firm then K.leaveDriver() else screen="Pulpit" end
+        K.menuReturn(prev)
     end)
     return footer+52
 end
@@ -11165,7 +11178,11 @@ local function drawMenu(top)
             K.strokeLine(350,y-step+6+(step-6)/2+6,356,y-step+6+(step-6)/2,2.6,white)
             K.strokeLine(356,y-step+6+(step-6)/2,350,y-step+6+(step-6)/2-6,2.6,white)
             local gt=group.title
-            target(18,y-step+6,354,step-6,function() K.menuPick(item,gt) end)
+            target(18,y-step+6,354,step-6,function()
+                K.menuPick(item,gt)
+                -- DE: „Wróć” z tego ekranu wraca do listy grupy.
+                if not menu and item~="Pulpit" then K.menuBack={group=gt,screen=screen} else K.menuBack=nil end
+            end)
             y=y-step
         end
         big(footer,"‹ Wróć do menu",function() K.menuGroup=nil end)
@@ -11187,7 +11204,7 @@ local function drawMenu(top)
     style.font("HelveticaNeue-Bold") style.fontSize(19)
     local pl=T(home).." ›"
     label(pl,356-textSize(pl),y-40,19,white,true)
-    target(18,y-64,354,64,function() K.menuPick(home,groups[1].title) end)
+    target(18,y-64,354,64,function() K.menuBack=nil K.menuPick(home,groups[1].title) end)
     y=y-76
     -- kafelki
     local cols=2
@@ -11212,7 +11229,7 @@ local function drawMenu(top)
         end
         local items,gt=g.items,g.title
         target(tx,ty,tw,th,function()
-            if #items==1 then K.menuPick(items[1],gt) else K.menuGroup=gt end
+            if #items==1 then K.menuBack=nil K.menuPick(items[1],gt) else K.menuGroup=gt end
         end)
     end
     big(footer,"Zamknij",function() menu=false end)

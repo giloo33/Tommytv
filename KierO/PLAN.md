@@ -1286,3 +1286,8 @@ Pkt 2 i 3 – bez zmian (zakaz startu w dniu końca poprzedniej trasy zostaje).
 - Przyczyna (od CY): w czasie przesuwania stron rysowana była też sąsiednia strona i przewijanie
   „łapało” jej stan; niezakończony chwyt blokował potem każde przewijanie w pionie.
 - Poprawka: bieżąca strona rysowana jako ostatnia; nowe dotknięcie zawsze zaczyna przewijanie.
+
+## DE. „Wróć” w menu o jeden krok (21.12.2026) – ZROBIONE (Codea)
+- Ekran otwarty z listy grupy menu (np. Auta i dokumenty → Auta) – „Wróć” otwiera z powrotem listę tej grupy, nie Pulpit.
+- Grupy z jedną pozycją (np. Notatki) i „Pulpit” – bez zmian (Wróć na Pulpit).
+- Do Androida przy następnym buildzie (34).
