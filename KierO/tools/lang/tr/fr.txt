@@ -1023,3 +1023,6 @@
 1023|Aujourd’hui contrôlable jusqu’au
 1024|Tout ce qui précède le %s n’est plus concerné.
 1025|Un contrôle routier ne vérifie pas les jours avant le %s.
+1026|Uniquement dans Mon reçu
+1027|Non réglé avec l'entreprise.
+1028|Ajoute les entrées pour toi seul dans le calendrier : Bonus / Frais → « Uniquement dans Mon reçu ».

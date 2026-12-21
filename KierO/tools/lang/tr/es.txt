@@ -1023,3 +1023,6 @@
 1023|Hoy se puede revisar hasta
 1024|Todo lo anterior al %s ya no te afecta.
 1025|En un control en carretera no revisan días anteriores al %s.
+1026|Solo en Mi recibo
+1027|No se liquida con la empresa.
+1028|Las entradas solo para ti se añaden en el calendario: Bono / Gastos → «Solo en Mi recibo».

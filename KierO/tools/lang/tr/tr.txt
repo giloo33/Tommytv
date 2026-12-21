@@ -1023,3 +1023,6 @@
 1023|Bugün şu tarihe kadar kontrol edilir
 1024|%s öncesi artık seni kapsamaz.
 1025|Yol kontrolünde %s öncesi günlere bakılmaz.
+1026|Yalnızca Fişim
+1027|Firmayla hesaplaşmaya girmez.
+1028|Sadece kendin için kayıtları takvimde eklersin: Bonus / Masraflar → „Yalnızca Fişim”.

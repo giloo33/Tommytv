@@ -1023,3 +1023,6 @@
 1023|Šodiena pārbaudāma līdz
 1024|Viss pirms %s uz tevi vairs neattiecas.
 1025|Ceļa kontrolē dienas pirms %s nepārbauda.
+1026|Tikai „Mana kvīts“
+1027|Netiek norēķināts ar uzņēmumu.
+1028|Ierakstus tikai sev pievieno kalendārā: Bonuss / Izmaksas → “Tikai „Mana kvīts“”.

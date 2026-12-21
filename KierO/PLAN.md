@@ -1291,3 +1291,13 @@ Pkt 2 i 3 – bez zmian (zakaz startu w dniu końca poprzedniej trasy zostaje).
 - Ekran otwarty z listy grupy menu (np. Auta i dokumenty → Auta) – „Wróć” otwiera z powrotem listę tej grupy, nie Pulpit.
 - Grupy z jedną pozycją (np. Notatki) i „Pulpit” – bez zmian (Wróć na Pulpit).
 - Do Androida przy następnym buildzie (34).
+
+## DF. Pracodawca – data ważności nowej karty (21.12.2026) – ZROBIONE (Codea)
+- Potwierdzone: przy nowym aucie w karcie kierowcy pytanie „Przegląd do” (można „Pomiń”); przy nowej karcie nie było pytania o ważność.
+- Teraz „+ Dodaj kartę” w kartach kierowcy → od razu „Ważna do” (Anuluj / Bez daty / OK).
+
+## DG. „Tylko w Mój Paragon” zamiast „Dodaj linijkę” (21.12.2026) – ZROBIONE (Codea)
+- Bonus / Dodatkowe koszty w kalendarzu: na ekranie waluty przełącznik „✎ Tylko w Mój Paragon – Nie do rozliczenia z firmą.” (nie u pracodawcy).
+- Taki wpis: nie liczy się do rozliczenia, obcych walut ani liczników BONUS/KOSZTY; w Mój Paragon z „✎”. W oknie wpisu dnia napis „✎ Tylko w Mój Paragon”.
+- „+ Dodaj linijkę” usunięte z edycji Mój Paragon (zostaje „+ Dodaj notatkę” i podpowiedź).
+- Dawne własne linijki przenoszone automatycznie do wpisów trasy (dzień: dziś lub koniec trasy).

@@ -1030,6 +1030,9 @@ TR.en = {
     ["Dzisiejszy dzień sprawdzą do"] = "Today can be checked until",
     ["Wszystko sprzed %s już Cię nie obejmuje."] = "Anything before %s is no longer covered.",
     ["Na kontroli drogowej nie sprawdzą dni sprzed %s."] = "A roadside check won’t look at days before %s.",
+    ["Tylko w Mój Paragon"] = "Only in My Receipt",
+    ["Nie do rozliczenia z firmą."] = "Not settled with the company.",
+    ["Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”."] = "Add entries just for yourself in the calendar: Bonus / Costs → \"Only in My Receipt\".",
 }
 
 -- ===== de =====
@@ -2059,6 +2062,9 @@ TR.de = {
     ["Dzisiejszy dzień sprawdzą do"] = "Heute prüfbar bis",
     ["Wszystko sprzed %s już Cię nie obejmuje."] = "Alles vor dem %s betrifft dich nicht mehr.",
     ["Na kontroli drogowej nie sprawdzą dni sprzed %s."] = "Bei einer Straßenkontrolle werden Tage vor dem %s nicht geprüft.",
+    ["Tylko w Mój Paragon"] = "Nur in Mein Beleg",
+    ["Nie do rozliczenia z firmą."] = "Nicht mit der Firma abgerechnet.",
+    ["Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”."] = "Einträge nur für dich fügst du im Kalender hinzu: Bonus / Kosten → „Nur in Mein Beleg“.",
 }
 
 -- ===== fr =====
@@ -3088,6 +3094,9 @@ TR.fr = {
     ["Dzisiejszy dzień sprawdzą do"] = "Aujourd’hui contrôlable jusqu’au",
     ["Wszystko sprzed %s już Cię nie obejmuje."] = "Tout ce qui précède le %s n’est plus concerné.",
     ["Na kontroli drogowej nie sprawdzą dni sprzed %s."] = "Un contrôle routier ne vérifie pas les jours avant le %s.",
+    ["Tylko w Mój Paragon"] = "Uniquement dans Mon reçu",
+    ["Nie do rozliczenia z firmą."] = "Non réglé avec l'entreprise.",
+    ["Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”."] = "Ajoute les entrées pour toi seul dans le calendrier : Bonus / Frais → « Uniquement dans Mon reçu ».",
 }
 
 -- ===== es =====
@@ -4117,6 +4126,9 @@ TR.es = {
     ["Dzisiejszy dzień sprawdzą do"] = "Hoy se puede revisar hasta",
     ["Wszystko sprzed %s już Cię nie obejmuje."] = "Todo lo anterior al %s ya no te afecta.",
     ["Na kontroli drogowej nie sprawdzą dni sprzed %s."] = "En un control en carretera no revisan días anteriores al %s.",
+    ["Tylko w Mój Paragon"] = "Solo en Mi recibo",
+    ["Nie do rozliczenia z firmą."] = "No se liquida con la empresa.",
+    ["Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”."] = "Las entradas solo para ti se añaden en el calendario: Bono / Gastos → «Solo en Mi recibo».",
 }
 
 -- ===== pt =====
@@ -5146,6 +5158,9 @@ TR.pt = {
     ["Dzisiejszy dzień sprawdzą do"] = "Hoje verificável até",
     ["Wszystko sprzed %s już Cię nie obejmuje."] = "Tudo antes de %s já não te abrange.",
     ["Na kontroli drogowej nie sprawdzą dni sprzed %s."] = "Numa fiscalização na estrada não verificam dias antes de %s.",
+    ["Tylko w Mój Paragon"] = "Só em O meu recibo",
+    ["Nie do rozliczenia z firmą."] = "Não entra no acerto com a empresa.",
+    ["Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”."] = "Entradas só para ti adicionas no calendário: Bónus / Custos → «Só em O meu recibo».",
 }
 
 -- ===== it =====
@@ -6175,6 +6190,9 @@ TR.it = {
     ["Dzisiejszy dzień sprawdzą do"] = "Oggi controllabile fino al",
     ["Wszystko sprzed %s już Cię nie obejmuje."] = "Tutto prima del %s non ti riguarda più.",
     ["Na kontroli drogowej nie sprawdzą dni sprzed %s."] = "Al controllo su strada non verificano i giorni prima del %s.",
+    ["Tylko w Mój Paragon"] = "Solo in La mia ricevuta",
+    ["Nie do rozliczenia z firmą."] = "Non conteggiato con l'azienda.",
+    ["Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”."] = "Le voci solo per te si aggiungono nel calendario: Bonus / Costi → «Solo in La mia ricevuta».",
 }
 
 -- ===== ro =====
@@ -7204,6 +7222,9 @@ TR.ro = {
     ["Dzisiejszy dzień sprawdzą do"] = "Ziua de azi verificabilă până la",
     ["Wszystko sprzed %s już Cię nie obejmuje."] = "Tot ce e înainte de %s nu te mai privește.",
     ["Na kontroli drogowej nie sprawdzą dni sprzed %s."] = "La un control în trafic nu verifică zilele dinainte de %s.",
+    ["Tylko w Mój Paragon"] = "Doar în Bonul meu",
+    ["Nie do rozliczenia z firmą."] = "Nu se decontează cu firma.",
+    ["Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”."] = "Intrările doar pentru tine le adaugi în calendar: Bonus / Costuri → „Doar în Bonul meu”.",
 }
 
 -- ===== lt =====
@@ -8233,6 +8254,9 @@ TR.lt = {
     ["Dzisiejszy dzień sprawdzą do"] = "Šiandiena tikrinama iki",
     ["Wszystko sprzed %s już Cię nie obejmuje."] = "Viskas iki %s tavęs nebeliečia.",
     ["Na kontroli drogowej nie sprawdzą dni sprzed %s."] = "Kelių patikrinimo metu dienų iki %s netikrina.",
+    ["Tylko w Mój Paragon"] = "Tik „Mano kvitas“",
+    ["Nie do rozliczenia z firmą."] = "Neatsiskaitoma su įmone.",
+    ["Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”."] = "Įrašus tik sau pridėsi kalendoriuje: Premija / Išlaidos → „Tik „Mano kvitas““.",
 }
 
 -- ===== lv =====
@@ -9262,6 +9286,9 @@ TR.lv = {
     ["Dzisiejszy dzień sprawdzą do"] = "Šodiena pārbaudāma līdz",
     ["Wszystko sprzed %s już Cię nie obejmuje."] = "Viss pirms %s uz tevi vairs neattiecas.",
     ["Na kontroli drogowej nie sprawdzą dni sprzed %s."] = "Ceļa kontrolē dienas pirms %s nepārbauda.",
+    ["Tylko w Mój Paragon"] = "Tikai „Mana kvīts“",
+    ["Nie do rozliczenia z firmą."] = "Netiek norēķināts ar uzņēmumu.",
+    ["Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”."] = "Ierakstus tikai sev pievieno kalendārā: Bonuss / Izmaksas → “Tikai „Mana kvīts“”.",
 }
 
 -- ===== sr =====
@@ -10291,6 +10318,9 @@ TR.sr = {
     ["Dzisiejszy dzień sprawdzą do"] = "Današnji dan proveravaju do",
     ["Wszystko sprzed %s już Cię nie obejmuje."] = "Sve pre %s te više ne obuhvata.",
     ["Na kontroli drogowej nie sprawdzą dni sprzed %s."] = "Na kontroli na putu ne proveravaju dane pre %s.",
+    ["Tylko w Mój Paragon"] = "Samo u Mom računu",
+    ["Nie do rozliczenia z firmą."] = "Ne obračunava se sa firmom.",
+    ["Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”."] = "Unose samo za sebe dodaješ u kalendaru: Bonus / Troškovi → „Samo u Mom računu”.",
 }
 
 -- ===== tr =====
@@ -11320,6 +11350,9 @@ TR.tr = {
     ["Dzisiejszy dzień sprawdzą do"] = "Bugün şu tarihe kadar kontrol edilir",
     ["Wszystko sprzed %s już Cię nie obejmuje."] = "%s öncesi artık seni kapsamaz.",
     ["Na kontroli drogowej nie sprawdzą dni sprzed %s."] = "Yol kontrolünde %s öncesi günlere bakılmaz.",
+    ["Tylko w Mój Paragon"] = "Yalnızca Fişim",
+    ["Nie do rozliczenia z firmą."] = "Firmayla hesaplaşmaya girmez.",
+    ["Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”."] = "Sadece kendin için kayıtları takvimde eklersin: Bonus / Masraflar → „Yalnızca Fişim”.",
 }
 
 -- ===== uk =====
@@ -12349,6 +12382,9 @@ TR.uk = {
     ["Dzisiejszy dzień sprawdzą do"] = "Сьогоднішній день перевірять до",
     ["Wszystko sprzed %s już Cię nie obejmuje."] = "Усе до %s тебе вже не стосується.",
     ["Na kontroli drogowej nie sprawdzą dni sprzed %s."] = "На дорожній перевірці не перевірять дні до %s.",
+    ["Tylko w Mój Paragon"] = "Лише в Мій чек",
+    ["Nie do rozliczenia z firmą."] = "Не для розрахунку з фірмою.",
+    ["Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”."] = "Записи лише для себе додаєш у календарі: Бонус / Витрати → «Лише в Мій чек».",
 }
 
 -- ===== ru =====
@@ -13378,4 +13414,7 @@ TR.ru = {
     ["Dzisiejszy dzień sprawdzą do"] = "Сегодняшний день проверят до",
     ["Wszystko sprzed %s już Cię nie obejmuje."] = "Всё до %s тебя уже не касается.",
     ["Na kontroli drogowej nie sprawdzą dni sprzed %s."] = "На дорожной проверке не проверят дни до %s.",
+    ["Tylko w Mój Paragon"] = "Только в Мой чек",
+    ["Nie do rozliczenia z firmą."] = "Не для расчёта с фирмой.",
+    ["Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”."] = "Записи только для себя добавляешь в календаре: Бонус / Расходы → «Только в Мой чек».",
 }

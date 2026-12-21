@@ -569,7 +569,8 @@ local function money(cents)
 end
 
 -- CC: wpis w rozliczeniu = waluta główna (bez e.cur) i nie oznaczony e.off.
-function K.inSettle(e) return not e.cur or e.cur==currentCurrency().code end
+-- DG: e.myOnly – „Tylko w Mój Paragon” (nie do rozliczenia z firmą).
+function K.inSettle(e) return not e.myOnly and (not e.cur or e.cur==currentCurrency().code) end
 local function entryTotal(trip,key)
     local total = key=="bonuses" and (trip.bonus or 0) or 0
     for _,entry in ipairs(trip[key] or {}) do if K.inSettle(entry) then total=total+entry.amount end end
@@ -621,7 +622,7 @@ function K.foreignBlocks(trip,mine)
         local b={code=code,bonuses=0,plus=0,minus=0,n=0}
         for key,field in pairs({bonuses="bonuses",extrasPlus="plus",extrasMinus="minus"}) do
             for _,e in ipairs(trip[key] or {}) do
-                if e.cur==code then b[field]=b[field]+e.amount b.n=b.n+1 end
+                if e.cur==code and not e.myOnly then b[field]=b[field]+e.amount b.n=b.n+1 end
             end
         end
         b.total=b.bonuses+b.plus-b.minus
@@ -1124,9 +1125,11 @@ local function drawDashboard(top)
         label("X"..count,321,rowY,12,white,true)
     end
     local trip = activeTrip or {}
-    counter("BONUS","★",y+53,#(trip.bonuses or {}),lime)
-    counter("KOSZTY","±",y+31,#(trip.extrasPlus or {})+#(trip.extrasMinus or {})+#(trip.costsOwn or {}),credit)
-    counter("ZALICZKI","−",y+9,#(trip.advances or {}),white)
+    -- DG: bez wpisów „Tylko w Mój Paragon”.
+    local function n(key) local c=0 for _,e in ipairs(trip[key] or {}) do if not e.myOnly then c=c+1 end end return c end
+    counter("BONUS","★",y+53,n("bonuses"),lime)
+    counter("KOSZTY","±",y+31,n("extrasPlus")+n("extrasMinus")+n("costsOwn"),credit)
+    counter("ZALICZKI","−",y+9,n("advances"),white)
     return top
   end
   top=topPart(top)
@@ -1967,7 +1970,7 @@ end
 
 local function openEntryForm()
     entryDraft.amount,entryDraft.note = "",""
-    entryDraft.cur,entryDraft.inSettle,entryDraft.optsDone=nil,nil,nil
+    entryDraft.cur,entryDraft.inSettle,entryDraft.optsDone,entryDraft.myOnly=nil,nil,nil,nil
     flow,flowError = "entryForm",nil
 end
 
@@ -2140,6 +2143,7 @@ local function saveEntry()
     local entry = {date=entryDraft.selected,amount=amount,note=entryDraft.note}
     if entryDraft.optsDone then
         if entryDraft.cur and entryDraft.cur~=currentCurrency().code then entry.cur=entryDraft.cur end
+        if entryDraft.myOnly and not K.isEmployer() then entry.myOnly=true end
     end
     activeTrip[entryDraft.kind.key][#activeTrip[entryDraft.kind.key]+1]=entry
     if historicalDraft() then flow,flowError="entryCalendar",nil return end
@@ -2177,6 +2181,14 @@ function K.drawEntryOpts(x,top,w)
     end
     if cur~=currentCurrency().code then
         fitLabel(TF("Kwoty w %s liczone osobno – bez przeliczania.",cur),x+12,top-246,12,orange,true,w-24)
+    end
+    if not K.isEmployer() then
+        -- DG: wpis tylko dla siebie – liczy się wyłącznie w Mój Paragon.
+        local on=entryDraft.myOnly
+        button(x+10,top-322,w-20,52,"",on and blue or card,function() entryDraft.myOnly=not on or nil end)
+        K.checkCircle(x+32,top-296,on)
+        fitLabel("✎ "..T("Tylko w Mój Paragon"),x+52,top-292,15,white,true,w-72)
+        fitLabel("Nie do rozliczenia z firmą.",x+52,top-312,11,on and white or muted,true,w-72)
     end
     button(x+10,top-481,76,42,"Wróć",card,function() flow,flowError="entryForm",nil end)
     button(x+96,top-481,w-106,42,kind.save,blue,function()
@@ -2284,6 +2296,10 @@ local function drawEntryList(x,top,w)
     local shown=K.paySign(entryDraft.kind)<0 and -entry.amount or entry.amount
     local aw=label(K.curMoney(shown,entry.cur),x+22,top-113,23,entryDraft.kind==K.costOwn and white or lime,true)
     label(entryDraft.kind.note,x+22,top-142,12,muted,true)
+    if entry.myOnly then
+        local ax=x+34+(aw or 120)
+        fitLabel("✎ "..T("Tylko w Mój Paragon"),ax,top-106,11,K.gold,true,x+w-14-ax)
+    end
     style.font("HelveticaNeue")
     style.fontSize(13)
     style.fill(table.unpack(white))
@@ -5129,10 +5145,11 @@ function K.mineCopy(trip)
         if trip[key] then
             local l={}
             for i,e in ipairs(trip[key]) do
-                if e.off then
+                if e.off or e.myOnly then
                     local ce={}
                     for a,b in pairs(e) do ce[a]=b end
                     ce.off=nil
+                    if ce.myOnly then ce.myOnly,ce.mark=nil,true end
                     l[i]=ce
                 else l[i]=e end
             end
@@ -5149,6 +5166,16 @@ function K.myData(trip)
     trip.my=trip.my or {}
     trip.my.hide=trip.my.hide or {}
     trip.my.lines=trip.my.lines or {}
+    -- DG: dawne „własne linijki” → zwykłe wpisy oznaczone „Tylko w Mój Paragon”.
+    if #trip.my.lines>0 then
+        local d=math.max(trip.start,math.min(trip.finish or todayNoon(),todayNoon()))
+        for _,l in ipairs(trip.my.lines) do
+            trip[l.key]=trip[l.key] or {}
+            table.insert(trip[l.key],{date=d,amount=l.amount,note=l.note,cur=l.cur,myOnly=true})
+        end
+        trip.my.lines={}
+        if persistTrips then persistTrips() end
+    end
     return trip.my
 end
 function K.myCopy(trip)
@@ -5220,7 +5247,7 @@ end
 -- Każda pozycja osobno z opisem (lub datą); opt.agg – zbiorczo per rodzaj (mało miejsca).
 function K.entryName(prefix,e)
     -- DC: własna linijka Mój Paragonu oznaczona „✎” (odróżnia od wpisów z kalendarza).
-    local mark=e.my and "✎ " or ""
+    local mark=(e.my or e.mark) and "✎ " or ""
     if (e.note or "")~="" then return mark..T(prefix)..": "..e.note end
     return mark..T(prefix).." ("..os.date("%d.%m",e.date)..")"
 end
@@ -5245,7 +5272,7 @@ function K.receiptModel(c,asOf,opt)
     local function list(key,code)
         local out={}
         for _,e in ipairs(c[key] or {}) do
-            if (code==main and K.inSettle(e)) or (code~=main and e.cur==code) then out[#out+1]=e end
+            if (code==main and K.inSettle(e)) or (code~=main and e.cur==code and not e.myOnly) then out[#out+1]=e end
         end
         table.sort(out,function(p,q) return (p.date or 0)<(q.date or 0) end)
         return out
@@ -5341,7 +5368,6 @@ end
 function K.drawMyEdit(x,top,w)
     local d=K.myEd
     if not d then flow=nil return end
-    if d.line then K.drawMyLine(x,top,w) return end
     if d.noteEdit then
         label("Notatka",x+12,top-38,17,white,true)
         fitLabel("Np. przejechane 239 km",x+12,top-60,12,muted,true,w-24)
@@ -5413,22 +5439,11 @@ function K.drawMyEdit(x,top,w)
         fitLabel(isBase and T(it[2])..(part and " ½" or "").." ›" or it[2],bx+36,by+12,14,on and white or muted,true,half-44)
     end
     local y=top-108-math.ceil(#items/2)*44
-    label("Własne linijki",x+12,y+14,12,muted,true)
-    for i=1,math.min(#d.lines,3) do
-        local l=d.lines[i]
-        local ly=y-i*40
-        local sign=l.key=="extrasMinus" and "−" or "+"
-        fitLabel(sign.." "..(l.note~="" and l.note or T("Własna linijka")).." · "..K.curMoney(l.amount,l.cur),x+14,ly+12,13,white,true,w-90)
-        button(x+w-62,ly,52,34,"✕",routeRed,function() table.remove(d.lines,i) end)
-    end
-    local ny=y-math.min(#d.lines,3)*40-44
-    if #d.lines<3 then
-        button(x+10,y-math.max(1,#d.lines+1)*40-4,w-20,38,"+ Dodaj linijkę",green,function()
-            d.line={step="form",note="",raw="",cur=currentCurrency().code}
-        end)
-        ny=ny-46
-    end
-    -- CV: notatka pod „Dodaj linijkę”.
+    -- DG: „Dodaj linijkę” zastąpione przełącznikiem „Tylko w Mój Paragon” przy bonusie / kosztach w kalendarzu.
+    local hl=K.wrapText("✎ "..T("Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”."),w-24,12,3)
+    for i,l in ipairs(hl) do label(l,x+12,y+4-(i-1)*16,12,muted,true) end
+    local ny=y-#hl*16-40
+    -- CV: notatka.
     ny=math.max(ny,top-434)
     local function openNote() d.noteEdit=true keyboard.show() keyboard.text=d.note end
     if d.note=="" then
@@ -5442,71 +5457,12 @@ function K.drawMyEdit(x,top,w)
     button(x+10,top-481,76,42,"Anuluj",card,function() flow,K.myEd=nil,nil end)
     button(x+96,top-481,w-106,42,"Zapisz",blue,function()
         local my=K.myData(d.trip or activeTrip)
-        my.hide,my.lines=d.hide,d.lines
+        my.hide=d.hide
         my.note=d.note~="" and d.note or nil
         persistTrips()
         flow,K.myEd=nil,nil
     end)
 end
--- Własna linijka (CK): opis → kwota i waluta → „Czyje to pieniądze?” (jak w „Dodatkowe koszty”).
-function K.drawMyLine(x,top,w)
-    local d=K.myEd
-    local l=d.line
-    if l.step=="kind" then
-        label("Dodatkowe koszty",x+12,top-42,20,white,true)
-        fitLabel(((l.note~="" and l.note) or T("Własna linijka")).." · "..K.curMoney(parseRate(l.raw) or 0,l.cur~=currentCurrency().code and l.cur or nil),x+12,top-76,14,lime,true,w-24)
-        label("Czyje to pieniądze?",x+12,top-110,14,white,true)
-        local y=top-130
-        for _,kind in ipairs({costPlus,costMinus}) do
-            box(x+10,y-62,w-20,62,card,10)
-            box(x+10,y-62,8,62,kind.stripe,4)
-            fitLabel(kind.add,x+28,y-28,16,white,true,w-50)
-            fitLabel(kind.sub,x+28,y-50,12,muted,true,w-50)
-            local key=kind.key
-            target(x+10,y-62,w-20,62,function()
-                d.lines[#d.lines+1]={key=key,note=l.note,amount=parseRate(l.raw),cur=l.cur~=currentCurrency().code and l.cur or nil}
-                d.line,flowError=nil,nil
-            end)
-            y=y-70
-        end
-        centeredButton(x+10,y-50,w-20,"Wróć",card,function() l.step="form" end)
-        return
-    end
-    if l.step=="note" then
-        label("Opis",x+12,top-38,17,white,true)
-        K.textArea(x+10,top-150,w-20,92,keyboard.text,"Opis, np. Internet")
-        button(x+10,top-201,85,41,"Anuluj",card,function() keyboard.hide() l.step="form" end)
-        button(x+105,top-201,w-115,41,"Zapisz opis",blue,function()
-            l.note=(keyboard.text or ""):match("^%s*(.-)%s*$")
-            keyboard.hide()
-            l.step="form"
-        end)
-        return
-    end
-    label("Własna linijka",x+12,top-37,20,white,true)
-    button(x+10,top-90,w-20,40,l.note=="" and T("Opis, np. Internet") or l.note,card,function()
-        l.step="note"
-        keyboard.show()
-        keyboard.text=l.note
-    end)
-    K.amountField(x+10,top-140,w-20,42,l.raw,l.raw=="" and T("Wpisz kwotę") or K.curMoney(parseRate(l.raw) or 0,l.cur),true,
-        function() l.raw="" end)
-    local codes={currentCurrency().code}
-    for _,c in ipairs(K.myCodes()) do codes[#codes+1]=c end
-    local bw=(w-20-(#codes-1)*8)/#codes
-    for i,c in ipairs(codes) do
-        button(x+10+(i-1)*(bw+8),top-186,bw,38,c,l.cur==c and blue or card,function() l.cur=c end)
-    end
-    drawAmountKeys(x,top-20,w,l.raw,function(v) l.raw,flowError=v,nil end)
-    if flowError then fitLabel(flowError,x+10,top-432,10,orange,true,w-20) end
-    button(x+10,top-481,76,42,"Wróć",card,function() d.line,flowError=nil,nil end)
-    button(x+96,top-481,w-106,42,"Dalej",blue,function()
-        local a=parseRate(l.raw)
-        if not a or a==0 then flowError="Wpisz kwotę większą od zera." return end
-        l.step,flowError="kind",nil
-    end)
-end
-
 -- CI: pole pod kreską przewijane w lewo/prawo: kalendarz · Zarobione · Mój Paragon (bez pracodawcy).
 function K.dashPages()
     local p={"cal"}
@@ -9155,6 +9111,8 @@ function K.drawDriverCards(x,top,w)
             if text=="" then return end
             local c=K.addCard(text)
             s.cards[c.id]=true
+            -- DF: nowa karta – od razu „Ważna do” (jak przegląd przy nowym aucie; „Bez daty” pomija).
+            K.cardDateFor(c,function() flow="drvCards" end)
         end)
     end)
     centeredButton(x+10,K.flowBottom+12,w-20,"Gotowe",blue,function() s.done() end)

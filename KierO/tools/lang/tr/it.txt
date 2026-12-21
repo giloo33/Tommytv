@@ -1023,3 +1023,6 @@
 1023|Oggi controllabile fino al
 1024|Tutto prima del %s non ti riguarda più.
 1025|Al controllo su strada non verificano i giorni prima del %s.
+1026|Solo in La mia ricevuta
+1027|Non conteggiato con l'azienda.
+1028|Le voci solo per te si aggiungono nel calendario: Bonus / Costi → «Solo in La mia ricevuta».

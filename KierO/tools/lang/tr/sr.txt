@@ -1023,3 +1023,6 @@
 1023|Današnji dan proveravaju do
 1024|Sve pre %s te više ne obuhvata.
 1025|Na kontroli na putu ne proveravaju dane pre %s.
+1026|Samo u Mom računu
+1027|Ne obračunava se sa firmom.
+1028|Unose samo za sebe dodaješ u kalendaru: Bonus / Troškovi → „Samo u Mom računu”.

@@ -1023,3 +1023,6 @@
 1023|Today can be checked until
 1024|Anything before %s is no longer covered.
 1025|A roadside check won’t look at days before %s.
+1026|Only in My Receipt
+1027|Not settled with the company.
+1028|Add entries just for yourself in the calendar: Bonus / Costs → "Only in My Receipt".

@@ -1023,3 +1023,6 @@
 1023|Ziua de azi verificabilă până la
 1024|Tot ce e înainte de %s nu te mai privește.
 1025|La un control în trafic nu verifică zilele dinainte de %s.
+1026|Doar în Bonul meu
+1027|Nu se decontează cu firma.
+1028|Intrările doar pentru tine le adaugi în calendar: Bonus / Costuri → „Doar în Bonul meu”.

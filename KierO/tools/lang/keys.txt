@@ -1023,3 +1023,6 @@
 1023|Dzisiejszy dzień sprawdzą do
 1024|Wszystko sprzed %s już Cię nie obejmuje.
 1025|Na kontroli drogowej nie sprawdzą dni sprzed %s.
+1026|Tylko w Mój Paragon
+1027|Nie do rozliczenia z firmą.
+1028|Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”.

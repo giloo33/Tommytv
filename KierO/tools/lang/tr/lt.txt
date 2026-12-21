@@ -1023,3 +1023,6 @@
 1023|Šiandiena tikrinama iki
 1024|Viskas iki %s tavęs nebeliečia.
 1025|Kelių patikrinimo metu dienų iki %s netikrina.
+1026|Tik „Mano kvitas“
+1027|Neatsiskaitoma su įmone.
+1028|Įrašus tik sau pridėsi kalendoriuje: Premija / Išlaidos → „Tik „Mano kvitas““.

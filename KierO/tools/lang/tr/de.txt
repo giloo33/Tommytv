@@ -1023,3 +1023,6 @@
 1023|Heute prüfbar bis
 1024|Alles vor dem %s betrifft dich nicht mehr.
 1025|Bei einer Straßenkontrolle werden Tage vor dem %s nicht geprüft.
+1026|Nur in Mein Beleg
+1027|Nicht mit der Firma abgerechnet.
+1028|Einträge nur für dich fügst du im Kalender hinzu: Bonus / Kosten → „Nur in Mein Beleg“.
