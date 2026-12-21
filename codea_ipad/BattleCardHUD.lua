@@ -1,5 +1,6 @@
--- BattleCardHUD.lua | 2026-12-15
+-- BattleCardHUD.lua | 2026-12-21
 -- Hooligan Numer Jeden by Tomasz Ortyl
+-- CODEA FIX | pasek klasy na kartach: rectMode(CORNER) przed paskiem (nowa Codea po textMode(CENTER) rysowala go od srodka -> przesuniety w lewo i w dol)
 -- PIE FIX 2 | tort odliczania rysowany liniami (pierscienie lukow); bez mesh() i setContext, ktore w Codea nie dzialaly
 -- V47 | bez litery R przy FREE +3; bez starego komunikatu BUILD; napis efektu z biala obwodka
 -- V45 | tort odliczania 20% mniejszy (kolko 86) i polprzezroczysty (tort 170, tlo 120, obwodka 140)
@@ -3456,6 +3457,7 @@ function BattleCardHUD:drawProceduralHeroBackground(bandColor)
     
 
     -- Pasek klasy. Celowo BEZ gwiazdki.
+    rectMode(CORNER)  -- CODEA FIX: nowa Codea po textMode(CENTER) rysowala rect od srodka
     fill(bandColor)
     rect(0, cardH-bandH, cardW, bandH)
 
@@ -5052,6 +5054,7 @@ function BattleCardHUD:drawTacticalProceduralBackground()
 
     -- Górny pasek Tactical: czarny i celowo pusty.
     fill(0,0,0,255)
+    rectMode(CORNER)  -- CODEA FIX: jw.
     rect(0,h-bandH,w,bandH)
 
     popStyle()
@@ -5176,6 +5179,7 @@ function BattleCardHUD:drawFreeProceduralBackground()
 
     -- Blekitny pasek FREE.
     fill(72,180,229,255)
+    rectMode(CORNER)  -- CODEA FIX: jw.
     rect(0,h-bandH,w,bandH)
     stroke(0,0,0,90)
     strokeWidth(2)
@@ -5290,6 +5294,7 @@ function BattleCardHUD:drawArenaRareBackground(isBlue)
     else
         fill(255,205,0,255)
     end
+    rectMode(CORNER)  -- CODEA FIX: jw.
     rect(0,h-bandH,w,bandH)
     stroke(0,0,0,255)
     strokeWidth(3)
@@ -5865,6 +5870,7 @@ function BattleCardHUD:drawBuildProceduralBackground(def)
     elseif cls=="TANK" then stripe=color(1,88,0,255)
     elseif cls=="BLEED" then stripe=color(255,0,12,255)
     elseif cls=="SUPPORT" then stripe=color(99,13,79,255) end
+    rectMode(CORNER)  -- CODEA FIX: jw.
     fill(stripe)
     rect(0,h-bandH,w,bandH)
 
