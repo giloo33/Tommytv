@@ -1,14 +1,14 @@
--- PCInput.lua | 2026-12-21
+-- PCInput.lua | 2026-12-22
 -- Hooligan Numer Jeden by Tomasz Ortyl
--- PC V2 | sterowanie na komputerze (tylko wersja PC / Steam):
---   mysz: LPM = palec, PPM = podglad karty / anuluj przeciaganie, najechanie unosi karte, kolko = strzalki list
---   walka: 1-7 karty z reki, Q/W/E taktyka, Spacja/ESC pauza, D talia, wymiana kart 1-7 + Enter
---   poza walka: Spacja/Enter = DALEJ, ESC = POMIN / WROC
---   OPCJE: pelny ekran, numery klawiszy na kartach
+-- PC V3 | sterowanie na komputerze (tylko wersja PC / Steam):
+--   mysz: LPM = palec, PPM = podglad karty / anuluj przeciaganie / opis karty w KARTACH, najechanie unosi karte, kolko = strzalki list
+--   klawisze (zmiana w OPCJE > KLAWISZE): karty 1-7, taktyka Q/W/E, pauza Spacja, talia D, dalej Spacja
+--   stale: ESC = pauza / POMIN / WROC, Enter = DALEJ / OK, F11 / Alt+Enter = pelny ekran
+--   menu glowne: mniejsze przyciski + WYJSCIE; usuniete numerki na kartach
 
 PCInput = {
     HOVER_LIFT = 34,
-    keyHints = true,
+    binds = {},
     labels = {},      -- napisy przyciskow z poprzedniej klatki
     labelsNow = {},
 }
@@ -17,15 +17,48 @@ local PI = PCInput
 
 local NEXT_LABELS = {DALEJ = true, NEXT = true, CONTINUE = true}
 local BACK_LABELS = {POMIN = true, SKIP = true, WROC = true, BACK = true, POWROT = true}
-local TACTIC_KEYS = {q = 1, w = 2, e = 3}
-local TACTIC_NAMES = {"Q", "W", "E"}
+
+-- akcje do zmiany w OPCJE > KLAWISZE (grupa: battle / menu - w obrebie grupy klawisze sie nie powtarzaja)
+local ACTIONS = {
+    {id = "card1", pl = "KARTA 1", en = "CARD 1", def = "1", g = "battle"},
+    {id = "card2", pl = "KARTA 2", en = "CARD 2", def = "2", g = "battle"},
+    {id = "card3", pl = "KARTA 3", en = "CARD 3", def = "3", g = "battle"},
+    {id = "card4", pl = "KARTA 4", en = "CARD 4", def = "4", g = "battle"},
+    {id = "card5", pl = "KARTA 5", en = "CARD 5", def = "5", g = "battle"},
+    {id = "card6", pl = "KARTA 6", en = "CARD 6", def = "6", g = "battle"},
+    {id = "card7", pl = "KARTA 7", en = "CARD 7", def = "7", g = "battle"},
+    {id = "tac1", pl = "TAKTYKA 1", en = "TACTIC 1", def = "q", g = "battle"},
+    {id = "tac2", pl = "TAKTYKA 2", en = "TACTIC 2", def = "w", g = "battle"},
+    {id = "tac3", pl = "TAKTYKA 3", en = "TACTIC 3", def = "e", g = "battle"},
+    {id = "pause", pl = "PAUZA", en = "PAUSE", def = "space", g = "battle"},
+    {id = "deck", pl = "TALIA", en = "DECK", def = "d", g = "battle"},
+    {id = "next", pl = "DALEJ", en = "NEXT", def = "space", g = "menu"},
+}
+PCInput.ACTIONS = ACTIONS
+local RESERVED = {escape = true, ["return"] = true, kpenter = true, f11 = true}
 
 ------------------------------------------------
 -- USTAWIENIA (zapis lokalny)
 ------------------------------------------------
+function PI:defaultBinds()
+    self.binds = {}
+    for _, a in ipairs(ACTIONS) do self.binds[a.id] = a.def end
+end
+
+function PI:saveBinds()
+    local parts = {}
+    for _, a in ipairs(ACTIONS) do parts[#parts + 1] = a.id .. "=" .. (self.binds[a.id] or a.def) end
+    if saveLocalData then saveLocalData("pc_keys", table.concat(parts, ";")) end
+end
+
 function PI:loadSettings()
-    local h = readLocalData and readLocalData("pc_key_hints", "1")
-    self.keyHints = (h ~= "0")
+    self:defaultBinds()
+    local saved = readLocalData and readLocalData("pc_keys", nil)
+    if type(saved) == "string" then
+        for id, k in saved:gmatch("([%w_]+)=([^;]+)") do
+            if self.binds[id] then self.binds[id] = k end
+        end
+    end
     local fs = readLocalData and readLocalData("pc_fullscreen", "1")
     if fs == "0" and love and love.window and love.window.getFullscreen() then
         love.window.setFullscreen(false, "desktop")
@@ -92,6 +125,14 @@ local function blocked()
     if startupLoader then return true end
     if isScreenPixelTransitionActive and isScreenPixelTransitionActive() then return true end
     return false
+end
+
+-- klawisz -> akcja (w danej grupie)
+function PI:actionFor(key, group)
+    for _, a in ipairs(ACTIONS) do
+        if a.g == group and self.binds[a.id] == key then return a.id end
+    end
+    return nil
 end
 
 local function inBattleHand()
@@ -196,6 +237,10 @@ function PI:rightDown()
         end
         return
     end
+    if gameState == "card_browser" and cardBrowserScreen then
+        self:browserInfo(cardBrowserScreen)
+        return
+    end
     if not inBattleHand() then return end
     local h = hud()
     if h.discardModalActive then return end
@@ -208,6 +253,41 @@ function PI:rightDown()
     elseif h.preview then
         h.preview.phase = "returning"
     end
+end
+
+------------------------------------------------
+-- KARTY (przeglad): PPM = opis karty (zamiast przytrzymania LPM)
+------------------------------------------------
+local BROWSER_POPUPS = {"heroInfoPopup", "freeInfoPopup", "buildInfoPopup", "tacticalInfoPopup", "lockedHeroInfoPopup"}
+
+local function browserPopup(scr)
+    for _, k in ipairs(BROWSER_POPUPS) do
+        local p = scr[k]
+        if p and p:isVisible() then return p end
+    end
+    return nil
+end
+
+function PI:browserInfo(scr)
+    local open = browserPopup(scr)
+    if open then open:close(); return end
+    local gx, gy = self:mouseGame()
+    if not gx then return end
+    local card
+    if scr.category == "hero" then
+        card = scr.getVisibleHeroCardAt and scr:getVisibleHeroCardAt(gx, gy)
+    else
+        card = scr.getVisibleCollectionCardAt and scr:getVisibleCollectionCardAt(gx, gy)
+    end
+    if not card then return end
+    scr.holdCandidate = card
+    scr.holdStartTime = -1e9
+    scr.holdTriggered = false
+    self.allowHold = true
+    scr:updateHeroHold()
+    self.allowHold = false
+    scr.holdCandidate = nil
+    scr.holdTriggered = false
 end
 
 function PI:rightUp()
@@ -271,8 +351,15 @@ local function backFallback()
 end
 
 function PI:key(key)
+    -- OPCJE > KLAWISZE: czekamy na nowy klawisz
+    if self.capture then
+        if key ~= "escape" and not RESERVED[key] then self:assign(self.capture, key) end
+        self.capture = nil
+        return
+    end
     if blocked() then return end
-    local isNext = (key == "space" or key == "return" or key == "kpenter")
+    local isEnter = (key == "return" or key == "kpenter")
+    local isNext = isEnter or self.binds.next == key
     local isEsc = (key == "escape")
 
     -- SAMOUCZEK
@@ -289,39 +376,53 @@ function PI:key(key)
     end
 
     if gameState == "battle" and not stageClearScreen and not defeatScreen and not newCardUnlockScreen then
+        local act = self:actionFor(key, "battle")
         -- talia / pauza
         if runDeckScreen then
-            if isEsc or isNext or key == "d" then
+            if isEsc or isEnter or act == "deck" or act == "pause" then
                 if not tapLabel(BACK_LABELS) then runDeckScreen = nil end
             end
             return
         end
         if runPauseMenu and runPauseMenu:isActive() then
-            if isEsc or key == "space" then runPauseMenu:close() end
+            if isEsc or act == "pause" then runPauseMenu:close() end
             return
         end
         local h = hud()
         if h and h.discardModalActive then
-            local n = tonumber(key)
-            if n and n >= 1 and n <= 7 then self:discardPick(n)
-            elseif isNext then h:beginDiscardConfirmation() end
+            local n = act and tonumber(act:match("^card(%d)$"))
+            if n then self:discardPick(n)
+            elseif isEnter then h:beginDiscardConfirmation() end
             return
         end
-        if isEsc or key == "space" then
+        if isEsc or act == "pause" then
             if openRunPauseMenu and openRunPauseMenu() and gameAudioMenuClick then gameAudioMenuClick() end
             return
         end
-        if key == "d" then
+        if act == "deck" then
             if RunDeckScreen and buildRunDeckPreviewData then
                 runDeckScreen = RunDeckScreen(function() runDeckScreen = nil end, buildRunDeckPreviewData())
             end
             return
         end
-        if inBattleHand() then
-            local n = tonumber(key)
-            if n and n >= 1 and n <= 7 then self:playHand(n); return end
-            if TACTIC_KEYS[key] then self:playTactic(TACTIC_KEYS[key]); return end
+        if inBattleHand() and act then
+            local n = tonumber(act:match("^card(%d)$") or "")
+            if n then self:playHand(n); return end
+            local t = tonumber(act:match("^tac(%d)$") or "")
+            if t then self:playTactic(t); return end
         end
+        return
+    end
+
+    -- KARTY: ESC zamyka opis karty
+    if gameState == "card_browser" and cardBrowserScreen and isEsc then
+        local p = browserPopup(cardBrowserScreen)
+        if p then p:close(); return end
+    end
+
+    -- MENU: ekran klawiszy
+    if gameState == "main_menu" and mainMenu and mainMenu.screen == "pc_keys" then
+        if isEsc then mainMenu.screen = "options" end
         return
     end
 
@@ -363,68 +464,50 @@ function PI:frame(dt)
 end
 
 ------------------------------------------------
--- NUMERY KLAWISZY NA KARTACH
+-- NAZWY KLAWISZY
 ------------------------------------------------
-local function badge(label, x, y, a)
-    pushMatrix()
-    translate(x, y)
-    rotate(a or 0)
-    rectMode(CENTER)
-    noStroke()
-    fill(0, 0, 0, 215)
-    rect(0, 0, 56, 56)
-    fill(255, 255, 255, 255)
-    font("VCROSDMono")
-    fontSize(44)
-    textMode(CENTER)
-    text(label, 0, 2)
-    popMatrix()
+local KEY_NAMES_PL = {space = "SPACJA", tab = "TAB", backspace = "BACKSPACE", lshift = "L.SHIFT", rshift = "P.SHIFT",
+    lctrl = "L.CTRL", rctrl = "P.CTRL", lalt = "L.ALT", ralt = "P.ALT", up = "STRZALKA G", down = "STRZALKA D",
+    left = "STRZALKA L", right = "STRZALKA P", capslock = "CAPS LOCK", delete = "DELETE", insert = "INSERT",
+    home = "HOME", ["end"] = "END", pageup = "PAGE UP", pagedown = "PAGE DOWN"}
+local KEY_NAMES_EN = {space = "SPACE", lshift = "L.SHIFT", rshift = "R.SHIFT", lctrl = "L.CTRL", rctrl = "R.CTRL",
+    lalt = "L.ALT", ralt = "R.ALT", up = "ARROW UP", down = "ARROW DOWN", left = "ARROW LEFT", right = "ARROW RIGHT",
+    capslock = "CAPS LOCK", pageup = "PAGE UP", pagedown = "PAGE DOWN"}
+
+function PI:keyName(k)
+    if not k then return "-" end
+    local en = Localization and Localization.currentLanguage == "EN"
+    local n = (en and KEY_NAMES_EN[k]) or KEY_NAMES_PL[k]
+    if n then return n end
+    if k:match("^kp") then return "NUM " .. k:sub(3):upper() end
+    return k:upper()
 end
 
-function PI:drawHints()
-    if not self.keyHints then return end
-    local h = hud()
-    if not h or gameState ~= "battle" or not inBattleHand() or not h.deckManager then return end
-    -- podglad karty: numerki nie zaslaniaja powiekszonej karty
-    if h.preview and h.preview.phase ~= "returning" then return end
-    pushStyle()
-    local W, H = h.CARD_W or 260, h.CARD_H or 372
-    for i = 1, math.min(7, h:getHandSize() or 0) do
-        local dragging = (h.dragActive and h.dragSlot == i)
-        if h.deckManager:getHandCard(i) and not dragging then
-            local x, y, a = h:getCardVisualPose(i)
-            if x then
-                local r = math.rad(a or 0)
-                local ox, oy = -W * 0.5 + 30, H * 0.5 + 34
-                badge(tostring(i), x + ox * math.cos(r) - oy * math.sin(r),
-                    y + ox * math.sin(r) + oy * math.cos(r), a)
-            end
-        end
+-- nowy klawisz dla akcji; jesli zajety w tej samej grupie - zamiana
+function PI:assign(id, key)
+    local group
+    for _, a in ipairs(ACTIONS) do if a.id == id then group = a.g end end
+    local old = self.binds[id]
+    for _, a in ipairs(ACTIONS) do
+        if a.id ~= id and a.g == group and self.binds[a.id] == key then self.binds[a.id] = old end
     end
-    for i, slot in ipairs(h.tacticalSlots or {}) do
-        if i <= 3 and slot and not slot.used and slot.id and not slot.dragX then
-            local cx, cy, ang, sc = h:getTacticalVisualTransform(slot, i)
-            if cx then
-                sc = sc or ((h.tacticalCardW or 198.2) / W)
-                badge(TACTIC_NAMES[i], cx - W * sc * 0.5 + 6, cy - H * sc * 0.5 - 30, 0)
-            end
-        end
-    end
-    popStyle()
+    self.binds[id] = key
+    self:saveBinds()
+    if gameAudioMenuClick then gameAudioMenuClick() end
 end
 
 ------------------------------------------------
--- OPCJE: dwa przelaczniki PC
+-- OPCJE: PELNY EKRAN + KLAWISZE
 ------------------------------------------------
+local function inside(b, x, y)
+    return math.abs(x - b.x) <= b.w * 0.5 and math.abs(y - b.y) <= b.h * 0.5
+end
+
 function PI:optionButtons()
     if not self.fsButton then
         self.fsButton = {x = GAME_W * 0.82, y = GAME_H * 0.55, w = 640, h = 100}
-        self.hintButton = {x = GAME_W * 0.82, y = GAME_H * 0.40, w = 640, h = 100}
+        self.keysButton = {x = GAME_W * 0.82, y = GAME_H * 0.40, w = 640, h = 100}
     end
-end
-
-local function inside(b, x, y)
-    return math.abs(x - b.x) <= b.w * 0.5 and math.abs(y - b.y) <= b.h * 0.5
 end
 
 function PI:drawOptions(menu)
@@ -432,13 +515,11 @@ function PI:drawOptions(menu)
     local en = Localization and Localization.currentLanguage == "EN"
     local fs = love.window.getFullscreen()
     local fsLabel = en and ("FULLSCREEN: " .. (fs and "ON" or "OFF")) or ("PELNY EKRAN: " .. (fs and "TAK" or "NIE"))
-    local hLabel = en and ("KEY HINTS: " .. (self.keyHints and "ON" or "OFF"))
-        or ("NUMERY KART: " .. (self.keyHints and "TAK" or "NIE"))
     menu:drawButton(self.fsButton, fsLabel, true)
-    menu:drawButton(self.hintButton, hLabel, true)
+    menu:drawButton(self.keysButton, en and "CONTROLS" or "KLAWISZE", true)
 end
 
-function PI:touchOptions(touch)
+function PI:touchOptions(menu, touch)
     if touch.state ~= BEGAN then return false end
     self:optionButtons()
     if inside(self.fsButton, touch.x, touch.y) then
@@ -446,9 +527,9 @@ function PI:touchOptions(touch)
         if gameAudioMenuClick then gameAudioMenuClick() end
         return true
     end
-    if inside(self.hintButton, touch.x, touch.y) then
-        self.keyHints = not self.keyHints
-        if saveLocalData then saveLocalData("pc_key_hints", self.keyHints and "1" or "0") end
+    if inside(self.keysButton, touch.x, touch.y) then
+        menu.screen = "pc_keys"
+        self.capture = nil
         if gameAudioMenuClick then gameAudioMenuClick() end
         return true
     end
@@ -456,6 +537,91 @@ function PI:touchOptions(touch)
 end
 
 ------------------------------------------------
+-- EKRAN KLAWISZE (OPCJE > KLAWISZE)
+------------------------------------------------
+function PI:keyRows()
+    if self.rows then return self.rows end
+    local rows = {}
+    for i, a in ipairs(ACTIONS) do
+        local col = (i <= 7) and 0 or 1
+        local r = (i <= 7) and (i - 1) or (i - 8)
+        rows[#rows + 1] = {a = a, b = {x = GAME_W * (col == 0 and 0.29 or 0.71), y = 1150 - r * 118, w = 920, h = 96}}
+    end
+    self.rows = rows
+    self.defaultsButton = {x = GAME_W * 0.35, y = 150, w = 640, h = 100}
+    self.keysBack = {x = GAME_W * 0.65, y = 150, w = 640, h = 100}
+    return rows
+end
+
+function PI:drawKeys(menu)
+    local en = Localization and Localization.currentLanguage == "EN"
+    pushStyle()
+    font(menu.fontName or "VCROSDMono"); textMode(CENTER); fill(255)
+    fontSize(80)
+    text(en and "CONTROLS" or "KLAWISZE", GAME_W * 0.5, 1310)
+    popStyle()
+    local blink = math.floor((ElapsedTime or 0) * 3) % 2 == 0
+    for _, row in ipairs(self:keyRows()) do
+        local a = row.a
+        local name = en and a.en or a.pl
+        local k = (self.capture == a.id) and (blink and "?" or " ") or self:keyName(self.binds[a.id])
+        menu:drawButton(row.b, name .. ": " .. k, self.capture == nil or self.capture == a.id)
+    end
+    pushStyle()
+    font(menu.fontName or "VCROSDMono"); textMode(CENTER); fontSize(36)
+    if self.capture then
+        fill(255, 220, 40)
+        text(en and "PRESS A KEY  (ESC = CANCEL)" or "NACISNIJ KLAWISZ  (ESC = ANULUJ)", GAME_W * 0.5, 280)
+    else
+        fill(200)
+        text(en and "CLICK AN ACTION TO CHANGE ITS KEY.  ESC = PAUSE / BACK,  ENTER = OK"
+            or "KLIKNIJ AKCJE, ABY ZMIENIC KLAWISZ.  ESC = PAUZA / WROC,  ENTER = OK", GAME_W * 0.5, 280)
+    end
+    popStyle()
+    menu:drawButton(self.defaultsButton, en and "DEFAULTS" or "DOMYSLNE", true)
+    menu:drawButton(self.keysBack, en and "BACK" or "WROC", true)
+end
+
+function PI:touchKeys(menu, touch)
+    if touch.state ~= BEGAN then return true end
+    self:keyRows()
+    if self.capture then self.capture = nil; return true end
+    for _, row in ipairs(self.rows) do
+        if inside(row.b, touch.x, touch.y) then
+            self.capture = row.a.id
+            if gameAudioMenuClick then gameAudioMenuClick() end
+            return true
+        end
+    end
+    if inside(self.defaultsButton, touch.x, touch.y) then
+        self:defaultBinds(); self:saveBinds()
+        if gameAudioMenuClick then gameAudioMenuClick() end
+    elseif inside(self.keysBack, touch.x, touch.y) then
+        menu.screen = "options"
+        if gameAudioMenuClick then gameAudioMenuClick() end
+    end
+    return true
+end
+
+------------------------------------------------
+-- MENU GLOWNE: mniejsze przyciski + WYJSCIE
+------------------------------------------------
+local MENU_TOP, MENU_STEP, MENU_H = 1192, 102, 86
+
+function PI:layoutMainMenu(m)
+    if not m.startButton then return end
+    m.exitButton = {x = m.menuX, y = 0, w = 720, h = MENU_H, floatPhase = 3.4}
+    local list = {m.startButton, m.continueButton, m.cardsButton, m.filmsButton, m.creatorButton,
+        m.optionsButton, m.achievementsButton, m.creditsButton, m.freeFightButton, m.exitButton}
+    for i, b in ipairs(list) do
+        b.h = MENU_H
+        b.y = MENU_TOP - (i - 1) * MENU_STEP
+    end
+end
+
+------------------------------------------------
+-- PODPIECIE
+------------------------------------------------------------------------------------------------
 -- PODPIECIE
 ------------------------------------------------
 function PI:install()
@@ -469,11 +635,69 @@ function PI:install()
         return ox, oy, oa
     end
 
-    local origDraw = BattleCardHUD.draw
-    BattleCardHUD.draw = function(h, ...)
-        local r1, r2 = origDraw(h, ...)
-        if h == battleCardHUD then PI:drawHints() end
-        return r1, r2
+    -- KARTY: przytrzymanie LPM nie otwiera opisu (robi to PPM)
+    local origHold = CardBrowserScreen.updateHeroHold
+    CardBrowserScreen.updateHeroHold = function(scr, ...)
+        if not PI.allowHold then return end
+        return origHold(scr, ...)
+    end
+
+    -- MENU GLOWNE: uklad + WYJSCIE
+    local origInit = MainMenu.init
+    MainMenu.init = function(menu, ...)
+        origInit(menu, ...)
+        PI:layoutMainMenu(menu)
+    end
+
+    MainMenu.fullGameButtonRect = function(menu)
+        local b = menu.exitButton or menu.freeFightButton
+        local h = b.h * 0.78
+        return {x = b.x, y = b.y - b.h * 0.5 - 28 - h * 0.5, w = b.w, h = h}
+    end
+
+    local origCredit = MainMenu.drawAuthorCredit
+    MainMenu.drawAuthorCredit = function(menu, ...)
+        local ff = menu.freeFightButton
+        if menu.exitButton then menu.freeFightButton = menu.exitButton end
+        local ok, err = pcall(origCredit, menu, ...)
+        menu.freeFightButton = ff
+        if not ok then error(err, 0) end
+    end
+
+    -- podpowiedz WOLNEJ ARENY pod przyciskiem WYJSCIE (zeby go nie zaslaniala)
+    local origFree = MainMenu.drawFreeFightButton
+    MainMenu.drawFreeFightButton = function(menu, ...)
+        local hint = menu.freeFightHint or 0
+        menu.freeFightHint = 0
+        origFree(menu, ...)
+        menu.freeFightHint = hint
+        if hint > 0 and menu.exitButton then
+            menu.freeFightHint = hint - (DeltaTime or 0)
+            local b = menu.exitButton
+            local en = Localization.currentLanguage == "EN"
+            pushStyle(); font(menu.fontName); textMode(CENTER); fill(255, 220, 40); fontSize(30)
+            text(en and "DEFEAT BOLO IN THE STORY TO UNLOCK" or "POKONAJ BOLO W FABULE, ABY ODBLOKOWAC", b.x, b.y - b.h * 0.5 - 26)
+            popStyle()
+        end
+    end
+
+    local origMain = MainMenu.drawMain
+    MainMenu.drawMain = function(menu, ...)
+        origMain(menu, ...)
+        if menu.exitButton and not menu.achievementView then
+            menu:drawButton(menu.exitButton, Localization.currentLanguage == "EN" and "EXIT" or "WYJSCIE", true)
+        end
+    end
+
+    local origMenuDraw = MainMenu.draw
+    MainMenu.draw = function(menu, ...)
+        if menu.screen == "pc_keys" then
+            clearScreenBlack()
+            menu:drawBackgroundPixels()
+            PI:drawKeys(menu)
+            return
+        end
+        return origMenuDraw(menu, ...)
     end
 
     local origOpt = MainMenu.drawOptions
@@ -485,7 +709,14 @@ function PI:install()
 
     local origTouched = MainMenu.touched
     MainMenu.touched = function(menu, touch, ...)
-        if menu.screen == "options" and PI:touchOptions(touch) then return true end
+        if menu.screen == "pc_keys" then return PI:touchKeys(menu, touch) end
+        if menu.screen == "options" and PI:touchOptions(menu, touch) then return true end
+        if menu.screen == "main" and not menu.achievementView and menu.exitButton and touch.state == BEGAN
+            and inside(menu.exitButton, touch.x, touch.y) then
+            if gameAudioMenuClick then gameAudioMenuClick() end
+            love.event.quit()
+            return true
+        end
         return origTouched(menu, touch, ...)
     end
 

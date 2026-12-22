@@ -9,11 +9,12 @@ Gra działa na silniku LÖVE 11.5 przez warstwę zgodności z Codea (`codea.lua`
 - `order.lua` – kolejność ładowania kart Codea (na końcu PCInput.lua)
 - `PCInput.lua` – sterowanie PC (kopiować do `project/`): PPM, kółko, klawisze, numery na kartach, przełączniki w OPCJACH
 
-## Sterowanie PC (V2)
-- LPM = palec; PPM = podgląd karty / anulowanie przeciągania; najechanie unosi kartę; kółko = strzałki list
-- Walka: 1–7 karty z ręki, Q/W/E taktyka, Spacja/ESC pauza, D talia, wymiana kart 1–7 + Enter
-- Filmiki/samouczek/menu: Spacja/Enter = DALEJ, ESC = POMIŃ/WRÓĆ (przyciski wykrywane po napisie: hook `C.onText` w codea.lua)
-- OPCJE: PEŁNY EKRAN, NUMERY KART (zapis `pc_fullscreen`, `pc_key_hints`)
+## Sterowanie PC (V3)
+- LPM = palec; PPM = podgląd karty w walce / anulowanie przeciągania / opis karty w KARTACH (przytrzymanie LPM tam wyłączone); najechanie unosi kartę; kółko = strzałki list
+- Klawisze do zmiany w OPCJE > KLAWISZE (zapis `pc_keys`): karty 1–7, taktyka Q/W/E, pauza Spacja, talia D, dalej Spacja; zajęty klawisz zamienia się miejscami
+- Stałe: ESC = pauza / POMIŃ / WRÓĆ, Enter = DALEJ / OK, F11 / Alt+Enter = pełny ekran
+- Menu główne: przyciski niższe (86 px, co 102 px) + WYJŚCIE na dole; PEŁNA WERSJA / podpis pod WYJŚCIE
+- OPCJE: PEŁNY EKRAN, KLAWISZE (zapis `pc_fullscreen`)
 
 ## Składanie paczki
 1. Folder `game/`: main/conf/codea/order.lua + `icon.png` + `project/` (z PCInput.lua) (wszystkie karty .lua i grafiki/dźwięki z projektu Codea, na to nadpisane pliki z `codea_ipad/`).
