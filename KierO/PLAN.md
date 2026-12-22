@@ -1310,3 +1310,10 @@ Pkt 2 i 3 – bez zmian (zakaz startu w dniu końca poprzedniej trasy zostaje).
 ## Android 1.0 (34) – 21.12.2026 – ZBUDOWANE
 - Zawiera DC (✎ własne wpisy), DD (przewijanie Zarobione / Mój Paragon), DE (Wróć w menu), DF, DG (Tylko w Mój Paragon), DH (data przeglądu / karty jako wybór).
 - Main.lua, Lang.lua, Lang_all.lua w AAB identyczne z codea/.
+
+## DI. Paragony linijka po linijce + „Dodaj bonus / koszt” w Mój Paragon (22.12.2026) – ZROBIONE (Codea)
+- Koniec trasy: paragon zawsze z każdą pozycją osobno (bez zbiorczych „Bonusy (5)”), okno przewijane, przyciski zawsze widoczne.
+- PDF: zbiorczo dopiero przy > 46 linijkach (mniejsza czcionka zamiast skracania).
+- Edycja Mój Paragon: lista wpisów „Tylko w Mój Paragon” (2 + „+N więcej”, ✕ usuwa) i „+ Dodaj bonus / koszt”:
+  opis → kwota i waluta → „Co to jest?”: Bonus / Koszt do zwrotu (firma oddaje) / Potrącenie (firma odejmuje) / Twój koszt (nikt nie oddaje).
+- Takie wpisy są w Mój Paragon razem z wpisami z kalendarza (✎), nie w rozliczeniu z firmą. Zapis po „Zapisz”, „Anuluj” cofa.

@@ -1036,6 +1036,12 @@ TR.en = {
     ["Data przeglądu auta"] = "Vehicle inspection date",
     ["Data ważności karty"] = "Card expiry date",
     ["Chcesz teraz dodać datę? Możesz to zrobić też później."] = "Add the date now? You can also do it later.",
+    ["+ Dodaj bonus / koszt"] = "+ Add bonus / cost",
+    ["Dodaj bonus / koszt"] = "Add bonus / cost",
+    ["Co to jest?"] = "What is it?",
+    ["Bez opisu"] = "No description",
+    ["dolicza się do zarobku"] = "added to earnings",
+    ["+%d więcej"] = "+%d more",
 }
 
 -- ===== de =====
@@ -2071,6 +2077,12 @@ TR.de = {
     ["Data przeglądu auta"] = "Datum der Fahrzeugprüfung",
     ["Data ważności karty"] = "Ablaufdatum der Karte",
     ["Chcesz teraz dodać datę? Możesz to zrobić też później."] = "Datum jetzt hinzufügen? Das geht auch später.",
+    ["+ Dodaj bonus / koszt"] = "+ Bonus / Kosten hinzufügen",
+    ["Dodaj bonus / koszt"] = "Bonus / Kosten hinzufügen",
+    ["Co to jest?"] = "Was ist das?",
+    ["Bez opisu"] = "Ohne Beschreibung",
+    ["dolicza się do zarobku"] = "wird zum Verdienst addiert",
+    ["+%d więcej"] = "+%d weitere",
 }
 
 -- ===== fr =====
@@ -3106,6 +3118,12 @@ TR.fr = {
     ["Data przeglądu auta"] = "Date du contrôle technique",
     ["Data ważności karty"] = "Date d'expiration de la carte",
     ["Chcesz teraz dodać datę? Możesz to zrobić też później."] = "Ajouter la date maintenant ? Tu peux aussi le faire plus tard.",
+    ["+ Dodaj bonus / koszt"] = "+ Ajouter bonus / frais",
+    ["Dodaj bonus / koszt"] = "Ajouter bonus / frais",
+    ["Co to jest?"] = "Qu'est-ce que c'est ?",
+    ["Bez opisu"] = "Sans description",
+    ["dolicza się do zarobku"] = "ajouté aux gains",
+    ["+%d więcej"] = "+%d de plus",
 }
 
 -- ===== es =====
@@ -4141,6 +4159,12 @@ TR.es = {
     ["Data przeglądu auta"] = "Fecha de la ITV",
     ["Data ważności karty"] = "Fecha de caducidad de la tarjeta",
     ["Chcesz teraz dodać datę? Możesz to zrobić też później."] = "¿Añadir la fecha ahora? También puedes hacerlo más tarde.",
+    ["+ Dodaj bonus / koszt"] = "+ Añadir bono / gasto",
+    ["Dodaj bonus / koszt"] = "Añadir bono / gasto",
+    ["Co to jest?"] = "¿Qué es?",
+    ["Bez opisu"] = "Sin descripción",
+    ["dolicza się do zarobku"] = "se suma a las ganancias",
+    ["+%d więcej"] = "+%d más",
 }
 
 -- ===== pt =====
@@ -5176,6 +5200,12 @@ TR.pt = {
     ["Data przeglądu auta"] = "Data da inspeção",
     ["Data ważności karty"] = "Data de validade do cartão",
     ["Chcesz teraz dodać datę? Możesz to zrobić też później."] = "Adicionar a data agora? Também podes fazê-lo mais tarde.",
+    ["+ Dodaj bonus / koszt"] = "+ Adicionar bónus / custo",
+    ["Dodaj bonus / koszt"] = "Adicionar bónus / custo",
+    ["Co to jest?"] = "O que é?",
+    ["Bez opisu"] = "Sem descrição",
+    ["dolicza się do zarobku"] = "soma-se aos ganhos",
+    ["+%d więcej"] = "+%d mais",
 }
 
 -- ===== it =====
@@ -6211,6 +6241,12 @@ TR.it = {
     ["Data przeglądu auta"] = "Data della revisione",
     ["Data ważności karty"] = "Data di scadenza della carta",
     ["Chcesz teraz dodać datę? Możesz to zrobić też później."] = "Aggiungere la data ora? Puoi farlo anche più tardi.",
+    ["+ Dodaj bonus / koszt"] = "+ Aggiungi bonus / costo",
+    ["Dodaj bonus / koszt"] = "Aggiungi bonus / costo",
+    ["Co to jest?"] = "Che cos'è?",
+    ["Bez opisu"] = "Senza descrizione",
+    ["dolicza się do zarobku"] = "si aggiunge al guadagno",
+    ["+%d więcej"] = "+%d altri",
 }
 
 -- ===== ro =====
@@ -7246,6 +7282,12 @@ TR.ro = {
     ["Data przeglądu auta"] = "Data ITP",
     ["Data ważności karty"] = "Data expirării cardului",
     ["Chcesz teraz dodać datę? Możesz to zrobić też później."] = "Adaugi data acum? O poți face și mai târziu.",
+    ["+ Dodaj bonus / koszt"] = "+ Adaugă bonus / cost",
+    ["Dodaj bonus / koszt"] = "Adaugă bonus / cost",
+    ["Co to jest?"] = "Ce este?",
+    ["Bez opisu"] = "Fără descriere",
+    ["dolicza się do zarobku"] = "se adaugă la câștig",
+    ["+%d więcej"] = "+%d în plus",
 }
 
 -- ===== lt =====
@@ -8281,6 +8323,12 @@ TR.lt = {
     ["Data przeglądu auta"] = "Techninės apžiūros data",
     ["Data ważności karty"] = "Kortelės galiojimo data",
     ["Chcesz teraz dodać datę? Możesz to zrobić też później."] = "Pridėti datą dabar? Gali tai padaryti ir vėliau.",
+    ["+ Dodaj bonus / koszt"] = "+ Pridėti premiją / išlaidas",
+    ["Dodaj bonus / koszt"] = "Pridėti premiją / išlaidas",
+    ["Co to jest?"] = "Kas tai?",
+    ["Bez opisu"] = "Be aprašymo",
+    ["dolicza się do zarobku"] = "pridedama prie uždarbio",
+    ["+%d więcej"] = "+%d daugiau",
 }
 
 -- ===== lv =====
@@ -9316,6 +9364,12 @@ TR.lv = {
     ["Data przeglądu auta"] = "Tehniskās apskates datums",
     ["Data ważności karty"] = "Kartes derīguma termiņš",
     ["Chcesz teraz dodać datę? Możesz to zrobić też później."] = "Pievienot datumu tagad? To var izdarīt arī vēlāk.",
+    ["+ Dodaj bonus / koszt"] = "+ Pievienot bonusu / izmaksas",
+    ["Dodaj bonus / koszt"] = "Pievienot bonusu / izmaksas",
+    ["Co to jest?"] = "Kas tas ir?",
+    ["Bez opisu"] = "Bez apraksta",
+    ["dolicza się do zarobku"] = "pieskaita pie izpeļņas",
+    ["+%d więcej"] = "+%d vairāk",
 }
 
 -- ===== sr =====
@@ -10351,6 +10405,12 @@ TR.sr = {
     ["Data przeglądu auta"] = "Datum tehničkog pregleda",
     ["Data ważności karty"] = "Datum isteka kartice",
     ["Chcesz teraz dodać datę? Możesz to zrobić też później."] = "Dodati datum sada? Možeš i kasnije.",
+    ["+ Dodaj bonus / koszt"] = "+ Dodaj bonus / trošak",
+    ["Dodaj bonus / koszt"] = "Dodaj bonus / trošak",
+    ["Co to jest?"] = "Šta je to?",
+    ["Bez opisu"] = "Bez opisa",
+    ["dolicza się do zarobku"] = "dodaje se zaradi",
+    ["+%d więcej"] = "+%d još",
 }
 
 -- ===== tr =====
@@ -11386,6 +11446,12 @@ TR.tr = {
     ["Data przeglądu auta"] = "Muayene tarihi",
     ["Data ważności karty"] = "Kart son kullanma tarihi",
     ["Chcesz teraz dodać datę? Możesz to zrobić też później."] = "Tarihi şimdi eklemek ister misin? Daha sonra da ekleyebilirsin.",
+    ["+ Dodaj bonus / koszt"] = "+ Bonus / masraf ekle",
+    ["Dodaj bonus / koszt"] = "Bonus / masraf ekle",
+    ["Co to jest?"] = "Bu nedir?",
+    ["Bez opisu"] = "Açıklama yok",
+    ["dolicza się do zarobku"] = "kazanca eklenir",
+    ["+%d więcej"] = "+%d daha",
 }
 
 -- ===== uk =====
@@ -12421,6 +12487,12 @@ TR.uk = {
     ["Data przeglądu auta"] = "Дата техогляду",
     ["Data ważności karty"] = "Термін дії картки",
     ["Chcesz teraz dodać datę? Możesz to zrobić też później."] = "Додати дату зараз? Можна зробити це й пізніше.",
+    ["+ Dodaj bonus / koszt"] = "+ Додати бонус / витрату",
+    ["Dodaj bonus / koszt"] = "Додати бонус / витрату",
+    ["Co to jest?"] = "Що це?",
+    ["Bez opisu"] = "Без опису",
+    ["dolicza się do zarobku"] = "додається до заробітку",
+    ["+%d więcej"] = "+%d ще",
 }
 
 -- ===== ru =====
@@ -13456,4 +13528,10 @@ TR.ru = {
     ["Data przeglądu auta"] = "Дата техосмотра",
     ["Data ważności karty"] = "Срок действия карты",
     ["Chcesz teraz dodać datę? Możesz to zrobić też później."] = "Добавить дату сейчас? Можно сделать это и позже.",
+    ["+ Dodaj bonus / koszt"] = "+ Добавить бонус / расход",
+    ["Dodaj bonus / koszt"] = "Добавить бонус / расход",
+    ["Co to jest?"] = "Что это?",
+    ["Bez opisu"] = "Без описания",
+    ["dolicza się do zarobku"] = "добавляется к заработку",
+    ["+%d więcej"] = "+%d ещё",
 }

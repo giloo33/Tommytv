@@ -2723,8 +2723,14 @@ function K.foreignLine(b)
     return b.code.." · "..T("Razem").." = "..K.curMoney(b.total,b.code).."  ("..T("Bonusy").." "..K.curMoney(b.bonuses,b.code)
         .." · "..T("Zwroty").." "..K.curMoney(b.plus,b.code).." · "..T("Potrącenia").." "..K.curMoney(b.minus,b.code)..")"
 end
+K.finishCap,K.finishScroll=150,{offset=0}
 function K.receiptExtra(trip)
-    if not trip.summary then local _,_,h=K.receiptBuild(trip,trip==(tripDraft and tripDraft.preview)) return h-361 end
+    if not trip.summary then
+        local closing=trip==(tripDraft and tripDraft.preview)
+        local _,_,h=K.receiptBuild(trip,closing)
+        if closing then return math.min(h-361,K.finishCap) end
+        return h-361
+    end
     local n=#K.foreignBlocks(trip)
     local m=#K.myLines(trip)
     return (n>0 and (n*30+10+(trip._orig and n*18 or 0)) or 0)+(m>0 and m*18+8 or 0)
@@ -2803,7 +2809,6 @@ end
 function K.receiptBuild(trip,closing)
     local asOf=trip.finish or todayNoon()
     local m=K.receiptModel(trip,asOf,{closing=closing})
-    if closing and K.modelRowCount(m)>9 then m=K.receiptModel(trip,asOf,{closing=closing,agg=true}) end
     local opt={}
     if K.isPaidAny(trip) and not closing then
         local total,paid,left=K.paidInfo(trip,m.earned)
@@ -2822,6 +2827,30 @@ local function drawReceipt(x,top,w,trip,closing)
         local m,opt=K.receiptBuild(trip,closing)
         local rows=K.modelRows(m,x,w,opt)
         local h=8 for _,r in ipairs(rows) do h=h+r.h end
+        if closing and h>361+K.finishCap then
+            -- DI: koniec trasy – każda pozycja osobno, paragon przewijany.
+            local H=361+K.finishCap
+            box(x,top-H,w,H,ink)
+            local st=K.finishScroll
+            if st.key~=trip.start then st.offset,st.key=0,trip.start end
+            local high,low=top-4,top-H+4
+            st.limit=math.max(0,math.ceil((h-8-(high-low))/22))
+            st.offset=math.min(st.offset or 0,st.limit)
+            local _,yh=K.xf(0,high) local _,yl=K.xf(0,low)
+            st.step=22*(K.popXf and K.popXf.s or 1)
+            st.high,st.low=yh,yl
+            K.dragScroll=st
+            local y=high+st.offset*22
+            for _,r in ipairs(rows) do
+                local b=y-r.h
+                if y<=high+0.5 and b>=low-0.5 then r.draw(b) end
+                y=b
+            end
+            local track=high-low
+            local thumb=math.max(16,track*track/(h-8))
+            box(x+w-6,high-thumb-(track-thumb)*st.offset/math.max(1,st.limit),3,thumb,muted,1)
+            return
+        end
         box(x,top-h,w,h,ink)
         local y=top-4
         for _,r in ipairs(rows) do y=y-r.h r.draw(y) end
@@ -4900,13 +4929,13 @@ local function receiptPDF(trip,asOf)
         -- CN: paragon z modelu – każda pozycja osobno (przy bardzo wielu – zbiorczo).
         local m=K.receiptModel(trip,asOf)
         local function lines(mm) local n=3+#mm.rates for _,sc in ipairs(mm.secs) do n=n+1+#sc.rows+(sc.total and 1 or 0) end return n end
-        if lines(m)>34 then m=K.receiptModel(trip,asOf,{agg=true}) end
+        if lines(m)>46 then m=K.receiptModel(trip,asOf,{agg=true}) end
         local pc={white=navy,yellow="0.62 0.45 0.02",red=red,green=positive,muted=grey}
         local paid=K.isPaidAny(trip) and not trip._orig
         local bh=(paid and 82 or 60)+#m.foreign*16
         local n=lines(m)
-        local st=math.max(11,math.min(20,math.floor((600-bh-160-#m.secs*6)/n)))
-        local fs=st<16 and 11 or 13
+        local st=math.max(9,math.min(20,math.floor((600-bh-160-#m.secs*6)/n)))
+        local fs=st<11 and 8 or st<13 and 10 or st<16 and 11 or 13
         local y=625
         row(y,m.dates,m.days) y=y-st
         for _,r in ipairs(m.rates) do write(101,y,r[1],fs,"F1",grey) right(y,r[2],fs,grey) y=y-st end
@@ -5386,6 +5415,7 @@ end
 function K.drawMyEdit(x,top,w)
     local d=K.myEd
     if not d then flow=nil return end
+    if d.line then K.drawMyLine(x,top,w) return end
     if d.noteEdit then
         label("Notatka",x+12,top-38,17,white,true)
         fitLabel("Np. przejechane 239 km",x+12,top-60,12,muted,true,w-24)
@@ -5457,10 +5487,28 @@ function K.drawMyEdit(x,top,w)
         fitLabel(isBase and T(it[2])..(part and " ½" or "").." ›" or it[2],bx+36,by+12,14,on and white or muted,true,half-44)
     end
     local y=top-108-math.ceil(#items/2)*44
-    -- DG: „Dodaj linijkę” zastąpione przełącznikiem „Tylko w Mój Paragon” przy bonusie / kosztach w kalendarzu.
-    local hl=K.wrapText("✎ "..T("Wpisy tylko dla siebie dodasz w kalendarzu: Bonus / Koszty → „Tylko w Mój Paragon”."),w-24,12,3)
-    for i,l in ipairs(hl) do label(l,x+12,y+4-(i-1)*16,12,muted,true) end
-    local ny=y-#hl*16-40
+    -- DI: wpisy „Tylko w Mój Paragon” – lista i „+ Dodaj bonus / koszt”.
+    local own=K.myOwn(d)
+    label("Tylko w Mój Paragon",x+12,y+12,12,muted,true)
+    if #own>2 then
+        local more=TF("+%d więcej",#own-2)
+        style.font("HelveticaNeue-Bold") style.fontSize(12)
+        label(more,x+w-12-textSize(more),y+12,12,muted,true)
+    end
+    for i=1,math.min(#own,2) do
+        local o=own[i]
+        local ly=y-i*34
+        local minus=o.key=="extrasMinus"
+        local sign=minus and "−" or o.key=="costsOwn" and "·" or "+"
+        fitLabel("✎ "..sign.." "..((o.e.note or "")~="" and o.e.note or T(K.myKindName(o.key))).." · "..K.curMoney(o.e.amount,o.e.cur),
+            x+14,ly+10,13,minus and {255,120,120} or white,true,w-90)
+        button(x+w-62,ly,52,30,"✕",routeRed,function() K.myRemove(d,o) end)
+    end
+    local ay=y-math.min(#own,2)*34-40
+    button(x+10,ay,w-20,36,"+ Dodaj bonus / koszt",green,function()
+        d.line={step="form",note="",raw="",cur=currentCurrency().code}
+    end)
+    local ny=ay-44
     -- CV: notatka.
     ny=math.max(ny,top-434)
     local function openNote() d.noteEdit=true keyboard.show() keyboard.text=d.note end
@@ -5477,10 +5525,108 @@ function K.drawMyEdit(x,top,w)
         local my=K.myData(d.trip or activeTrip)
         my.hide=d.hide
         my.note=d.note~="" and d.note or nil
+        K.myApply(d)
         persistTrips()
         flow,K.myEd=nil,nil
     end)
 end
+-- DI: wpisy „Tylko w Mój Paragon” w edycji (dodane i usunięte zapisują się dopiero po „Zapisz”).
+K.myKeys={"bonuses","extrasPlus","extrasMinus","costsOwn"}
+function K.myKindName(key)
+    return ({bonuses="Bonus",extrasPlus="Koszt do zwrotu",extrasMinus="Potrącenie",costsOwn="Twój koszt"})[key] or ""
+end
+function K.myOwn(d)
+    local out={}
+    local t=d.trip or activeTrip
+    d.adds,d.removed=d.adds or {},d.removed or {}
+    for i=#d.adds,1,-1 do out[#out+1]={key=d.adds[i].key,e=d.adds[i].e,add=i} end
+    for _,key in ipairs(K.myKeys) do
+        for _,e in ipairs(t[key] or {}) do
+            if e.myOnly and not d.removed[e] then out[#out+1]={key=key,e=e} end
+        end
+    end
+    return out
+end
+function K.myRemove(d,o)
+    if o.add then table.remove(d.adds,o.add) else d.removed[o.e]=true end
+end
+function K.myApply(d)
+    local t=d.trip or activeTrip
+    for _,key in ipairs(K.myKeys) do
+        if t[key] then
+            local l={}
+            for _,e in ipairs(t[key]) do if not (d.removed or {})[e] then l[#l+1]=e end end
+            t[key]=l
+        end
+    end
+    for _,a in ipairs(d.adds or {}) do
+        t[a.key]=t[a.key] or {}
+        table.insert(t[a.key],a.e)
+    end
+end
+-- Formularz: opis → kwota i waluta → rodzaj (bonus / firma oddaje / firma potrąca / nikt nie oddaje).
+function K.drawMyLine(x,top,w)
+    local d=K.myEd
+    local l=d.line
+    if l.step=="kind" then
+        label("Co to jest?",x+12,top-42,20,white,true)
+        fitLabel(((l.note~="" and l.note) or T("Bez opisu")).." · "..K.curMoney(parseRate(l.raw) or 0,l.cur~=currentCurrency().code and l.cur or nil),x+12,top-74,14,lime,true,w-24)
+        local y=top-92
+        local kinds={{key="bonuses",add="Bonus",sub="dolicza się do zarobku",stripe={255,210,60}},costPlus,costMinus,K.costOwn}
+        for _,kind in ipairs(kinds) do
+            box(x+10,y-58,w-20,58,card,10)
+            box(x+10,y-58,8,58,kind.stripe,4)
+            fitLabel(kind.add,x+28,y-26,16,white,true,w-50)
+            fitLabel(kind.sub,x+28,y-47,12,muted,true,w-50)
+            local key=kind.key
+            target(x+10,y-58,w-20,58,function()
+                local t=d.trip or activeTrip
+                local day=math.max(t.start,math.min(t.finish or todayNoon(),todayNoon()))
+                d.adds=d.adds or {}
+                d.adds[#d.adds+1]={key=key,e={date=day,amount=parseRate(l.raw),note=l.note,
+                    cur=l.cur~=currentCurrency().code and l.cur or nil,myOnly=true}}
+                d.line,flowError=nil,nil
+            end)
+            y=y-64
+        end
+        button(x+10,top-481,w-20,42,"Wróć",card,function() l.step="form" end)
+        return
+    end
+    if l.step=="note" then
+        label("Opis",x+12,top-38,17,white,true)
+        K.textArea(x+10,top-150,w-20,92,keyboard.text,"Opis, np. Internet")
+        button(x+10,top-201,85,41,"Anuluj",card,function() keyboard.hide() l.step="form" end)
+        button(x+105,top-201,w-115,41,"Zapisz opis",blue,function()
+            l.note=(keyboard.text or ""):match("^%s*(.-)%s*$")
+            keyboard.hide()
+            l.step="form"
+        end)
+        return
+    end
+    label("Dodaj bonus / koszt",x+12,top-37,20,white,true)
+    button(x+10,top-90,w-20,40,l.note=="" and T("Opis, np. Internet") or l.note,card,function()
+        l.step="note"
+        keyboard.show()
+        keyboard.text=l.note
+    end)
+    K.amountField(x+10,top-140,w-20,42,l.raw,l.raw=="" and T("Wpisz kwotę") or K.curMoney(parseRate(l.raw) or 0,l.cur),true,
+        function() l.raw="" end)
+    local codes={currentCurrency().code}
+    for _,c in ipairs(K.myCodes()) do codes[#codes+1]=c end
+    local bw=(w-20-(#codes-1)*8)/#codes
+    for i,c in ipairs(codes) do
+        button(x+10+(i-1)*(bw+8),top-186,bw,38,c,l.cur==c and blue or card,function() l.cur=c end)
+    end
+    drawAmountKeys(x,top-20,w,l.raw,function(v) l.raw,flowError=v,nil end)
+    if flowError then fitLabel(flowError,x+10,top-432,10,orange,true,w-20) end
+    button(x+10,top-481,76,42,"Wróć",card,function() d.line,flowError=nil,nil end)
+    button(x+96,top-481,w-106,42,"Dalej",blue,function()
+        local a=parseRate(l.raw)
+        if not a or a==0 then flowError="Wpisz kwotę większą od zera." return end
+        l.step,flowError="kind",nil
+    end)
+end
+
 -- CI: pole pod kreską przewijane w lewo/prawo: kalendarz · Zarobione · Mój Paragon (bez pracodawcy).
 function K.dashPages()
     local p={"cal"}

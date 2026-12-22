@@ -1029,3 +1029,9 @@
 1029|Data ITP
 1030|Data expirării cardului
 1031|Adaugi data acum? O poți face și mai târziu.
+1032|+ Adaugă bonus / cost
+1033|Adaugă bonus / cost
+1034|Ce este?
+1035|Fără descriere
+1036|se adaugă la câștig
+1037|+%d în plus

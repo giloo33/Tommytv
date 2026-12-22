@@ -1029,3 +1029,9 @@
 1029|Data della revisione
 1030|Data di scadenza della carta
 1031|Aggiungere la data ora? Puoi farlo anche più tardi.
+1032|+ Aggiungi bonus / costo
+1033|Aggiungi bonus / costo
+1034|Che cos'è?
+1035|Senza descrizione
+1036|si aggiunge al guadagno
+1037|+%d altri

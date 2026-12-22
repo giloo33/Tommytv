@@ -1029,3 +1029,9 @@
 1029|Date du contrôle technique
 1030|Date d'expiration de la carte
 1031|Ajouter la date maintenant ? Tu peux aussi le faire plus tard.
+1032|+ Ajouter bonus / frais
+1033|Ajouter bonus / frais
+1034|Qu'est-ce que c'est ?
+1035|Sans description
+1036|ajouté aux gains
+1037|+%d de plus

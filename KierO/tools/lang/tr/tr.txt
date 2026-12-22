@@ -1029,3 +1029,9 @@
 1029|Muayene tarihi
 1030|Kart son kullanma tarihi
 1031|Tarihi şimdi eklemek ister misin? Daha sonra da ekleyebilirsin.
+1032|+ Bonus / masraf ekle
+1033|Bonus / masraf ekle
+1034|Bu nedir?
+1035|Açıklama yok
+1036|kazanca eklenir
+1037|+%d daha

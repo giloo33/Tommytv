@@ -1029,3 +1029,9 @@
 1029|Datum tehničkog pregleda
 1030|Datum isteka kartice
 1031|Dodati datum sada? Možeš i kasnije.
+1032|+ Dodaj bonus / trošak
+1033|Dodaj bonus / trošak
+1034|Šta je to?
+1035|Bez opisa
+1036|dodaje se zaradi
+1037|+%d još

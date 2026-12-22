@@ -1029,3 +1029,9 @@
 1029|Data da inspeção
 1030|Data de validade do cartão
 1031|Adicionar a data agora? Também podes fazê-lo mais tarde.
+1032|+ Adicionar bónus / custo
+1033|Adicionar bónus / custo
+1034|O que é?
+1035|Sem descrição
+1036|soma-se aos ganhos
+1037|+%d mais

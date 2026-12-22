@@ -1029,3 +1029,9 @@
 1029|Techninės apžiūros data
 1030|Kortelės galiojimo data
 1031|Pridėti datą dabar? Gali tai padaryti ir vėliau.
+1032|+ Pridėti premiją / išlaidas
+1033|Pridėti premiją / išlaidas
+1034|Kas tai?
+1035|Be aprašymo
+1036|pridedama prie uždarbio
+1037|+%d daugiau

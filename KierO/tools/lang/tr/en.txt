@@ -1029,3 +1029,9 @@
 1029|Vehicle inspection date
 1030|Card expiry date
 1031|Add the date now? You can also do it later.
+1032|+ Add bonus / cost
+1033|Add bonus / cost
+1034|What is it?
+1035|No description
+1036|added to earnings
+1037|+%d more

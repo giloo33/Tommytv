@@ -1029,3 +1029,9 @@
 1029|Data przeglądu auta
 1030|Data ważności karty
 1031|Chcesz teraz dodać datę? Możesz to zrobić też później.
+1032|+ Dodaj bonus / koszt
+1033|Dodaj bonus / koszt
+1034|Co to jest?
+1035|Bez opisu
+1036|dolicza się do zarobku
+1037|+%d więcej

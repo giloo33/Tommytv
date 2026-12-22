@@ -1029,3 +1029,9 @@
 1029|Fecha de la ITV
 1030|Fecha de caducidad de la tarjeta
 1031|¿Añadir la fecha ahora? También puedes hacerlo más tarde.
+1032|+ Añadir bono / gasto
+1033|Añadir bono / gasto
+1034|¿Qué es?
+1035|Sin descripción
+1036|se suma a las ganancias
+1037|+%d más

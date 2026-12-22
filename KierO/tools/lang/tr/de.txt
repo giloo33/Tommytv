@@ -1029,3 +1029,9 @@
 1029|Datum der Fahrzeugprüfung
 1030|Ablaufdatum der Karte
 1031|Datum jetzt hinzufügen? Das geht auch später.
+1032|+ Bonus / Kosten hinzufügen
+1033|Bonus / Kosten hinzufügen
+1034|Was ist das?
+1035|Ohne Beschreibung
+1036|wird zum Verdienst addiert
+1037|+%d weitere

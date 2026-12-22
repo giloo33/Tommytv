@@ -1029,3 +1029,9 @@
 1029|Tehniskās apskates datums
 1030|Kartes derīguma termiņš
 1031|Pievienot datumu tagad? To var izdarīt arī vēlāk.
+1032|+ Pievienot bonusu / izmaksas
+1033|Pievienot bonusu / izmaksas
+1034|Kas tas ir?
+1035|Bez apraksta
+1036|pieskaita pie izpeļņas
+1037|+%d vairāk
