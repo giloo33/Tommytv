@@ -1322,3 +1322,7 @@ Pkt 2 i 3 – bez zmian (zakaz startu w dniu końca poprzedniej trasy zostaje).
 - Pulpit, strona Zarobione: „Szczegółowo” na pół z „Eksport do PDF” (paragon rozliczenia trwającej trasy).
 - Menu Trasa i rozliczenia: nowa pozycja „Rozliczenia tras” (pod Historia tras) – karty tras jak w historii (daty, dni, SUMA DO WYPŁATY),
   dotknięcie → Rozliczenia z zakładkami Rozliczenie / Mój Paragon; „Wróć” wraca do listy. Bez „Usuń trasę z historii”.
+
+## DK. Szczegóły trasy – wpisy „Tylko w Mój Paragon” oznaczone (23.12.2026) – ZROBIONE (Codea)
+- Zgłoszenie: Szczegóły trasy pokazywały wpisy Mój Paragon (Opłaty 140/150 zł, Telefon 45 €) jak zwykłe, a podsumowanie ich nie liczyło.
+- Teraz: „✎ Koszt do zwrotu”, kwota szara, pod spodem złotym „Tylko w Mój Paragon · opis”.

@@ -2583,14 +2583,18 @@ function K.drawEarnDetail(x,top,w)
         local aw=textSize(amount)
         -- Notatka wpisu pod nazwą, mniejsza i jasnoszara.
         local note=r.e.note or ""
+        local mine=r.e.myOnly
+        local name=(mine and "✎ " or "")..T(r.k[2])
+        -- DK: wpis „Tylko w Mój Paragon” – szary, z dopiskiem (nie liczy się w podsumowaniu poniżej).
+        if mine then note=T("Tylko w Mój Paragon")..(note~="" and " · "..note or "") end
         if note~="" then
-            label(shortenedNote(T(r.k[2]),w-130-aw,12,true),x+92,y+22,12,white,true)
-            label(shortenedNote(note,w-130-aw,10),x+92,y+8,10,{178,186,202})
+            label(shortenedNote(name,w-130-aw,12,true),x+92,y+22,12,mine and muted or white,true)
+            label(shortenedNote(note,w-130-aw,10),x+92,y+8,10,mine and K.gold or {178,186,202})
         else
-            label(shortenedNote(T(r.k[2]),w-130-aw,12,true),x+92,y+15,12,white,true)
+            label(shortenedNote(name,w-130-aw,12,true),x+92,y+15,12,white,true)
         end
         style.font("HelveticaNeue-Bold") style.fontSize(13)
-        label(amount,x+w-20-textSize(amount),y+15,13,r.k[3]<0 and orange or (r.k[3]>0 and lime or muted),true)
+        label(amount,x+w-20-textSize(amount),y+15,13,mine and muted or r.k[3]<0 and orange or (r.k[3]>0 and lime or muted),true)
     end
     -- Podsumowanie szczegółowe.
     local y=K.flowBottom+64+sumH-12
