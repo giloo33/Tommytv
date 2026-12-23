@@ -1326,3 +1326,7 @@ Pkt 2 i 3 – bez zmian (zakaz startu w dniu końca poprzedniej trasy zostaje).
 ## DK. Szczegóły trasy – wpisy „Tylko w Mój Paragon” oznaczone (23.12.2026) – ZROBIONE (Codea)
 - Zgłoszenie: Szczegóły trasy pokazywały wpisy Mój Paragon (Opłaty 140/150 zł, Telefon 45 €) jak zwykłe, a podsumowanie ich nie liczyło.
 - Teraz: „✎ Koszt do zwrotu”, kwota szara, pod spodem złotym „Tylko w Mój Paragon · opis”.
+
+## Android 1.0 (35) – 23.12.2026 – ZBUDOWANE
+- Zawiera DI (paragony linijka po linijce, Dodaj bonus / koszt w Mój Paragon), DJ (Eksport PDF na Zarobione, menu Rozliczenia tras), DK (Szczegóły – wpisy Mój Paragon oznaczone).
+- Main.lua, Lang.lua, Lang_all.lua w AAB identyczne z codea/.
