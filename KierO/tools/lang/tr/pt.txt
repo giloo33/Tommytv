@@ -1035,3 +1035,4 @@
 1035|Sem descrição
 1036|soma-se aos ganhos
 1037|+%d mais
+1038|Acertos das viagens

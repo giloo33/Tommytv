@@ -2508,7 +2508,10 @@ function K.drawEarnPage(high,low)
         end)
     end
     add(50,function(y)
-        button(x,y+4,w,42,"Szczegółowo",blue,function() K.detailTrip=nil K.detailScroll={offset=0} flow="earnDetail" end)
+        -- DJ: „Szczegółowo” na pół z „Eksport do PDF” (jak w Mój Paragon).
+        local half=(w-8)/2
+        button(x,y+4,half,42,"Eksport do PDF",blue,function() K.exportReceipt(activeTrip) end)
+        button(x+half+8,y+4,half,42,"Szczegółowo",settingsShade,function() K.detailTrip=nil K.detailScroll={offset=0} flow="earnDetail" end)
     end)
     K.drawRows(rows,high,low,K.earnScroll)
 end
@@ -5177,7 +5180,9 @@ function K.shareData(filename,make,mime)
     if not ok then viewer.alert(tostring(err),"Błąd eksportu") end
 end
 
-local function exportReceipt(trip)
+local exportReceipt
+function K.exportReceipt(trip) return exportReceipt(trip) end
+function exportReceipt(trip)
     local asOf = trip.finish or todayNoon()
     local filename = (trip.summary and T("Podsumowanie").."_" or "")..receiptFilename(trip,asOf)
     K.shareData(filename,function() return receiptPDF(trip,asOf) end,"application/pdf")
@@ -6092,6 +6097,8 @@ local function drawHistoryCard(y,trip,today)
             end
             return
         end
+        -- DJ: z „Rozliczenia tras” – Wróć wraca do tej listy.
+        if screen=="Rozliczenia tras" then K.settleBack="Rozliczenia tras" end
         receiptTrip,settlementPage,screen = trip,1,"Rozliczenia"
     end)
 end
@@ -6166,7 +6173,7 @@ local function drawHistory(top)
             removal.count>0 and deleteRed or card,function()
                 if removal.count>0 then removal.confirm=true scroll.drag=nil end
             end)
-    elseif #tripHistory>0 then
+    elseif #tripHistory>0 and screen~="Rozliczenia tras" then
         centeredButton(18,footer,354,"Usuń trasę z historii",deleteRed,function()
             removal={selected={},count=0}
         end)
@@ -11166,7 +11173,7 @@ function K.menuPick(item,groupTitle)
         -- Z pulpitu firmy (podgląd kierowcy w kalendarzu) do innych ekranów firmy: bez kierowcy.
         if screen=="Pulpit firmy" or (K.driver and K.driver.firm) then K.loadDriver(nil) end
         if item=="Raporty" and K.rep then K.rep.cache=nil end
-        if item=="Historia tras" then historyScroll.offset,historyScroll.drag=0,nil end
+        if item=="Historia tras" or item=="Rozliczenia tras" then historyScroll.offset,historyScroll.drag=0,nil removal=nil end
         settlementPage=1
         menu,screen=false,item
     end
@@ -11244,8 +11251,8 @@ local function drawMenu(top)
     end
     local footer=math.max(28,((viewer.safeArea and viewer.safeArea.bottom or 0)-bottom)/uiScale+8)
     local groups = {
-        {title="TRASA I ROZLICZENIA",shade=ink,items=activeTrip and {"Pulpit","Edytuj trasę","Koniec trasy","Dodaj starszą trasę","Historia tras","Podsumowanie"}
-            or {"Pulpit","Start trasy","Historia tras","Podsumowanie"}},
+        {title="TRASA I ROZLICZENIA",shade=ink,items=activeTrip and {"Pulpit","Edytuj trasę","Koniec trasy","Dodaj starszą trasę","Historia tras","Rozliczenia tras","Podsumowanie"}
+            or {"Pulpit","Start trasy","Historia tras","Rozliczenia tras","Podsumowanie"}},
         {title="TACHOGRAF",shade={35,45,68},items={"Pauzy tygodniowe","Kalendarz pauz"}},
         {title="NOTATKI",shade={35,45,68},items={memoScreen}},
         {title="AUTA I DOKUMENTY",shade={35,45,68},items={"Auta","Dokumenty"}},
@@ -11426,7 +11433,7 @@ function draw()
         drawMemoPage(top)
     elseif screen=="Podsumowanie" then
         drawSummary(top)
-    elseif screen=="Historia tras" then
+    elseif screen=="Historia tras" or screen=="Rozliczenia tras" then
         drawHistory(top)
     elseif screen=="Wyślij CMR i fotki" then
         K.drawSend(top)
@@ -11553,8 +11560,8 @@ function touched(touch)
     end
     local inMemos=screen==memoScreen and not memo.draft and not memo.picker and not memo.confirm
     local inDocs=screen=="CMR i fotki" and docs and not docs.confirm and not docs.doc
-    local scroll = K.dragScroll or inDocs and docs.scroll or inMemos and memo.scroll or (screen=="Historia tras" and historyScroll or noteScroll)
-    local free=(inDocs or inMemos or screen=="Pulpit" or screen=="Historia tras") and not menu and not flow and not (removal and removal.confirm)
+    local scroll = K.dragScroll or inDocs and docs.scroll or inMemos and memo.scroll or ((screen=="Historia tras" or screen=="Rozliczenia tras") and historyScroll or noteScroll)
+    local free=(inDocs or inMemos or screen=="Pulpit" or screen=="Historia tras" or screen=="Rozliczenia tras") and not menu and not flow and not (removal and removal.confirm)
     -- AE: przytrzymanie kafelka kierowcy → przesuwanie.
     if screen=="Pulpit firmy" and not menu and not flow and not picker and not profile.helloPending then
         local pr=K.firmPress

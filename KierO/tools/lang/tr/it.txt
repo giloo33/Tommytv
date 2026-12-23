@@ -1035,3 +1035,4 @@
 1035|Senza descrizione
 1036|si aggiunge al guadagno
 1037|+%d altri
+1038|Conteggi dei viaggi

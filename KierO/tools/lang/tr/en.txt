@@ -1035,3 +1035,4 @@
 1035|No description
 1036|added to earnings
 1037|+%d more
+1038|Trip settlements

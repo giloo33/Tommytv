@@ -1035,3 +1035,4 @@
 1035|Bez opisu
 1036|dolicza się do zarobku
 1037|+%d więcej
+1038|Rozliczenia tras

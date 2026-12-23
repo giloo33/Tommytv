@@ -1035,3 +1035,4 @@
 1035|Sin descripción
 1036|se suma a las ganancias
 1037|+%d más
+1038|Liquidaciones de viajes

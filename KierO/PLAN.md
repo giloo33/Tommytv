@@ -1317,3 +1317,8 @@ Pkt 2 i 3 – bez zmian (zakaz startu w dniu końca poprzedniej trasy zostaje).
 - Edycja Mój Paragon: lista wpisów „Tylko w Mój Paragon” (2 + „+N więcej”, ✕ usuwa) i „+ Dodaj bonus / koszt”:
   opis → kwota i waluta → „Co to jest?”: Bonus / Koszt do zwrotu (firma oddaje) / Potrącenie (firma odejmuje) / Twój koszt (nikt nie oddaje).
 - Takie wpisy są w Mój Paragon razem z wpisami z kalendarza (✎), nie w rozliczeniu z firmą. Zapis po „Zapisz”, „Anuluj” cofa.
+
+## DJ. Eksport na stronie Zarobione + menu „Rozliczenia tras” (23.12.2026) – ZROBIONE (Codea)
+- Pulpit, strona Zarobione: „Szczegółowo” na pół z „Eksport do PDF” (paragon rozliczenia trwającej trasy).
+- Menu Trasa i rozliczenia: nowa pozycja „Rozliczenia tras” (pod Historia tras) – karty tras jak w historii (daty, dni, SUMA DO WYPŁATY),
+  dotknięcie → Rozliczenia z zakładkami Rozliczenie / Mój Paragon; „Wróć” wraca do listy. Bez „Usuń trasę z historii”.

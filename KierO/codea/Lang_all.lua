@@ -1042,6 +1042,7 @@ TR.en = {
     ["Bez opisu"] = "No description",
     ["dolicza się do zarobku"] = "added to earnings",
     ["+%d więcej"] = "+%d more",
+    ["Rozliczenia tras"] = "Trip settlements",
 }
 
 -- ===== de =====
@@ -2083,6 +2084,7 @@ TR.de = {
     ["Bez opisu"] = "Ohne Beschreibung",
     ["dolicza się do zarobku"] = "wird zum Verdienst addiert",
     ["+%d więcej"] = "+%d weitere",
+    ["Rozliczenia tras"] = "Tourabrechnungen",
 }
 
 -- ===== fr =====
@@ -3124,6 +3126,7 @@ TR.fr = {
     ["Bez opisu"] = "Sans description",
     ["dolicza się do zarobku"] = "ajouté aux gains",
     ["+%d więcej"] = "+%d de plus",
+    ["Rozliczenia tras"] = "Décomptes des trajets",
 }
 
 -- ===== es =====
@@ -4165,6 +4168,7 @@ TR.es = {
     ["Bez opisu"] = "Sin descripción",
     ["dolicza się do zarobku"] = "se suma a las ganancias",
     ["+%d więcej"] = "+%d más",
+    ["Rozliczenia tras"] = "Liquidaciones de viajes",
 }
 
 -- ===== pt =====
@@ -5206,6 +5210,7 @@ TR.pt = {
     ["Bez opisu"] = "Sem descrição",
     ["dolicza się do zarobku"] = "soma-se aos ganhos",
     ["+%d więcej"] = "+%d mais",
+    ["Rozliczenia tras"] = "Acertos das viagens",
 }
 
 -- ===== it =====
@@ -6247,6 +6252,7 @@ TR.it = {
     ["Bez opisu"] = "Senza descrizione",
     ["dolicza się do zarobku"] = "si aggiunge al guadagno",
     ["+%d więcej"] = "+%d altri",
+    ["Rozliczenia tras"] = "Conteggi dei viaggi",
 }
 
 -- ===== ro =====
@@ -7288,6 +7294,7 @@ TR.ro = {
     ["Bez opisu"] = "Fără descriere",
     ["dolicza się do zarobku"] = "se adaugă la câștig",
     ["+%d więcej"] = "+%d în plus",
+    ["Rozliczenia tras"] = "Decontări curse",
 }
 
 -- ===== lt =====
@@ -8329,6 +8336,7 @@ TR.lt = {
     ["Bez opisu"] = "Be aprašymo",
     ["dolicza się do zarobku"] = "pridedama prie uždarbio",
     ["+%d więcej"] = "+%d daugiau",
+    ["Rozliczenia tras"] = "Reisų atsiskaitymai",
 }
 
 -- ===== lv =====
@@ -9370,6 +9378,7 @@ TR.lv = {
     ["Bez opisu"] = "Bez apraksta",
     ["dolicza się do zarobku"] = "pieskaita pie izpeļņas",
     ["+%d więcej"] = "+%d vairāk",
+    ["Rozliczenia tras"] = "Reisu norēķini",
 }
 
 -- ===== sr =====
@@ -10411,6 +10420,7 @@ TR.sr = {
     ["Bez opisu"] = "Bez opisa",
     ["dolicza się do zarobku"] = "dodaje se zaradi",
     ["+%d więcej"] = "+%d još",
+    ["Rozliczenia tras"] = "Obračuni tura",
 }
 
 -- ===== tr =====
@@ -11452,6 +11462,7 @@ TR.tr = {
     ["Bez opisu"] = "Açıklama yok",
     ["dolicza się do zarobku"] = "kazanca eklenir",
     ["+%d więcej"] = "+%d daha",
+    ["Rozliczenia tras"] = "Sefer hesaplaşmaları",
 }
 
 -- ===== uk =====
@@ -12493,6 +12504,7 @@ TR.uk = {
     ["Bez opisu"] = "Без опису",
     ["dolicza się do zarobku"] = "додається до заробітку",
     ["+%d więcej"] = "+%d ще",
+    ["Rozliczenia tras"] = "Розрахунки рейсів",
 }
 
 -- ===== ru =====
@@ -13534,4 +13546,5 @@ TR.ru = {
     ["Bez opisu"] = "Без описания",
     ["dolicza się do zarobku"] = "добавляется к заработку",
     ["+%d więcej"] = "+%d ещё",
+    ["Rozliczenia tras"] = "Расчёты рейсов",
 }

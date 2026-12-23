@@ -1035,3 +1035,4 @@
 1035|Bez apraksta
 1036|pieskaita pie izpeļņas
 1037|+%d vairāk
+1038|Reisu norēķini
