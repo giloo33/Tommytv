@@ -1335,3 +1335,6 @@ Pkt 2 i 3 – bez zmian (zakaz startu w dniu końca poprzedniej trasy zostaje).
 - „Z dniówek (21 × 360,00 zł)” / „Dniówki (21 × 360,00 zł)”: strona Zarobione na pulpicie, okno Zarobione, Szczegóły trasy, stary paragon, PDF (także stary układ).
 - Okno Zarobione: kafelek DNI W TRASIE „21 × 360,00 zł” (stawka czerwona, jak na pulpicie).
 - Przy różnych stawkach (pierwszy / ostatni dzień) tylko liczba dni: „Dniówki (21)”. Paragon i Mój Paragon miały to już wcześniej.
+
+## Android 1.0 (36) – 24.12.2026 – ZBUDOWANE
+- Zawiera DL (dni × dniówka we wszystkich podglądach). Main.lua, Lang.lua, Lang_all.lua w AAB identyczne z codea/.
