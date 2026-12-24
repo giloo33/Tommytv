@@ -1330,3 +1330,8 @@ Pkt 2 i 3 – bez zmian (zakaz startu w dniu końca poprzedniej trasy zostaje).
 ## Android 1.0 (35) – 23.12.2026 – ZBUDOWANE
 - Zawiera DI (paragony linijka po linijce, Dodaj bonus / koszt w Mój Paragon), DJ (Eksport PDF na Zarobione, menu Rozliczenia tras), DK (Szczegóły – wpisy Mój Paragon oznaczone).
 - Main.lua, Lang.lua, Lang_all.lua w AAB identyczne z codea/.
+
+## DL. Dni × dniówka we wszystkich podglądach (24.12.2026) – ZROBIONE (Codea)
+- „Z dniówek (21 × 360,00 zł)” / „Dniówki (21 × 360,00 zł)”: strona Zarobione na pulpicie, okno Zarobione, Szczegóły trasy, stary paragon, PDF (także stary układ).
+- Okno Zarobione: kafelek DNI W TRASIE „21 × 360,00 zł” (stawka czerwona, jak na pulpicie).
+- Przy różnych stawkach (pierwszy / ostatni dzień) tylko liczba dni: „Dniówki (21)”. Paragon i Mój Paragon miały to już wcześniej.

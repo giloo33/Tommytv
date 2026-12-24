@@ -2343,6 +2343,14 @@ local function drawEntryList(x,top,w)
     end
 end
 
+-- DL: „Z dniówek (21 × 360,00 zł)” – dni × dniówka we wszystkich podglądach (przy różnych stawkach tylko liczba dni).
+function K.dailyText(trip,count,title)
+    local rl=trip and (trip._orig or trip)
+    if not rl or trip.summary or not rl.rate then return T(title) end
+    local same=(not rl.firstRate or rl.firstRate==rl.rate) and (not rl.lastRate or rl.lastRate==rl.rate)
+    if same then return T(title).." ("..count.." × "..money(rl.rate)..")" end
+    return T(title).." ("..count..")"
+end
 local function earningsRow(x,y,w,title,amount,color,size)
     local value = money(amount)
     style.font("HelveticaNeue-Bold")
@@ -2391,7 +2399,8 @@ local function drawEarnings(x,top,w)
     box(x+10,top-167,half,73,card)
     box(x+18+half,top-167,half,73,card)
     label("DNI W TRASIE",x+19,top-119,10,muted,true)
-    label(count,x+19,top-154,20,white,true)
+    local cw=label(count,x+19,top-154,20,white,true)
+    if count>0 then fitLabel("× "..money(activeTrip.rate),x+25+(cw or 24),top-153,14,K.red,true,half-(cw or 24)-20) end
     fitLabel("SUMA ZAROBIONA",x+27+half,top-119,10,muted,true,half-16)
     local value = money(total)
     style.font("HelveticaNeue-Bold")
@@ -2406,7 +2415,7 @@ local function drawEarnings(x,top,w)
     -- CB: z podstawą wiersze ciaśniej, podstawa na samej górze.
     local ys=base>0 and {190,210,230,250,258,278,298,317} or {nil,192,214,236,245,268,291,312}
     if base>0 then earningsRow(x,top-ys[1],w,"Podstawa",base,white,14) end
-    earningsRow(x,top-ys[2],w,"Z dniówek",earned-base,white,14)
+    earningsRow(x,top-ys[2],w,K.dailyText(activeTrip,count,"Z dniówek"),earned-base,white,14)
     earningsRow(x,top-ys[3],w,"+ Bonusy",bonuses,white,14)
     earningsRow(x,top-ys[4],w,"− Potrącenia",entryTotal(activeTrip,"extrasMinus"),orange,13)
     style.fill(table.unpack(contactShade))
@@ -2485,7 +2494,7 @@ function K.drawEarnPage(high,low)
     for _,b in ipairs(select(2,K.tripBase(activeTrip,today))) do
         add(22,function(y) earningsRow(x-10,y+4,w+20,T("Podstawa").." ("..T(months[b.m])..")",b.amount,white,14) end)
     end
-    add(22,function(y) earningsRow(x-10,y+4,w+20,"Z dniówek",earned-base,white,14) end)
+    add(22,function(y) earningsRow(x-10,y+4,w+20,K.dailyText(activeTrip,count,"Z dniówek"),earned-base,white,14) end)
     add(22,function(y) earningsRow(x-10,y+4,w+20,"+ Bonusy",entryTotal(activeTrip,"bonuses"),white,14) end)
     add(22,function(y) earningsRow(x-10,y+4,w+20,"− Potrącenia",entryTotal(activeTrip,"extrasMinus"),orange,13) end)
     add(8,function(y) style.fill(table.unpack(contactShade)) rect(x+6,y+4,w-12,1) end)
@@ -2604,7 +2613,7 @@ function K.drawEarnDetail(x,top,w)
         earningsRow(x,y-20,w,"Podstawa",base,white,13)
         y=y-20
     end
-    earningsRow(x,y-20,w,"Z dniówek",earned-base,white,13)
+    earningsRow(x,y-20,w,K.dailyText(trip,count,"Z dniówek"),earned-base,white,13)
     earningsRow(x,y-40,w,"+ Bonusy",entryTotal(trip,"bonuses"),white,13)
     earningsRow(x,y-60,w,"− Potrącenia",entryTotal(trip,"extrasMinus"),orange,13)
     earningsRow(x,y-82,w,"= Suma zarobiona",K.earnedTotal(trip,earned),white,14)
@@ -2916,7 +2925,7 @@ local function drawReceipt(x,top,w,trip,closing)
         end
     end
     for _,row in ipairs({
-        {"Dniówki",earned-(base or 0),white},
+        {K.dailyText(trip,count,"Dniówki"),earned-(base or 0),white},
         {T("+ Bonusy")..n(bonusKind),entryTotal(trip,"bonuses"),yellow},
         {T("− Potrącenia")..n(costMinus),K.noMy(trip,"extrasMinus"),red},
         {"= Suma zarobiona",earned+K.noMy(trip,"bonuses")-K.noMy(trip,"extrasMinus"),white,true},
@@ -5019,7 +5028,7 @@ local function receiptPDF(trip,asOf)
     if #blist>1 then ps=20 end
     local py = 435
     for _,b in ipairs(blist) do row(py,b.label,money(b.amount)) py=py-ps end
-    row(py,"Dniówki",money(earned-(base or 0))) py=py-ps
+    row(py,K.dailyText(trip,count,"Dniówki"),money(earned-(base or 0))) py=py-ps
     entryRow(py,bonusKind,"Bonusy") py=py-ps
     entryRow(py,costMinus,"Potrącenia",true) py=py-ps+8
     emit("0.58 0.64 0.73 RG 0.6 w [] 0 d 101 "..py.." m 494 "..py.." l S")
