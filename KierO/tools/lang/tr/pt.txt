@@ -1036,3 +1036,6 @@
 1036|soma-se aos ganhos
 1037|+%d mais
 1038|Acertos das viagens
+1039|A ligar à App Store…
+1040|A App Store está indisponível. Tente mais tarde.
+1041|Nenhuma compra nesta conta Apple.

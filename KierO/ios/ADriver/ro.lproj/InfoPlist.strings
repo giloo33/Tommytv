@@ -1,0 +1,7 @@
+/* KierO – opisy zgód iOS */
+"CFBundleDisplayName" = "KierO";
+"NSCameraUsageDescription" = "KierO folosește camera pentru a scana documente CMR și a fotografia încărcarea și descărcarea.";
+"NSPhotoLibraryAddUsageDescription" = "KierO poate salva documentele scanate și fotografiile în biblioteca ta foto.";
+"NSCalendarsUsageDescription" = "KierO poate adăuga mementouri (ITP, expirarea documentelor, notițe) în calendarul tău.";
+"NSCalendarsWriteOnlyAccessUsageDescription" = "KierO poate adăuga mementouri (ITP, expirarea documentelor, notițe) în calendarul tău.";
+"NSCalendarsFullAccessUsageDescription" = "KierO poate adăuga mementouri (ITP, expirarea documentelor, notițe) în calendarul tău.";

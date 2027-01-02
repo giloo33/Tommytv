@@ -1036,3 +1036,6 @@
 1036|se suma a las ganancias
 1037|+%d más
 1038|Liquidaciones de viajes
+1039|Conectando con la App Store…
+1040|La App Store no está disponible. Inténtalo más tarde.
+1041|No hay compras en esta cuenta de Apple.

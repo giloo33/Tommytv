@@ -1036,3 +1036,6 @@
 1036|wird zum Verdienst addiert
 1037|+%d weitere
 1038|Tourabrechnungen
+1039|Verbindung mit dem App Store…
+1040|Der App Store ist nicht verfügbar. Versuche es später.
+1041|Kein Kauf in diesem Apple Account gefunden.

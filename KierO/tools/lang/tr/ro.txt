@@ -1036,3 +1036,6 @@
 1036|se adaugă la câștig
 1037|+%d în plus
 1038|Decontări curse
+1039|Conectare la App Store…
+1040|App Store nu este disponibil. Încearcă mai târziu.
+1041|Nicio cumpărare în acest cont Apple.

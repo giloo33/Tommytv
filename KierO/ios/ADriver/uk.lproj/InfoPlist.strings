@@ -1,0 +1,7 @@
+/* KierO – opisy zgód iOS */
+"CFBundleDisplayName" = "KierO";
+"NSCameraUsageDescription" = "KierO використовує камеру, щоб сканувати документи CMR і фотографувати завантаження та розвантаження.";
+"NSPhotoLibraryAddUsageDescription" = "KierO може зберігати відскановані документи й фото у вашій медіатеці.";
+"NSCalendarsUsageDescription" = "KierO може додавати нагадування (техогляд, термін дії документів, нотатки) до вашого календаря.";
+"NSCalendarsWriteOnlyAccessUsageDescription" = "KierO може додавати нагадування (техогляд, термін дії документів, нотатки) до вашого календаря.";
+"NSCalendarsFullAccessUsageDescription" = "KierO може додавати нагадування (техогляд, термін дії документів, нотатки) до вашого календаря.";

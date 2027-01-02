@@ -1,0 +1,7 @@
+/* KierO – opisy zgód iOS */
+"CFBundleDisplayName" = "KierO";
+"NSCameraUsageDescription" = "KierO koristi kameru za skeniranje CMR dokumenata i fotografisanje utovara i istovara.";
+"NSPhotoLibraryAddUsageDescription" = "KierO može da sačuva skenirane dokumente i fotografije u tvojoj biblioteci fotografija.";
+"NSCalendarsUsageDescription" = "KierO može da doda podsetnike (tehnički pregled, važenje dokumenata, beleške) u tvoj kalendar.";
+"NSCalendarsWriteOnlyAccessUsageDescription" = "KierO može da doda podsetnike (tehnički pregled, važenje dokumenata, beleške) u tvoj kalendar.";
+"NSCalendarsFullAccessUsageDescription" = "KierO može da doda podsetnike (tehnički pregled, važenje dokumenata, beleške) u tvoj kalendar.";

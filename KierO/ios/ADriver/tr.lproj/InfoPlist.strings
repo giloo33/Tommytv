@@ -1,0 +1,7 @@
+/* KierO – opisy zgód iOS */
+"CFBundleDisplayName" = "KierO";
+"NSCameraUsageDescription" = "KierO, CMR belgelerini taramak ve yükleme ile boşaltmanın fotoğraflarını çekmek için kamerayı kullanır.";
+"NSPhotoLibraryAddUsageDescription" = "KierO, taranan belgeleri ve fotoğrafları fotoğraf arşivinize kaydedebilir.";
+"NSCalendarsUsageDescription" = "KierO takviminize hatırlatıcılar (muayene, belge geçerliliği, notlar) ekleyebilir.";
+"NSCalendarsWriteOnlyAccessUsageDescription" = "KierO takviminize hatırlatıcılar (muayene, belge geçerliliği, notlar) ekleyebilir.";
+"NSCalendarsFullAccessUsageDescription" = "KierO takviminize hatırlatıcılar (muayene, belge geçerliliği, notlar) ekleyebilir.";

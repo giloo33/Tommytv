@@ -1036,3 +1036,6 @@
 1036|dodaje se zaradi
 1037|+%d još
 1038|Obračuni tura
+1039|Povezivanje sa App Store…
+1040|App Store nije dostupan. Pokušaj kasnije.
+1041|Na ovom Apple nalogu nema kupovine.

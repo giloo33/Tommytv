@@ -1,0 +1,7 @@
+/* KierO – opisy zgód iOS */
+"CFBundleDisplayName" = "KierO";
+"NSCameraUsageDescription" = "KierO używa aparatu do skanowania dokumentów CMR i zdjęć załadunku oraz rozładunku.";
+"NSPhotoLibraryAddUsageDescription" = "KierO może zapisać zeskanowane dokumenty i zdjęcia w Twojej bibliotece zdjęć.";
+"NSCalendarsUsageDescription" = "KierO może dodać przypomnienia (przegląd, ważność dokumentów, notatki) do Twojego kalendarza.";
+"NSCalendarsWriteOnlyAccessUsageDescription" = "KierO może dodać przypomnienia (przegląd, ważność dokumentów, notatki) do Twojego kalendarza.";
+"NSCalendarsFullAccessUsageDescription" = "KierO może dodać przypomnienia (przegląd, ważność dokumentów, notatki) do Twojego kalendarza.";

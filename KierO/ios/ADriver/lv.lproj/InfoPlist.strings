@@ -1,0 +1,7 @@
+/* KierO – opisy zgód iOS */
+"CFBundleDisplayName" = "KierO";
+"NSCameraUsageDescription" = "KierO izmanto kameru, lai skenētu CMR dokumentus un fotografētu iekraušanu un izkraušanu.";
+"NSPhotoLibraryAddUsageDescription" = "KierO var saglabāt skenētos dokumentus un fotoattēlus jūsu fotoattēlu bibliotēkā.";
+"NSCalendarsUsageDescription" = "KierO var pievienot atgādinājumus (tehniskā apskate, dokumentu derīgums, piezīmes) jūsu kalendāram.";
+"NSCalendarsWriteOnlyAccessUsageDescription" = "KierO var pievienot atgādinājumus (tehniskā apskate, dokumentu derīgums, piezīmes) jūsu kalendāram.";
+"NSCalendarsFullAccessUsageDescription" = "KierO var pievienot atgādinājumus (tehniskā apskate, dokumentu derīgums, piezīmes) jūsu kalendāram.";

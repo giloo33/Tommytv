@@ -1043,6 +1043,9 @@ TR.en = {
     ["dolicza się do zarobku"] = "added to earnings",
     ["+%d więcej"] = "+%d more",
     ["Rozliczenia tras"] = "Trip settlements",
+    ["Łączenie z App Store…"] = "Connecting to the App Store…",
+    ["App Store jest niedostępny. Spróbuj później."] = "The App Store is unavailable. Try again later.",
+    ["Nie znaleziono zakupu na tym koncie Apple."] = "No purchase found on this Apple Account.",
 }
 
 -- ===== de =====
@@ -2085,6 +2088,9 @@ TR.de = {
     ["dolicza się do zarobku"] = "wird zum Verdienst addiert",
     ["+%d więcej"] = "+%d weitere",
     ["Rozliczenia tras"] = "Tourabrechnungen",
+    ["Łączenie z App Store…"] = "Verbindung mit dem App Store…",
+    ["App Store jest niedostępny. Spróbuj później."] = "Der App Store ist nicht verfügbar. Versuche es später.",
+    ["Nie znaleziono zakupu na tym koncie Apple."] = "Kein Kauf in diesem Apple Account gefunden.",
 }
 
 -- ===== fr =====
@@ -3127,6 +3133,9 @@ TR.fr = {
     ["dolicza się do zarobku"] = "ajouté aux gains",
     ["+%d więcej"] = "+%d de plus",
     ["Rozliczenia tras"] = "Décomptes des trajets",
+    ["Łączenie z App Store…"] = "Connexion à l'App Store…",
+    ["App Store jest niedostępny. Spróbuj później."] = "L'App Store est indisponible. Réessayez plus tard.",
+    ["Nie znaleziono zakupu na tym koncie Apple."] = "Aucun achat trouvé sur ce compte Apple.",
 }
 
 -- ===== es =====
@@ -4169,6 +4178,9 @@ TR.es = {
     ["dolicza się do zarobku"] = "se suma a las ganancias",
     ["+%d więcej"] = "+%d más",
     ["Rozliczenia tras"] = "Liquidaciones de viajes",
+    ["Łączenie z App Store…"] = "Conectando con la App Store…",
+    ["App Store jest niedostępny. Spróbuj później."] = "La App Store no está disponible. Inténtalo más tarde.",
+    ["Nie znaleziono zakupu na tym koncie Apple."] = "No hay compras en esta cuenta de Apple.",
 }
 
 -- ===== pt =====
@@ -5211,6 +5223,9 @@ TR.pt = {
     ["dolicza się do zarobku"] = "soma-se aos ganhos",
     ["+%d więcej"] = "+%d mais",
     ["Rozliczenia tras"] = "Acertos das viagens",
+    ["Łączenie z App Store…"] = "A ligar à App Store…",
+    ["App Store jest niedostępny. Spróbuj później."] = "A App Store está indisponível. Tente mais tarde.",
+    ["Nie znaleziono zakupu na tym koncie Apple."] = "Nenhuma compra nesta conta Apple.",
 }
 
 -- ===== it =====
@@ -6253,6 +6268,9 @@ TR.it = {
     ["dolicza się do zarobku"] = "si aggiunge al guadagno",
     ["+%d więcej"] = "+%d altri",
     ["Rozliczenia tras"] = "Conteggi dei viaggi",
+    ["Łączenie z App Store…"] = "Connessione all'App Store…",
+    ["App Store jest niedostępny. Spróbuj później."] = "L'App Store non è disponibile. Riprova più tardi.",
+    ["Nie znaleziono zakupu na tym koncie Apple."] = "Nessun acquisto su questo account Apple.",
 }
 
 -- ===== ro =====
@@ -7295,6 +7313,9 @@ TR.ro = {
     ["dolicza się do zarobku"] = "se adaugă la câștig",
     ["+%d więcej"] = "+%d în plus",
     ["Rozliczenia tras"] = "Decontări curse",
+    ["Łączenie z App Store…"] = "Conectare la App Store…",
+    ["App Store jest niedostępny. Spróbuj później."] = "App Store nu este disponibil. Încearcă mai târziu.",
+    ["Nie znaleziono zakupu na tym koncie Apple."] = "Nicio cumpărare în acest cont Apple.",
 }
 
 -- ===== lt =====
@@ -8337,6 +8358,9 @@ TR.lt = {
     ["dolicza się do zarobku"] = "pridedama prie uždarbio",
     ["+%d więcej"] = "+%d daugiau",
     ["Rozliczenia tras"] = "Reisų atsiskaitymai",
+    ["Łączenie z App Store…"] = "Jungiamasi prie App Store…",
+    ["App Store jest niedostępny. Spróbuj później."] = "App Store nepasiekiama. Bandykite vėliau.",
+    ["Nie znaleziono zakupu na tym koncie Apple."] = "Šioje Apple paskyroje pirkimo nerasta.",
 }
 
 -- ===== lv =====
@@ -9379,6 +9403,9 @@ TR.lv = {
     ["dolicza się do zarobku"] = "pieskaita pie izpeļņas",
     ["+%d więcej"] = "+%d vairāk",
     ["Rozliczenia tras"] = "Reisu norēķini",
+    ["Łączenie z App Store…"] = "Savienojas ar App Store…",
+    ["App Store jest niedostępny. Spróbuj później."] = "App Store nav pieejams. Mēģiniet vēlāk.",
+    ["Nie znaleziono zakupu na tym koncie Apple."] = "Šajā Apple kontā pirkums nav atrasts.",
 }
 
 -- ===== sr =====
@@ -10421,6 +10448,9 @@ TR.sr = {
     ["dolicza się do zarobku"] = "dodaje se zaradi",
     ["+%d więcej"] = "+%d još",
     ["Rozliczenia tras"] = "Obračuni tura",
+    ["Łączenie z App Store…"] = "Povezivanje sa App Store…",
+    ["App Store jest niedostępny. Spróbuj później."] = "App Store nije dostupan. Pokušaj kasnije.",
+    ["Nie znaleziono zakupu na tym koncie Apple."] = "Na ovom Apple nalogu nema kupovine.",
 }
 
 -- ===== tr =====
@@ -11463,6 +11493,9 @@ TR.tr = {
     ["dolicza się do zarobku"] = "kazanca eklenir",
     ["+%d więcej"] = "+%d daha",
     ["Rozliczenia tras"] = "Sefer hesaplaşmaları",
+    ["Łączenie z App Store…"] = "App Store'a bağlanılıyor…",
+    ["App Store jest niedostępny. Spróbuj później."] = "App Store kullanılamıyor. Daha sonra deneyin.",
+    ["Nie znaleziono zakupu na tym koncie Apple."] = "Bu Apple hesabında satın alma bulunamadı.",
 }
 
 -- ===== uk =====
@@ -12505,6 +12538,9 @@ TR.uk = {
     ["dolicza się do zarobku"] = "додається до заробітку",
     ["+%d więcej"] = "+%d ще",
     ["Rozliczenia tras"] = "Розрахунки рейсів",
+    ["Łączenie z App Store…"] = "Підключення до App Store…",
+    ["App Store jest niedostępny. Spróbuj później."] = "App Store недоступний. Спробуйте пізніше.",
+    ["Nie znaleziono zakupu na tym koncie Apple."] = "На цьому акаунті Apple покупку не знайдено.",
 }
 
 -- ===== ru =====
@@ -13547,4 +13583,7 @@ TR.ru = {
     ["dolicza się do zarobku"] = "добавляется к заработку",
     ["+%d więcej"] = "+%d ещё",
     ["Rozliczenia tras"] = "Расчёты рейсов",
+    ["Łączenie z App Store…"] = "Подключение к App Store…",
+    ["App Store jest niedostępny. Spróbuj później."] = "App Store недоступен. Попробуйте позже.",
+    ["Nie znaleziono zakupu na tym koncie Apple."] = "На этом аккаунте Apple покупка не найдена.",
 }

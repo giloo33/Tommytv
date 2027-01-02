@@ -1036,3 +1036,6 @@
 1036|dolicza się do zarobku
 1037|+%d więcej
 1038|Rozliczenia tras
+1039|Łączenie z App Store…
+1040|App Store jest niedostępny. Spróbuj później.
+1041|Nie znaleziono zakupu na tym koncie Apple.

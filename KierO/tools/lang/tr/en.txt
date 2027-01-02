@@ -1036,3 +1036,6 @@
 1036|added to earnings
 1037|+%d more
 1038|Trip settlements
+1039|Connecting to the App Store…
+1040|The App Store is unavailable. Try again later.
+1041|No purchase found on this Apple Account.

@@ -1036,3 +1036,6 @@
 1036|pridedama prie uždarbio
 1037|+%d daugiau
 1038|Reisų atsiskaitymai
+1039|Jungiamasi prie App Store…
+1040|App Store nepasiekiama. Bandykite vėliau.
+1041|Šioje Apple paskyroje pirkimo nerasta.

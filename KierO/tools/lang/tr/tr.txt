@@ -1036,3 +1036,6 @@
 1036|kazanca eklenir
 1037|+%d daha
 1038|Sefer hesaplaşmaları
+1039|App Store'a bağlanılıyor…
+1040|App Store kullanılamıyor. Daha sonra deneyin.
+1041|Bu Apple hesabında satın alma bulunamadı.

@@ -123,6 +123,8 @@ local uiScale, left, bottom, designHeight
 local documents,docs
 local memos,memo
 function setup()
+    -- iOS (aplikacja z Xcode): licencja i zakupy przez KierOStore.swift; w samej Codea brak tej klasy.
+    if not LOVE_LICENSE and objc and objc.getclass and objc.getclass("KierOStore") then LOVE_LICENSE=K.iosLicense() end
     documents,docs={},nil
     memos,memo={},nil
     viewer.mode = FULLSCREEN
@@ -7161,6 +7163,183 @@ function K.setFirmRemind(ids)
     storage.project["kiero-firm-remind"]=ids
     storage.project:flush()
 end
+-- ===== iOS: licencja jak love/license.lua (14 dni kierowca, 7 dni pracodawca, zakup jednorazowy) =====
+-- Stan w storage.global "kiero-license" (K.resetAll czyści tylko storage.project, więc próba się nie odnawia).
+-- Zakupy: KierOStore.swift (StoreKit 2); :snapshot() daje tekst jak billing.txt na Androidzie.
+function K.iosLicense()
+    local L={ios=true,visible=false,closable=true,codeEntry=false,onSwitch=nil}
+    local TRIAL,EMP=14,7
+    local store=objc.KierOStore.shared
+    local state=storage.global["kiero-license"] or {}
+    local bill={status="idle",price="",price2="",seq=-1}
+    local mode,clock="driver",0
+    local function save() storage.global["kiero-license"]=state storage.global:flush() end
+    local function call(f) local ok=pcall(f) return ok end
+    local now=os.time()
+    if not state.first then state.first=now end
+    state.last=math.max(state.last or now,now)
+    save()
+    call(function() store:start() end)
+    local function poll()
+        local ok,text=pcall(function() return store:snapshot() end)
+        if not ok or type(text)~="string" then return end
+        local seq=tonumber(text:match("seq=(%d+)") or "") or 0
+        if seq==bill.seq then return end
+        bill.seq=seq
+        bill.status=text:match("status=([%w_]+)") or bill.status
+        bill.price=text:match("\nprice=([^\n]*)") or bill.price
+        bill.price2=text:match("price2=([^\n]*)") or bill.price2
+        bill.lang=text:match("lang=(%a+)") or bill.lang
+        if text:match("owned=1") and not state.owned then state.owned=true save() end
+        if text:match("employer=1") and not state.employer then state.employer=true save() end
+    end
+    function L.setMode(m) mode=(m=="employer") and "employer" or "driver" end
+    function L.mode() return mode end
+    function L.ownedMode(m)
+        m=m or mode
+        if m=="employer" then return state.employer==true end
+        return state.owned==true or state.employer==true
+    end
+    function L.owned() return L.ownedMode(mode) end
+    function L.empStarted() return state.empFirst~=nil or state.employer==true end
+    function L.startEmployer()
+        if state.empFirst then return end
+        state.empFirst=math.max(os.time(),state.last or 0)
+        save()
+    end
+    function L.daysLeft(m)
+        m=m or mode
+        local t=math.max(os.time(),state.last or 0)
+        if m=="employer" then
+            if not state.empFirst then return EMP end
+            return math.max(0,EMP-math.floor((t-state.empFirst)/86400))
+        end
+        return math.max(0,TRIAL-math.floor((t-state.first)/86400))
+    end
+    function L.expiredMode(m) return not L.ownedMode(m) and L.daysLeft(m)<=0 end
+    function L.expired() return L.expiredMode(mode) end
+    function L.label()
+        local n=L.daysLeft()
+        if mode=="employer" then
+            if n<=0 then return T("Kup tryb pracodawcy") end
+            return TP(n,"Tryb pracodawcy · próba: %d dzień","Tryb pracodawcy · próba: %d dni","Tryb pracodawcy · próba: %d dni")
+        end
+        if n<=0 then return T("Kup pełną wersję") end
+        return TP(n,"Pełna wersja · próba: %d dzień","Pełna wersja · próba: %d dni","Pełna wersja · próba: %d dni")
+    end
+    local function counter(m)
+        if L.ownedMode(m) then return T("kupione") end
+        if m=="employer" and not L.empStarted() then return T("nie rozpoczęta") end
+        local n=L.daysLeft(m)
+        if n<=0 then return T("próba minęła") end
+        return TP(n,"%d dzień próby","%d dni próby","%d dni próby")
+    end
+    function L.counters() return T("Kierowca")..": "..counter("driver"),T("Pracodawca")..": "..counter("employer") end
+    function L.splashNote() return nil end
+    function L.open(m)
+        if m then L.setMode(m) end
+        L.visible=true
+        L.closable=not L.expired()
+        call(function() store:start() end)
+    end
+    function L.update()
+        local t=os.time()
+        if t-clock>=1 or bill.status=="buying" then clock=t poll() end
+        if t>(state.last or 0)+60 then state.last=t save() end
+        if L.owned() then L.visible=false end
+        if L.expired() then L.visible=true L.closable=false end
+    end
+    function L.systemLanguage() if not bill.lang then poll() end return bill.lang end
+    function L.price(m) if m=="employer" then return bill.price2 or "" end return bill.price or "" end
+    function L.blocking() return L.visible end
+    function L.editing() return false end
+    function L.buy()
+        bill.status="buying"
+        if not call(function() store:buy_(mode=="employer" and "employer_version" or "full_version") end) then bill.status="error" end
+    end
+    function L.restore()
+        bill.status="buying"
+        if not call(function() store:restore() end) then bill.status="error" end
+    end
+    function L.statusText()
+        local st=bill.status
+        if st=="buying" then return T("Łączenie z App Store…")
+        elseif st=="pending" then return T("Płatność oczekuje na potwierdzenie.")
+        elseif st=="cancel" then return T("Zakup anulowany.")
+        elseif st=="error" then return T("Nie udało się. Sprawdź internet i spróbuj ponownie.")
+        elseif st=="unavailable" then return T("App Store jest niedostępny. Spróbuj później.")
+        elseif st=="notfound" then return T("Nie znaleziono zakupu na tym koncie Apple.")
+        end
+        return nil
+    end
+    poll()
+    return L
+end
+-- iOS: ekran zakupu (wygląd jak na Androidzie). Rysowany zamiast aplikacji, gdy L.blocking().
+function K.drawPaywall(top)
+    local L=LOVE_LICENSE
+    hits={}
+    local function center(t,y,size,c,bold)
+        style.font(bold and "HelveticaNeue-Bold" or "HelveticaNeue") style.fontSize(size)
+        label(t,195-textSize(t)/2,y,size,c,bold)
+    end
+    local function para(t,y,size,c,bold,w)
+        local lines=K.wrapText(t,w or 330,size)
+        for i,l in ipairs(lines) do center(l,y-(i-1)*size*1.3,size,c,bold) end
+        return #lines*size*1.3
+    end
+    local y=top-70
+    if entryIcons.logo then
+        style.spriteMode(CENTER)
+        sprite(entryIcons.logo,195,y,62*239/69,62)
+        y=y-84
+    end
+    local emp=L.mode()=="employer"
+    local expired=L.expired()
+    local title=T(expired and (emp and "Okres próbny trybu pracodawcy minął" or "Okres próbny minął")
+        or (emp and "Tryb pracodawcy KierO" or "Pełna wersja KierO"))
+    y=y-para(title,y,23,white,true)-10
+    local body
+    if expired then
+        body=T("Twoje trasy, rozliczenia, notatki i dokumenty są bezpiecznie zapisane.").." "
+            ..T(emp and "Kup tryb pracodawcy, aby dalej z niego korzystać." or "Kup pełną wersję, aby dalej korzystać z KierO.")
+    else
+        local d=L.daysLeft()
+        if emp then body=TP(d,"Masz jeszcze %d dzień trybu pracodawcy za darmo.","Masz jeszcze %d dni trybu pracodawcy za darmo.","Masz jeszcze %d dni trybu pracodawcy za darmo.")
+        else body=TP(d,"Masz jeszcze %d dzień pełnej wersji za darmo.","Masz jeszcze %d dni pełnej wersji za darmo.","Masz jeszcze %d dni pełnej wersji za darmo.") end
+        body=body.." "..T("Jednorazowy zakup – bez abonamentu, na zawsze.")
+    end
+    y=y-para(body,y,15,{236,230,255},false,320)-34
+    -- Kup
+    local pr=L.price(L.mode())
+    local t=T(emp and "Kup tryb pracodawcy" or "Kup pełną wersję")..(pr~="" and (" · "..pr) or "")
+    box(18,y-54,354,54,blue,12)
+    center(t,y-34,17,white,true)
+    target(18,y-54,354,54,L.buy)
+    y=y-66
+    -- Przywróć zakup
+    box(18,y-44,354,44,{24,33,50,140},12)
+    center(T("Przywróć zakup"),y-28,14,white,true)
+    target(18,y-44,354,44,L.restore)
+    y=y-62
+    local st=L.statusText()
+    if st then y=y-para(st,y,13,{255,255,255,205})-10 end
+    -- przejście do drugiego trybu, gdy ten jest zablokowany, a drugi działa
+    local other=emp and "driver" or "employer"
+    if expired and L.onSwitch and not L.expiredMode(other) and (other=="driver" or L.empStarted()) then
+        box(18,y-44,354,44,{255,255,255,41},12)
+        center(T(emp and "Przejdź do trybu kierowcy" or "Przejdź do trybu pracodawcy"),y-28,14,white,true)
+        target(18,y-44,354,44,function() L.visible=false L.onSwitch(other) end)
+        y=y-62
+    end
+    -- Nie teraz (tylko w okresie próbnym)
+    if L.closable and not expired then
+        local sb=viewer.safeArea and tonumber(viewer.safeArea.bottom) or 0
+        local zy=math.max(24,(sb-bottom)/uiScale+24)
+        center(T("Nie teraz"),zy+14,15,{255,255,255,217},true)
+        target(18,zy,354,44,function() L.visible=false end)
+    end
+end
 -- T: licencja w Profilu – przycisk zakupu bieżącego trybu i oba liczniki pod nim.
 function K.drawLicenseRow(y,before)
     local L=LOVE_LICENSE
@@ -11403,6 +11582,16 @@ function draw()
     local insetTop = safeArea and tonumber(safeArea.top) or 0
     local safeTop = (insetTop - bottom) / uiScale
     local top = designHeight - math.max(60,safeTop+12)
+    local lic=LOVE_LICENSE
+    if lic and lic.ios then
+        lic.update()
+        if lic.blocking() then
+            K.drawPaywall(top)
+            style.pop()
+            matrix.pop()
+            return
+        end
+    end
     if welcome then
         drawWelcome(top)
         style.pop()
@@ -11560,6 +11749,14 @@ end
 function touched(touch)
     if not uiScale then return end
     local x,y=(touch.x-left)/uiScale,(touch.y-bottom)/uiScale
+    if LOVE_LICENSE and LOVE_LICENSE.ios and LOVE_LICENSE.blocking() then
+        if touch.state~=ENDED then return end
+        for i=#hits,1,-1 do
+            local h=hits[i]
+            if x>=h.x and x<=h.x+h.w and y>=h.y and y<=h.y+h.h then h.action() return end
+        end
+        return
+    end
     if touch.state==BEGAN then
         for i=#hits,1,-1 do
             local h=hits[i]

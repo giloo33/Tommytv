@@ -1036,3 +1036,6 @@
 1036|ajouté aux gains
 1037|+%d de plus
 1038|Décomptes des trajets
+1039|Connexion à l'App Store…
+1040|L'App Store est indisponible. Réessayez plus tard.
+1041|Aucun achat trouvé sur ce compte Apple.

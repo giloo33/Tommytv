@@ -1036,3 +1036,6 @@
 1036|si aggiunge al guadagno
 1037|+%d altri
 1038|Conteggi dei viaggi
+1039|Connessione all'App Store…
+1040|L'App Store non è disponibile. Riprova più tardi.
+1041|Nessun acquisto su questo account Apple.

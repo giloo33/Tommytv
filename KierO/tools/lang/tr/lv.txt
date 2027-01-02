@@ -1036,3 +1036,6 @@
 1036|pieskaita pie izpeļņas
 1037|+%d vairāk
 1038|Reisu norēķini
+1039|Savienojas ar App Store…
+1040|App Store nav pieejams. Mēģiniet vēlāk.
+1041|Šajā Apple kontā pirkums nav atrasts.

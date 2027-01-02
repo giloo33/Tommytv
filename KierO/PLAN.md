@@ -1338,3 +1338,19 @@ Pkt 2 i 3 – bez zmian (zakaz startu w dniu końca poprzedniej trasy zostaje).
 
 ## Android 1.0 (36) – 24.12.2026 – ZBUDOWANE
 - Zawiera DL (dni × dniówka we wszystkich podglądach). Main.lua, Lang.lua, Lang_all.lua w AAB identyczne z codea/.
+
+## DM. iOS – projekt Xcode z eksportu Codea (02.01.2027) – ZROBIONE, czeka na test na Macu
+Eksport Codea → Xcode (Codea Runtime 4). Pliki Codea w eksporcie = Android 36, oprócz Lang.lua
+(na iPadzie stara wersja waluty GBP/CHF – podmienić na iPadzie).
+1. `K.iosLicense()` (Main.lua): te same zasady co love/license.lua (14 dni kierowca, 7 dni pracodawca,
+   zakup jednorazowy, ochrona przed cofaniem zegara), stan w storage.global "kiero-license"
+   (Resetuj go nie kasuje). Włącza się tylko, gdy istnieje klasa KierOStore (aplikacja z Xcode);
+   w Codea na iPadzie i na Androidzie bez zmian.
+2. `K.drawPaywall(top)`: ekran zakupu jak na Androidzie (Kup · cena, Przywróć zakup, przejście do
+   drugiego trybu, Nie teraz). Bez „Mam kod dostępu” – recenzenci Apple kupują w piaskownicy.
+3. Nowe teksty (13 języków): Łączenie z App Store…, App Store jest niedostępny…, Nie znaleziono
+   zakupu na tym koncie Apple.
+4. KierO/ios: KierOStore.swift (StoreKit 2), SceneDelegate.swift (projekt z kopii w Application
+   Support, dane zostają), Info.plist + InfoPlist.strings (zgody w 14 językach), PrivacyInfo.xcprivacy,
+   Bundle ID com.kreatywnytomekgames.kiero, tylko pion, make_xcode.sh → ios/build/KierO-iOS.zip.
+5. UWAGA: eksport zawierał .carbide_store_default.json z danymi testowymi z iPada – nie trafia do paczki.

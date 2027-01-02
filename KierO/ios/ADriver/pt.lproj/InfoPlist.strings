@@ -1,0 +1,7 @@
+/* KierO – opisy zgód iOS */
+"CFBundleDisplayName" = "KierO";
+"NSCameraUsageDescription" = "O KierO usa a câmara para digitalizar documentos CMR e tirar fotos de carga e descarga.";
+"NSPhotoLibraryAddUsageDescription" = "O KierO pode guardar documentos digitalizados e fotos na sua fototeca.";
+"NSCalendarsUsageDescription" = "O KierO pode adicionar lembretes (inspeção, validade de documentos, notas) ao seu calendário.";
+"NSCalendarsWriteOnlyAccessUsageDescription" = "O KierO pode adicionar lembretes (inspeção, validade de documentos, notas) ao seu calendário.";
+"NSCalendarsFullAccessUsageDescription" = "O KierO pode adicionar lembretes (inspeção, validade de documentos, notas) ao seu calendário.";

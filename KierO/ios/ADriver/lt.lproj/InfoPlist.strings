@@ -1,0 +1,7 @@
+/* KierO – opisy zgód iOS */
+"CFBundleDisplayName" = "KierO";
+"NSCameraUsageDescription" = "KierO naudoja kamerą CMR dokumentams nuskaityti ir pakrovimo bei iškrovimo nuotraukoms daryti.";
+"NSPhotoLibraryAddUsageDescription" = "KierO gali išsaugoti nuskaitytus dokumentus ir nuotraukas jūsų nuotraukų bibliotekoje.";
+"NSCalendarsUsageDescription" = "KierO gali pridėti priminimus (techninė apžiūra, dokumentų galiojimas, pastabos) į jūsų kalendorių.";
+"NSCalendarsWriteOnlyAccessUsageDescription" = "KierO gali pridėti priminimus (techninė apžiūra, dokumentų galiojimas, pastabos) į jūsų kalendorių.";
+"NSCalendarsFullAccessUsageDescription" = "KierO gali pridėti priminimus (techninė apžiūra, dokumentų galiojimas, pastabos) į jūsų kalendorių.";
